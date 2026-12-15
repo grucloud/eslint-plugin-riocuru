@@ -1,0 +1,55 @@
+{
+  "name": "@grucloud/eslint-plugin-rubico",
+  "version": "0.1.0",
+  "description": "ESLint rules for writing data-first JavaScript with Rubico pipelines",
+  "license": "MIT",
+  "author": "Frederic Heem",
+  "type": "module",
+  "exports": {
+    ".": "./index.js"
+  },
+  "files": [
+    "index.js",
+    "rules/*.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "eslint",
+    "eslintplugin",
+    "eslint-plugin",
+    "rubico",
+    "functional",
+    "pipelines"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/grucloud/eslint-plugin-rubico.git"
+  },
+  "bugs": {
+    "url": "https://github.com/grucloud/eslint-plugin-rubico/issues"
+  },
+  "homepage": "https://github.com/grucloud/eslint-plugin-rubico#readme",
+  "engines": {
+    "node": ">=26"
+  },
+  "packageManager": "pnpm@12.25.1",
+  "scripts": {
+    "check": "node --check index.js rules/*.js test/*.js",
+    "lint": "eslint .",
+    "test": "node --test test/*.test.js",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-coverage-include='index.js' --test-coverage-include='rules/*.js' --test-coverage-exclude='test/**' test/*.test.js"
+  },
+  "peerDependencies": {
+    "eslint": ">=8.0.0"
+  },
+  "dependencies": {
+    "rubico": "2.24.0"
+  },
+  "devDependencies": {
+    "eslint": "^9.0.0"
+  }
+}

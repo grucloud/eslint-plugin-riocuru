@@ -1,0 +1,48 @@
+const reportControlFlow = (context) => (message) => (node) =>
+  context.report({ node, message });
+
+export default {
+  meta: {
+    type: "problem",
+    docs: {
+      description:
+        "Disallow imperative control flow and async/await syntax; use Rubico combinators instead",
+    },
+    schema: [],
+  },
+  create: (context) => ({
+    IfStatement: reportControlFlow(context)(
+      "Avoid if statements; use switchCase or tap.if instead.",
+    ),
+    ForStatement: reportControlFlow(context)(
+      "Avoid for loops; use map, filter, or reduce instead.",
+    ),
+    ForInStatement: reportControlFlow(context)(
+      "Avoid for..in loops; use Object.entries with map or filter instead.",
+    ),
+    ForOfStatement: reportControlFlow(context)(
+      "Avoid for..of loops; use map or map.series instead.",
+    ),
+    WhileStatement: reportControlFlow(context)(
+      "Avoid while loops; model iteration as a pipeline.",
+    ),
+    DoWhileStatement: reportControlFlow(context)(
+      "Avoid do..while loops; model iteration as a pipeline.",
+    ),
+    ThrowStatement: reportControlFlow(context)(
+      "Avoid throw statements; reject promises or use tryCatch.",
+    ),
+    AwaitExpression: reportControlFlow(context)(
+      "Avoid await; return promises directly from pipeline stages.",
+    ),
+    "ArrowFunctionExpression[async=true]": reportControlFlow(context)(
+      "Avoid async functions; let pipe sequence returned promises.",
+    ),
+    "FunctionExpression[async=true]": reportControlFlow(context)(
+      "Avoid async functions; let pipe sequence returned promises.",
+    ),
+    "FunctionDeclaration[async=true]": reportControlFlow(context)(
+      "Avoid async functions; let pipe sequence returned promises.",
+    ),
+  }),
+};
