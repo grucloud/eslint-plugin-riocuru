@@ -74,3 +74,17 @@ tester.run("consistent method wrapper advice", plugin.rules["no-method-wrapper"]
     { code: "x => x.at(offset + 1)", errors: 1 },
   ],
 });
+
+test("recommended rules allow stages that capture a fixed method receiver", () =>
+  pipe([
+    () => new Linter(),
+    callProp(
+      "verify",
+      `const end = (res) => (body) => res.end(body);
+       const writeHead = (res, status) => (headers) => res.writeHead(status, headers);
+       pipe(body, [JSON.stringify, end(res)]);
+       pipe(headers, [writeHead(res, 204), callProp("end")]);`,
+      plugin.configs.recommended,
+    ),
+    tap((messages) => assert.deepEqual(messages, [])),
+  ])());

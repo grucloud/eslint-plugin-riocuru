@@ -1,29 +1,28 @@
 # Resolve arguments before calling a method (`rubico/no-computed-callprop-argument`)
 
-Compute the argument in a stage. Once the value is available, pass the receiver to `pipe` and invoke its method with `callProp`.
+Compute the argument in a stage. When the receiver is fixed, capture it in a named function that accepts the resolved argument.
 
 ## Formal patterns
 
 **Bad**
 
 ```js
-pipe(obj, [callProp("method", f(a))]);
+pipe(obj, [callProp("send", f(a))]);
 ```
 
 **Good**
 
 ```js
-pipe(a, [
-  f,
-  (value) => pipe(obj, [callProp("method", value)]),
-]);
+const send = (obj) => (value) => obj.send(value);
+
+pipe(a, [f, send(obj)]);
 ```
 
 ## Why this rule exists
 
 JavaScript evaluates `f(a)` while building the stage list. If it returns a promise, the method can receive that promise as its argument. Moving `f` into the pipeline gives Rubico a chance to await its result. You can also inspect the resolved value before the method runs.
 
-Keep the receiver in the inner pipeline. Writing `(value) => obj.method(value)` would bypass the skill’s method-call convention.
+A named stage keeps the method bound to its receiver and avoids opening a second pipeline for one call. Use [`callProp`](no-method-wrapper.md) when the receiver itself flows through the pipeline.
 
 ## Real-world examples
 
@@ -42,13 +41,15 @@ pipe(res, [
 **Good**
 
 ```js
+const end = (res) => (body) => res.end(body);
+
 pipe(body, [
   switchCase([eq(identity, null), () => "", JSON.stringify]),
-  (payload) => pipe(res, [tap(callProp("end", payload))]),
+  end(res),
 ]);
 ```
 
-The inner `tap` preserves the response object for the caller. When the caller needs the method’s return value, use `callProp("end", payload)` directly as the inner stage.
+The stage returns the result of `res.end(body)`, which is the response in Node.js. Use `tap(end(res))` only if the next stage needs the serialized body.
 
 ### Generate a nonce for a response header
 
@@ -63,10 +64,12 @@ pipe(res, [
 **Good**
 
 ```js
+const writeHead = (res, status) => (headers) => res.writeHead(status, headers);
+
 pipe([
   nextNonce,
   (nonce) => ({ "Replay-Nonce": nonce }),
-  (headers) => pipe(res, [callProp("writeHead", status, headers)]),
+  writeHead(res, status),
 ])();
 ```
 
