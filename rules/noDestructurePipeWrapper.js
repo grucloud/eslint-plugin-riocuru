@@ -1,6 +1,7 @@
 import rubico from "rubico";
+import { hasStageReference, isSelfRecursive } from "./stageReferences.js";
 
-const { and, eq, get, pipe, tap } = rubico;
+const { and, eq, get, not, pipe, tap } = rubico;
 
 const hasMatchingPipeFirstArg = (node) =>
   pipe(node, [eq(get("body.arguments.0.name"), node.params[0].properties[0].value.name)]);
@@ -9,7 +10,8 @@ export default {
   meta: {
     type: "suggestion",
     docs: {
-      description: "Disallow ({ x }) => pipe(x, [...]) wrappers in favor of pipe([get('x'), ...])",
+      description:
+        "Disallow ({ x }) => pipe(x, [...]) wrappers in favor of pipe([get('x'), ...]) when stages do not close over x",
     },
     schema: [],
   },
@@ -29,6 +31,9 @@ export default {
         eq(get("body.arguments.0.type"), "Identifier"),
         eq(get("body.arguments.1.type"), "ArrayExpression"),
         hasMatchingPipeFirstArg,
+        // A later stage reading the field from the scope keeps it: the pipe transforms it, the stage reuses it
+        not(hasStageReference(context)),
+        not(isSelfRecursive(context)),
       ]),
       (node) =>
         context.report({

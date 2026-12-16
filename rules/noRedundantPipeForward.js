@@ -1,7 +1,7 @@
 import rubico from "rubico";
-import identity from "rubico/x/identity.js";
+import { hasStageReference, isSelfRecursive } from "./stageReferences.js";
 
-const { and, eq, every, get, gt, gte, lte, not, or, pipe, some, switchCase, tap } = rubico;
+const { and, eq, every, get, gt, not, or, pipe, some, tap } = rubico;
 
 const isIdentProp = and([
   eq(get("type"), "Property"),
@@ -42,46 +42,6 @@ const isObjectForward = and([
   pipe([get("body.arguments.0.properties"), every(isIdentProp)]),
   matchesSameObjectPairs,
 ]);
-
-const hasRefInRange = ([start, end]) =>
-  some(
-    pipe([
-      get("references"),
-      some(and([gte(get("identifier.range.0"), start), lte(get("identifier.range.1"), end)])),
-    ]),
-  );
-
-const hasStageReference = (context) => (node) =>
-  pipe(node, [
-    (n) => context.sourceCode.getScope(n),
-    get("variables"),
-    hasRefInRange(node.body.arguments[1].range),
-  ]);
-
-const findEnclosingDeclarator = (node) =>
-  pipe(node, [
-    get("parent"),
-    switchCase([
-      eq(get("type"), "VariableDeclarator"),
-      identity,
-      eq(get("type"), "ArrowFunctionExpression"),
-      findEnclosingDeclarator,
-      () => undefined,
-    ]),
-  ]);
-
-const isSelfRecursive = (context) => (node) =>
-  pipe(node, [
-    findEnclosingDeclarator,
-    switchCase([
-      Boolean,
-      pipe([
-        (decl) => context.sourceCode.getDeclaredVariables(decl),
-        hasRefInRange(node.body.arguments[1].range),
-      ]),
-      () => false,
-    ]),
-  ]);
 
 export default {
   meta: {

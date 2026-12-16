@@ -1,41 +1,8 @@
 import rubico from "rubico";
 import isIn from "rubico/x/isIn.js";
+import { RUBICO_COMBINATORS } from "./rubicoCombinators.js";
 
 const { and, eq, get, gt, pipe, tap } = rubico;
-
-const RUBICO_COMBINATORS = [
-  "all",
-  "and",
-  "append",
-  "assign",
-  "callProp",
-  "eq",
-  "every",
-  "filter",
-  "find",
-  "flatMap",
-  "forEach",
-  "get",
-  "gt",
-  "gte",
-  "isIn",
-  "lt",
-  "lte",
-  "map",
-  "not",
-  "omit",
-  "or",
-  "pick",
-  "pipe",
-  "pluck",
-  "prepend",
-  "reduce",
-  "some",
-  "switchCase",
-  "tap",
-  "transform",
-  "tryCatch",
-];
 
 export default {
   meta: {

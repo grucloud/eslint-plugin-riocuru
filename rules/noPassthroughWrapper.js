@@ -2,13 +2,6 @@ import rubico from "rubico";
 
 const { and, eq, get, identity, pipe, switchCase } = rubico;
 
-const isZeroArgCallWrapper = and([
-  eq(get("params.length"), 0),
-  eq(get("body.type"), "CallExpression"),
-  eq(get("body.callee.type"), "Identifier"),
-  eq(get("body.arguments.length"), 0),
-]);
-
 const isIdentityWrapper = and([
   eq(get("params.length"), 1),
   eq(get("params.0.type"), "Identifier"),
@@ -31,18 +24,12 @@ export default {
     type: "suggestion",
     docs: {
       description:
-        "Disallow redundant wrapper arrows () => fn(), (x) => x, and (x) => fn(x) while preserving method receivers",
+        "Disallow redundant wrapper arrows (x) => x and (x) => fn(x) while preserving method receivers; () => fn() drops the value a stage gets, and stays",
     },
     schema: [],
   },
   create: (context) => ({
     'ArrowFunctionExpression[body.type!="BlockStatement"]': switchCase([
-      isZeroArgCallWrapper,
-      (node) =>
-        context.report({
-          node,
-          message: `Pass ${node.body.callee.name} directly instead of () => ${node.body.callee.name}().`,
-        }),
       isIdentityWrapper,
       (node) =>
         context.report({

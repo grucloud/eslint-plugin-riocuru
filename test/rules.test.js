@@ -126,10 +126,46 @@ tester.run("rubico/no-imperative-control-flow", plugin.rules["no-imperative-cont
 });
 
 tester.run("rubico/no-block-arrow", plugin.rules["no-block-arrow"], {
-  valid: ["const f = pipe([a, b]);", "const obj = () => ({ ok: true });"],
+  valid: [
+    "const f = pipe([a, b]);",
+    "const obj = () => ({ ok: true });",
+    // The block of a factory: values it creates once, such as prepared statements, then an object of functions
+    "const hostsResource = ({ db }) => { const statements = { one: db.prepare('SELECT 1') }; return { getHost: (id) => statements.one.get(id) }; };",
+    "const authResource = ({ db, config }) => { const statements = { one: db.prepare('x') }; const sessionOf = sessionOfRequest({ statements }); return { sessionOf }; };",
+  ],
   invalid: [
     {
       code: "const f = (x) => { return x; };",
+      errors: [{ message: "Use an expression body or extract stages instead of a block arrow function." }],
+    },
+    {
+      // A stage defined in the block, a function: it moves to the module
+      code: "const f = ({ db }) => { const statements = { one: db.prepare('x') }; const one = (id) => statements.one.get(id); return { one }; };",
+      errors: [{ message: "Use an expression body or extract stages instead of a block arrow function." }],
+    },
+    {
+      // A pipeline defined in the block
+      code: "const f = ({ db }) => { const status = pipe([get('id'), read]); return { status }; };",
+      errors: [{ message: "Use an expression body or extract stages instead of a block arrow function." }],
+    },
+    {
+      // A local value before returning a pipe, not an object
+      code: "const f = (dir) => { const base = resolve(dir); return pipe([relativeTo(base)]); };",
+      errors: [{ message: "Use an expression body or extract stages instead of a block arrow function." }],
+    },
+    {
+      // let, not const
+      code: "const f = ({ db }) => { let statements = {}; return { statements }; };",
+      errors: [{ message: "Use an expression body or extract stages instead of a block arrow function." }],
+    },
+    {
+      // Nothing created: an expression body
+      code: "const f = () => { return { ok: true }; };",
+      errors: [{ message: "Use an expression body or extract stages instead of a block arrow function." }],
+    },
+    {
+      // A statement other than a declaration
+      code: "const f = ({ db }) => { const statements = {}; db.exec('x'); return { statements }; };",
       errors: [{ message: "Use an expression body or extract stages instead of a block arrow function." }],
     },
   ],
@@ -145,12 +181,10 @@ tester.run("rubico/no-passthrough-wrapper", plugin.rules["no-passthrough-wrapper
     "({ x }) => x;",
     "() => fn(1);",
     "() => obj.fn();",
+    // A stage calling a function without the value it gets: net.createServer(value) would take it as options
+    "() => createNetServer();",
   ],
   invalid: [
-    {
-      code: "() => createAcmeServer();",
-      errors: [{ message: "Pass createAcmeServer directly instead of () => createAcmeServer()." }],
-    },
     {
       code: "(value) => value;",
       errors: [{ message: "Use identity from rubico/x instead of (x) => x." }],
@@ -168,11 +202,20 @@ tester.run("rubico/no-destructure-pipe-wrapper", plugin.rules["no-destructure-pi
     "({ a, b }) => pipe(a, [send]);",
     "({ x }) => pipe(y, [send]);",
     "({ x }) => notPipe(x, [send]);",
+    // A later stage reads the field from the scope
+    "({ id }) => pipe(id, [(id) => one(id), assign({ rows: () => rowsOf(id) })]);",
+    // The function calls itself in a stage
+    "const walk = ({ node }) => pipe(node, [get('parent'), (parent) => walk({ node: parent })]);",
   ],
   invalid: [
     {
       code: "({ res: response }) => pipe(response, [send]);",
       errors: [{ message: "Replace ({ res }) => pipe(...) with pipe([get('res'), ...])." }],
+    },
+    {
+      // A stage's own parameter of the same name doesn't read the field
+      code: "({ id }) => pipe(id, [(id) => one(id), ok()]);",
+      errors: [{ message: "Replace ({ id }) => pipe(...) with pipe([get('id'), ...])." }],
     },
   ],
 });

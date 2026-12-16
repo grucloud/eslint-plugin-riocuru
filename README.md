@@ -37,10 +37,10 @@ export default [
 | `rubico/no-map-tap` | Prefer `forEach(run)` over `map(tap(run))` | `map(tap(run))` | `forEach(run)` |
 | `rubico/no-method-wrapper` | Prefer `callProp("method", ...args)` over `(x) => x.method(...args)` | `(reader) => reader.cancel()` | `callProp("cancel")` |
 | `rubico/no-ternary` | Disallow ternary expressions (`? :`) | `ok ? a : b` | `switchCase([ok, a, b])` |
-| `rubico/no-block-arrow` | Disallow block-bodied arrow functions (`=> { ... }`) | `(x) => { const y = f(x); return g(y); }` | `pipe([f, g])` |
-| `rubico/no-passthrough-wrapper` | Disallow `() => fn()`, `(x) => x`, and `(x) => fn(x)` while preserving `this`-bound method wrappers like `(x) => list.push(x)` | `(text) => JSON.parse(text)` | `JSON.parse` |
+| `rubico/no-block-arrow` | Disallow block-bodied arrow functions (`=> { ... }`), except the block of a factory: `const` values it creates once, such as prepared statements, none a function or a pipeline, then `return { ... }` | `(x) => { const y = f(x); return g(y); }` | `pipe([f, g])` |
+| `rubico/no-passthrough-wrapper` | Disallow `(x) => x` and `(x) => fn(x)` while preserving `this`-bound method wrappers like `(x) => list.push(x)`; `() => fn()` stays, as it drops the value a stage gets | `(text) => JSON.parse(text)` | `JSON.parse` |
 | `rubico/no-strict-equality` | Disallow inline `===` and `!==` | `x === "valid"` / `x !== undefined` | `eq(identity, "valid")` / `not(eq(...))` |
-| `rubico/no-destructure-pipe-wrapper` | Disallow `({ x }) => pipe(x, [...])` wrappers | `({ res }) => pipe(res, [send])` | `pipe([get("res"), send])` |
+| `rubico/no-destructure-pipe-wrapper` | Disallow `({ x }) => pipe(x, [...])` wrappers, unless a stage reads `x` from the scope | `({ res }) => pipe(res, [send])` | `pipe([get("res"), send])` |
 | `rubico/no-destructure-call` | Disallow `({ x }) => fn(x)` and `({ x }) => fn(x.y)` wrappers | `({ onRenew: notify }) => checkAndRenew(notify)` | `pipe([get("onRenew"), checkAndRenew])` |
 | `rubico/no-dynamic-bracket-lookup` | Disallow `(key) => obj[key]` and `(obj) => obj[key]` dynamic bracket lookups | `(env) => process.env[env]` | `pipe(process.env, [get([env])])` |
 | `rubico/no-manual-includes` | Prefer `isIn([...])` over `(x) => [...].includes(x)` | `(status) => ["valid", "ready"].includes(status)` | `isIn(["valid", "ready"])` |
