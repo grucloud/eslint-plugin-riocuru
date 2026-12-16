@@ -1,6 +1,6 @@
 # @grucloud/eslint-plugin-rubico
 
-ESLint rules for writing data-first JavaScript with [Rubico](https://rubico.land/) pipelines, aligned with the GruCloud Rubico style guide.
+ESLint rules for writing data-first JavaScript with [Rubico](https://rubico.land/) pipelines, aligned with the [GruCloud Rubico skill](skills/rubico/SKILL.md).
 
 ## Install
 
@@ -17,6 +17,22 @@ import rubico from "@grucloud/eslint-plugin-rubico";
 export default [
   ...rubico.configs.recommended,
 ];
+```
+
+## Rubico agent skill
+
+The [Rubico skill](skills/rubico/SKILL.md) explains the recommended rules with [Bad and Good examples](skills/rubico/references/). Install it for your coding agent with the Skills CLI.
+
+```sh
+npx skills add grucloud/eslint-plugin-rubico --skill rubico
+```
+
+For development, link the skill from the root of this checkout so local edits take effect immediately.
+
+```sh
+mkdir -p ~/.agents/skills ~/.claude/skills
+ln -s "$PWD/skills/rubico" ~/.agents/skills/rubico
+ln -s "$PWD/skills/rubico" ~/.claude/skills/rubico
 ```
 
 ## Rules (`rubico/recommended`)

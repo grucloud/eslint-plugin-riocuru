@@ -1,0 +1,164 @@
+# Express control flow with stages (`rubico/no-imperative-control-flow`)
+
+Use `switchCase` for branches, `tryCatch` for error recovery, collection operations for iteration, and `pipe` to sequence asynchronous steps.
+
+## Formal patterns
+
+### Branch with `switchCase`
+
+**Bad**
+
+```js
+function route(x) {
+  if (test(x)) return f(x);
+  return g(x);
+}
+```
+
+**Good**
+
+```js
+const route = switchCase([test, f, g]);
+```
+
+### Handle errors with `tryCatch`
+
+**Bad**
+
+```js
+function run(x) {
+  try {
+    return f(x);
+  } catch (error) {
+    return recover(error, x);
+  }
+}
+```
+
+**Good**
+
+```js
+const run = tryCatch(f, recover);
+```
+
+The recovery function receives the error followed by the original input. It handles both synchronous throws and rejected promises.
+
+### Run an effect for each item with `forEach`
+
+**Bad**
+
+```js
+for (const x of items) f(x);
+```
+
+**Good**
+
+```js
+pipe(items, [forEach(f)]);
+```
+
+### Sequence asynchronous steps with `pipe`
+
+**Bad**
+
+```js
+async (x) => B(await A(x));
+```
+
+**Good**
+
+```js
+pipe([A, B]);
+```
+
+When `A` returns a promise, `pipe` waits for it to resolve before passing the result to `B`. If both stages are synchronous, the pipeline returns a plain value. Check whether the caller requires a promise.
+
+## Why this rule exists
+
+### 1. Give each function one job
+
+A function that loads, branches and handles errors forces readers to track several paths at once. Named stages let you test the loader, each branch and recovery independently. Use `map.series` for ordered asynchronous work.
+
+### 2. Trace a single branch
+
+Place a tap only in the cache-hit branch. If the breakpoint never fires, check the predicate before investigating the cache reader.
+
+```js
+switchCase([
+  isCached,
+  pipe([
+    tap((req) => console.log("Cache hit", req.method)),
+    readCache,
+  ]),
+  fetchPage,
+]);
+```
+
+## Real-world examples
+
+### Choose between the cache and the network
+
+**Bad**
+
+```js
+function route(req) {
+  if (isCached(req)) return readCache(req);
+  return fetchPage(req);
+}
+```
+
+**Good**
+
+```js
+const route = switchCase([isCached, readCache, fetchPage]);
+```
+
+### Recover from a parsing error
+
+**Bad**
+
+```js
+function readSettings(text) {
+  try {
+    return JSON.parse(text);
+  } catch (error) {
+    return defaults;
+  }
+}
+```
+
+**Good**
+
+```js
+const readSettings = tryCatch(JSON.parse, () => defaults);
+```
+
+Keep validation outside this recovery step so a validation error still reaches the caller.
+
+### Save each row synchronously
+
+**Bad**
+
+```js
+for (const row of rows) saveSync(row);
+```
+
+**Good**
+
+```js
+pipe(rows, [forEach(saveSync)]);
+```
+
+### Load a user before rendering
+
+**Bad**
+
+```js
+async (id) => renderUser(await loadUser(id));
+```
+
+**Good**
+
+```js
+pipe([loadUser, renderUser]);
+```
