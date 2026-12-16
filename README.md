@@ -54,7 +54,7 @@ ln -s "$PWD/skills/rubico" ~/.claude/skills/rubico
 | `rubico/no-map-tap` | Prefer `forEach(run)` over `map(tap(run))` | `map(tap(run))` | `forEach(run)` |
 | `rubico/no-method-wrapper` | Prefer `callProp("method", ...args)` over `(x) => x.method(...args)` | `(reader) => reader.cancel()` | `callProp("cancel")` |
 | `rubico/no-ternary` | Disallow ternary expressions (`? :`) | `ok ? a : b` | `switchCase([ok, a, b])` |
-| `rubico/no-block-arrow` | Disallow block-bodied arrow functions (`=> { ... }`), except the block of a factory: `const` values it creates once, such as prepared statements, none a function or a pipeline, then `return { ... }` | `(x) => { const y = f(x); return g(y); }` | `pipe([f, g])` |
+| `rubico/no-block-arrow` | Disallow block-bodied arrow functions (`=> { ... }`) | `(x) => { const y = f(x); return g(y); }` | `pipe([f, g])` |
 | `rubico/no-passthrough-wrapper` | Remove redundant forwarding arrows. Preserve receivers and argument adapters such as `map(x => parseInt(x))` | `(text) => normalize(text)` | `normalize` |
 | `rubico/no-strict-equality` | Disallow inline `===` and `!==` | `x === "valid"` / `x !== undefined` | `eq(identity, "valid")` / `not(eq(...))` |
 | `rubico/no-destructure-pipe-wrapper` | Disallow `({ x }) => pipe(x, [...])` wrappers, unless a stage reads `x` from the scope | `({ res }) => pipe(res, [send])` | `pipe([get("res"), send])` |

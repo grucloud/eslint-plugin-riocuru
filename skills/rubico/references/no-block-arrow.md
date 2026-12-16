@@ -21,7 +21,7 @@ pipe([A, B]);
 
 ## Why this rule exists
 
-The block requires the reader to follow a parameter, a local variable and a return statement to discover two operations. `pipe([A, B])` lists those operations in execution order. Keep a factory block when it prepares shared resources once and immediately returns an object of methods.
+The block requires the reader to follow a parameter, a local variable and a return statement to discover two operations. `pipe([A, B])` lists those operations in execution order. The rule applies to every block-bodied arrow, including factories.
 
 ## Real-world example
 
@@ -39,3 +39,32 @@ The block requires the reader to follow a parameter, a local variable and a retu
 ```js
 pipe([parseInvoice, totalLines]);
 ```
+
+## Database factories
+
+**Bad**
+
+```js
+const accessResource = ({ db }) => {
+  const statements = {
+    property: db.prepare("SELECT host_id AS hostId, status FROM properties WHERE id = ?"),
+  };
+  return { getProperty: (id) => statements.property.get(id) };
+};
+```
+
+**Good**
+
+```js
+const statements = (db) => ({
+  property: db.prepare("SELECT host_id AS hostId, status FROM properties WHERE id = ?"),
+});
+
+const accessResource = pipe([
+  get("db"),
+  statements,
+  (queries) => ({ getProperty: (id) => queries.property.get(id) }),
+]);
+```
+
+The factory prepares the SQL once per resource. Each call to `getProperty` reuses the prepared statement. Extracting the SQL keeps the factory short and gives you a place to set a breakpoint before the handlers are created.

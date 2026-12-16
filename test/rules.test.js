@@ -148,11 +148,18 @@ tester.run("rubico/no-block-arrow", plugin.rules["no-block-arrow"], {
   valid: [
     "const f = pipe([a, b]);",
     "const obj = () => ({ ok: true });",
-    // The block of a factory: values it creates once, such as prepared statements, then an object of functions
-    "const hostsResource = ({ db }) => { const statements = { one: db.prepare('SELECT 1') }; return { getHost: (id) => statements.one.get(id) }; };",
-    "const authResource = ({ db, config }) => { const statements = { one: db.prepare('x') }; const sessionOf = sessionOfRequest({ statements }); return { sessionOf }; };",
+    "const statements = (db) => ({ one: db.prepare('SELECT 1') });",
+    "const hostsResource = pipe([get('db'), statements, (queries) => ({ getHost: (id) => queries.one.get(id) })]);",
   ],
   invalid: [
+    {
+      code: "const hostsResource = ({ db }) => { const statements = { one: db.prepare('SELECT 1') }; return { getHost: (id) => statements.one.get(id) }; };",
+      errors: [{ message: "Use an expression body or extract stages instead of a block arrow function." }],
+    },
+    {
+      code: "const authResource = ({ db, config }) => { const statements = { one: db.prepare('x') }; const sessionOf = sessionOfRequest({ statements }); return { sessionOf }; };",
+      errors: [{ message: "Use an expression body or extract stages instead of a block arrow function." }],
+    },
     {
       code: "const f = (x) => { return x; };",
       errors: [{ message: "Use an expression body or extract stages instead of a block arrow function." }],
