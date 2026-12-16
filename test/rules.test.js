@@ -174,6 +174,135 @@ tester.run("rubico/no-destructure-pipe-wrapper", plugin.rules["no-destructure-pi
   ],
 });
 
+tester.run("rubico/no-logical-operators", plugin.rules["no-logical-operators"], {
+  valid: [
+    "const x = a ?? b;",
+    "const ok = and([isString, not(isEmpty)]);",
+    "const either = or([isA, isB]);",
+  ],
+  invalid: [
+    {
+      code: "const ok = a && b;",
+      errors: [{ message: "Avoid inline &&; compose predicates with Rubico and([...])." }],
+    },
+    {
+      code: "const either = a || b;",
+      errors: [
+        { message: "Avoid inline ||; compose predicates with Rubico or([...]) (or use ?? for nullish defaults)." },
+      ],
+    },
+  ],
+});
+
+tester.run("rubico/no-manual-pick", plugin.rules["no-manual-pick"], {
+  valid: [
+    "(info) => ({ info });",
+    "() => ({ ok: true });",
+    "({}) => ({});",
+    "({ a, b }) => ({ a, c: b });",
+    "({ a }) => ({ a, extra: 1 });",
+    "({ a, ...rest }) => ({ a, ...rest });",
+    "({ a = 1 }) => ({ a });",
+    "({ a }) => ({ a: fn(a) });",
+    "({ [k]: v }) => ({ [k]: v });",
+    "({ a }) => ({ [k]: a });",
+  ],
+  invalid: [
+    {
+      code: "({ status }) => ({ status });",
+      errors: [
+        { message: 'Use Rubico pick(["status"]) instead of manually destructuring and rebuilding the same keys.' },
+      ],
+    },
+    {
+      code: "({ crv, kty, x, y }) => ({ crv, kty, x, y });",
+      errors: [
+        { message: 'Use Rubico pick(["crv", "kty", "x", "y"]) instead of manually destructuring and rebuilding the same keys.' },
+      ],
+    },
+    {
+      code: "({ a: x, b: y }) => ({ b: y, a: x });",
+      errors: [
+        { message: 'Use Rubico pick(["a", "b"]) instead of manually destructuring and rebuilding the same keys.' },
+      ],
+    },
+  ],
+});
+
+tester.run("rubico/no-typeof", plugin.rules["no-typeof"], {
+  valid: ["isString(x);", "isFunction(cb);"],
+  invalid: [
+    {
+      code: 'typeof x === "string";',
+      errors: [
+        { message: "Avoid typeof; use type predicates from rubico/x (isString, isFunction, isObject, etc.)." },
+      ],
+    },
+  ],
+});
+
+tester.run("rubico/no-ternary", plugin.rules["no-ternary"], {
+  valid: ["const x = switchCase([ok, () => 1, () => 2]);"],
+  invalid: [
+    {
+      code: "const x = ok ? 1 : 2;",
+      errors: [{ message: "Avoid ternary (? :); branch with Rubico switchCase([...])." }],
+    },
+  ],
+});
+
+tester.run("rubico/no-strict-equality", plugin.rules["no-strict-equality"], {
+  valid: ["const ok = eq(get('status'), 'valid');", "const changed = not(eq(identity, undefined));"],
+  invalid: [
+    {
+      code: "const ok = status === 'valid';",
+      errors: [{ message: "Avoid inline ===; compare with Rubico eq(left, right)." }],
+    },
+    {
+      code: "const changed = status !== 'valid';",
+      errors: [{ message: "Avoid inline !==; compare with Rubico not(eq(left, right))." }],
+    },
+  ],
+});
+
+tester.run("rubico/no-manual-spread-assign", plugin.rules["no-manual-spread-assign"], {
+  valid: [
+    "assign({ images: pipe([get('images'), JSON.parse]) });",
+    "({ a, ...rest }) => ({ ...other, a });",
+    "({ a, ...rest }) => ({ ...getObj(), a });",
+    "({ a, ...rest }) => ({ a });",
+    "({ a }) => ({ a });",
+    "({ ...rest }) => rest;",
+    "(obj) => ({ ...obj, a: 1 });",
+  ],
+  invalid: [
+    {
+      code: "({ images, ...photo }) => ({ ...photo, images: JSON.parse(images) });",
+      errors: [
+        { message: "Use Rubico assign({ ... }) instead of destructuring ...photo and spreading it back into a new object." },
+      ],
+    },
+  ],
+});
+
+tester.run("rubico/no-inline-negation", plugin.rules["no-inline-negation"], {
+  valid: ["not(Boolean);", "const obj = { useJwk: !accountUrl };"],
+  invalid: [
+    {
+      code: "(x) => !isValid(x);",
+      errors: [
+        { message: "Avoid inline negation arrow (=> !...); wrap the predicate with Rubico not(...)." },
+      ],
+    },
+    {
+      code: "() => !allowedOrigin;",
+      errors: [
+        { message: "Avoid inline negation arrow (=> !...); wrap the predicate with Rubico not(...)." },
+      ],
+    },
+  ],
+});
+
 test("recommended flat config lints via ESLint Linter", () =>
   pipe(new Linter({ configType: "flat" }), [
     (linter) => linter.verify("if (x) Object.assign(a, b);", plugin.configs.recommended),

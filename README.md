@@ -27,9 +27,16 @@ export default [
 | `rubico/no-data-last-combinator` | Disallow data-last calls to Rubico combinators (`fn(cfg)(data)`) while allowing zero-arg `pipe([...])()` | `switchCase([...])(data)` | `pipe(data, [switchCase([...])])` |
 | `rubico/no-object-assign-mutation` | Disallow in-place `Object.assign(target, ...)` mutation (except `new Error(...)`) | `Object.assign(state, { ready: true })` | `assign({ ready: () => true })` |
 | `rubico/no-imperative-control-flow` | Disallow `if`, `for`, `while`, `throw`, `async`, and `await` | `if (ok) return x;` | `switchCase` / `tap.if` / returned promises |
+| `rubico/no-inline-negation` | Disallow inline negation arrows (`=> !...`) | `() => !allowedOrigin` | `not(() => allowedOrigin)` |
+| `rubico/no-logical-operators` | Disallow inline `&&` and `||` (allows `??` defaults) | `a && b` / `a \|\| b` | `and([a, b])` / `or([a, b])` |
+| `rubico/no-manual-pick` | Disallow destructuring and rebuilding identical object keys | `({ crv, kty, x, y }) => ({ crv, kty, x, y })` | `pick(["crv", "kty", "x", "y"])` |
+| `rubico/no-manual-spread-assign` | Disallow destructuring `...rest` and spreading it into a new object | `({ a, ...rest }) => ({ ...rest, a: fn(a) })` | `assign({ a: pipe([get("a"), fn]) })` |
+| `rubico/no-ternary` | Disallow ternary expressions (`? :`) | `ok ? a : b` | `switchCase([ok, a, b])` |
 | `rubico/no-block-arrow` | Disallow block-bodied arrow functions (`=> { ... }`) | `(x) => { const y = f(x); return g(y); }` | `pipe([f, g])` |
 | `rubico/no-passthrough-wrapper` | Disallow `() => fn()`, `(x) => x`, and `(x) => fn(x)` while preserving `this`-bound method wrappers like `(x) => list.push(x)` | `(text) => JSON.parse(text)` | `JSON.parse` |
+| `rubico/no-strict-equality` | Disallow inline `===` and `!==` | `x === "valid"` / `x !== undefined` | `eq(identity, "valid")` / `not(eq(...))` |
 | `rubico/no-destructure-pipe-wrapper` | Disallow `({ x }) => pipe(x, [...])` wrappers | `({ res }) => pipe(res, [send])` | `pipe([get("res"), send])` |
+| `rubico/no-typeof` | Disallow `typeof` checks | `typeof x === "string"` | `isString(x)` |
 
 ## License
 

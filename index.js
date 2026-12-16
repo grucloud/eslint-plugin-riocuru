@@ -3,8 +3,15 @@ import noDataLastCombinator from "./rules/noDataLastCombinator.js";
 import noDestructurePipeWrapper from "./rules/noDestructurePipeWrapper.js";
 import noEagerComputedPipe from "./rules/noEagerComputedPipe.js";
 import noImperativeControlFlow from "./rules/noImperativeControlFlow.js";
+import noInlineNegation from "./rules/noInlineNegation.js";
+import noLogicalOperators from "./rules/noLogicalOperators.js";
+import noManualPick from "./rules/noManualPick.js";
+import noManualSpreadAssign from "./rules/noManualSpreadAssign.js";
 import noObjectAssignMutation from "./rules/noObjectAssignMutation.js";
 import noPassthroughWrapper from "./rules/noPassthroughWrapper.js";
+import noStrictEquality from "./rules/noStrictEquality.js";
+import noTernary from "./rules/noTernary.js";
+import noTypeof from "./rules/noTypeof.js";
 
 export const rules = {
   "no-block-arrow": noBlockArrow,
@@ -12,8 +19,15 @@ export const rules = {
   "no-destructure-pipe-wrapper": noDestructurePipeWrapper,
   "no-eager-computed-pipe": noEagerComputedPipe,
   "no-imperative-control-flow": noImperativeControlFlow,
+  "no-inline-negation": noInlineNegation,
+  "no-logical-operators": noLogicalOperators,
+  "no-manual-pick": noManualPick,
+  "no-manual-spread-assign": noManualSpreadAssign,
   "no-object-assign-mutation": noObjectAssignMutation,
   "no-passthrough-wrapper": noPassthroughWrapper,
+  "no-strict-equality": noStrictEquality,
+  "no-ternary": noTernary,
+  "no-typeof": noTypeof,
 };
 
 const plugin = {
@@ -35,8 +49,15 @@ export const configs = {
         "rubico/no-destructure-pipe-wrapper": "error",
         "rubico/no-eager-computed-pipe": "error",
         "rubico/no-imperative-control-flow": "error",
+        "rubico/no-inline-negation": "error",
+        "rubico/no-logical-operators": "error",
+        "rubico/no-manual-pick": "error",
+        "rubico/no-manual-spread-assign": "error",
         "rubico/no-object-assign-mutation": "error",
         "rubico/no-passthrough-wrapper": "error",
+        "rubico/no-strict-equality": "error",
+        "rubico/no-ternary": "error",
+        "rubico/no-typeof": "error",
       },
     },
   ],
