@@ -28,7 +28,7 @@ export default [
 | `rubico/no-flatten` | Disallow Rubico `flatten` (splits strings into characters) | `flatten(args)` | `flatMap((x) => ["--flag", x])` |
 | `rubico/no-data-last-combinator` | Disallow data-last calls to Rubico combinators (`fn(cfg)(data)`) while allowing zero-arg `pipe([...])()` | `switchCase([...])(data)` | `pipe(data, [switchCase([...])])` |
 | `rubico/no-object-assign-mutation` | Disallow in-place `Object.assign(target, ...)` mutation (except `new Error(...)`) | `Object.assign(state, { ready: true })` | `assign({ ready: () => true })` |
-| `rubico/no-imperative-control-flow` | Disallow `if`, `for`, `while`, `throw`, `async`, and `await` | `if (ok) return x;` | `switchCase` / `tap.if` / returned promises |
+| `rubico/no-imperative-control-flow` | Disallow `if`, `switch`, `try/catch`, `for`, `while`, `throw`, `async`, and `await` | `if (ok) return x;` / `try { ... } catch (e) {}` | `switchCase` / `tap.if` / `tryCatch` / returned promises |
 | `rubico/no-inline-negation` | Disallow inline negation arrows (`=> !...`) | `() => !allowedOrigin` | `not(() => allowedOrigin)` |
 | `rubico/no-logical-operators` | Disallow inline `&&` and `||` (allows `??` defaults) | `a && b` / `a \|\| b` | `and([a, b])` / `or([a, b])` |
 | `rubico/no-manual-pick` | Disallow destructuring and rebuilding identical object keys | `({ crv, kty, x, y }) => ({ crv, kty, x, y })` | `pick(["crv", "kty", "x", "y"])` |
@@ -50,6 +50,7 @@ export default [
 | `rubico/no-callprop-collection` | Prefer Rubico collection combinators over `callProp(...)` | `callProp("map", fn)` | `map(fn)` |
 | `rubico/no-selector-param` | Disallow selector parameter as first stage of `pipe([...])` | `(idOf) => pipe([idOf, getRow])` | `pipe([get("id"), getRow])` |
 | `rubico/no-two-fn-comparison` | Disallow functions on both sides of `eq`/`gt`/`gte`/`lt`/`lte` | `eq(get("a"), get("b"))` | Read values first, then compare |
+| `rubico/no-nested-call-arrow` | Disallow `(x) => outer(inner(x))` nested call arrows | `(x) => outer(inner(x))` | `pipe([inner, outer])` |
 | `rubico/no-typeof` | Disallow `typeof` checks | `typeof x === "string"` | `isString(x)` |
 
 ## License

@@ -29,6 +29,12 @@ export default {
     DoWhileStatement: reportControlFlow(context)(
       "Avoid do..while loops; model iteration as a pipeline.",
     ),
+    SwitchStatement: reportControlFlow(context)(
+      "Avoid switch statements; use switchCase instead.",
+    ),
+    TryStatement: reportControlFlow(context)(
+      "Avoid try/catch statements; use tryCatch instead.",
+    ),
     ThrowStatement: reportControlFlow(context)(
       "Avoid throw statements; reject promises or use tryCatch.",
     ),

@@ -116,6 +116,8 @@ tester.run("rubico/no-imperative-control-flow", plugin.rules["no-imperative-cont
     { code: "for (const x of xs) {}", errors: [{ message: "Avoid for..of loops; use map or map.series instead." }] },
     { code: "while (ok) {}", errors: [{ message: "Avoid while loops; model iteration as a pipeline." }] },
     { code: "do {} while (ok);", errors: [{ message: "Avoid do..while loops; model iteration as a pipeline." }] },
+    { code: "switch (x) { default: break; }", errors: [{ message: "Avoid switch statements; use switchCase instead." }] },
+    { code: "try { go(); } catch (e) {}", errors: [{ message: "Avoid try/catch statements; use tryCatch instead." }] },
     { code: "throw new Error('x');", errors: [{ message: "Avoid throw statements; reject promises or use tryCatch." }] },
     { code: "const f = async () => await go();", errors: [{ message: "Avoid async functions; let pipe sequence returned promises." }, { message: "Avoid await; return promises directly from pipeline stages." }] },
     { code: "const f = async function() { return 1; };", errors: [{ message: "Avoid async functions; let pipe sequence returned promises." }] },
@@ -804,6 +806,32 @@ tester.run("rubico/no-two-fn-comparison", plugin.rules["no-two-fn-comparison"], 
         {
           message:
             "Avoid passing functions on both sides of lte(...): in rubico@2.x the right function receives the second argument (undefined), not the input.",
+        },
+      ],
+    },
+  ],
+});
+
+tester.run("rubico/no-nested-call-arrow", plugin.rules["no-nested-call-arrow"], {
+  valid: [
+    "pipe([inner, outer]);",
+    "(x) => outer(x);",
+    "(x) => outer(obj.inner(x));",
+    "(x) => obj.outer(inner(x));",
+    "(x) => outer(inner(y));",
+    "(x) => outer(inner(x, 1));",
+    "({ x }) => outer(inner(x));",
+  ],
+  invalid: [
+    {
+      code: "(x) => outer(inner(x));",
+      errors: [{ message: "Use pipe([inner, outer]) instead of (x) => outer(inner(x))." }],
+    },
+    {
+      code: "(items) => encode(normalize(items));",
+      errors: [
+        {
+          message: "Use pipe([normalize, encode]) instead of (items) => encode(normalize(items)).",
         },
       ],
     },

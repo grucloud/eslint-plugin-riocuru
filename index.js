@@ -16,6 +16,7 @@ import noManualSpreadAssign from "./rules/noManualSpreadAssign.js";
 import noMapGet from "./rules/noMapGet.js";
 import noMapTap from "./rules/noMapTap.js";
 import noMethodWrapper from "./rules/noMethodWrapper.js";
+import noNestedCallArrow from "./rules/noNestedCallArrow.js";
 import noObjectAssignMutation from "./rules/noObjectAssignMutation.js";
 import noPassthroughWrapper from "./rules/noPassthroughWrapper.js";
 import noPipeChain from "./rules/noPipeChain.js";
@@ -46,6 +47,7 @@ export const rules = {
   "no-map-get": noMapGet,
   "no-map-tap": noMapTap,
   "no-method-wrapper": noMethodWrapper,
+  "no-nested-call-arrow": noNestedCallArrow,
   "no-object-assign-mutation": noObjectAssignMutation,
   "no-passthrough-wrapper": noPassthroughWrapper,
   "no-pipe-chain": noPipeChain,
@@ -90,6 +92,7 @@ export const configs = {
         "rubico/no-map-get": "error",
         "rubico/no-map-tap": "error",
         "rubico/no-method-wrapper": "error",
+        "rubico/no-nested-call-arrow": "error",
         "rubico/no-object-assign-mutation": "error",
         "rubico/no-passthrough-wrapper": "error",
         "rubico/no-pipe-chain": "error",
