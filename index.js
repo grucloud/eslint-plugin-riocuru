@@ -8,6 +8,7 @@ import noDestructurePipeWrapper from "./rules/noDestructurePipeWrapper.js";
 import noDynamicBracketLookup from "./rules/noDynamicBracketLookup.js";
 import noEagerComputedPipe from "./rules/noEagerComputedPipe.js";
 import noEagerFunctionPipe from "./rules/noEagerFunctionPipe.js";
+import noFilterNot from "./rules/noFilterNot.js";
 import noFlatten from "./rules/noFlatten.js";
 import noImperativeControlFlow from "./rules/noImperativeControlFlow.js";
 import noInlineNegation from "./rules/noInlineNegation.js";
@@ -42,6 +43,7 @@ export const rules = {
   "no-dynamic-bracket-lookup": noDynamicBracketLookup,
   "no-eager-computed-pipe": noEagerComputedPipe,
   "no-eager-function-pipe": noEagerFunctionPipe,
+  "no-filter-not": noFilterNot,
   "no-flatten": noFlatten,
   "no-imperative-control-flow": noImperativeControlFlow,
   "no-inline-negation": noInlineNegation,
@@ -90,6 +92,7 @@ export const configs = {
         "rubico/no-dynamic-bracket-lookup": "error",
         "rubico/no-eager-computed-pipe": "error",
         "rubico/no-eager-function-pipe": "error",
+        "rubico/no-filter-not": "error",
         "rubico/no-flatten": "error",
         "rubico/no-imperative-control-flow": "error",
         "rubico/no-inline-negation": "error",

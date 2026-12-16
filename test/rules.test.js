@@ -992,6 +992,27 @@ tester.run(
   },
 );
 
+tester.run("rubico/no-filter-not", plugin.rules["no-filter-not"], {
+  valid: [
+    "filterOut(isEmpty);",
+    "filter(isValid);",
+    "filter(obj.not(isEmpty));",
+    "filter(other(isEmpty));",
+    "filter(not(a, b));",
+    "filter(a, b);",
+  ],
+  invalid: [
+    {
+      code: "filter(not(isEmpty));",
+      errors: [{ message: "Use filterOut(f) from rubico/x/filterOut.js instead of filter(not(f))." }],
+    },
+    {
+      code: "filter(not(eq(get('status'), 'deleted')));",
+      errors: [{ message: "Use filterOut(f) from rubico/x/filterOut.js instead of filter(not(f))." }],
+    },
+  ],
+});
+
 test("recommended flat config lints via ESLint Linter", () =>
   pipe(new Linter({ configType: "flat" }), [
     callProp("verify", "if (x) Object.assign(a, b);", plugin.configs.recommended),
