@@ -1,0 +1,254 @@
+import assert from "node:assert/strict";
+import { describe, it, test } from "node:test";
+import { Linter, RuleTester } from "eslint";
+import rubico from "rubico";
+import callProp from "rubico/x/callProp.js";
+import plugin from "../index.js";
+
+const { map, pipe, tap } = rubico;
+
+RuleTester.describe = describe;
+RuleTester.it = it;
+const tester = new RuleTester({ languageOptions: { ecmaVersion: "latest", sourceType: "module" } });
+
+const check = (name, valid, invalid) =>
+  tester.run(name, plugin.rules[name], {
+    valid,
+    invalid: pipe(invalid, [map((code) => ({ code, errors: 1 }))]),
+  });
+
+check(
+  "no-eager-combinator",
+  [
+    "pipe(rows, [map(f)])",
+    "pipe([map(f)])",
+    "map(f)",
+    "get('port', 80)",
+    "get(['a.b'], fallback)",
+    "get(path, fallback)",
+    "get(path, null)",
+    "const key='x'; get(key, 42)",
+    "get(`prefix.${key}`, 0)",
+    "map.call(f, ctx)",
+    "callProp('split', '/', 2)",
+    "eq(get('id'), id)",
+    "tryCatch(load, recover)",
+    "set('x', f)",
+    "reduce(sum, 0)",
+    "reduce((a, b) => a + b, () => 0)",
+    "const reducer=(a,b)=>a+b;reduce(reducer,()=>0)",
+    "map.pool(4, f)",
+    "tap.if(test, effect)",
+    "const map = (x, y) => x + y; map(a, b)",
+    "import { map } from 'other'; map(items, fn)",
+    "import r from 'rubico'; function run(r) { return r.map(items, fn) }",
+    "rows.map(fn, ctx)",
+    "const { get } = config; get(data, 'x')",
+  ],
+  [
+    "reduce([1, 2], sum)",
+    "reduce(rows, (a, b) => a + b)",
+    "map.call(rows, f, ctx)",
+    "const {map: project}=require('rubico');project(rows,f)",
+    "const r=require('rubico');const {map}=r;map(rows,f)",
+    "const {map}=rubico;map(rows,f)",
+    "map(rows, f)",
+    "assign(user, { name: f })",
+    "get(row, 'name')",
+    "get(row, [key])",
+    "get(row, path, fallback)",
+    "get({}, path)",
+    "pluck(rows, 'id')",
+    "filter(xs, ok)",
+    "tryCatch(data, read, recover)",
+    "set(row, 'x', f)",
+    "reduce(xs, sum, 0)",
+    "map.pool(rows, 4, f)",
+    "tap.if(row, test, effect)",
+    "forEach.series(rows, save)",
+    "map.series(rows, fn)",
+    "switchCase(x, [test, yes, no])",
+    "all(row, { key: f })",
+    "import r from 'rubico'; r.map(rows, f)",
+    "import { map as project } from 'rubico'; project(rows, f)",
+    "import r from 'rubico'; const { map: project } = r; project(rows, f)",
+    "import project from 'rubico/x/pluck.js'; project(rows, 'id')",
+  ],
+);
+
+check(
+  "no-data-last-combinator",
+  [
+    "const map = f => x => x + f; map(1)(2)",
+    "import { filter } from 'other'; filter(f)(rows)",
+    "function run(map) { return map(f)(rows) }",
+    "pipe([load, send])()",
+    "client.map(f)(rows)",
+  ],
+  [
+    "filterOut(f)(rows)",
+    "set('a', f)(row)",
+    "map.series(f)(rows)",
+    "map.pool(4, f)(rows)",
+    "tap.if(ok, save)(row)",
+    "import r from 'rubico'; r.filter(f)(rows)",
+    "import drop from 'rubico/x/filterOut.js'; drop(f)(rows)",
+  ],
+);
+
+tester.run("pipe diagnostic", plugin.rules["no-data-last-combinator"], {
+  valid: ["pipe(x, [f, g])"],
+  invalid: [
+    {
+      code: "pipe([f,g])(x)",
+      errors: [{ message: "Use pipe(data, [f, g]) instead of pipe([f, g])(data)." }],
+    },
+  ],
+});
+
+check(
+  "no-passthrough-wrapper",
+  [
+    "const parse = x => unknown(x); map(parse)",
+    "map(x => parseInt(x))",
+    "items.map(x => parseInt(x))",
+    "map(x => callback(x))",
+    "const parse = (x, radix) => parseInt(x, radix); const f = x => parse(x)",
+    "const f = x => parseInt(x)",
+    "const collect = (...args) => args; const f = x => collect(x)",
+    "function read(x) { return arguments.length } const f = x => read(x)",
+    "new Task(x => work(x))",
+  ],
+  ["const normalize = x => format(x)"],
+);
+
+check(
+  "no-consecutive-collection-stages",
+  [
+    "pipe([map(Number), map((v, i) => v + i)])",
+    "const f = (v, i) => v + i; pipe([map(Number), map(f)])",
+    "pipe([map(parseInt), map(f)])",
+    "pipe([map(f), map(Number.parseInt)])",
+    "pipe([filter(ok),filter((v,i,arr)=>arr[i])])",
+    "pipe([map(f),some((v,i)=>i)])",
+    "pipe([map(f),every((...args)=>args.length)])",
+    "pipe([map(f),map(function(x) {return arguments[1]})])",
+    "import save from 'store';pipe([map(save),some(ok)])",
+    "pipe([map(x=>x+save(x)),some(ok)])",
+    "pipe([map(tap(save)),some(ok)])",
+    "pipe([map(x=>save(x)),every(ok)])",
+    "const save = x => db.write(x); pipe([map(save), some(ok)])",
+    "pipe([map(async x => x.id), map(f)])",
+    "const map = f => f; pipe([map(f),map(g)])",
+  ],
+  ["pipe([map(x=>x.id),map(Number)])", "pipe([map(get('value')),map(Number)])"],
+);
+
+check(
+  "no-eager-computed-pipe",
+  [
+    "const x = f(a); trace(x); pipe(x,[g])",
+    "const x = f(a); other(); pipe(x,[g])",
+    "const x = process.env; pipe(x,[g])",
+    "const x = map(f); pipe(x,[g])",
+    "const x = 'ok'; pipe(x,[g])",
+    "const pipe = run; pipe(f(x),[g])",
+    "pipe({a, ...rest}, [f])",
+  ],
+  [
+    "pipe(a+b,[f])",
+    "pipe(new URL(url),[g])",
+    "pipe({a:x.y},[g])",
+    "pipe([x.id],[g])",
+    "pipe({items:[{a:new URL(x)}]},[g])",
+    "pipe({[key]:v},[g])",
+    "pipe({...f(x)},[g])",
+    "pipe({x:`id-${id}`},[g])",
+    "const x=f(a);const y=pipe(x,[g]);",
+    "const x=f(a);pipe(x,[g])",
+    "function run(a){const x=f(a);return pipe(x,[g])}",
+  ],
+);
+
+check(
+  "no-eager-function-pipe",
+  [
+    "const f=all([1,2]);pipe(f,[g])",
+    "const f=all({a:1});pipe(f,[g])",
+    "const f=all(values);pipe(f,[g])",
+    "const f=pipe(data,[g]);pipe(f,[h])",
+    "const f=eq(1,2);pipe(f,[h])",
+    "const f=map(xs,fn);pipe(f,[h])",
+    "const a=b,b=a;pipe(b,[h])",
+    "const f = eq(f, 0); pipe(f,[h])",
+    "const f=unknown(x);pipe(f,[g])",
+  ],
+  [
+    "pipe(f,[g]);function f(){return 5}",
+    "const f=all({id:get('id')});pipe(f,[g])",
+    "const f=map(Number);pipe(f,[g])",
+    "const f=pipe([a,b]);pipe(f,[g])",
+    "const f=get('a');const alias=f;pipe(alias,[g])",
+    "const f=eq(get('x'),1);pipe(f,[g])",
+    "const f=map.series(g);pipe(f,[h])",
+  ],
+);
+
+check(
+  "no-two-fn-comparison",
+  [
+    "const f=get('x');const g=4;eq(f,g)",
+    "const eq=compare;eq(get('x'),get('y'))",
+    "const f=get('x'); function test(f){return eq(f,get('y'))}",
+  ],
+  ["const f=get('x'),g=get('y');eq(f,g)", "const f=x=>x.a;function g(x){return x.b} lt(f,g)"],
+);
+
+check(
+  "no-bare-console-stage",
+  [
+    "function run(console) { return pipe([console.log, f]) }",
+    "pipe([tap(console.log),f])",
+    "pipe([logger.log,f])",
+    "pipe([console.log.bind(console),f])",
+  ],
+  ["pipe([console.log,f])", "pipe(x,[f,console.error,g])"],
+);
+
+test("the recommended config reports eager combinators", () =>
+  pipe([
+    () => new Linter(),
+    callProp("verify", "map(rows, f)", plugin.configs.recommended),
+    tap((messages) => assert.equal(messages.length, 1)),
+    tap((messages) => assert.equal(messages[0].ruleId, "rubico/no-eager-combinator")),
+  ])());
+
+test("adapter discards the radix and the second map receives the index", () =>
+  pipe(
+    ["10", "11", "12"],
+    [
+      map((x) => parseInt(x)),
+      tap((values) => assert.deepEqual(values, [10, 11, 12])),
+      map((value, index) => value + index),
+      tap((values) => assert.deepEqual(values, [10, 12, 14])),
+    ],
+  ));
+
+test("unrelated bindings stay outside the Rubico rules", () =>
+  pipe([
+    () => new Linter(),
+    callProp(
+      "verify",
+      `
+      import { map, filter, pipe, flatten, callProp } from "other";
+      map(get("id"));
+      map(tap(log));
+      filter(not(f));
+      flatten(rows);
+      pipe(x, [map(f),map(g)]).then(h);
+      callProp("map", f);
+    `,
+      plugin.configs.recommended,
+    ),
+    tap((messages) => assert.deepEqual(messages, [])),
+  ])());

@@ -1,6 +1,6 @@
 import rubico from "rubico";
 
-const { and, eq, get, not, pipe, some, switchCase, tap } = rubico;
+const { all, and, eq, get, not, pipe, some, switchCase, tap } = rubico;
 
 const hasRefOrCall = (name) => (node) =>
   pipe(node, [
@@ -14,7 +14,7 @@ const hasRefOrCall = (name) => (node) =>
       eq(get("type"), "MemberExpression"),
       pipe([get("object"), hasRefOrCall(name)]),
       eq(get("type"), "BinaryExpression"),
-      (n) => pipe([n.left, n.right], [some(hasRefOrCall(name))]),
+      pipe([all([get("left"), get("right")]), some(hasRefOrCall(name))]),
       eq(get("type"), "ArrayExpression"),
       pipe([get("elements"), some(hasRefOrCall(name))]),
       eq(get("type"), "ObjectExpression"),

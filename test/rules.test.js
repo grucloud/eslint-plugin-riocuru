@@ -970,22 +970,22 @@ tester.run(
     invalid: [
       {
         code: "pipe(xs, [map(f), map(g)]);",
-        errors: [{ message: "Combine consecutive map(f), map(g) stages into map(pipe([f, g]))." }],
+        errors: [{ message: "Only for pure unary callbacks independent of traversal order, combine consecutive map(f), map(g) stages into map(pipe([f, g]))." }],
       },
       {
         code: "pipe([filter(f), filter(g)]);",
         errors: [
-          { message: "Combine consecutive filter(f), filter(g) stages into filter(and([f, g]))." },
+          { message: "Only for pure unary callbacks independent of traversal order, combine consecutive filter(f), filter(g) stages into filter(and([f, g]))." },
         ],
       },
       {
         code: "pipe(xs, [map(f), some(g)]);",
-        errors: [{ message: "Combine consecutive map(f), some(g) stages into some(pipe([f, g]))." }],
+        errors: [{ message: "Only for pure unary callbacks independent of traversal order, combine consecutive map(f), some(g) stages into some(pipe([f, g]))." }],
       },
       {
         code: "pipe([map(f), every(g)]);",
         errors: [
-          { message: "Combine consecutive map(f), every(g) stages into every(pipe([f, g]))." },
+          { message: "Only for pure unary callbacks independent of traversal order, combine consecutive map(f), every(g) stages into every(pipe([f, g]))." },
         ],
       },
     ],
@@ -1045,9 +1045,10 @@ tester.run("rubico/no-method-chain", plugin.rules["no-method-chain"], {
 });
 
 test("recommended flat config lints via ESLint Linter", () =>
-  pipe(new Linter({ configType: "flat" }), [
+  pipe([
+    () => new Linter({ configType: "flat" }),
     callProp("verify", "if (x) Object.assign(a, b);", plugin.configs.recommended),
     tap((messages) => assert.equal(messages.length, 2)),
     tap((messages) => assert.equal(messages[0].ruleId, "rubico/no-imperative-control-flow")),
     tap((messages) => assert.equal(messages[1].ruleId, "rubico/no-object-assign-mutation")),
-  ]));
+  ])());

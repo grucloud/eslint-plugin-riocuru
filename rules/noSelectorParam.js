@@ -1,3 +1,4 @@
+import { isPipe } from "./bindings.js";
 import rubico from "rubico";
 
 const { and, eq, get, gt, pipe, tap } = rubico;
@@ -17,8 +18,7 @@ export default {
         eq(get("params.length"), 1),
         eq(get("params.0.type"), "Identifier"),
         eq(get("body.type"), "CallExpression"),
-        eq(get("body.callee.type"), "Identifier"),
-        eq(get("body.callee.name"), "pipe"),
+        pipe([get("body"), isPipe(context)]),
         eq(get("body.arguments.length"), 1),
         eq(get("body.arguments.0.type"), "ArrayExpression"),
         gt(get("body.arguments.0.elements.length"), 1),

@@ -1,6 +1,7 @@
+import { calls } from "./bindings.js";
 import rubico from "rubico";
 
-const { and, eq, get, tap } = rubico;
+const { and, eq, get, pipe, tap } = rubico;
 
 export default {
   meta: {
@@ -11,11 +12,11 @@ export default {
     schema: [],
   },
   create: (context) => ({
-    'CallExpression[callee.type="Identifier"][callee.name="map"][arguments.length=1]': tap.if(
+    'CallExpression[arguments.length=1]': tap.if(
       and([
+        calls(context)("map"),
         eq(get("arguments.0.type"), "CallExpression"),
-        eq(get("arguments.0.callee.type"), "Identifier"),
-        eq(get("arguments.0.callee.name"), "get"),
+        pipe([get("arguments.0"), calls(context)("get")]),
         eq(get("arguments.0.arguments.length"), 1),
       ]),
       (node) =>

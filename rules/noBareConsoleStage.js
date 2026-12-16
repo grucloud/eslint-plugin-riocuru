@@ -1,39 +1,51 @@
+import { definition, isPipe } from "./bindings.js";
 import rubico from "rubico";
 
 const { and, eq, forEach, get, not, or, pipe, switchCase, tap } = rubico;
 
-const isBareConsoleArrow = and([
-  Boolean,
-  eq(get("type"), "ArrowFunctionExpression"),
-  eq(get("body.type"), "CallExpression"),
-  eq(get("body.callee.type"), "MemberExpression"),
-  not(get("body.callee.computed")),
-  eq(get("body.callee.object.type"), "Identifier"),
-  eq(get("body.callee.object.name"), "console"),
-  eq(get("body.callee.property.type"), "Identifier"),
-]);
+const consoleMethod = (node) => node.body?.callee ?? node;
 
-const isPipeArrayCall = and([
-  eq(get("callee.type"), "Identifier"),
-  eq(get("callee.name"), "pipe"),
-  or([
-    and([eq(get("arguments.length"), 1), eq(get("arguments.0.type"), "ArrayExpression")]),
-    and([eq(get("arguments.length"), 2), eq(get("arguments.1.type"), "ArrayExpression")]),
-  ]),
-]);
+const isBareConsole = (context) =>
+  and([
+    Boolean,
+    or([
+      eq(get("type"), "MemberExpression"),
+      and([eq(get("type"), "ArrowFunctionExpression"), eq(get("body.type"), "CallExpression")]),
+    ]),
+    pipe([
+      consoleMethod,
+      and([
+        eq(get("type"), "MemberExpression"),
+        not(get("computed")),
+        eq(get("object.type"), "Identifier"),
+        eq(get("object.name"), "console"),
+        not(pipe([get("object"), definition(context)])),
+        eq(get("property.type"), "Identifier"),
+      ]),
+    ]),
+  ]);
+
+const isPipeArrayCall = (context) =>
+  and([
+    isPipe(context),
+    or([
+      and([eq(get("arguments.length"), 1), eq(get("arguments.0.type"), "ArrayExpression")]),
+      and([eq(get("arguments.length"), 2), eq(get("arguments.1.type"), "ArrayExpression")]),
+    ]),
+  ]);
 
 export default {
   meta: {
     type: "suggestion",
     docs: {
       description:
-        "Disallow bare console.*(...) arrows inside pipe([...]) stages; wrap side effects in tap(...)",
+        "Disallow bare console.*(...) stages inside pipe([...]) stages; wrap side effects in tap(...)",
     },
     schema: [],
   },
   create: (context) => ({
     CallExpression: tap.if(
-      isPipeArrayCall,
+      isPipeArrayCall(context),
       pipe([
         switchCase([
           eq(get("arguments.length"), 1),
@@ -41,12 +53,12 @@ export default {
           get("arguments.1.elements"),
         ]),
         forEach(
-          tap.if(isBareConsoleArrow, (stage) =>
+          tap.if(isBareConsole(context), (stage) =>
             context.report({
               node: stage,
               message:
                 "Wrap console.{{method}}(...) in tap(...) so the pipeline value passes through and the side effect is explicit.",
-              data: { method: stage.body.callee.property.name },
+              data: { method: consoleMethod(stage).property.name },
             }),
           ),
         ),

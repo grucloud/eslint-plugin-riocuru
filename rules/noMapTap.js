@@ -1,15 +1,7 @@
+import { calls } from "./bindings.js";
 import rubico from "rubico";
 
-const { and, eq, get, or, tap } = rubico;
-
-const isTapCallee = or([
-  and([eq(get("type"), "Identifier"), eq(get("name"), "tap")]),
-  and([
-    eq(get("type"), "MemberExpression"),
-    eq(get("object.name"), "tap"),
-    eq(get("property.name"), "if"),
-  ]),
-]);
+const { and, eq, get, or, pipe, tap } = rubico;
 
 export default {
   meta: {
@@ -20,10 +12,11 @@ export default {
     schema: [],
   },
   create: (context) => ({
-    'CallExpression[callee.type="Identifier"][callee.name="map"][arguments.length=1]': tap.if(
+    'CallExpression[arguments.length=1]': tap.if(
       and([
+        calls(context)("map"),
         eq(get("arguments.0.type"), "CallExpression"),
-        (node) => isTapCallee(node.arguments[0].callee),
+        pipe([get("arguments.0"), or([calls(context)("tap"), calls(context)("tap.if")])]),
       ]),
       (node) =>
         context.report({

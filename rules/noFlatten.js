@@ -1,3 +1,4 @@
+import { calls } from "./bindings.js";
 import rubico from "rubico";
 import isIn from "rubico/x/isIn.js";
 
@@ -26,6 +27,6 @@ export default {
       pipe([get("source.value"), isIn(FLATTEN_IMPORTS)]),
       reportFlatten(context),
     ),
-    'CallExpression[callee.type="Identifier"][callee.name="flatten"]': reportFlatten(context),
+    CallExpression: tap.if(calls(context)("flatten"), reportFlatten(context)),
   }),
 };

@@ -23,7 +23,8 @@ export default [
 
 | Rule | Description | Example caught | Preferred |
 | --- | --- | --- | --- |
-| `rubico/no-eager-computed-pipe` | Disallow pre-computed, member-access, indexed, interpolated, or `undefined` inputs in eager `pipe(data, [...])` (exempts `Promise.resolve(...)`, `process.env`, and `process.argv`) | `pipe(fetch(url), [callProp("json")])` / `pipe(node.body.properties, [...])` | `pipe(url, [fetch, callProp("json")])` / `pipe(node, [get("body.properties"), ...])` |
+| `rubico/no-eager-combinator` | Pass eager data only to `pipe`, even for one operation | `map(rows, f)` / `get(user, "id")` | `pipe(rows, [map(f)])` / `pipe(user, [get("id")])` |
+| `rubico/no-eager-computed-pipe` | Disallow computed inputs including constructors, arithmetic, property reads, nested computed values and adjacent single-use temporaries in eager `pipe(data, [...])` (exempts `Promise.resolve(...)`, `process.env`, and `process.argv`) | `pipe(fetch(url), [callProp("json")])` / `pipe(node.body.properties, [...])` | `pipe(url, [fetch, callProp("json")])` / `pipe(node, [get("body.properties"), ...])` |
 | `rubico/no-eager-function-pipe` | Disallow eager `pipe(fn, [...])` where the first argument is a function (composes instead of running) | `pipe(getResponse, [respond])` | `pipe([getResponse, respond])()` |
 | `rubico/no-flatten` | Disallow Rubico `flatten` (splits strings into characters) | `flatten(args)` | `flatMap((x) => ["--flag", x])` |
 | `rubico/no-data-last-combinator` | Disallow data-last calls to Rubico combinators (`fn(cfg)(data)`) while allowing zero-arg `pipe([...])()` | `switchCase([...])(data)` | `pipe(data, [switchCase([...])])` |
@@ -38,7 +39,7 @@ export default [
 | `rubico/no-method-wrapper` | Prefer `callProp("method", ...args)` over `(x) => x.method(...args)` | `(reader) => reader.cancel()` | `callProp("cancel")` |
 | `rubico/no-ternary` | Disallow ternary expressions (`? :`) | `ok ? a : b` | `switchCase([ok, a, b])` |
 | `rubico/no-block-arrow` | Disallow block-bodied arrow functions (`=> { ... }`), except the block of a factory: `const` values it creates once, such as prepared statements, none a function or a pipeline, then `return { ... }` | `(x) => { const y = f(x); return g(y); }` | `pipe([f, g])` |
-| `rubico/no-passthrough-wrapper` | Disallow `(x) => x` and `(x) => fn(x)` while preserving `this`-bound method wrappers like `(x) => list.push(x)`; `() => fn()` stays, as it drops the value a stage gets | `(text) => JSON.parse(text)` | `JSON.parse` |
+| `rubico/no-passthrough-wrapper` | Remove redundant forwarding arrows. Preserve receivers and argument adapters such as `map(x => parseInt(x))` | `(text) => normalize(text)` | `normalize` |
 | `rubico/no-strict-equality` | Disallow inline `===` and `!==` | `x === "valid"` / `x !== undefined` | `eq(identity, "valid")` / `not(eq(...))` |
 | `rubico/no-destructure-pipe-wrapper` | Disallow `({ x }) => pipe(x, [...])` wrappers, unless a stage reads `x` from the scope | `({ res }) => pipe(res, [send])` | `pipe([get("res"), send])` |
 | `rubico/no-destructure-call` | Disallow `({ x }) => fn(x)` and `({ x }) => fn(x.y)` wrappers | `({ onRenew: notify }) => checkAndRenew(notify)` | `pipe([get("onRenew"), checkAndRenew])` |
@@ -52,11 +53,17 @@ export default [
 | `rubico/no-two-fn-comparison` | Disallow functions on both sides of `eq`/`gt`/`gte`/`lt`/`lte` | `eq(get("a"), get("b"))` | Read values first, then compare |
 | `rubico/no-nested-call-arrow` | Disallow `(x) => outer(inner(x))` nested call arrows | `(x) => outer(inner(x))` | `pipe([inner, outer])` |
 | `rubico/no-mutable-binding` | Disallow mutable `let` and `var` declarations | `let count = 0` | Flow values through `pipe`, `assign`, or `all` |
-| `rubico/no-bare-console-stage` | Disallow bare `console.*(...)` arrows inside `pipe([...])` stages | `pipe(data, [(v) => console.log(v), next])` | `tap((v) => console.log(v))` |
-| `rubico/no-consecutive-collection-stages` | Combine adjacent unary `map`/`filter`/`some`/`every` stages into single-pass pipelines | `[map(f), map(g)]` / `[filter(f), filter(g)]` | `map(pipe([f, g]))` / `filter(and([f, g]))` |
+| `rubico/no-bare-console-stage` | Disallow bare console methods and logging arrows inside `pipe([...])` stages | `pipe(data, [(v) => console.log(v), next])` | `tap((v) => console.log(v))` |
+| `rubico/no-consecutive-collection-stages` | Combine adjacent pure, order-independent unary `map`/`filter`/`some`/`every` stages into single-pass pipelines | `[map(f), map(g)]` / `[filter(f), filter(g)]` | `map(pipe([f, g]))` / `filter(and([f, g]))` |
 | `rubico/no-filter-not` | Prefer `filterOut(f)` over `filter(not(f))` | `filter(not(isEmpty))` | `filterOut(isEmpty)` |
 | `rubico/no-method-chain` | Prefer `pipe([..., callProp("method", ...)])` over chained transform methods | `f(a).split("/").join("-")` / `[a, b].join(".")` | `pipe([f, callProp("split", "/"), callProp("join", "-")])` |
 | `rubico/no-typeof` | Disallow `typeof` checks | `typeof x === "string"` | `isString(x)` |
+
+## Calling conventions
+
+Use `pipe(rows, [map(f)])` to run a stage. Both `map(f)` and `pipe([map(f)])` define reusable stages. The eager-call rule distinguishes configuration such as `get("port", 80)`, `map.pool(4, f)` and `tryCatch(read, recover)` from calls with data. Where overloads are ambiguous, linting uses the visible argument shapes. For example, `get(record, path)` may need manual review.
+
+The combinator checks recognize Rubico imports, destructured helpers and unbound names used in standalone examples. They skip unrelated local bindings. The collection rule cannot establish purity for arbitrary external callbacks. Keep separate stages whenever the callback needs its index, the original collection, or a particular execution order.
 
 ## License
 

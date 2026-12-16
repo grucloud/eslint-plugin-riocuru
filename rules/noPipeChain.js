@@ -1,17 +1,15 @@
+import { isPipe } from "./bindings.js";
 import rubico from "rubico";
 import isIn from "rubico/x/isIn.js";
 
 const { and, eq, get, not, or, pipe, switchCase, tap } = rubico;
 
-const isDirectPipeCall = and([
+const isPipeCall = (context) => and([
   eq(get("type"), "CallExpression"),
-  eq(get("callee.type"), "Identifier"),
-  eq(get("callee.name"), "pipe"),
-]);
-
-const isPipeCall = or([
-  isDirectPipeCall,
-  and([eq(get("type"), "CallExpression"), pipe([get("callee"), isDirectPipeCall])]),
+  or([
+    isPipe(context),
+    and([eq(get("callee.type"), "CallExpression"), pipe([get("callee"), isPipe(context)])]),
+  ]),
 ]);
 
 const reportWith = (context) => (message) => (node) => context.report({ node, message });
@@ -31,7 +29,7 @@ export default {
         not(get("callee.computed")),
         eq(get("callee.property.type"), "Identifier"),
         pipe([get("callee.property.name"), isIn(["then", "catch"])]),
-        pipe([get("callee.object"), isPipeCall]),
+        pipe([get("callee.object"), isPipeCall(context)]),
       ]),
       switchCase([
         eq(get("callee.property.name"), "then"),

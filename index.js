@@ -6,6 +6,7 @@ import noDataLastCombinator from "./rules/noDataLastCombinator.js";
 import noDestructureCall from "./rules/noDestructureCall.js";
 import noDestructurePipeWrapper from "./rules/noDestructurePipeWrapper.js";
 import noDynamicBracketLookup from "./rules/noDynamicBracketLookup.js";
+import noEagerCombinator from "./rules/noEagerCombinator.js";
 import noEagerComputedPipe from "./rules/noEagerComputedPipe.js";
 import noEagerFunctionPipe from "./rules/noEagerFunctionPipe.js";
 import noFilterNot from "./rules/noFilterNot.js";
@@ -42,6 +43,7 @@ export const rules = {
   "no-destructure-call": noDestructureCall,
   "no-destructure-pipe-wrapper": noDestructurePipeWrapper,
   "no-dynamic-bracket-lookup": noDynamicBracketLookup,
+  "no-eager-combinator": noEagerCombinator,
   "no-eager-computed-pipe": noEagerComputedPipe,
   "no-eager-function-pipe": noEagerFunctionPipe,
   "no-filter-not": noFilterNot,
@@ -92,6 +94,7 @@ export const configs = {
         "rubico/no-destructure-call": "error",
         "rubico/no-destructure-pipe-wrapper": "error",
         "rubico/no-dynamic-bracket-lookup": "error",
+        "rubico/no-eager-combinator": "error",
         "rubico/no-eager-computed-pipe": "error",
         "rubico/no-eager-function-pipe": "error",
         "rubico/no-filter-not": "error",

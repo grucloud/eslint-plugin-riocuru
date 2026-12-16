@@ -1,57 +1,57 @@
+import { canCombine } from "./callbacks.js";
+import { calls, isPipe } from "./bindings.js";
 import rubico from "rubico";
 import identity from "rubico/x/identity.js";
 
-const { and, eq, forEach, get, or, pipe, switchCase, tap } = rubico;
+const { all, and, eq, forEach, get, or, pipe, switchCase, tap } = rubico;
 
-const isUnaryStage = (name) =>
+const isUnaryStage = (context) => (name) =>
   and([
-    Boolean,
     eq(get("type"), "CallExpression"),
-    eq(get("callee.type"), "Identifier"),
-    eq(get("callee.name"), name),
+    calls(context)(name),
     eq(get("arguments.length"), 1),
+    pipe([get("arguments.0"), canCombine(context)]),
   ]);
 
-const isMap = isUnaryStage("map");
-const isFilter = isUnaryStage("filter");
-const isSome = isUnaryStage("some");
-const isEvery = isUnaryStage("every");
+const isPipeArrayCall = (context) =>
+  and([
+    isPipe(context),
+    or([
+      and([eq(get("arguments.length"), 1), eq(get("arguments.0.type"), "ArrayExpression")]),
+      and([eq(get("arguments.length"), 2), eq(get("arguments.1.type"), "ArrayExpression")]),
+    ]),
+  ]);
 
-const isPipeArrayCall = and([
-  eq(get("callee.type"), "Identifier"),
-  eq(get("callee.name"), "pipe"),
-  or([
-    and([eq(get("arguments.length"), 1), eq(get("arguments.0.type"), "ArrayExpression")]),
-    and([eq(get("arguments.length"), 2), eq(get("arguments.1.type"), "ArrayExpression")]),
-  ]),
-]);
+const isPair = (context) => (first, second) =>
+  and([
+    pipe([get("prev"), isUnaryStage(context)(first)]),
+    pipe([get("next"), isUnaryStage(context)(second)]),
+  ]);
 
-const reportNext = (context) => (message) => ({ next }) =>
-  context.report({ node: next, message });
+const reportNext =
+  (context) =>
+  (message) =>
+  ({ next }) =>
+    context.report({
+      node: next,
+      message: `Only for pure unary callbacks independent of traversal order, combine consecutive ${message}`,
+    });
 
 const checkConsecutivePair = (context) => (stage, index, elements) =>
-  pipe(
-    { prev: stage, next: elements[index + 1] },
-    [
-      switchCase([
-        and([pipe([get("prev"), isMap]), pipe([get("next"), isMap])]),
-        reportNext(context)("Combine consecutive map(f), map(g) stages into map(pipe([f, g]))."),
-        and([pipe([get("prev"), isFilter]), pipe([get("next"), isFilter])]),
-        reportNext(context)(
-          "Combine consecutive filter(f), filter(g) stages into filter(and([f, g])).",
-        ),
-        and([pipe([get("prev"), isMap]), pipe([get("next"), isSome])]),
-        reportNext(context)(
-          "Combine consecutive map(f), some(g) stages into some(pipe([f, g])).",
-        ),
-        and([pipe([get("prev"), isMap]), pipe([get("next"), isEvery])]),
-        reportNext(context)(
-          "Combine consecutive map(f), every(g) stages into every(pipe([f, g])).",
-        ),
-        identity,
-      ]),
-    ],
-  );
+  pipe(stage, [
+    all({ prev: identity, next: () => elements[index + 1] }),
+    switchCase([
+      isPair(context)("map", "map"),
+      reportNext(context)("map(f), map(g) stages into map(pipe([f, g]))."),
+      isPair(context)("filter", "filter"),
+      reportNext(context)("filter(f), filter(g) stages into filter(and([f, g]))."),
+      isPair(context)("map", "some"),
+      reportNext(context)("map(f), some(g) stages into some(pipe([f, g]))."),
+      isPair(context)("map", "every"),
+      reportNext(context)("map(f), every(g) stages into every(pipe([f, g]))."),
+      identity,
+    ]),
+  ]);
 
 export default {
   meta: {
@@ -64,7 +64,7 @@ export default {
   },
   create: (context) => ({
     CallExpression: tap.if(
-      isPipeArrayCall,
+      isPipeArrayCall(context),
       pipe([
         switchCase([
           eq(get("arguments.length"), 1),

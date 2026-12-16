@@ -1,3 +1,4 @@
+import { isPipe } from "./bindings.js";
 import rubico from "rubico";
 import { hasStageReference, isSelfRecursive } from "./stageReferences.js";
 
@@ -25,8 +26,7 @@ export default {
         eq(get("params.0.properties.0.key.type"), "Identifier"),
         eq(get("params.0.properties.0.value.type"), "Identifier"),
         eq(get("body.type"), "CallExpression"),
-        eq(get("body.callee.type"), "Identifier"),
-        eq(get("body.callee.name"), "pipe"),
+        pipe([get("body"), isPipe(context)]),
         eq(get("body.arguments.length"), 2),
         eq(get("body.arguments.0.type"), "Identifier"),
         eq(get("body.arguments.1.type"), "ArrayExpression"),

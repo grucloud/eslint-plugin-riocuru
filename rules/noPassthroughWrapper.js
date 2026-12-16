@@ -1,6 +1,8 @@
+import { keepAdapter } from "./callbacks.js";
+import identity from "rubico/x/identity.js";
 import rubico from "rubico";
 
-const { and, eq, get, identity, pipe, switchCase } = rubico;
+const { and, eq, get, not, pipe, switchCase } = rubico;
 
 const isIdentityWrapper = and([
   eq(get("params.length"), 1),
@@ -36,7 +38,7 @@ export default {
           node,
           message: "Use identity from rubico/x instead of (x) => x.",
         }),
-      isUnaryCallWrapper,
+      and([isUnaryCallWrapper, not(keepAdapter(context))]),
       (node) =>
         context.report({
           node,

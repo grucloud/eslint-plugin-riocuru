@@ -1,3 +1,4 @@
+import { calls } from "./bindings.js";
 import rubico from "rubico";
 import isIn from "rubico/x/isIn.js";
 
@@ -25,8 +26,7 @@ export default {
   create: (context) => ({
     CallExpression: tap.if(
       and([
-        eq(get("callee.type"), "Identifier"),
-        eq(get("callee.name"), "callProp"),
+        calls(context)("callProp"),
         gt(get("arguments.length"), 0),
         eq(get("arguments.0.type"), "Literal"),
         pipe([get("arguments.0.value"), isCollectionMethod]),
