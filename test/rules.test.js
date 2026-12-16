@@ -19,7 +19,8 @@ tester.run("rubico/no-eager-computed-pipe", plugin.rules["no-eager-computed-pipe
     "pipe([createServer, get('port')])();",
     "pipe(rawEnv, [all({ port: pipe([get('PORT', 80), Number]) })]);",
     "pipe(Promise.resolve(domains), [map(normalize)]);",
-    "pipe(a.b, [identity]);",
+    "pipe(process.env, [get('PORT')]);",
+    "pipe(process.argv, [get(2)]);",
     "pipe(`plain`, [identity]);",
     "pipe({ a, ...rest }, [assign({ c: () => 1 })]);",
     "pipe({ items: [1, , 2] }, [identity]);",
@@ -38,6 +39,24 @@ tester.run("rubico/no-eager-computed-pipe", plugin.rules["no-eager-computed-pipe
     {
       code: "pipe(buf[offset + 1], [identity]);",
       errors: [{ message: "Avoid indexed lookup in eager pipe input; use callProp('at', ...) or get(...)." }],
+    },
+    {
+      code: "pipe(a.b, [identity]);",
+      errors: [
+        {
+          message:
+            "Avoid member access in eager pipe input; pass the base object and use get(...) as the first stage.",
+        },
+      ],
+    },
+    {
+      code: "(node) => pipe(node.body.properties, [every(isIdentProp)]);",
+      errors: [
+        {
+          message:
+            "Avoid member access in eager pipe input; pass the base object and use get(...) as the first stage.",
+        },
+      ],
     },
     {
       code: "pipe(fetch(url), [callProp('json')]);",

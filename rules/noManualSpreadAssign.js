@@ -34,7 +34,8 @@ export default {
         eq(get("body.type"), "ObjectExpression"),
         findRestParam,
         (node) =>
-          pipe(node.body.properties, [
+          pipe(node, [
+            get("body.properties"),
             hasMatchingSpread(findRestParam(node).argument.name),
           ]),
       ]),

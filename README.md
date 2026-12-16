@@ -23,7 +23,7 @@ export default [
 
 | Rule | Description | Example caught | Preferred |
 | --- | --- | --- | --- |
-| `rubico/no-eager-computed-pipe` | Disallow computed, indexed, interpolated, or `undefined` inputs in eager `pipe(data, [...])` (exempts `Promise.resolve(...)`) | `pipe(fetch(url), [callProp("json")])` | `pipe(url, [fetch, callProp("json")])` |
+| `rubico/no-eager-computed-pipe` | Disallow pre-computed, member-access, indexed, interpolated, or `undefined` inputs in eager `pipe(data, [...])` (exempts `Promise.resolve(...)`, `process.env`, and `process.argv`) | `pipe(fetch(url), [callProp("json")])` / `pipe(node.body.properties, [...])` | `pipe(url, [fetch, callProp("json")])` / `pipe(node, [get("body.properties"), ...])` |
 | `rubico/no-eager-function-pipe` | Disallow eager `pipe(fn, [...])` where the first argument is a function (composes instead of running) | `pipe(getResponse, [respond])` | `pipe([getResponse, respond])()` |
 | `rubico/no-flatten` | Disallow Rubico `flatten` (splits strings into characters) | `flatten(args)` | `flatMap((x) => ["--flag", x])` |
 | `rubico/no-data-last-combinator` | Disallow data-last calls to Rubico combinators (`fn(cfg)(data)`) while allowing zero-arg `pipe([...])()` | `switchCase([...])(data)` | `pipe(data, [switchCase([...])])` |

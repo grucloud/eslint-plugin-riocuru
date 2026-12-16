@@ -45,7 +45,7 @@ export default {
         eq(get("body.callee.object.type"), "Identifier"),
         (node) => pipe(node, [eq(get("body.callee.object.name"), node.params[0].name)]),
         (node) =>
-          pipe(node.body.arguments, [not(some(hasRefOrCall(node.params[0].name)))]),
+          pipe(node, [get("body.arguments"), not(some(hasRefOrCall(node.params[0].name)))]),
       ]),
       (node) =>
         context.report({

@@ -11,9 +11,11 @@ const isIdentProp = and([
 ]);
 
 const matchesSamePairs = (node) =>
-  pipe(node.body.properties, [
+  pipe(node, [
+    get("body.properties"),
     every((bodyProp) =>
-      pipe(node.params[0].properties, [
+      pipe(node, [
+        get("params.0.properties"),
         some(
           and([
             eq(get("key.name"), bodyProp.key.name),
@@ -51,7 +53,8 @@ export default {
           message:
             "Use Rubico pick([{{keys}}]) instead of manually destructuring and rebuilding the same keys.",
           data: {
-            keys: pipe(node.params[0].properties, [
+            keys: pipe(node, [
+              get("params.0.properties"),
               map((p) => `"${p.key.name}"`),
               callProp("join", ", "),
             ]),

@@ -1,7 +1,8 @@
 import rubico from "rubico";
+import identity from "rubico/x/identity.js";
 import isIn from "rubico/x/isIn.js";
 
-const { and, eq, get, gt, identity, not, pipe, some, switchCase, tap } = rubico;
+const { and, eq, get, gt, not, pipe, some, switchCase, tap } = rubico;
 
 const isComputedExprType = isIn([
   "CallExpression",
@@ -34,6 +35,14 @@ const isPromiseResolve = and([
   eq(get("callee.property.name"), "resolve"),
 ]);
 
+const isProcessSource = and([
+  eq(get("object.type"), "Identifier"),
+  eq(get("object.name"), "process"),
+  not(get("computed")),
+  eq(get("property.type"), "Identifier"),
+  pipe([get("property.name"), isIn(["env", "argv"])]),
+]);
+
 const reportWith = (context) => (message) => (node) => context.report({ node, message });
 
 export default {
@@ -41,7 +50,7 @@ export default {
     type: "problem",
     docs: {
       description:
-        "Disallow pre-computed, indexed, interpolated, or undefined inputs in eager pipe(data, [...])",
+        "Disallow pre-computed, member-access, indexed, interpolated, or undefined inputs in eager pipe(data, [...])",
     },
     schema: [],
   },
@@ -63,6 +72,10 @@ export default {
           and([eq(get("type"), "MemberExpression"), get("computed")]),
           reportWith(context)(
             "Avoid indexed lookup in eager pipe input; use callProp('at', ...) or get(...).",
+          ),
+          and([eq(get("type"), "MemberExpression"), not(isProcessSource)]),
+          reportWith(context)(
+            "Avoid member access in eager pipe input; pass the base object and use get(...) as the first stage.",
           ),
           and([eq(get("type"), "CallExpression"), not(isPromiseResolve)]),
           reportWith(context)(
