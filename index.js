@@ -2,11 +2,16 @@ import noBlockArrow from "./rules/noBlockArrow.js";
 import noDataLastCombinator from "./rules/noDataLastCombinator.js";
 import noDestructurePipeWrapper from "./rules/noDestructurePipeWrapper.js";
 import noEagerComputedPipe from "./rules/noEagerComputedPipe.js";
+import noEagerFunctionPipe from "./rules/noEagerFunctionPipe.js";
+import noFlatten from "./rules/noFlatten.js";
 import noImperativeControlFlow from "./rules/noImperativeControlFlow.js";
 import noInlineNegation from "./rules/noInlineNegation.js";
 import noLogicalOperators from "./rules/noLogicalOperators.js";
 import noManualPick from "./rules/noManualPick.js";
 import noManualSpreadAssign from "./rules/noManualSpreadAssign.js";
+import noMapGet from "./rules/noMapGet.js";
+import noMapTap from "./rules/noMapTap.js";
+import noMethodWrapper from "./rules/noMethodWrapper.js";
 import noObjectAssignMutation from "./rules/noObjectAssignMutation.js";
 import noPassthroughWrapper from "./rules/noPassthroughWrapper.js";
 import noStrictEquality from "./rules/noStrictEquality.js";
@@ -18,11 +23,16 @@ export const rules = {
   "no-data-last-combinator": noDataLastCombinator,
   "no-destructure-pipe-wrapper": noDestructurePipeWrapper,
   "no-eager-computed-pipe": noEagerComputedPipe,
+  "no-eager-function-pipe": noEagerFunctionPipe,
+  "no-flatten": noFlatten,
   "no-imperative-control-flow": noImperativeControlFlow,
   "no-inline-negation": noInlineNegation,
   "no-logical-operators": noLogicalOperators,
   "no-manual-pick": noManualPick,
   "no-manual-spread-assign": noManualSpreadAssign,
+  "no-map-get": noMapGet,
+  "no-map-tap": noMapTap,
+  "no-method-wrapper": noMethodWrapper,
   "no-object-assign-mutation": noObjectAssignMutation,
   "no-passthrough-wrapper": noPassthroughWrapper,
   "no-strict-equality": noStrictEquality,
@@ -48,11 +58,16 @@ export const configs = {
         "rubico/no-data-last-combinator": "error",
         "rubico/no-destructure-pipe-wrapper": "error",
         "rubico/no-eager-computed-pipe": "error",
+        "rubico/no-eager-function-pipe": "error",
+        "rubico/no-flatten": "error",
         "rubico/no-imperative-control-flow": "error",
         "rubico/no-inline-negation": "error",
         "rubico/no-logical-operators": "error",
         "rubico/no-manual-pick": "error",
         "rubico/no-manual-spread-assign": "error",
+        "rubico/no-map-get": "error",
+        "rubico/no-map-tap": "error",
+        "rubico/no-method-wrapper": "error",
         "rubico/no-object-assign-mutation": "error",
         "rubico/no-passthrough-wrapper": "error",
         "rubico/no-strict-equality": "error",

@@ -24,6 +24,8 @@ export default [
 | Rule | Description | Example caught | Preferred |
 | --- | --- | --- | --- |
 | `rubico/no-eager-computed-pipe` | Disallow computed, indexed, interpolated, or `undefined` inputs in eager `pipe(data, [...])` (exempts `Promise.resolve(...)`) | `pipe(fetch(url), [callProp("json")])` | `pipe(url, [fetch, callProp("json")])` |
+| `rubico/no-eager-function-pipe` | Disallow eager `pipe(fn, [...])` where the first argument is a function (composes instead of running) | `pipe(getResponse, [respond])` | `pipe([getResponse, respond])()` |
+| `rubico/no-flatten` | Disallow Rubico `flatten` (splits strings into characters) | `flatten(args)` | `flatMap((x) => ["--flag", x])` |
 | `rubico/no-data-last-combinator` | Disallow data-last calls to Rubico combinators (`fn(cfg)(data)`) while allowing zero-arg `pipe([...])()` | `switchCase([...])(data)` | `pipe(data, [switchCase([...])])` |
 | `rubico/no-object-assign-mutation` | Disallow in-place `Object.assign(target, ...)` mutation (except `new Error(...)`) | `Object.assign(state, { ready: true })` | `assign({ ready: () => true })` |
 | `rubico/no-imperative-control-flow` | Disallow `if`, `for`, `while`, `throw`, `async`, and `await` | `if (ok) return x;` | `switchCase` / `tap.if` / returned promises |
@@ -31,6 +33,9 @@ export default [
 | `rubico/no-logical-operators` | Disallow inline `&&` and `||` (allows `??` defaults) | `a && b` / `a \|\| b` | `and([a, b])` / `or([a, b])` |
 | `rubico/no-manual-pick` | Disallow destructuring and rebuilding identical object keys | `({ crv, kty, x, y }) => ({ crv, kty, x, y })` | `pick(["crv", "kty", "x", "y"])` |
 | `rubico/no-manual-spread-assign` | Disallow destructuring `...rest` and spreading it into a new object | `({ a, ...rest }) => ({ ...rest, a: fn(a) })` | `assign({ a: pipe([get("a"), fn]) })` |
+| `rubico/no-map-get` | Prefer `pluck(path)` over `map(get(path))` | `map(get("name"))` | `pluck("name")` |
+| `rubico/no-map-tap` | Prefer `forEach(run)` over `map(tap(run))` | `map(tap(run))` | `forEach(run)` |
+| `rubico/no-method-wrapper` | Prefer `callProp("method", ...args)` over `(x) => x.method(...args)` | `(reader) => reader.cancel()` | `callProp("cancel")` |
 | `rubico/no-ternary` | Disallow ternary expressions (`? :`) | `ok ? a : b` | `switchCase([ok, a, b])` |
 | `rubico/no-block-arrow` | Disallow block-bodied arrow functions (`=> { ... }`) | `(x) => { const y = f(x); return g(y); }` | `pipe([f, g])` |
 | `rubico/no-passthrough-wrapper` | Disallow `() => fn()`, `(x) => x`, and `(x) => fn(x)` while preserving `this`-bound method wrappers like `(x) => list.push(x)` | `(text) => JSON.parse(text)` | `JSON.parse` |

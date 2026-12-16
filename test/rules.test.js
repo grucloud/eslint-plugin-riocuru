@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it, test } from "node:test";
 import { Linter, RuleTester } from "eslint";
 import rubico from "rubico";
+import callProp from "rubico/x/callProp.js";
 import plugin from "../index.js";
 
 const { pipe, tap } = rubico;
@@ -303,9 +304,190 @@ tester.run("rubico/no-inline-negation", plugin.rules["no-inline-negation"], {
   ],
 });
 
+tester.run("rubico/no-eager-function-pipe", plugin.rules["no-eager-function-pipe"], {
+  valid: [
+    "pipe([createServer, get('port')])();",
+    "const data = { a: 1 }; pipe(data, [get('a')]);",
+    "let uninit; pipe(uninit, [identity]);",
+    "pipe(unknownGlobal, [identity]);",
+    "const run = (val) => pipe(val, [identity]);",
+    "pipe(fn, other);",
+  ],
+  invalid: [
+    {
+      code: "pipe(() => 1, [identity]);",
+      errors: [
+        {
+          message:
+            "Eager pipe(fn, [...]) composes instead of running when the first argument is a function; use pipe([fn, ...])() or name the pipeline and call it.",
+        },
+      ],
+    },
+    {
+      code: "pipe(function() { return 1; }, [identity]);",
+      errors: [
+        {
+          message:
+            "Eager pipe(fn, [...]) composes instead of running when the first argument is a function; use pipe([fn, ...])() or name the pipeline and call it.",
+        },
+      ],
+    },
+    {
+      code: "const getResponse = () => 1; pipe(getResponse, [respond]);",
+      errors: [
+        {
+          message:
+            "Eager pipe(fn, [...]) composes instead of running when the first argument is a function; use pipe([fn, ...])() or name the pipeline and call it.",
+        },
+      ],
+    },
+    {
+      code: "function getResponse() { return 1; } pipe(getResponse, [respond]);",
+      errors: [
+        {
+          message:
+            "Eager pipe(fn, [...]) composes instead of running when the first argument is a function; use pipe([fn, ...])() or name the pipeline and call it.",
+        },
+      ],
+    },
+    {
+      code: "const getResponse = () => 1; const f = () => pipe(getResponse, [respond]);",
+      errors: [
+        {
+          message:
+            "Eager pipe(fn, [...]) composes instead of running when the first argument is a function; use pipe([fn, ...])() or name the pipeline and call it.",
+        },
+      ],
+    },
+  ],
+});
+
+tester.run("rubico/no-map-get", plugin.rules["no-map-get"], {
+  valid: [
+    'pluck("name");',
+    "map(x);",
+    'map(obj.get("name"));',
+    'map(other("name"));',
+    'map(get("name", ""));',
+    "map(a, b);",
+  ],
+  invalid: [
+    {
+      code: 'map(get("name"));',
+      errors: [{ message: "Use pluck(...) from rubico/x/pluck.js instead of map(get(...))." }],
+    },
+    {
+      code: 'map(get("a.b"));',
+      errors: [{ message: "Use pluck(...) from rubico/x/pluck.js instead of map(get(...))." }],
+    },
+    {
+      code: 'map(get(["a", 0]));',
+      errors: [{ message: "Use pluck(...) from rubico/x/pluck.js instead of map(get(...))." }],
+    },
+  ],
+});
+
+tester.run("rubico/no-map-tap", plugin.rules["no-map-tap"], {
+  valid: [
+    "forEach(run);",
+    "map(x);",
+    "map(obj.tap(run));",
+    "map(tap.other(run));",
+    "map(other(run));",
+    "map(a, b);",
+  ],
+  invalid: [
+    {
+      code: "map(tap(run));",
+      errors: [{ message: "Use forEach(run) from rubico/x/forEach.js instead of map(tap(run))." }],
+    },
+    {
+      code: "map(tap.if(ok, run));",
+      errors: [{ message: "Use forEach(run) from rubico/x/forEach.js instead of map(tap(run))." }],
+    },
+  ],
+});
+
+tester.run("rubico/no-method-wrapper", plugin.rules["no-method-wrapper"], {
+  valid: [
+    'callProp("split", "\\n");',
+    "({ x }) => x.foo();",
+    "(x) => x.a;",
+    "(x) => fn(x);",
+    "(name) => list.has(name);",
+    "(x) => x[m]();",
+    "(x) => x.a.b();",
+    "(x) => x.foo(x);",
+    "(x) => x.foo(x.bar);",
+    "(buf) => buf.writeUInt8((buf[0] & 0x7f) | 0x01, 0);",
+    "(x) => x.foo([ , x]);",
+    "(x) => x.foo({ a: x });",
+    "(x) => x.foo(fn());",
+    "(x) => x.foo(`${x}`);",
+    "(a, b) => a.foo(b);",
+  ],
+  invalid: [
+    {
+      code: '(text) => text.split("\\n");',
+      errors: [
+        {
+          message:
+            'Use callProp("split"...) from rubico/x/callProp.js instead of (text) => text.split(...).',
+        },
+      ],
+    },
+    {
+      code: "(reader) => reader.cancel();",
+      errors: [
+        {
+          message:
+            'Use callProp("cancel"...) from rubico/x/callProp.js instead of (reader) => reader.cancel(...).',
+        },
+      ],
+    },
+    {
+      code: "(spec) => spec.matchesKey(publicKey);",
+      errors: [
+        {
+          message:
+            'Use callProp("matchesKey"...) from rubico/x/callProp.js instead of (spec) => spec.matchesKey(...).',
+        },
+      ],
+    },
+  ],
+});
+
+tester.run("rubico/no-flatten", plugin.rules["no-flatten"], {
+  valid: [
+    'import flatMap from "rubico";',
+    'flatMap((name) => ["--filter", name]);',
+    "obj.flatten(x);",
+  ],
+  invalid: [
+    {
+      code: 'import flatten from "rubico/x/flatten.js";',
+      errors: [
+        {
+          message:
+            "Avoid Rubico flatten (it splits strings into characters); use flatMap with array spreads instead.",
+        },
+      ],
+    },
+    {
+      code: "flatten(items);",
+      errors: [
+        {
+          message:
+            "Avoid Rubico flatten (it splits strings into characters); use flatMap with array spreads instead.",
+        },
+      ],
+    },
+  ],
+});
+
 test("recommended flat config lints via ESLint Linter", () =>
   pipe(new Linter({ configType: "flat" }), [
-    (linter) => linter.verify("if (x) Object.assign(a, b);", plugin.configs.recommended),
+    callProp("verify", "if (x) Object.assign(a, b);", plugin.configs.recommended),
     tap((messages) => assert.equal(messages.length, 2)),
     tap((messages) => assert.equal(messages[0].ruleId, "rubico/no-imperative-control-flow")),
     tap((messages) => assert.equal(messages[1].ruleId, "rubico/no-object-assign-mutation")),
