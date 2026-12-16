@@ -1,6 +1,7 @@
 import noBareConsoleStage from "./rules/noBareConsoleStage.js";
 import noBlockArrow from "./rules/noBlockArrow.js";
 import noCallpropCollection from "./rules/noCallpropCollection.js";
+import noConsecutiveCollectionStages from "./rules/noConsecutiveCollectionStages.js";
 import noDataLastCombinator from "./rules/noDataLastCombinator.js";
 import noDestructureCall from "./rules/noDestructureCall.js";
 import noDestructurePipeWrapper from "./rules/noDestructurePipeWrapper.js";
@@ -34,6 +35,7 @@ export const rules = {
   "no-bare-console-stage": noBareConsoleStage,
   "no-block-arrow": noBlockArrow,
   "no-callprop-collection": noCallpropCollection,
+  "no-consecutive-collection-stages": noConsecutiveCollectionStages,
   "no-data-last-combinator": noDataLastCombinator,
   "no-destructure-call": noDestructureCall,
   "no-destructure-pipe-wrapper": noDestructurePipeWrapper,
@@ -81,6 +83,7 @@ export const configs = {
         "rubico/no-bare-console-stage": "error",
         "rubico/no-block-arrow": "error",
         "rubico/no-callprop-collection": "error",
+        "rubico/no-consecutive-collection-stages": "error",
         "rubico/no-data-last-combinator": "error",
         "rubico/no-destructure-call": "error",
         "rubico/no-destructure-pipe-wrapper": "error",

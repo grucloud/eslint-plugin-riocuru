@@ -53,6 +53,7 @@ export default [
 | `rubico/no-nested-call-arrow` | Disallow `(x) => outer(inner(x))` nested call arrows | `(x) => outer(inner(x))` | `pipe([inner, outer])` |
 | `rubico/no-mutable-binding` | Disallow mutable `let` and `var` declarations | `let count = 0` | Flow values through `pipe`, `assign`, or `all` |
 | `rubico/no-bare-console-stage` | Disallow bare `console.*(...)` arrows inside `pipe([...])` stages | `pipe(data, [(v) => console.log(v), next])` | `tap((v) => console.log(v))` |
+| `rubico/no-consecutive-collection-stages` | Combine adjacent unary `map`/`filter`/`some`/`every` stages into single-pass pipelines | `[map(f), map(g)]` / `[filter(f), filter(g)]` | `map(pipe([f, g]))` / `filter(and([f, g]))` |
 | `rubico/no-typeof` | Disallow `typeof` checks | `typeof x === "string"` | `isString(x)` |
 
 ## License

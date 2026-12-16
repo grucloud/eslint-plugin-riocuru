@@ -952,6 +952,46 @@ tester.run("rubico/no-bare-console-stage", plugin.rules["no-bare-console-stage"]
   ],
 });
 
+tester.run(
+  "rubico/no-consecutive-collection-stages",
+  plugin.rules["no-consecutive-collection-stages"],
+  {
+    valid: [
+      "pipe(xs, [map(pipe([f, g]))]);",
+      "pipe(xs, [map(f), filter(g)]);",
+      "pipe(xs, [map(f), tap(log), map(g)]);",
+      "pipe(xs, [filter(f), tap(log), filter(g)]);",
+      "pipe(xs, [map(f), tap(log), some(g)]);",
+      "pipe(xs, [map.series(f), map(g)]);",
+      "pipe([filter(and([f, g]))]);",
+      "pipe(xs, [map(f), , map(g)]);",
+      "other(xs, [map(f), map(g)]);",
+    ],
+    invalid: [
+      {
+        code: "pipe(xs, [map(f), map(g)]);",
+        errors: [{ message: "Combine consecutive map(f), map(g) stages into map(pipe([f, g]))." }],
+      },
+      {
+        code: "pipe([filter(f), filter(g)]);",
+        errors: [
+          { message: "Combine consecutive filter(f), filter(g) stages into filter(and([f, g]))." },
+        ],
+      },
+      {
+        code: "pipe(xs, [map(f), some(g)]);",
+        errors: [{ message: "Combine consecutive map(f), some(g) stages into some(pipe([f, g]))." }],
+      },
+      {
+        code: "pipe([map(f), every(g)]);",
+        errors: [
+          { message: "Combine consecutive map(f), every(g) stages into every(pipe([f, g]))." },
+        ],
+      },
+    ],
+  },
+);
+
 test("recommended flat config lints via ESLint Linter", () =>
   pipe(new Linter({ configType: "flat" }), [
     callProp("verify", "if (x) Object.assign(a, b);", plugin.configs.recommended),
