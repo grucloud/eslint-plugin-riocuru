@@ -2,6 +2,7 @@ import noBlockArrow from "./rules/noBlockArrow.js";
 import noDataLastCombinator from "./rules/noDataLastCombinator.js";
 import noDestructureCall from "./rules/noDestructureCall.js";
 import noDestructurePipeWrapper from "./rules/noDestructurePipeWrapper.js";
+import noDynamicBracketLookup from "./rules/noDynamicBracketLookup.js";
 import noEagerComputedPipe from "./rules/noEagerComputedPipe.js";
 import noEagerFunctionPipe from "./rules/noEagerFunctionPipe.js";
 import noFlatten from "./rules/noFlatten.js";
@@ -16,7 +17,9 @@ import noMapTap from "./rules/noMapTap.js";
 import noMethodWrapper from "./rules/noMethodWrapper.js";
 import noObjectAssignMutation from "./rules/noObjectAssignMutation.js";
 import noPassthroughWrapper from "./rules/noPassthroughWrapper.js";
+import noRedundantPipeForward from "./rules/noRedundantPipeForward.js";
 import noStrictEquality from "./rules/noStrictEquality.js";
+import noTemplatePrependAppend from "./rules/noTemplatePrependAppend.js";
 import noTernary from "./rules/noTernary.js";
 import noTypeof from "./rules/noTypeof.js";
 
@@ -25,6 +28,7 @@ export const rules = {
   "no-data-last-combinator": noDataLastCombinator,
   "no-destructure-call": noDestructureCall,
   "no-destructure-pipe-wrapper": noDestructurePipeWrapper,
+  "no-dynamic-bracket-lookup": noDynamicBracketLookup,
   "no-eager-computed-pipe": noEagerComputedPipe,
   "no-eager-function-pipe": noEagerFunctionPipe,
   "no-flatten": noFlatten,
@@ -39,7 +43,9 @@ export const rules = {
   "no-method-wrapper": noMethodWrapper,
   "no-object-assign-mutation": noObjectAssignMutation,
   "no-passthrough-wrapper": noPassthroughWrapper,
+  "no-redundant-pipe-forward": noRedundantPipeForward,
   "no-strict-equality": noStrictEquality,
+  "no-template-prepend-append": noTemplatePrependAppend,
   "no-ternary": noTernary,
   "no-typeof": noTypeof,
 };
@@ -62,6 +68,7 @@ export const configs = {
         "rubico/no-data-last-combinator": "error",
         "rubico/no-destructure-call": "error",
         "rubico/no-destructure-pipe-wrapper": "error",
+        "rubico/no-dynamic-bracket-lookup": "error",
         "rubico/no-eager-computed-pipe": "error",
         "rubico/no-eager-function-pipe": "error",
         "rubico/no-flatten": "error",
@@ -76,7 +83,9 @@ export const configs = {
         "rubico/no-method-wrapper": "error",
         "rubico/no-object-assign-mutation": "error",
         "rubico/no-passthrough-wrapper": "error",
+        "rubico/no-redundant-pipe-forward": "error",
         "rubico/no-strict-equality": "error",
+        "rubico/no-template-prepend-append": "error",
         "rubico/no-ternary": "error",
         "rubico/no-typeof": "error",
       },

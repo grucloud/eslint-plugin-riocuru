@@ -42,7 +42,10 @@ export default [
 | `rubico/no-strict-equality` | Disallow inline `===` and `!==` | `x === "valid"` / `x !== undefined` | `eq(identity, "valid")` / `not(eq(...))` |
 | `rubico/no-destructure-pipe-wrapper` | Disallow `({ x }) => pipe(x, [...])` wrappers | `({ res }) => pipe(res, [send])` | `pipe([get("res"), send])` |
 | `rubico/no-destructure-call` | Disallow `({ x }) => fn(x)` and `({ x }) => fn(x.y)` wrappers | `({ onRenew: notify }) => checkAndRenew(notify)` | `pipe([get("onRenew"), checkAndRenew])` |
+| `rubico/no-dynamic-bracket-lookup` | Disallow `(key) => obj[key]` and `(obj) => obj[key]` dynamic bracket lookups | `(env) => process.env[env]` | `pipe(process.env, [get([env])])` |
 | `rubico/no-manual-includes` | Prefer `isIn([...])` over `(x) => [...].includes(x)` | `(status) => ["valid", "ready"].includes(status)` | `isIn(["valid", "ready"])` |
+| `rubico/no-redundant-pipe-forward` | Disallow forwarding the whole parameter unchanged into `pipe(...)` | `(x) => pipe(x, [a, b])` | `pipe([a, b])` |
+| `rubico/no-template-prepend-append` | Prefer `prepend(...)` and `append(...)` over prefix/suffix template arrows | ``(name) => `  ${name}` `` / ``(name) => `${name}.js` `` | `prepend("  ")` / `append(".js")` |
 | `rubico/no-typeof` | Disallow `typeof` checks | `typeof x === "string"` | `isString(x)` |
 
 ## License

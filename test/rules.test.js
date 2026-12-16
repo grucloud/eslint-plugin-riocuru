@@ -561,6 +561,119 @@ tester.run("rubico/no-manual-includes", plugin.rules["no-manual-includes"], {
   ],
 });
 
+tester.run("rubico/no-dynamic-bracket-lookup", plugin.rules["no-dynamic-bracket-lookup"], {
+  valid: [
+    "get([key]);",
+    "(arr) => arr[0];",
+    "(x) => obj.prop;",
+    "(x) => other[y];",
+    "(a, b) => a[b];",
+    "({ k }) => obj[k];",
+  ],
+  invalid: [
+    {
+      code: "(env) => process.env[env];",
+      errors: [
+        {
+          message: "Use get([key]) instead of dynamic bracket lookup (env) => ...[...].",
+        },
+      ],
+    },
+    {
+      code: "(key) => labels[key];",
+      errors: [
+        {
+          message: "Use get([key]) instead of dynamic bracket lookup (key) => ...[...].",
+        },
+      ],
+    },
+    {
+      code: "(obj) => obj[key];",
+      errors: [
+        {
+          message: "Use get([key]) instead of dynamic bracket lookup (obj) => ...[...].",
+        },
+      ],
+    },
+  ],
+});
+
+tester.run("rubico/no-template-prepend-append", plugin.rules["no-template-prepend-append"], {
+  valid: [
+    'prepend("  ");',
+    'append(".js");',
+    "(x) => `a${x}b`;",
+    "(x) => `${x}`;",
+    "(x) => `prefix${y}`;",
+    "(x) => `${x}${x}`;",
+    "({ x }) => `prefix${x}`;",
+  ],
+  invalid: [
+    {
+      code: "(name) => `  ${name}`;",
+      errors: [
+        {
+          message:
+            "Use prepend(...) from rubico/x/prepend.js instead of (name) => `...${name}`.",
+        },
+      ],
+    },
+    {
+      code: "(name) => `${name}.js`;",
+      errors: [
+        {
+          message:
+            "Use append(...) from rubico/x/append.js instead of (name) => `${name}...`.",
+        },
+      ],
+    },
+  ],
+});
+
+tester.run("rubico/no-redundant-pipe-forward", plugin.rules["no-redundant-pipe-forward"], {
+  valid: [
+    "pipe([a, b]);",
+    '(ctx) => pipe(ctx, [eq(get("a"), ctx.account.url)]);',
+    "({ a, b }) => pipe({ a, b }, [(x) => use(x, a)]);",
+    "({ a, b }) => pipe({ a, b, c: 1 }, [fn]);",
+    "({ a, b }) => pipe({ a, c: b }, [fn]);",
+    "({ a }) => pipe(a, [fn]);",
+    "(x) => pipe(y, [fn]);",
+    "(x) => notPipe(x, [fn]);",
+    "const fn = (x) => pipe(x, [fn]);",
+    "const fn = (k) => (x) => pipe(x, [fn(k)]);",
+  ],
+  invalid: [
+    {
+      code: "(x) => pipe(x, [a, b]);",
+      errors: [
+        {
+          message:
+            "Return pipe([...]) directly instead of forwarding the whole input unchanged into pipe(...).",
+        },
+      ],
+    },
+    {
+      code: "({ base, root }) => pipe({ base, root }, [assign({ since })]);",
+      errors: [
+        {
+          message:
+            "Return pipe([...]) directly instead of forwarding the whole input unchanged into pipe(...).",
+        },
+      ],
+    },
+    {
+      code: "const fn = (x) => pipe(x, [a, b]); fn(1);",
+      errors: [
+        {
+          message:
+            "Return pipe([...]) directly instead of forwarding the whole input unchanged into pipe(...).",
+        },
+      ],
+    },
+  ],
+});
+
 test("recommended flat config lints via ESLint Linter", () =>
   pipe(new Linter({ configType: "flat" }), [
     callProp("verify", "if (x) Object.assign(a, b);", plugin.configs.recommended),
