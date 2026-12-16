@@ -1018,7 +1018,7 @@ tester.run("rubico/no-method-chain", plugin.rules["no-method-chain"], {
     'pipe([callProp("split", "/"), callProp("join", "-")]);',
     'items.join(", ");',
     "Buffer.concat([a, b]);",
-    "f(a).other(b);",
+    "res.writeHead(200, headers).end(body);",
     'a["join"](",");',
   ],
   invalid: [
