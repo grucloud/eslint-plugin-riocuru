@@ -485,6 +485,82 @@ tester.run("rubico/no-flatten", plugin.rules["no-flatten"], {
   ],
 });
 
+tester.run("rubico/no-destructure-call", plugin.rules["no-destructure-call"], {
+  valid: [
+    'pipe([get("x"), fn]);',
+    "({ x }) => obj.method(x);",
+    "({ x }) => fn(x, other);",
+    "({ x, y }) => fn(x);",
+    "({ ...rest }) => fn(rest);",
+    "({ [k]: x }) => fn(x);",
+    "({ x = 1 }) => fn(x);",
+    "({ x }) => x;",
+    "({ x }) => fn(y);",
+    "({ x }) => fn(y.z);",
+    "({ x }) => fn(x[0]);",
+    "({ x }) => pipe(x, [fn]);",
+  ],
+  invalid: [
+    {
+      code: "({ x }) => fn(x);",
+      errors: [{ message: "Replace ({ x }) => fn(...) with pipe([get('x'), fn])." }],
+    },
+    {
+      code: "({ onRenew: notify }) => checkAndRenew(notify);",
+      errors: [
+        {
+          message:
+            "Replace ({ onRenew }) => checkAndRenew(...) with pipe([get('onRenew'), checkAndRenew]).",
+        },
+      ],
+    },
+    {
+      code: "({ req }) => parse(req.url);",
+      errors: [{ message: "Replace ({ req }) => parse(...) with pipe([get('req.url'), parse])." }],
+    },
+    {
+      code: "({ account: acc }) => validate(acc.key.id);",
+      errors: [
+        {
+          message:
+            "Replace ({ account }) => validate(...) with pipe([get('account.key.id'), validate]).",
+        },
+      ],
+    },
+  ],
+});
+
+tester.run("rubico/no-manual-includes", plugin.rules["no-manual-includes"], {
+  valid: [
+    'isIn(["a", "b"]);',
+    "(x) => allowed.includes(x);",
+    '(x) => ["a", "b"].includes(y);',
+    '(x) => ["a", "b"].includes(x, 1);',
+    '(x) => ["a", "b"].indexOf(x);',
+    '({ x }) => ["a", "b"].includes(x);',
+  ],
+  invalid: [
+    {
+      code: '(status) => ["valid", "ready"].includes(status);',
+      errors: [
+        {
+          message:
+            "Use isIn([...]) from rubico/x/isIn.js instead of (status) => [...].includes(status).",
+        },
+      ],
+    },
+    {
+      code: "(code) => [200, 201].includes(code);",
+      errors: [
+        {
+          message:
+            "Use isIn([...]) from rubico/x/isIn.js instead of (code) => [...].includes(code).",
+        },
+      ],
+    },
+  ],
+});
+
 test("recommended flat config lints via ESLint Linter", () =>
   pipe(new Linter({ configType: "flat" }), [
     callProp("verify", "if (x) Object.assign(a, b);", plugin.configs.recommended),

@@ -1,5 +1,6 @@
 import noBlockArrow from "./rules/noBlockArrow.js";
 import noDataLastCombinator from "./rules/noDataLastCombinator.js";
+import noDestructureCall from "./rules/noDestructureCall.js";
 import noDestructurePipeWrapper from "./rules/noDestructurePipeWrapper.js";
 import noEagerComputedPipe from "./rules/noEagerComputedPipe.js";
 import noEagerFunctionPipe from "./rules/noEagerFunctionPipe.js";
@@ -7,6 +8,7 @@ import noFlatten from "./rules/noFlatten.js";
 import noImperativeControlFlow from "./rules/noImperativeControlFlow.js";
 import noInlineNegation from "./rules/noInlineNegation.js";
 import noLogicalOperators from "./rules/noLogicalOperators.js";
+import noManualIncludes from "./rules/noManualIncludes.js";
 import noManualPick from "./rules/noManualPick.js";
 import noManualSpreadAssign from "./rules/noManualSpreadAssign.js";
 import noMapGet from "./rules/noMapGet.js";
@@ -21,6 +23,7 @@ import noTypeof from "./rules/noTypeof.js";
 export const rules = {
   "no-block-arrow": noBlockArrow,
   "no-data-last-combinator": noDataLastCombinator,
+  "no-destructure-call": noDestructureCall,
   "no-destructure-pipe-wrapper": noDestructurePipeWrapper,
   "no-eager-computed-pipe": noEagerComputedPipe,
   "no-eager-function-pipe": noEagerFunctionPipe,
@@ -28,6 +31,7 @@ export const rules = {
   "no-imperative-control-flow": noImperativeControlFlow,
   "no-inline-negation": noInlineNegation,
   "no-logical-operators": noLogicalOperators,
+  "no-manual-includes": noManualIncludes,
   "no-manual-pick": noManualPick,
   "no-manual-spread-assign": noManualSpreadAssign,
   "no-map-get": noMapGet,
@@ -56,6 +60,7 @@ export const configs = {
       rules: {
         "rubico/no-block-arrow": "error",
         "rubico/no-data-last-combinator": "error",
+        "rubico/no-destructure-call": "error",
         "rubico/no-destructure-pipe-wrapper": "error",
         "rubico/no-eager-computed-pipe": "error",
         "rubico/no-eager-function-pipe": "error",
@@ -63,6 +68,7 @@ export const configs = {
         "rubico/no-imperative-control-flow": "error",
         "rubico/no-inline-negation": "error",
         "rubico/no-logical-operators": "error",
+        "rubico/no-manual-includes": "error",
         "rubico/no-manual-pick": "error",
         "rubico/no-manual-spread-assign": "error",
         "rubico/no-map-get": "error",

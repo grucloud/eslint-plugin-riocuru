@@ -41,6 +41,8 @@ export default [
 | `rubico/no-passthrough-wrapper` | Disallow `() => fn()`, `(x) => x`, and `(x) => fn(x)` while preserving `this`-bound method wrappers like `(x) => list.push(x)` | `(text) => JSON.parse(text)` | `JSON.parse` |
 | `rubico/no-strict-equality` | Disallow inline `===` and `!==` | `x === "valid"` / `x !== undefined` | `eq(identity, "valid")` / `not(eq(...))` |
 | `rubico/no-destructure-pipe-wrapper` | Disallow `({ x }) => pipe(x, [...])` wrappers | `({ res }) => pipe(res, [send])` | `pipe([get("res"), send])` |
+| `rubico/no-destructure-call` | Disallow `({ x }) => fn(x)` and `({ x }) => fn(x.y)` wrappers | `({ onRenew: notify }) => checkAndRenew(notify)` | `pipe([get("onRenew"), checkAndRenew])` |
+| `rubico/no-manual-includes` | Prefer `isIn([...])` over `(x) => [...].includes(x)` | `(status) => ["valid", "ready"].includes(status)` | `isIn(["valid", "ready"])` |
 | `rubico/no-typeof` | Disallow `typeof` checks | `typeof x === "string"` | `isString(x)` |
 
 ## License
