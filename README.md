@@ -70,6 +70,7 @@ ln -s "$PWD/skills/rubico" ~/.claude/skills/rubico
 | `rubico/no-nested-call-arrow` | Disallow `(x) => outer(inner(x))` nested call arrows | `(x) => outer(inner(x))` | `pipe([inner, outer])` |
 | `rubico/no-mutable-binding` | Disallow mutable `let` and `var` declarations | `let count = 0` | Flow values through `pipe`, `assign`, or `all` |
 | `rubico/no-bare-console-stage` | Disallow bare console methods and logging arrows inside `pipe([...])` stages | `pipe(data, [(v) => console.log(v), next])` | `tap((v) => console.log(v))` |
+| [`rubico/no-computed-callprop-argument`](skills/rubico/references/no-computed-callprop-argument.md) | Resolve calls before configuring `callProp`, including nested calls in options and arrays. Simple arithmetic is allowed | `pipe(res, [callProp("end", encode(body))])` | `pipe(body, [encode, payload => pipe(res, [callProp("end", payload)])])` |
 | `rubico/no-consecutive-collection-stages` | Combine adjacent pure, order-independent unary `map`/`filter`/`some`/`every` stages into single-pass pipelines | `[map(f), map(g)]` / `[filter(f), filter(g)]` | `map(pipe([f, g]))` / `filter(and([f, g]))` |
 | `rubico/no-filter-not` | Prefer `filterOut(f)` over `filter(not(f))` | `filter(not(isEmpty))` | `filterOut(isEmpty)` |
 | `rubico/no-method-chain` | Prefer `pipe([..., callProp("method", ...)])` over chained transform methods | `f(a).split("/").join("-")` / `[a, b].join(".")` | `pipe([f, callProp("split", "/"), callProp("join", "-")])` |

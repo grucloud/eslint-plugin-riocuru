@@ -1,0 +1,75 @@
+import rubico from "rubico";
+import isIn from "rubico/x/isIn.js";
+import { calls } from "./bindings.js";
+
+const { and, eq, forEach, get, not, or, pipe, some, switchCase, tap } = rubico;
+
+// A callback is a value. Its body runs later, so never descend into it.
+const isValue = isIn([
+  "Identifier",
+  "Literal",
+  "ThisExpression",
+  "Super",
+  "ArrowFunctionExpression",
+  "FunctionExpression",
+]);
+
+export const isComputedArgument = (node) =>
+  pipe(node, [
+    switchCase([
+      not(Boolean),
+      () => false, // Array holes.
+      pipe([get("type"), isValue]),
+      () => false,
+      eq(get("type"), "TemplateLiteral"),
+      not(eq(get("expressions.length"), 0)),
+      and([eq(get("type"), "UnaryExpression"), pipe([get("operator"), isIn(["+", "-"])])]),
+      pipe([get("argument"), isComputedArgument]),
+      and([
+        eq(get("type"), "BinaryExpression"),
+        pipe([get("operator"), isIn(["+", "-", "*", "/", "%", "**"])]),
+      ]),
+      or([pipe([get("left"), isComputedArgument]), pipe([get("right"), isComputedArgument])]),
+      eq(get("type"), "ObjectExpression"),
+      pipe([get("properties"), some(isComputedArgument)]),
+      eq(get("type"), "ArrayExpression"),
+      pipe([get("elements"), some(isComputedArgument)]),
+      eq(get("type"), "Property"),
+      or([
+        and([get("computed"), pipe([get("key"), isComputedArgument])]),
+        pipe([get("value"), isComputedArgument]),
+      ]),
+      eq(get("type"), "SpreadElement"),
+      pipe([get("argument"), isComputedArgument]),
+      eq(get("type"), "ChainExpression"),
+      pipe([get("expression"), isComputedArgument]),
+      eq(get("type"), "MemberExpression"),
+      or([
+        pipe([get("object"), isComputedArgument]),
+        and([get("computed"), pipe([get("property"), isComputedArgument])]),
+      ]),
+      () => true,
+    ]),
+  ]);
+
+export default {
+  meta: {
+    type: "suggestion",
+    docs: { description: "Resolve computed callProp arguments in preceding pipeline stages" },
+    schema: [],
+    messages: {
+      computed: "Resolve this argument in a pipeline stage before passing it to callProp.",
+    },
+  },
+  create: (context) => ({
+    CallExpression: tap.if(
+      calls(context)("callProp"),
+      pipe([
+        get("arguments"),
+        forEach(
+          tap.if(isComputedArgument, (node) => context.report({ node, messageId: "computed" })),
+        ),
+      ]),
+    ),
+  }),
+};

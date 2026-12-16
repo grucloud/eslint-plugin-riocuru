@@ -1,28 +1,14 @@
 import rubico from "rubico";
+import { isComputedArgument } from "./noComputedCallpropArgument.js";
+import { hasRefInRange } from "./stageReferences.js";
 
-const { all, and, eq, get, not, pipe, some, switchCase, tap } = rubico;
+const { and, eq, get, not, pipe, some, tap } = rubico;
 
-const hasRefOrCall = (name) => (node) =>
+// Extracting a method must not detach an argument from its receiver.
+const usesReceiver = (context) => (node) =>
   pipe(node, [
-    switchCase([
-      not(Boolean),
-      () => false,
-      eq(get("type"), "CallExpression"),
-      () => true,
-      eq(get("type"), "Identifier"),
-      eq(get("name"), name),
-      eq(get("type"), "MemberExpression"),
-      pipe([get("object"), hasRefOrCall(name)]),
-      eq(get("type"), "BinaryExpression"),
-      pipe([all([get("left"), get("right")]), some(hasRefOrCall(name))]),
-      eq(get("type"), "ArrayExpression"),
-      pipe([get("elements"), some(hasRefOrCall(name))]),
-      eq(get("type"), "ObjectExpression"),
-      pipe([get("properties"), some(pipe([get("value"), hasRefOrCall(name)]))]),
-      eq(get("type"), "TemplateLiteral"),
-      pipe([get("expressions"), some(hasRefOrCall(name))]),
-      () => false,
-    ]),
+    (arrow) => context.sourceCode.getDeclaredVariables(arrow),
+    hasRefInRange([node.body.callee.range[1], node.body.range[1]]),
   ]);
 
 export default {
@@ -44,8 +30,8 @@ export default {
         not(get("body.callee.computed")),
         eq(get("body.callee.object.type"), "Identifier"),
         (node) => pipe(node, [eq(get("body.callee.object.name"), node.params[0].name)]),
-        (node) =>
-          pipe(node, [get("body.arguments"), not(some(hasRefOrCall(node.params[0].name)))]),
+        not(usesReceiver(context)),
+        pipe([get("body.arguments"), not(some(isComputedArgument))]),
       ]),
       (node) =>
         context.report({

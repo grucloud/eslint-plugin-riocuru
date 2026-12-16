@@ -18,7 +18,7 @@ callProp("A", B);
 
 ## Why this rule exists
 
-The arrow in `x => x.slice(1)` exists only to name the receiver. `callProp("slice", 1)` keeps the receiver implicit and calls its method with the correct `this`. Use a separate stage when the arguments depend on the current input.
+The arrow in `x => x.slice(1)` exists only to name the receiver. `callProp("slice", 1)` keeps the receiver implicit and calls its method with the correct `this`. Use a [separate stage to resolve computed arguments](no-computed-callprop-argument.md) before configuring the method.
 
 ## Real-world examples
 

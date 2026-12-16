@@ -21,6 +21,7 @@ export default [...rubico.configs.recommended];
 | [`rubico/no-bare-console-stage`](references/no-bare-console-stage.md) | `pipe(a, [(b) => console.log(b), f])` | `pipe(a, [tap((b) => console.log(b)), f])` |
 | [`rubico/no-block-arrow`](references/no-block-arrow.md) | `(a) => { const b = f(a); return g(b); }` | `pipe([f, g])` |
 | [`rubico/no-callprop-collection`](references/no-callprop-collection.md) | `callProp("map", f)` | `map(f)` |
+| [`rubico/no-computed-callprop-argument`](references/no-computed-callprop-argument.md) | `pipe(obj, [callProp("method", f(a))])` | `pipe(a, [f, value => pipe(obj, [callProp("method", value)])])` |
 | [`rubico/no-consecutive-collection-stages`](references/no-consecutive-collection-stages.md) | `[map(f), map(g)]` / `[filter(f), filter(g)]` | `map(pipe([f, g]))` / `filter(and([f, g]))` |
 | [`rubico/no-data-last-combinator`](references/no-data-last-combinator.md) | `switchCase([f, g, h])(a)` | `pipe(a, [switchCase([f, g, h])])` |
 | [`rubico/no-destructure-call`](references/no-destructure-call.md) | `({ a }) => f(a)` / `({ a }) => f(a.b)` | `pipe([get("a"), f])` / `pipe([get("a.b"), f])` |
@@ -120,6 +121,8 @@ export default [...rubico.configs.recommended];
   - Bad: `(a) => f(a)` → Good: `f`
 - **Method calls on the piped value (`rubico/no-method-wrapper`):**
   - Bad: `(a) => a.f(b)` → Good: `callProp("f", b)`
+- **Resolve method arguments first ([`rubico/no-computed-callprop-argument`](references/no-computed-callprop-argument.md)).** Keep simple arithmetic such as `offset + 1` and `-suffix.length` inline. Move calls into preceding stages, including calls nested in arithmetic, options or arrays. Pipe the receiver into `callProp` with the resolved arguments.
+  - Bad: `pipe(res, [callProp("end", serialize(body))])` → Good: `pipe(body, [serialize, payload => pipe(res, [callProp("end", payload)])])`
 - **Chained transform methods (`rubico/no-method-chain`):** replace chained string/array transform methods (`split`, `join`, `slice`, `trim`, `toLowerCase`, `toUpperCase`, `replace`, `replaceAll`, `startsWith`, `endsWith`, `at`, `reverse`, `sort`) on calls or array literals with `pipe([..., callProp(...)])`.
   - Bad: `f(a).split("/").join("-")` / `[a, b].join(".")` → Good: `pipe(a, [f, callProp("split", "/"), callProp("join", "-")])` / `pipe([() => [a, b], callProp("join", ".")])()`
 - **Dynamic key lookup (`rubico/no-dynamic-bracket-lookup`):** read variable keys with `get([k])` rather than `a[b]` inside a lambda.

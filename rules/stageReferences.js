@@ -4,7 +4,7 @@ import identity from "rubico/x/identity.js";
 const { and, eq, get, gte, lte, pipe, some, switchCase } = rubico;
 
 // Whether a variable among variables is referenced in a range of the source
-const hasRefInRange = ([start, end]) =>
+export const hasRefInRange = ([start, end]) =>
   some(
     pipe([
       get("references"),
