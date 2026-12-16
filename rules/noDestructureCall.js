@@ -1,4 +1,5 @@
 import rubico from "rubico";
+import callProp from "rubico/x/callProp.js";
 
 const { and, eq, get, not, pipe, switchCase, tap } = rubico;
 
@@ -28,7 +29,7 @@ const getDestructuredCallPath = (node) =>
     extractTailPath(node.params[0].properties[0].value.name),
     switchCase([
       Boolean,
-      (tail) => [node.params[0].properties[0].key.name, ...tail].join("."),
+      pipe([(tail) => [node.params[0].properties[0].key.name, ...tail], callProp("join", ".")]),
       () => undefined,
     ]),
   ]);

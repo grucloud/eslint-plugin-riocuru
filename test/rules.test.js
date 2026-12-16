@@ -1013,6 +1013,37 @@ tester.run("rubico/no-filter-not", plugin.rules["no-filter-not"], {
   ],
 });
 
+tester.run("rubico/no-method-chain", plugin.rules["no-method-chain"], {
+  valid: [
+    'pipe([callProp("split", "/"), callProp("join", "-")]);',
+    'items.join(", ");',
+    "Buffer.concat([a, b]);",
+    "f(a).other(b);",
+    'a["join"](",");',
+  ],
+  invalid: [
+    {
+      code: 'f(a).split("/").join("-");',
+      errors: [
+        { message: 'Use pipe([..., callProp("join", ...)]) instead of chaining .join(...).' },
+        { message: 'Use pipe([..., callProp("split", ...)]) instead of chaining .split(...).' },
+      ],
+    },
+    {
+      code: 'a.split("/").at(-1);',
+      errors: [{ message: 'Use pipe([..., callProp("at", ...)]) instead of chaining .at(...).' }],
+    },
+    {
+      code: '[a, b].join(".");',
+      errors: [{ message: 'Use pipe([..., callProp("join", ...)]) instead of chaining .join(...).' }],
+    },
+    {
+      code: "[...a].sort(f);",
+      errors: [{ message: 'Use pipe([..., callProp("sort", ...)]) instead of chaining .sort(...).' }],
+    },
+  ],
+});
+
 test("recommended flat config lints via ESLint Linter", () =>
   pipe(new Linter({ configType: "flat" }), [
     callProp("verify", "if (x) Object.assign(a, b);", plugin.configs.recommended),

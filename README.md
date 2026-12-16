@@ -55,6 +55,7 @@ export default [
 | `rubico/no-bare-console-stage` | Disallow bare `console.*(...)` arrows inside `pipe([...])` stages | `pipe(data, [(v) => console.log(v), next])` | `tap((v) => console.log(v))` |
 | `rubico/no-consecutive-collection-stages` | Combine adjacent unary `map`/`filter`/`some`/`every` stages into single-pass pipelines | `[map(f), map(g)]` / `[filter(f), filter(g)]` | `map(pipe([f, g]))` / `filter(and([f, g]))` |
 | `rubico/no-filter-not` | Prefer `filterOut(f)` over `filter(not(f))` | `filter(not(isEmpty))` | `filterOut(isEmpty)` |
+| `rubico/no-method-chain` | Prefer `pipe([..., callProp("method", ...)])` over chained transform methods | `f(a).split("/").join("-")` / `[a, b].join(".")` | `pipe([f, callProp("split", "/"), callProp("join", "-")])` |
 | `rubico/no-typeof` | Disallow `typeof` checks | `typeof x === "string"` | `isString(x)` |
 
 ## License

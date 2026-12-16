@@ -18,6 +18,7 @@ import noManualPick from "./rules/noManualPick.js";
 import noManualSpreadAssign from "./rules/noManualSpreadAssign.js";
 import noMapGet from "./rules/noMapGet.js";
 import noMapTap from "./rules/noMapTap.js";
+import noMethodChain from "./rules/noMethodChain.js";
 import noMethodWrapper from "./rules/noMethodWrapper.js";
 import noMutableBinding from "./rules/noMutableBinding.js";
 import noNestedCallArrow from "./rules/noNestedCallArrow.js";
@@ -53,6 +54,7 @@ export const rules = {
   "no-manual-spread-assign": noManualSpreadAssign,
   "no-map-get": noMapGet,
   "no-map-tap": noMapTap,
+  "no-method-chain": noMethodChain,
   "no-method-wrapper": noMethodWrapper,
   "no-mutable-binding": noMutableBinding,
   "no-nested-call-arrow": noNestedCallArrow,
@@ -102,6 +104,7 @@ export const configs = {
         "rubico/no-manual-spread-assign": "error",
         "rubico/no-map-get": "error",
         "rubico/no-map-tap": "error",
+        "rubico/no-method-chain": "error",
         "rubico/no-method-wrapper": "error",
         "rubico/no-mutable-binding": "error",
         "rubico/no-nested-call-arrow": "error",
