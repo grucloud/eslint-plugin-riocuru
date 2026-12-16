@@ -51,6 +51,8 @@ export default [
 | `rubico/no-selector-param` | Disallow selector parameter as first stage of `pipe([...])` | `(idOf) => pipe([idOf, getRow])` | `pipe([get("id"), getRow])` |
 | `rubico/no-two-fn-comparison` | Disallow functions on both sides of `eq`/`gt`/`gte`/`lt`/`lte` | `eq(get("a"), get("b"))` | Read values first, then compare |
 | `rubico/no-nested-call-arrow` | Disallow `(x) => outer(inner(x))` nested call arrows | `(x) => outer(inner(x))` | `pipe([inner, outer])` |
+| `rubico/no-mutable-binding` | Disallow mutable `let` and `var` declarations | `let count = 0` | Flow values through `pipe`, `assign`, or `all` |
+| `rubico/no-bare-console-stage` | Disallow bare `console.*(...)` arrows inside `pipe([...])` stages | `pipe(data, [(v) => console.log(v), next])` | `tap((v) => console.log(v))` |
 | `rubico/no-typeof` | Disallow `typeof` checks | `typeof x === "string"` | `isString(x)` |
 
 ## License

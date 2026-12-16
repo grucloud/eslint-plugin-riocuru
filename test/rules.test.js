@@ -838,6 +838,58 @@ tester.run("rubico/no-nested-call-arrow", plugin.rules["no-nested-call-arrow"], 
   ],
 });
 
+tester.run("rubico/no-mutable-binding", plugin.rules["no-mutable-binding"], {
+  valid: ["const x = 1;", "const { a } = obj;"],
+  invalid: [
+    {
+      code: "let x = 1;",
+      errors: [
+        {
+          message: "Avoid mutable let bindings; flow values through pipe, assign, or all instead.",
+        },
+      ],
+    },
+    {
+      code: "var y = 2;",
+      errors: [
+        {
+          message: "Avoid var declarations; use const and flow values through pipelines.",
+        },
+      ],
+    },
+  ],
+});
+
+tester.run("rubico/no-bare-console-stage", plugin.rules["no-bare-console-stage"], {
+  valid: [
+    "pipe(data, [tap((v) => console.log(v)), next]);",
+    "pipe([tap((err) => console.error(err.message))]);",
+    "const onError = (err) => console.error(err.message);",
+    "pipe(data, [, next]);",
+    "other(data, [(v) => console.log(v)]);",
+  ],
+  invalid: [
+    {
+      code: "pipe(data, [(v) => console.log(v), next]);",
+      errors: [
+        {
+          message:
+            "Wrap console.log(...) in tap(...) so the pipeline value passes through and the side effect is explicit.",
+        },
+      ],
+    },
+    {
+      code: 'pipe([() => console.error("boom")]);',
+      errors: [
+        {
+          message:
+            "Wrap console.error(...) in tap(...) so the pipeline value passes through and the side effect is explicit.",
+        },
+      ],
+    },
+  ],
+});
+
 test("recommended flat config lints via ESLint Linter", () =>
   pipe(new Linter({ configType: "flat" }), [
     callProp("verify", "if (x) Object.assign(a, b);", plugin.configs.recommended),

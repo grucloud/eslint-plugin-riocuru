@@ -1,3 +1,4 @@
+import noBareConsoleStage from "./rules/noBareConsoleStage.js";
 import noBlockArrow from "./rules/noBlockArrow.js";
 import noCallpropCollection from "./rules/noCallpropCollection.js";
 import noDataLastCombinator from "./rules/noDataLastCombinator.js";
@@ -16,6 +17,7 @@ import noManualSpreadAssign from "./rules/noManualSpreadAssign.js";
 import noMapGet from "./rules/noMapGet.js";
 import noMapTap from "./rules/noMapTap.js";
 import noMethodWrapper from "./rules/noMethodWrapper.js";
+import noMutableBinding from "./rules/noMutableBinding.js";
 import noNestedCallArrow from "./rules/noNestedCallArrow.js";
 import noObjectAssignMutation from "./rules/noObjectAssignMutation.js";
 import noPassthroughWrapper from "./rules/noPassthroughWrapper.js";
@@ -29,6 +31,7 @@ import noTwoFnComparison from "./rules/noTwoFnComparison.js";
 import noTypeof from "./rules/noTypeof.js";
 
 export const rules = {
+  "no-bare-console-stage": noBareConsoleStage,
   "no-block-arrow": noBlockArrow,
   "no-callprop-collection": noCallpropCollection,
   "no-data-last-combinator": noDataLastCombinator,
@@ -47,6 +50,7 @@ export const rules = {
   "no-map-get": noMapGet,
   "no-map-tap": noMapTap,
   "no-method-wrapper": noMethodWrapper,
+  "no-mutable-binding": noMutableBinding,
   "no-nested-call-arrow": noNestedCallArrow,
   "no-object-assign-mutation": noObjectAssignMutation,
   "no-passthrough-wrapper": noPassthroughWrapper,
@@ -74,6 +78,7 @@ export const configs = {
     {
       plugins: { rubico: plugin },
       rules: {
+        "rubico/no-bare-console-stage": "error",
         "rubico/no-block-arrow": "error",
         "rubico/no-callprop-collection": "error",
         "rubico/no-data-last-combinator": "error",
@@ -92,6 +97,7 @@ export const configs = {
         "rubico/no-map-get": "error",
         "rubico/no-map-tap": "error",
         "rubico/no-method-wrapper": "error",
+        "rubico/no-mutable-binding": "error",
         "rubico/no-nested-call-arrow": "error",
         "rubico/no-object-assign-mutation": "error",
         "rubico/no-passthrough-wrapper": "error",
