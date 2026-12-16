@@ -1,4 +1,5 @@
 import noBlockArrow from "./rules/noBlockArrow.js";
+import noCallpropCollection from "./rules/noCallpropCollection.js";
 import noDataLastCombinator from "./rules/noDataLastCombinator.js";
 import noDestructureCall from "./rules/noDestructureCall.js";
 import noDestructurePipeWrapper from "./rules/noDestructurePipeWrapper.js";
@@ -17,14 +18,18 @@ import noMapTap from "./rules/noMapTap.js";
 import noMethodWrapper from "./rules/noMethodWrapper.js";
 import noObjectAssignMutation from "./rules/noObjectAssignMutation.js";
 import noPassthroughWrapper from "./rules/noPassthroughWrapper.js";
+import noPipeChain from "./rules/noPipeChain.js";
 import noRedundantPipeForward from "./rules/noRedundantPipeForward.js";
+import noSelectorParam from "./rules/noSelectorParam.js";
 import noStrictEquality from "./rules/noStrictEquality.js";
 import noTemplatePrependAppend from "./rules/noTemplatePrependAppend.js";
 import noTernary from "./rules/noTernary.js";
+import noTwoFnComparison from "./rules/noTwoFnComparison.js";
 import noTypeof from "./rules/noTypeof.js";
 
 export const rules = {
   "no-block-arrow": noBlockArrow,
+  "no-callprop-collection": noCallpropCollection,
   "no-data-last-combinator": noDataLastCombinator,
   "no-destructure-call": noDestructureCall,
   "no-destructure-pipe-wrapper": noDestructurePipeWrapper,
@@ -43,10 +48,13 @@ export const rules = {
   "no-method-wrapper": noMethodWrapper,
   "no-object-assign-mutation": noObjectAssignMutation,
   "no-passthrough-wrapper": noPassthroughWrapper,
+  "no-pipe-chain": noPipeChain,
   "no-redundant-pipe-forward": noRedundantPipeForward,
+  "no-selector-param": noSelectorParam,
   "no-strict-equality": noStrictEquality,
   "no-template-prepend-append": noTemplatePrependAppend,
   "no-ternary": noTernary,
+  "no-two-fn-comparison": noTwoFnComparison,
   "no-typeof": noTypeof,
 };
 
@@ -65,6 +73,7 @@ export const configs = {
       plugins: { rubico: plugin },
       rules: {
         "rubico/no-block-arrow": "error",
+        "rubico/no-callprop-collection": "error",
         "rubico/no-data-last-combinator": "error",
         "rubico/no-destructure-call": "error",
         "rubico/no-destructure-pipe-wrapper": "error",
@@ -83,10 +92,13 @@ export const configs = {
         "rubico/no-method-wrapper": "error",
         "rubico/no-object-assign-mutation": "error",
         "rubico/no-passthrough-wrapper": "error",
+        "rubico/no-pipe-chain": "error",
         "rubico/no-redundant-pipe-forward": "error",
+        "rubico/no-selector-param": "error",
         "rubico/no-strict-equality": "error",
         "rubico/no-template-prepend-append": "error",
         "rubico/no-ternary": "error",
+        "rubico/no-two-fn-comparison": "error",
         "rubico/no-typeof": "error",
       },
     },

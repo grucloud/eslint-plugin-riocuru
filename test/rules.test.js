@@ -674,6 +674,142 @@ tester.run("rubico/no-redundant-pipe-forward", plugin.rules["no-redundant-pipe-f
   ],
 });
 
+tester.run("rubico/no-pipe-chain", plugin.rules["no-pipe-chain"], {
+  valid: [
+    "pipe(data, [tryCatch(run, onError)]);",
+    "fetch(url).then(parse);",
+    "other(x).catch(onError);",
+    "pipe(data, [run]).finally(done);",
+  ],
+  invalid: [
+    {
+      code: "pipe(data, [run]).then(next);",
+      errors: [
+        {
+          message:
+            "Continue with stages inside pipe([...]) instead of chaining .then() onto pipe(...).",
+        },
+      ],
+    },
+    {
+      code: "pipe(data, [run]).catch(onError);",
+      errors: [
+        {
+          message:
+            "Handle errors with tryCatch inside pipe([...]) instead of chaining .catch() onto pipe(...).",
+        },
+      ],
+    },
+    {
+      code: "pipe([run])().catch(onError);",
+      errors: [
+        {
+          message:
+            "Handle errors with tryCatch inside pipe([...]) instead of chaining .catch() onto pipe(...).",
+        },
+      ],
+    },
+  ],
+});
+
+tester.run("rubico/no-callprop-collection", plugin.rules["no-callprop-collection"], {
+  valid: [
+    "map(fn);",
+    'callProp("split", "\\n");',
+    'callProp("join", ",");',
+    "callProp(methodName, fn);",
+    'obj.callProp("map", fn);',
+  ],
+  invalid: [
+    {
+      code: 'callProp("map", fn);',
+      errors: [{ message: 'Use Rubico map(...) instead of callProp("map", ...).' }],
+    },
+    {
+      code: 'callProp("filter", isReady);',
+      errors: [{ message: 'Use Rubico filter(...) instead of callProp("filter", ...).' }],
+    },
+    {
+      code: 'callProp("every", isValid);',
+      errors: [{ message: 'Use Rubico every(...) instead of callProp("every", ...).' }],
+    },
+    {
+      code: 'callProp("reduce", sum, 0);',
+      errors: [{ message: 'Use Rubico reduce(...) instead of callProp("reduce", ...).' }],
+    },
+  ],
+});
+
+tester.run("rubico/no-selector-param", plugin.rules["no-selector-param"], {
+  valid: [
+    'pipe([get("id"), run]);',
+    "(num) => pipe([Buffer.concat, derTag(num)]);",
+    "(fn) => pipe([fn]);",
+    "(a, b) => pipe([a, b]);",
+    "(fn) => pipe(fn, [run]);",
+  ],
+  invalid: [
+    {
+      code: '(idOf) => pipe([idOf, getRow, get("hostId")]);',
+      errors: [
+        {
+          message:
+            "Avoid taking selector parameter idOf as the first stage of pipe([...]); take the value directly and let the caller compose pipe([get(...), fn]).",
+        },
+      ],
+    },
+  ],
+});
+
+tester.run("rubico/no-two-fn-comparison", plugin.rules["no-two-fn-comparison"], {
+  valid: [
+    'eq(get("status"), "valid");',
+    "gt(size, 0);",
+    'lte(get("count"), limit);',
+    "lt(performance.now(), deadline);",
+    "eq(state, expected);",
+    'other(get("a"), get("b"));',
+  ],
+  invalid: [
+    {
+      code: 'eq(get("a"), get("b"));',
+      errors: [
+        {
+          message:
+            "Avoid passing functions on both sides of eq(...): in rubico@2.x the right function receives the second argument (undefined), not the input.",
+        },
+      ],
+    },
+    {
+      code: 'lt(() => performance.now(), get("deadline"));',
+      errors: [
+        {
+          message:
+            "Avoid passing functions on both sides of lt(...): in rubico@2.x the right function receives the second argument (undefined), not the input.",
+        },
+      ],
+    },
+    {
+      code: 'gt(size, get("limit"));',
+      errors: [
+        {
+          message:
+            "Avoid passing functions on both sides of gt(...): in rubico@2.x the right function receives the second argument (undefined), not the input.",
+        },
+      ],
+    },
+    {
+      code: 'lte(identity, get("max"));',
+      errors: [
+        {
+          message:
+            "Avoid passing functions on both sides of lte(...): in rubico@2.x the right function receives the second argument (undefined), not the input.",
+        },
+      ],
+    },
+  ],
+});
+
 test("recommended flat config lints via ESLint Linter", () =>
   pipe(new Linter({ configType: "flat" }), [
     callProp("verify", "if (x) Object.assign(a, b);", plugin.configs.recommended),

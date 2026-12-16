@@ -46,6 +46,10 @@ export default [
 | `rubico/no-manual-includes` | Prefer `isIn([...])` over `(x) => [...].includes(x)` | `(status) => ["valid", "ready"].includes(status)` | `isIn(["valid", "ready"])` |
 | `rubico/no-redundant-pipe-forward` | Disallow forwarding the whole parameter unchanged into `pipe(...)` | `(x) => pipe(x, [a, b])` | `pipe([a, b])` |
 | `rubico/no-template-prepend-append` | Prefer `prepend(...)` and `append(...)` over prefix/suffix template arrows | ``(name) => `  ${name}` `` / ``(name) => `${name}.js` `` | `prepend("  ")` / `append(".js")` |
+| `rubico/no-pipe-chain` | Disallow `.then()` and `.catch()` chained onto `pipe(...)` | `pipe(data, [run]).catch(onError)` | `pipe(data, [tryCatch(run, onError)])` |
+| `rubico/no-callprop-collection` | Prefer Rubico collection combinators over `callProp(...)` | `callProp("map", fn)` | `map(fn)` |
+| `rubico/no-selector-param` | Disallow selector parameter as first stage of `pipe([...])` | `(idOf) => pipe([idOf, getRow])` | `pipe([get("id"), getRow])` |
+| `rubico/no-two-fn-comparison` | Disallow functions on both sides of `eq`/`gt`/`gte`/`lt`/`lte` | `eq(get("a"), get("b"))` | Read values first, then compare |
 | `rubico/no-typeof` | Disallow `typeof` checks | `typeof x === "string"` | `isString(x)` |
 
 ## License
