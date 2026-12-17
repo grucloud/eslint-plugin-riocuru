@@ -2,6 +2,7 @@ import callProp from "rubico/x/callProp.js";
 import { isPipe, variableOf, isFunctionArg } from "./bindings.js";
 import rubico from "rubico";
 import identity from "rubico/x/identity.js";
+import size from "rubico/x/size.js";
 import isIn from "rubico/x/isIn.js";
 
 const { and, eq, filter, get, gt, not, or, pipe, some, switchCase, tap } = rubico;
@@ -84,7 +85,7 @@ const isTemporary = (context) =>
         and([
           eq(get("defs.0.parent.kind"), "const"),
           eq(get("defs.0.node.id.type"), "Identifier"),
-          pipe([get("references"), filter(callProp("isRead")), eq(get("length"), 1)]),
+          pipe([get("references"), filter(callProp("isRead")), eq(size, 1)]),
           pipe([get("defs.0.node.init"), and([not(exempt), hasComputedValue])]),
           pipe([
             get("defs.0.parent"),

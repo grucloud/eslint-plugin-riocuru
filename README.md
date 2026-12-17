@@ -76,6 +76,7 @@ ln -s "$PWD/skills/rubico" ~/.claude/skills/rubico
 | `rubico/no-method-chain` | Prefer `pipe([..., callProp("method", ...)])` over chained transform methods | `f(a).split("/").join("-")` / `[a, b].join(".")` | `pipe([f, callProp("split", "/"), callProp("join", "-")])` |
 | `rubico/no-typeof` | Disallow `typeof` checks | `typeof x === "string"` | `isString(x)` |
 | [`rubico/prefer-first-last`](skills/rubico/references/prefer-first-last.md) | Select the first or last element with a named Rubico stage | `get(0)` / `callProp("at", -1)` | `first` / `last` |
+| [`rubico/prefer-size`](skills/rubico/references/prefer-size.md) | Use Rubico `size` to count a collection | `eq(get("length"), 1)` / `items => items.length` | `eq(size, 1)` / `size` |
 
 ## Calling conventions
 

@@ -2,6 +2,8 @@
 
 Use `pluck` when every item contributes the same field path.
 
+For collection counts, [`rubico/prefer-size`](prefer-size.md) recommends `map(size)` for `map(get("length"))`. For a field named `size`, use `pluck("size")`.
+
 ## Formal patterns
 
 **Bad**

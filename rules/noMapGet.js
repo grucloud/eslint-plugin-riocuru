@@ -1,7 +1,8 @@
 import { calls } from "./bindings.js";
+import { countPath } from "./preferSize.js";
 import rubico from "rubico";
 
-const { and, eq, get, pipe, tap } = rubico;
+const { and, eq, get, not, pipe, tap } = rubico;
 
 export default {
   meta: {
@@ -18,6 +19,7 @@ export default {
         eq(get("arguments.0.type"), "CallExpression"),
         pipe([get("arguments.0"), calls(context)("get")]),
         eq(get("arguments.0.arguments.length"), 1),
+        pipe([get("arguments.0.arguments.0"), not(countPath)]),
       ]),
       (node) =>
         context.report({
