@@ -31,6 +31,7 @@ import noPassthroughWrapper from "./rules/noPassthroughWrapper.js";
 import noPipeChain from "./rules/noPipeChain.js";
 import noRedundantPipeForward from "./rules/noRedundantPipeForward.js";
 import noSelectorParam from "./rules/noSelectorParam.js";
+import noSpreadAccumulator from "./rules/noSpreadAccumulator.js";
 import noStrictEquality from "./rules/noStrictEquality.js";
 import noTemplatePrependAppend from "./rules/noTemplatePrependAppend.js";
 import noTernary from "./rules/noTernary.js";
@@ -82,6 +83,7 @@ export const rules = {
   "no-pipe-chain": noPipeChain,
   "no-redundant-pipe-forward": noRedundantPipeForward,
   "no-selector-param": noSelectorParam,
+  "no-spread-accumulator": noSpreadAccumulator,
   "no-strict-equality": noStrictEquality,
   "no-template-prepend-append": noTemplatePrependAppend,
   "no-ternary": noTernary,
@@ -147,6 +149,7 @@ export const configs = {
         "rubico/no-pipe-chain": "error",
         "rubico/no-redundant-pipe-forward": "error",
         "rubico/no-selector-param": "error",
+        "rubico/no-spread-accumulator": "error",
         "rubico/no-strict-equality": "error",
         "rubico/no-template-prepend-append": "error",
         "rubico/no-ternary": "error",

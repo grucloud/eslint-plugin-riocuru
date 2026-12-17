@@ -51,6 +51,7 @@ export default [...rubico.configs.recommended];
 | [`rubico/no-pipe-chain`](references/no-pipe-chain.md) | `pipe(a, f).catch(g)` | `pipe(a, tryCatch(f, g))` |
 | [`rubico/no-redundant-pipe-forward`](references/no-redundant-pipe-forward.md) | `(a) => pipe(a, f, g)` | `pipe(f, g)` |
 | [`rubico/no-selector-param`](references/no-selector-param.md) | `(f) => pipe([f, g])` | `pipe(get("a"), g)` |
+| [`rubico/no-spread-accumulator`](references/no-spread-accumulator.md) | `reduce((acc, x) => [...acc, f(x)], [])` | `map(f)` |
 | [`rubico/no-strict-equality`](references/no-strict-equality.md) | `x => f(x) === b` / `x => f(x) !== b` | `eq(f, b)` / `not(eq(f, b))` |
 | [`rubico/no-template-prepend-append`](references/no-template-prepend-append.md) | ``(b) => `a${b}` `` / ``(a) => `${a}b` `` | `prepend("a")` / `append("b")` |
 | [`rubico/no-switchcase-without-default`](references/no-switchcase-without-default.md) | `switchCase([p, f])` | `switchCase([p, f, () => undefined])` |
@@ -181,6 +182,9 @@ export default [...rubico.configs.recommended];
 - **One field ([`rubico/prefer-set`](references/prefer-set.md)).** Use `set("order.status", () => status)` for a nested update instead of an `assign` inside an `assign`, and `set("status", "paid")` for a literal. Keep `assign` for fields computed from the object and for several fields at once.
 - **Collection counts ([`rubico/prefer-size`](references/prefer-size.md)).** Import `size` from `rubico/x/size.js`. Use `eq(size, 1)` for exactly one match and `map(size)` to count each group. Only direct `length` selectors are flagged. Fields named `size`, explicit defaults and nested paths are allowed. Both `size(null)` and `size(undefined)` return zero.
 - **Empty defaults ([`rubico/no-empty-defaults-deep`](references/no-empty-defaults-deep.md)).** `defaultsDeep({})` fills nothing and only copies the object: drop the stage, or use the data. Apply `defaultsDeep(defaults)` as a stage, `pipe(data, defaultsDeep(defaults))`, not `defaultsDeep(defaults)(data)`.
+- **Map instead of spreading the accumulator ([`rubico/no-spread-accumulator`](references/no-spread-accumulator.md)):** the spread copies the accumulator at every item.
+  - Bad: `reduce((acc, x) => [...acc, f(x)], [])` → Good: `map(f)`
+  - Bad: `reduce((acc, x) => ({ ...acc, [x.k]: x.v }), {})` → Good: `pipe(map((x) => [x.k, x.v]), Object.fromEntries)`
 - **Inverse filter (`rubico/no-filter-not`):**
   - Bad: `filter(not(f))` → Good: `filterOut(f)`
 - **Avoid `flatten` (`rubico/no-flatten`):** Rubico's `flatten` splits strings into single characters.
