@@ -74,6 +74,7 @@ ln -s "$PWD/skills/rubico" ~/.claude/skills/rubico
 | `rubico/no-bare-console-stage` | Disallow bare console methods and logging arrows inside `pipe(...)` stages | `pipe(data, (v) => console.log(v), next)` | `tap((v) => console.log(v))` |
 | [`rubico/no-computed-callprop-argument`](skills/rubico/references/no-computed-callprop-argument.md) | Resolve calls before configuring `callProp`, including nested calls in options and arrays. Simple arithmetic is allowed | `pipe(res, callProp("end", encode(body)))` | `pipe(body, encode, end(res))` |
 | `rubico/no-consecutive-collection-stages` | Combine adjacent pure, order-independent unary `map`/`filter`/`some`/`every` stages into single-pass pipelines | `[map(f), map(g)]` / `[filter(f), filter(g)]` | `map(pipe(f, g))` / `filter(and([f, g]))` |
+| [`rubico/no-empty-defaults-deep`](skills/rubico/references/no-empty-defaults-deep.md) | Drop `defaultsDeep` with empty defaults, which only copies the object | `pipe([() => props, defaultsDeep({})])()` | `props` |
 | `rubico/no-filter-not` | Prefer `filterOut(f)` over `filter(not(f))` | `filter(not(isEmpty))` | `filterOut(isEmpty)` |
 | `rubico/no-method-chain` | Prefer `pipe(..., callProp("method", ...))` over chained transform methods | `f(a).split("/").join("-")` / `[a, b].join(".")` | `pipe(f, callProp("split", "/"), callProp("join", "-"))` |
 | `rubico/no-typeof` | Disallow `typeof` checks | `typeof x === "string"` | `isString(x)` |

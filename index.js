@@ -10,6 +10,7 @@ import noDynamicBracketLookup from "./rules/noDynamicBracketLookup.js";
 import noEagerCombinator from "./rules/noEagerCombinator.js";
 import noEagerComputedPipe from "./rules/noEagerComputedPipe.js";
 import noEagerFunctionPipe from "./rules/noEagerFunctionPipe.js";
+import noEmptyDefaultsDeep from "./rules/noEmptyDefaultsDeep.js";
 import noFilterNot from "./rules/noFilterNot.js";
 import noFlatten from "./rules/noFlatten.js";
 import noImperativeControlFlow from "./rules/noImperativeControlFlow.js";
@@ -56,6 +57,7 @@ export const rules = {
   "no-eager-combinator": noEagerCombinator,
   "no-eager-computed-pipe": noEagerComputedPipe,
   "no-eager-function-pipe": noEagerFunctionPipe,
+  "no-empty-defaults-deep": noEmptyDefaultsDeep,
   "no-filter-not": noFilterNot,
   "no-flatten": noFlatten,
   "no-imperative-control-flow": noImperativeControlFlow,
@@ -116,6 +118,7 @@ export const configs = {
         "rubico/no-eager-combinator": "error",
         "rubico/no-eager-computed-pipe": "error",
         "rubico/no-eager-function-pipe": "error",
+        "rubico/no-empty-defaults-deep": "error",
         "rubico/no-filter-not": "error",
         "rubico/no-flatten": "error",
         "rubico/no-imperative-control-flow": "error",

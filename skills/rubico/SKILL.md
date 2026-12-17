@@ -30,6 +30,7 @@ export default [...rubico.configs.recommended];
 | [`rubico/no-eager-combinator`](references/no-eager-combinator.md) | `map(rows, f)` | `pipe(rows, map(f))` |
 | [`rubico/no-eager-computed-pipe`](references/no-eager-computed-pipe.md) | `pipe(f(a), g)` / `pipe(a.b, f)` | `pipe(a, f, g)` / `pipe(a, get("b"), f)` |
 | [`rubico/no-eager-function-pipe`](references/no-eager-function-pipe.md) | `pipe(f, [g])` | `pipe(f, g)()` |
+| [`rubico/no-empty-defaults-deep`](references/no-empty-defaults-deep.md) | `pipe(f, defaultsDeep({}), g)` | `pipe(f, g)` |
 | [`rubico/no-filter-not`](references/no-filter-not.md) | `filter(not(f))` | `filterOut(f)` |
 | [`rubico/no-flatten`](references/no-flatten.md) | `flatten(a)` | `pipe(a, flatMap(unless(Array.isArray, x => [x])))` |
 | [`rubico/no-imperative-control-flow`](references/no-imperative-control-flow.md) | `async x => g(await f(x))` | `pipe(f, g)` |
@@ -161,6 +162,7 @@ export default [...rubico.configs.recommended];
 - **Empty collections ([`rubico/prefer-is-empty`](references/prefer-is-empty.md)).** Import `isEmpty` from `rubico/x/isEmpty.js`. Use `isEmpty` for zero elements and `not(isEmpty)` for at least one. Both `null` and `undefined` count as empty.
 - **One field ([`rubico/prefer-set`](references/prefer-set.md)).** Use `set("order.status", () => status)` for a nested update instead of an `assign` inside an `assign`, and `set("status", "paid")` for a literal. Keep `assign` for fields computed from the object and for several fields at once.
 - **Collection counts ([`rubico/prefer-size`](references/prefer-size.md)).** Import `size` from `rubico/x/size.js`. Use `eq(size, 1)` for exactly one match and `map(size)` to count each group. Only direct `length` selectors are flagged. Fields named `size`, explicit defaults and nested paths are allowed. Both `size(null)` and `size(undefined)` return zero.
+- **Empty defaults ([`rubico/no-empty-defaults-deep`](references/no-empty-defaults-deep.md)).** `defaultsDeep({})` fills nothing and only copies the object: drop the stage, or use the data. Apply `defaultsDeep(defaults)` as a stage, `pipe(data, defaultsDeep(defaults))`, not `defaultsDeep(defaults)(data)`.
 - **Inverse filter (`rubico/no-filter-not`):**
   - Bad: `filter(not(f))` → Good: `filterOut(f)`
 - **Avoid `flatten` (`rubico/no-flatten`):** Rubico's `flatten` splits strings into single characters.

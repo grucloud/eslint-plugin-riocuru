@@ -6,6 +6,7 @@ export const RUBICO_COMBINATORS = [
   "append",
   "assign",
   "callProp",
+  "defaultsDeep",
   "eq",
   "every",
   "filter",
