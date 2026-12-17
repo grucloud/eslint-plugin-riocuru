@@ -1,6 +1,6 @@
 # Describe only the fields that change (`rubico/no-manual-spread-assign`)
 
-Use `assign` with a resolver for each field that needs a new value.
+Use `assign` when the output keeps the input record and updates fields. Supply fixed values directly and compute per-item values with resolvers.
 
 ## Formal patterns
 
@@ -14,6 +14,18 @@ Use `assign` with a resolver for each field that needs a new value.
 
 ```js
 assign({ A: pipe(get("A"), B) });
+```
+
+**Bad**
+
+```js
+x => ({ ...x, status: "sent" });
+```
+
+**Good**
+
+```js
+assign({ status: "sent" });
 ```
 
 ## Why this rule exists
@@ -33,3 +45,25 @@ Rest destructuring and spreading force readers to reconstruct which fields survi
 ```js
 assign({ price: pipe(get("price"), roundCents) });
 ```
+
+## Create a new receipt on each delivery
+
+**Bad**
+
+```js
+message => ({ ...message, visibleAt, ReceiptHandle: randomUUID() });
+```
+
+**Good**
+
+```js
+assign({ visibleAt, ReceiptHandle: () => randomUUID() });
+```
+
+The resolver generates a fresh receipt for every message. Calling `randomUUID()` while configuring `assign` would reuse a single receipt across deliveries. The zero-argument arrow also prevents the message from being passed as UUID options.
+
+## Scope and semantics
+
+For whole-input spreads, the first property must spread the arrow parameter. At least one ordinary field must follow. A trailing spread, as in `x => ({ status: "sent", ...x })`, allows the input to overwrite the new value, so the rule skips it. It also skips copies without updates, multiple spreads, computed keys, duplicate fields and accessors.
+
+Use this pattern for plain records. Rubico calls function values as resolvers and awaits promises. Review evaluation order and wrap functions intended as data. Use [`pick` for a pure selection and `all` for a selection with an added value](no-manual-pick.md).

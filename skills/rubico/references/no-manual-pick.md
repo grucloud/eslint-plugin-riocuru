@@ -1,6 +1,6 @@
 # Declare the fields to keep (`rubico/no-manual-pick`)
 
-Use `pick` when a new object contains only unchanged fields from the input.
+Use `pick` to keep selected fields. If the output also needs one independent value, declare the entire output in a single `all` stage.
 
 ## Formal patterns
 
@@ -9,6 +9,9 @@ Use `pick` when a new object contains only unchanged fields from the input.
 | `({ A, B }) => ({ A, B })` | `pick(["A", "B"])` |
 | `(x) => ({ A: x.A, B: x.B })` | `pick(["A", "B"])` |
 | `all({ A: get("A"), B: get("B") })` | `pick(["A", "B"])` |
+| `({ A }) => ({ A, B })` | `all({ A: get("A"), B })` |
+| `x => ({ A: x.A, B: 1 })` | `all({ A: get("A"), B: 1 })` |
+| `pipe(pick(["A"]), set("B", 1))` | `all({ A: get("A"), B: 1 })` |
 
 ## Why this rule exists
 
@@ -42,13 +45,38 @@ const versionKey = (version) => ({ Key: version.Key, VersionId: version.VersionI
 const versionKey = pick(["Key", "VersionId"]);
 ```
 
-## Limits
+## Acknowledge an SQS message
 
-`pick` leaves out a key the object does not have, while the hand-built object and `all` set it to `undefined`: on `{ Key: "a" }`, `"VersionId" in result` is `false` with `pick`. Review code that tests for a key or compares whole objects.
+**Bad**
 
-The rule leaves alone:
+```js
+pipe(message,
+  ({ ReceiptHandle }) => ({ QueueUrl, ReceiptHandle }),
+  client().deleteMessage,
+);
+```
 
-- a value read from another key or object, a nested path, a computed or optional read, and a key with a default, `get("a", 0)`;
-- a key holding `.` or `[`, which `pick` reads as a nested path;
-- an object with any other property, such as a constant or a spread;
-- an async arrow, or one with several parameters.
+**Good**
+
+```js
+pipe(message,
+  all({ ReceiptHandle: get("ReceiptHandle"), QueueUrl }),
+  client().deleteMessage,
+);
+```
+
+The delete request needs only the receipt handle and queue URL. `all` lists both fields together and leaves out the message body and ID. It also avoids building an intermediate object just to add one field.
+
+## Scope and semantics
+
+The rule recognizes both destructured and direct property reads. It also checks adjacent `pick` and `set` stages in bracketed and variadic pipelines. The selection must contain distinct, top-level fields. The addition must be a different field with a literal or independent identifier as its value. Overwrites, nested paths, computed updates and intervening stages are excluded. For a full input spread, see [`no-manual-spread-assign`](no-manual-spread-assign.md).
+
+Review nullish values before changing the expression. For `{ A: null }`, Rubico 2.24.0 produces these results.
+
+| Expression | Result |
+| --- | --- |
+| `x => ({ A: x.A, B: 1 })` | `{ A: null, B: 1 }` |
+| `pipe(pick(["A"]), set("B", 1))` | `{ B: 1 }` |
+| `all({ A: get("A"), B: 1 })` | `{ A: undefined, B: 1 }` |
+
+For an absent field, `all` still includes the key with value `undefined`. If explicit `null` must survive, keep the direct read. Rubico calls functions in `all` as resolvers, so use a zero-argument resolver to store a function as data. The rule skips known function values and has no automatic fix.

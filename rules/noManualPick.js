@@ -1,9 +1,14 @@
+import pluck from "rubico/x/pluck.js";
+import identity from "rubico/x/identity.js";
 import rubico from "rubico";
 import callProp from "rubico/x/callProp.js";
-import isString from "rubico/x/isString.js";
-import { calls } from "./bindings.js";
+import first from "rubico/x/first.js";
+import filterOut from "rubico/x/filterOut.js";
+import { keyName, plainKey, plainField, distinctKeys, uniqueNames } from "./objectFields.js";
+import { hasRefInRange } from "./stageReferences.js";
+import { calls, isFunctionArg, isPipe, pipeStages } from "./bindings.js";
 
-const { and, eq, every, get, gt, map, not, pipe, some, switchCase, tap } = rubico;
+const { all, and, eq, every, filter, forEach, get, gt, map, not, or, pipe, some, switchCase, tap } = rubico;
 
 const isIdentProp = and([
   eq(get("type"), "Property"),
@@ -28,21 +33,7 @@ const matchesSamePairs = (node) =>
     ),
   );
 
-const keyName = switchCase([
-  eq(get("type"), "Identifier"), get("name"),
-  pipe(get("value"), isString), get("value"),
-  () => undefined,
-]);
-// pick reads a key holding . or [ as a nested path.
-const plainKey = and([isString, not(callProp("includes", ".")), not(callProp("includes", "["))]);
-const keyedProperty = and([
-  eq(get("type"), "Property"),
-  eq(get("kind"), "init"),
-  not(get("computed")),
-  not(get("method")),
-  not(get("shorthand")),
-  pipe(get("key"), keyName, plainKey),
-]);
+const keyedProperty = and([plainField, not(get("shorthand"))]);
 const keysOf = pipe(map(pipe(get("key"), keyName, JSON.stringify)), callProp("join", ", "));
 
 // (x) => ({ a: x.a }): the value reads its own key from the parameter
@@ -83,18 +74,138 @@ const allOfGets = (context) => and([
   pipe(get("arguments.0.properties"), every(getsOwnKey(context))),
 ]);
 
+// Split an output into unchanged source fields and one independent addition.
+const sameField = (param) => switchCase([
+  () => eq(param.type, "Identifier"), readsOwnKey(param.name),
+  (property) => pipe(param, get("properties"), some(and([
+    eq(get("key.name"), property.key.name),
+    eq(get("value.name"), property.value.name),
+  ]))),
+]);
+
+const fixedValue = (context) => or([
+  and([eq(get("type"), "Literal"), not(get("regex"))]),
+  and([eq(get("type"), "Identifier"), not(isFunctionArg(context))]),
+]);
+
+const independent = (context, node) => and([
+  fixedValue(context),
+  (value) => pipe(node,
+    (arrow) => context.sourceCode.getDeclaredVariables(arrow),
+    not(hasRefInRange(value.range)),
+  ),
+]);
+
+const projection = (matches) => all({
+  kept: filter(matches),
+  added: filterOut(matches),
+});
+
+const fieldName = switchCase([
+  (key) => /^[a-zA-Z_$][\w$]*$/.test(key), identity,
+  JSON.stringify,
+]);
+
+const getterText = (key) => `${fieldName(key)}: get(${JSON.stringify(key)})`;
+const additionText = (key, value) => pipe(value, switchCase([
+  eq(identity, key), () => key,
+  () => `${fieldName(key)}: ${value}`,
+]));
+
+const reportAll = (context) => (node, keys, key, value) =>
+  context.report({
+    node,
+    messageId: "useAll",
+    data: {
+      getters: pipe(keys, map(getterText), callProp("join", ", ")),
+      addition: additionText(key, context.sourceCode.getText(value)),
+    },
+  });
+
+const checkProjection = (context) => (node) => pipe(node,
+  get("body.properties"),
+  projection(sameField(node.params[0])),
+  tap.if(
+    and([
+      eq(get("added.length"), 1),
+      pipe(get("added"), first, get("value"), independent(context, node)),
+    ]),
+    ({ kept, added: [field] }) => reportAll(context)(
+      node, pipe(kept, map(pipe(get("key"), keyName))), keyName(field.key), field.value,
+    ),
+  ),
+);
+
+const projectionCandidate = and([
+  not(get("async")),
+  eq(get("params.length"), 1),
+  or([
+    eq(get("params.0.type"), "Identifier"),
+    and([
+      eq(get("params.0.type"), "ObjectPattern"),
+      pipe(get("params.0.properties"), every(isIdentProp)),
+      (node) => pipe(node, eq(get("body.properties.length"), node.params[0].properties.length + 1)),
+    ]),
+  ]),
+  pipe(get("body.properties"), every(plainField)),
+  pipe(get("body.properties"), distinctKeys),
+]);
+
+// A resolver may depend on the projected record. Only combine a fixed
+// addition to a disjoint set of top-level keys.
+const pathKey = and([
+  eq(get("type"), "Literal"),
+  pipe(get("value"), plainKey),
+  not(eq(get("value"), "__proto__")),
+]);
+
+const selectsKeys = (context) => and([
+  eq(get("type"), "CallExpression"),
+  calls(context)("pick"),
+  eq(get("arguments.length"), 1),
+  eq(get("arguments.0.type"), "ArrayExpression"),
+  gt(get("arguments.0.elements.length"), 0),
+  pipe(get("arguments.0.elements"), every(pathKey)),
+  pipe(get("arguments.0.elements"), pluck("value"), uniqueNames),
+]);
+
+const addsKey = (context) => and([
+  eq(get("type"), "CallExpression"),
+  calls(context)("set"),
+  eq(get("arguments.length"), 2),
+  pipe(get("arguments.0"), pathKey),
+  pipe(get("arguments.1"), fixedValue(context)),
+]);
+
+const checkPair = (context) => (stage, index, stages) => pipe(stage,
+  tap.if(selectsKeys(context), pipe(
+    get("arguments.0.elements"),
+    pluck("value"),
+    (keys) => pipe(stages, get([index + 1]), tap.if(
+      and([addsKey(context), not((update) => keys.includes(update.arguments[0].value))]),
+      (update) => reportAll(context)(update, keys, update.arguments[0].value, update.arguments[1]),
+    )),
+  )),
+);
+
 export default {
   meta: {
     type: "suggestion",
     docs: {
       description:
-        "Disallow manually destructuring and rebuilding identical object keys; use Rubico pick([...])",
+        "Prefer pick for unchanged fields and all for a projection with one additional value",
     },
     schema: [],
+    messages: {
+      useAll: "Use all({ {{getters}}, {{addition}} }) to select fields and add one value in a single stage.",
+    },
   },
   create: (context) => ({
+    'ArrowFunctionExpression[body.type="ObjectExpression"][body.properties.length>1]':
+      tap.if(projectionCandidate, checkProjection(context)),
     ArrowFunctionExpression: tap.if(
       and([
+        not(get("async")),
         eq(get("params.length"), 1),
         eq(get("params.0.type"), "ObjectPattern"),
         gt(get("params.0.properties.length"), 0),
@@ -124,6 +235,10 @@ export default {
         message: "Use Rubico pick([{{keys}}]) instead of rebuilding an object from the same keys.",
         data: { keys: pipe(node, get("body.properties"), keysOf) },
       }),
+    ),
+    'CallExpression[arguments.length>0]': tap.if(
+      isPipe(context),
+      pipe(pipeStages, forEach(checkPair(context))),
     ),
     CallExpression: tap.if(allOfGets(context), (node) =>
       context.report({

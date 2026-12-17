@@ -2,6 +2,8 @@
 
 `set(path, value)` returns a copy of an object with one field changed. With a nested path, it copies each object along the way. A function value is called with the object, like an `assign` resolver.
 
+When a transformation drops unrelated fields and adds one value, [`no-manual-pick`](no-manual-pick.md) recommends one `all` stage. A full input spread is handled by [`no-manual-spread-assign`](no-manual-spread-assign.md).
+
 ## Formal patterns
 
 | Bad | Good |

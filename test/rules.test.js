@@ -278,7 +278,6 @@ tester.run("rubico/no-manual-pick", plugin.rules["no-manual-pick"], {
     "() => ({ ok: true });",
     "({}) => ({});",
     "({ a, b }) => ({ a, c: b });",
-    "({ a }) => ({ a, extra: 1 });",
     "({ a, ...rest }) => ({ a, ...rest });",
     "({ a = 1 }) => ({ a });",
     "({ a }) => ({ a: fn(a) });",
@@ -286,7 +285,6 @@ tester.run("rubico/no-manual-pick", plugin.rules["no-manual-pick"], {
     "({ a }) => ({ [k]: a });",
     "(x) => ({ a: x.b });",
     "(x) => ({ a: y.a });",
-    "(x) => ({ a: x.a, b: 1 });",
     "(x) => ({ a: x[a] });",
     "(x) => ({ a: x?.a });",
     "(x) => ({ a: x.a.b });",
@@ -426,7 +424,6 @@ tester.run("rubico/no-manual-spread-assign", plugin.rules["no-manual-spread-assi
     "({ a, ...rest }) => ({ a });",
     "({ a }) => ({ a });",
     "({ ...rest }) => rest;",
-    "(obj) => ({ ...obj, a: 1 });",
   ],
   invalid: [
     {
