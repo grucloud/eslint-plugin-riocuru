@@ -40,6 +40,22 @@ tester.run("prefer-is-empty", plugin.rules["prefer-is-empty"], {
     'import get from "lodash/get"; eq(get("length"), 0)',
     'import size from "lodash/size"; eq(size, 0)',
     "other.eq(size, 0)",
+    "xs.length === 1",
+    "xs.length > 1",
+    "xs.length >= 0",
+    'xs.length === "0"',
+    "xs.length === false",
+    "xs.length === n",
+    "xs?.length === 0",
+    "xs.size === 0",
+    "xs.count === 0",
+    "xs[length] === 0",
+    "xs.length + 0",
+    "!xs.size",
+    "!xs?.length",
+    "!xs",
+    "xs.length === xs.length",
+    "0 === 0",
   ],
   invalid: [
     { code: "eq(size, 0)", errors: empty },
@@ -51,6 +67,21 @@ tester.run("prefer-is-empty", plugin.rules["prefer-is-empty"], {
     { code: 'gt(xs => xs["length"], 0)', errors: nonempty },
     { code: 'import count from "rubico/x/size.js"; import {gt as above} from "rubico"; above(count, 0)', errors: nonempty },
     { code: 'const {eq: equal} = require("rubico"); const count = require("rubico/x/size.js"); equal(count, 0)', errors: empty },
+    { code: 'xs.length === 0', errors: empty },
+    { code: 'xs.length == 0', errors: empty },
+    { code: '0 === xs.length', errors: empty },
+    { code: 'xs.length <= 0', errors: empty },
+    { code: 'xs.length < 1', errors: empty },
+    { code: '1 > xs.length', errors: empty },
+    { code: 'xs["length"] === 0', errors: empty },
+    { code: '!xs.length', errors: empty },
+    { code: 'Object.keys(o).length === 0', errors: empty },
+    { code: 'xs.length !== 0', errors: nonempty },
+    { code: 'xs.length != 0', errors: nonempty },
+    { code: 'xs.length > 0', errors: nonempty },
+    { code: 'xs.length >= 1', errors: nonempty },
+    { code: '0 < xs.length', errors: nonempty },
+    { code: '!!xs.length', errors: nonempty },
   ],
 });
 
@@ -60,4 +91,12 @@ test("recommended rules report one suggestion for each comparison and keep size 
     callProp("verify", 'eq(get("length"), 0); gt(xs => xs.length, 0); eq(get("length"), 1); eq(get("size"), 0); eq(get("length"), "0");', plugin.configs.recommended),
     pluck("ruleId"),
     tap((ids) => assert.deepEqual(ids, ["rubico/prefer-is-empty", "rubico/prefer-is-empty", "rubico/prefer-size", "rubico/prefer-size"])),
+  )());
+
+test("recommended rules report a length compared with 0 once, with prefer-is-empty", () =>
+  pipe(
+    () => new Linter(),
+    callProp("verify", "xs.length === 0; xs.length !== 0; xs.length === 1;", plugin.configs.recommended),
+    pluck("ruleId"),
+    tap((ids) => assert.deepEqual(ids, ["rubico/prefer-is-empty", "rubico/prefer-is-empty", "rubico/no-strict-equality"])),
   )());

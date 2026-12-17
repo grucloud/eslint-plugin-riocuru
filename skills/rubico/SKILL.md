@@ -61,7 +61,7 @@ export default [...rubico.configs.recommended];
 | [`rubico/prefer-find-index`](references/prefer-find-index.md) | `pipe(findIndex(p), gte(identity, 0))` / `callProp("findIndex", p)` | `some(p)` / `findIndex(p)` |
 | [`rubico/prefer-first-last`](references/prefer-first-last.md) | `get(0)`, `callProp("at", -1)` | `first`, `last` |
 | [`rubico/prefer-get`](references/prefer-get.md) | `(x) => x.a.b` / `pipe(get("a"), get("b"))` | `get("a.b")` |
-| [`rubico/prefer-is-empty`](references/prefer-is-empty.md) | `eq(size, 0)` / `gt(get("length"), 0)` | `isEmpty` / `not(isEmpty)` |
+| [`rubico/prefer-is-empty`](references/prefer-is-empty.md) | `eq(size, 0)` / `gt(get("length"), 0)` / `xs.length === 0` / `!xs.length` | `isEmpty` / `not(isEmpty)` / `isEmpty(xs)` |
 | [`rubico/prefer-set`](references/prefer-set.md) | `assign({ a: pipe(get("a"), assign({ b: () => c })) })` / `assign({ b: () => "x" })` | `set("a.b", () => c)` / `set("b", "x")` |
 | [`rubico/prefer-size`](references/prefer-size.md) | `eq(get("length"), 1)`, `items => items.length` | `eq(size, 1)`, `size` |
 | [`rubico/prefer-variadic-pipe`](references/prefer-variadic-pipe.md) | `pipe([f, g])` / `pipe(data, [f, g])` | `pipe(f, g)` / `pipe(data, f, g)` |

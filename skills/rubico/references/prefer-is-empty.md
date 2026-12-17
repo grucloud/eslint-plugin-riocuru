@@ -18,6 +18,8 @@ const { get, not, pipe } = rubico;
 | `eq(get("length"), 0)` | `isEmpty` |
 | `gt(get("length"), 0)` | `not(isEmpty)` |
 | `eq(items => items.length, 0)` | `isEmpty` |
+| `xs.length === 0` / `!xs.length` | `isEmpty(xs)` |
+| `xs.length > 0` / `xs.length !== 0` / `!!xs.length` | `pipe(xs, not(isEmpty))`, or `not(isEmpty)` as a stage |
 
 ## Why this rule exists
 
@@ -52,5 +54,6 @@ const hasPermissions = pipe(get("permissions"), not(isEmpty));
 ## Scope and semantics
 
 - The rule recognizes direct `length` selectors, including `get(["length"])` and `xs => xs["length"]`. It leaves `get("size")`, nested paths and getters with explicit defaults unchanged.
+- Native checks: `xs.length` compared with `0` using `===`, `==`, `!==`, `!=`, `>` or `<=`, or with `1` using `<` or `>=`, on either side, and `!xs.length` and `!!xs.length`. `rubico/no-strict-equality` leaves these comparisons to this rule. `xs?.length`, `xs.size` and computed keys other than `"length"` are left alone.
 - Only a numeric literal `0` in the second argument of `eq` or `gt` triggers this rule. For exactly one element, use `eq(size, 1)` as described in [`rubico/prefer-size`](prefer-size.md).
 - `isEmpty(null)` and `isEmpty(undefined)` return `true`. A missing `length` yields `undefined` with `get` and direct access can throw. If missing data has a distinct meaning, handle it before testing emptiness. The rule cannot infer the input type and offers no automatic fix.

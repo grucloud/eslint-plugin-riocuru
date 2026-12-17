@@ -1,7 +1,9 @@
 import rubico from "rubico";
 import identity from "rubico/x/identity.js";
+import isString from "rubico/x/isString.js";
+import when from "rubico/x/when.js";
 import { calls, combinatorName } from "./bindings.js";
-import { comparesZero, countSelector, lengthGet } from "./countSelectors.js";
+import { comparesZero, countSelector, lengthComparison, lengthGet, lengthNegation } from "./countSelectors.js";
 
 const { and, eq, get, or, pipe, switchCase, tap } = rubico;
 
@@ -10,6 +12,9 @@ const count = (context) => or([
   lengthGet(context),
   and([eq(get("type"), "ArrowFunctionExpression"), countSelector]),
 ]);
+
+const reportKind = ({ context, kindOf }) => (node) =>
+  pipe(node, kindOf, when(isString, (messageId) => context.report({ node, messageId })));
 
 export default {
   meta: {
@@ -30,5 +35,7 @@ export default {
         (node) => context.report({ node, messageId: "nonempty" }),
       ]),
     ),
+    BinaryExpression: reportKind({ context, kindOf: lengthComparison }),
+    'UnaryExpression[operator="!"]': reportKind({ context, kindOf: lengthNegation }),
   }),
 };

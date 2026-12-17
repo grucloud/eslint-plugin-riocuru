@@ -1,5 +1,11 @@
-const reportStrict = (context) => (message) => (node) =>
-  context.report({ node, message });
+import rubico from "rubico";
+import { lengthComparison } from "./countSelectors.js";
+
+const { not, tap } = rubico;
+
+// A length compared with 0 belongs to prefer-is-empty.
+const reportStrict = (context) => (message) =>
+  tap.if(not(lengthComparison), (node) => context.report({ node, message }));
 
 export default {
   meta: {
