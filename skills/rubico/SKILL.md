@@ -35,6 +35,7 @@ export default [...rubico.configs.recommended];
 | [`rubico/no-filter-not`](references/no-filter-not.md) | `filter(not(f))` | `filterOut(f)` |
 | [`rubico/no-flatten`](references/no-flatten.md) | `flatten(a)` | `pipe(a, flatMap(unless(Array.isArray, x => [x])))` |
 | [`rubico/no-imperative-control-flow`](references/no-imperative-control-flow.md) | `async x => g(await f(x))` | `pipe(f, g)` |
+| [`rubico/no-inline-method-argument`](references/no-inline-method-argument.md) | `pipe(id => JSON.stringify({ id }))` | `pipe(id => ({ id }), JSON.stringify)` |
 | [`rubico/no-inline-negation`](references/no-inline-negation.md) | `() => !a` | `not(() => a)` |
 | [`rubico/no-logical-operators`](references/no-logical-operators.md) | `x => f(x) && g(x)` / `x => f(x) \|\| g(x)` | `and([f, g])` / `or([f, g])` |
 | [`rubico/no-manual-includes`](references/no-manual-includes.md) | `(x) => [a, b].includes(x)` | `isIn([a, b])` |
@@ -203,6 +204,8 @@ export default [...rubico.configs.recommended];
   - Bad: `lt(f, g)` → Good: `pipe(all([f, g]), ([a, b]) => lt(a, b))`
 - **Logical combinators (`rubico/no-logical-operators`):** use `and` / `or` (`??` is allowed for nullish defaults).
   - Bad: `x => f(x) && g(x)` / `x => f(x) || g(x)` → Good: `and([f, g])` / `or([f, g])`
+- **Build the request before calling a method ([`rubico/no-inline-method-argument`](references/no-inline-method-argument.md)).** Pass an available request directly to `pipe`. If it depends on the previous result, build it in a separate stage. Pass standalone functions directly. For GruCloud clients, use the operation returned by the client factory, such as `client().modifyVpcAttribute`.
+  - Bad: `pipe(() => client.receiveMessage({ QueueUrl }), readBody)()` → Good: `pipe({ QueueUrl }, client().receiveMessage, readBody)`
 - **Negation (`rubico/no-inline-negation`):**
   - Bad: `(a) => !f(a)` / `() => !a` → Good: `not(f)` / `not(() => a)`
 - **Type and emptiness checks (`rubico/no-typeof`):**
@@ -219,8 +222,8 @@ export default [...rubico.configs.recommended];
 - **No ternaries (`rubico/no-ternary`):**
   - Bad: `f(a) ? a : b` → Good: `unless(f, () => b)`
 - **Change the value on one branch only ([`rubico/prefer-when-unless`](references/prefer-when-unless.md)).** Import `when` and `unless` from `rubico/x/when.js` and `rubico/x/unless.js`. Use `when(isString, callProp("trim"))` to transform matching values and `unless(Array.isArray, x => [x])` to transform the others. Only unary functions are flagged, since `switchCase` forwards every argument.
-- **Keep continuations in the pipeline ([`rubico/no-pipe-chain`](references/no-pipe-chain.md)).** Replace `.then()` and `.catch()` on any function or method call with pipeline stages and scoped `tryCatch`. Keep `.finally()` for cleanup when the result is a promise. Start with the request data and bind methods that depend on `this`.
-  - Bad: `client.createVpc(input).then(show)` → Good: `pipe(input, client.createVpc.bind(client), show)`
+- **Keep continuations in the pipeline ([`rubico/no-pipe-chain`](references/no-pipe-chain.md)).** Replace `.then()` and `.catch()` on any function or method call with pipeline stages and scoped `tryCatch`. Keep `.finally()` for cleanup when the result is a promise. Start with the request data and pass the client operation as the next stage.
+  - Bad: `client.createVpc(input).then(show)` → Good: `pipe(input, client().createVpc, show)`
   - Bad: `pipe(a, f).then(g)` → Good: `pipe(a, f, g)`
   - Bad: `pipe(a, f).catch(g)` → Good: `pipe(a, tryCatch(f, g))`
   - `tryCatch(f, (a, b) => ...)` passes the caught error as `a` and the tryer's input as `b`.

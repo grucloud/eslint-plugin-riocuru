@@ -46,6 +46,7 @@ ln -s "$PWD/skills/rubico" ~/.claude/skills/rubico
 | `rubico/no-data-last-combinator` | Disallow data-last calls to Rubico combinators (`fn(cfg)(data)`) while allowing zero-arg `pipe(...)()` | `switchCase([...])(data)` | `pipe(data, switchCase([...]))` |
 | `rubico/no-object-assign-mutation` | Disallow in-place `Object.assign(target, ...)` mutation (except `new Error(...)`) | `Object.assign(state, { ready: true })` | `assign({ ready: () => true })` |
 | `rubico/no-imperative-control-flow` | Disallow `if`, `switch`, `try/catch`, `for`, `while`, `throw`, `async`, and `await` | `if (ok) return x;` / `try { ... } catch (e) {}` | `switchCase` / `tap.if` / `tryCatch` / returned promises |
+| [`rubico/no-inline-method-argument`](skills/rubico/references/no-inline-method-argument.md) | Separate object or array construction from a captured method call | `pipe(id => JSON.stringify({ id }))` | `pipe(id => ({ id }), JSON.stringify)` |
 | `rubico/no-inline-negation` | Disallow inline negation arrows (`=> !...`) | `() => !allowedOrigin` | `not(() => allowedOrigin)` |
 | `rubico/no-logical-operators` | Disallow inline `&&` and `||` (allows `??` defaults) | `a && b` / `a \|\| b` | `and([a, b])` / `or([a, b])` |
 | [`rubico/no-manual-omit`](skills/rubico/references/no-manual-omit.md) | Use `omit` when returning the remaining fields unchanged | `({ id, ...row }) => row` | `omit(["id"])` |

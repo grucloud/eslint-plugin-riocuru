@@ -28,13 +28,13 @@ client.createVpc(request).then(({ Vpc }) => console.log(Vpc.VpcId));
 ```js
 pipe(
   request,
-  client.createVpc.bind(client),
+  client().createVpc,
   get("Vpc.VpcId"),
   tap((id) => console.log(id)),
 );
 ```
 
-The SDK method calls `this.send`. Binding it to the client preserves that receiver while keeping the request first. The logging stage preserves the ID for subsequent stages.
+Here `client()` exposes a standalone operation using the [GruCloud client factory pattern](no-inline-method-argument.md#build-a-vpc-request-with-a-grucloud-client). The logging stage preserves the ID for subsequent stages.
 
 ## Limit recovery to the work that can fail
 
@@ -55,7 +55,7 @@ This handles both reading and parsing failures. If only the read should recover,
 ## Cleanup and scope
 
 ```js
-pipe(request, client.createVpc.bind(client), saveVpc).finally(() => client.destroy());
+pipe(request, client().createVpc, saveVpc).finally(() => ec2.destroy());
 ```
 
 `.finally()` is allowed for cleanup on success or failure. Use it only when a promise is guaranteed.

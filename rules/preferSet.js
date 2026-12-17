@@ -96,11 +96,12 @@ const valueText = (context) => switchCase([
 
 const report = (context) => (node) => pipe(node,
   updateOf(context),
-  (update) => context.report({
+  (update) => ({
     node,
     messageId: "prefer",
     data: { path: update.path, value: valueText(context)(update.value) },
   }),
+  context.report.bind(context),
 );
 
 export default {

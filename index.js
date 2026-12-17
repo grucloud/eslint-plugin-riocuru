@@ -15,6 +15,7 @@ import noEmptyDefaultsDeep from "./rules/noEmptyDefaultsDeep.js";
 import noFilterNot from "./rules/noFilterNot.js";
 import noFlatten from "./rules/noFlatten.js";
 import noImperativeControlFlow from "./rules/noImperativeControlFlow.js";
+import noInlineMethodArgument from "./rules/noInlineMethodArgument.js";
 import noInlineNegation from "./rules/noInlineNegation.js";
 import noLogicalOperators from "./rules/noLogicalOperators.js";
 import noManualIncludes from "./rules/noManualIncludes.js";
@@ -68,6 +69,7 @@ export const rules = {
   "no-filter-not": noFilterNot,
   "no-flatten": noFlatten,
   "no-imperative-control-flow": noImperativeControlFlow,
+  "no-inline-method-argument": noInlineMethodArgument,
   "no-inline-negation": noInlineNegation,
   "no-logical-operators": noLogicalOperators,
   "no-manual-includes": noManualIncludes,
@@ -135,6 +137,7 @@ export const configs = {
         "rubico/no-filter-not": "error",
         "rubico/no-flatten": "error",
         "rubico/no-imperative-control-flow": "error",
+        "rubico/no-inline-method-argument": "error",
         "rubico/no-inline-negation": "error",
         "rubico/no-logical-operators": "error",
         "rubico/no-manual-includes": "error",
