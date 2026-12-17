@@ -6,6 +6,8 @@ Use the Rubico selector when the result represents the number of elements in a c
 import size from "rubico/x/size.js";
 ```
 
+For `eq` and `gt` with a count selector followed by literal `0`, [`rubico/prefer-is-empty`](prefer-is-empty.md) reports the whole predicate. This rule skips the selector to avoid a second diagnostic.
+
 ## Formal patterns
 
 | Bad | Good |

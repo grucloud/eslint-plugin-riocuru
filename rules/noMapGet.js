@@ -1,5 +1,5 @@
 import { calls } from "./bindings.js";
-import { countPath } from "./preferSize.js";
+import { countPath } from "./countSelectors.js";
 import rubico from "rubico";
 
 const { and, eq, get, not, pipe, tap } = rubico;

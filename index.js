@@ -35,6 +35,7 @@ import noTernary from "./rules/noTernary.js";
 import noTwoFnComparison from "./rules/noTwoFnComparison.js";
 import noTypeof from "./rules/noTypeof.js";
 import preferFirstLast from "./rules/preferFirstLast.js";
+import preferIsEmpty from "./rules/preferIsEmpty.js";
 import preferSize from "./rules/preferSize.js";
 
 export const rules = {
@@ -75,6 +76,7 @@ export const rules = {
   "no-two-fn-comparison": noTwoFnComparison,
   "no-typeof": noTypeof,
   "prefer-first-last": preferFirstLast,
+  "prefer-is-empty": preferIsEmpty,
   "prefer-size": preferSize,
 };
 
@@ -129,6 +131,7 @@ export const configs = {
         "rubico/no-two-fn-comparison": "error",
         "rubico/no-typeof": "error",
         "rubico/prefer-first-last": "error",
+        "rubico/prefer-is-empty": "error",
         "rubico/prefer-size": "error",
       },
     },
