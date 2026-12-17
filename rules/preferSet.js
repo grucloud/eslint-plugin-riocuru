@@ -67,7 +67,7 @@ const updateOf = (context) => (node) => pipe(node,
   valueOf,
   switchCase([
     constantArrow, (value) => ({ path: keyOf(node), value }),
-    nestedUpdate(context)(keyOf(node)), pipe(
+    pipe(node, keyOf, nestedUpdate(context)), pipe(
       pipeStages,
       last,
       updateOf(context),
@@ -85,7 +85,7 @@ const outerAssign = pipe(
 );
 const isNested = (context) => pipe(
   outerAssign,
-  and([eq(get("type"), "CallExpression"), soleProperty(context), (outer) => nestedUpdate(context)(keyOf(outer))(valueOf(outer))]),
+  and([eq(get("type"), "CallExpression"), soleProperty(context), (outer) => pipe(outer, valueOf, pipe(outer, keyOf, nestedUpdate(context)))]),
 );
 
 const worthIt = or([pipe(get("path"), callProp("includes", ".")), pipe(get("value.body"), literal)]);
