@@ -49,7 +49,7 @@ ln -s "$PWD/skills/rubico" ~/.claude/skills/rubico
 | `rubico/no-inline-negation` | Disallow inline negation arrows (`=> !...`) | `() => !allowedOrigin` | `not(() => allowedOrigin)` |
 | `rubico/no-logical-operators` | Disallow inline `&&` and `||` (allows `??` defaults) | `a && b` / `a \|\| b` | `and([a, b])` / `or([a, b])` |
 | [`rubico/no-manual-omit`](skills/rubico/references/no-manual-omit.md) | Use `omit` when returning the remaining fields unchanged | `({ id, ...row }) => row` | `omit(["id"])` |
-| `rubico/no-manual-pick` | Disallow destructuring and rebuilding identical object keys | `({ crv, kty, x, y }) => ({ crv, kty, x, y })` | `pick(["crv", "kty", "x", "y"])` |
+| `rubico/no-manual-pick` | Disallow rebuilding an object from the same keys: destructuring, `x.key` reads or `all({ key: get(key) })` | `({ crv, kty, x, y }) => ({ crv, kty, x, y })` / `(v) => ({ Key: v.Key })` | `pick(["crv", "kty", "x", "y"])` / `pick(["Key"])` |
 | `rubico/no-manual-spread-assign` | Disallow destructuring `...rest` and spreading it into a new object | `({ a, ...rest }) => ({ ...rest, a: fn(a) })` | `assign({ a: pipe(get("a"), fn) })` |
 | `rubico/no-map-get` | Prefer `pluck(path)` over `map(get(path))` | `map(get("name"))` | `pluck("name")` |
 | `rubico/no-map-tap` | Prefer `forEach(run)` over `map(tap(run))` | `map(tap(run))` | `forEach(run)` |

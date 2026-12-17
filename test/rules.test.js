@@ -284,6 +284,29 @@ tester.run("rubico/no-manual-pick", plugin.rules["no-manual-pick"], {
     "({ a }) => ({ a: fn(a) });",
     "({ [k]: v }) => ({ [k]: v });",
     "({ a }) => ({ [k]: a });",
+    "(x) => ({ a: x.b });",
+    "(x) => ({ a: y.a });",
+    "(x) => ({ a: x.a, b: 1 });",
+    "(x) => ({ a: x[a] });",
+    "(x) => ({ a: x?.a });",
+    "(x) => ({ a: x.a.b });",
+    "(x) => ({ [a]: x.a });",
+    "(x) => ({ a() { return x.a; } });",
+    "(x) => ({ a });",
+    "(x) => ({ ...x });",
+    "(x) => ({ 1: x.a });",
+    '(x) => ({ "a.b": x.a });',
+    "(x) => ({});",
+    "async (x) => ({ a: x.a });",
+    "(x, y) => ({ a: x.a });",
+    'all({ a: get("b") });',
+    'all({ a: get("a", 0) });',
+    'all({ a: get("a"), b: pipe(get("b"), Number) });',
+    'all({ "a.b": get("a.b") });',
+    "all({});",
+    'all([get("a")]);',
+    'all({ a: get("a") }, extra);',
+    'import all from "other"; all({ a: get("a") });',
   ],
   invalid: [
     {
@@ -297,6 +320,20 @@ tester.run("rubico/no-manual-pick", plugin.rules["no-manual-pick"], {
       errors: [
         { message: 'Use Rubico pick(["crv", "kty", "x", "y"]) instead of manually destructuring and rebuilding the same keys.' },
       ],
+    },
+    {
+      code: "(version) => ({ Key: version.Key, VersionId: version.VersionId });",
+      errors: [
+        { message: 'Use Rubico pick(["Key", "VersionId"]) instead of rebuilding an object from the same keys.' },
+      ],
+    },
+    {
+      code: '(x) => ({ "a": x.a });',
+      errors: [{ message: 'Use Rubico pick(["a"]) instead of rebuilding an object from the same keys.' }],
+    },
+    {
+      code: 'all({ a: get("a"), b: get("b") });',
+      errors: [{ message: 'Use Rubico pick(["a", "b"]) instead of all({ key: get(key) }).' }],
     },
     {
       code: "({ a: x, b: y }) => ({ b: y, a: x });",

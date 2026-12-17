@@ -38,7 +38,7 @@ export default [...rubico.configs.recommended];
 | [`rubico/no-logical-operators`](references/no-logical-operators.md) | `x => f(x) && g(x)` / `x => f(x) \|\| g(x)` | `and([f, g])` / `or([f, g])` |
 | [`rubico/no-manual-includes`](references/no-manual-includes.md) | `(x) => [a, b].includes(x)` | `isIn([a, b])` |
 | [`rubico/no-manual-omit`](references/no-manual-omit.md) | `({ id, ...row }) => row` | `omit(["id"])` |
-| [`rubico/no-manual-pick`](references/no-manual-pick.md) | `({ a, b }) => ({ a, b })` | `pick(["a", "b"])` |
+| [`rubico/no-manual-pick`](references/no-manual-pick.md) | `({ a, b }) => ({ a, b })` / `(x) => ({ a: x.a })` / `all({ a: get("a") })` | `pick(["a", "b"])` / `pick(["a"])` |
 | [`rubico/no-manual-spread-assign`](references/no-manual-spread-assign.md) | `({ a, ...b }) => ({ ...b, a: f(a) })` | `assign({ a: pipe(get("a"), f) })` |
 | [`rubico/no-map-get`](references/no-map-get.md) | `map(get("a"))` | `pluck("a")` |
 | [`rubico/no-map-tap`](references/no-map-tap.md) | `map(tap(f))` | `forEach(f)` |
@@ -126,6 +126,7 @@ export default [...rubico.configs.recommended];
 - **Omit fields ([`rubico/no-manual-omit`](references/no-manual-omit.md)).** Replace `({ id, createdAt, ...row }) => row` with `omit(["id", "createdAt"])` or `omit("id", "createdAt")` for plain records. Check that copying nested values is acceptable. Pass data through `pipe(row, omit("id", "createdAt"))`.
 - **Pick keys declaratively (`rubico/no-manual-pick`):**
   - Bad: `({ a, b }) => ({ a, b })` → Good: `pick(["a", "b"])`
+  - Bad: `(x) => ({ a: x.a, b: x.b })` / `all({ a: get("a"), b: get("b") })` → Good: `pick(["a", "b"])`. `pick` leaves out a missing key, where these set it to `undefined`.
 - **Update fields without rest-spread (`rubico/no-manual-spread-assign`):**
   - Bad: `({ a, ...b }) => ({ ...b, a: f(a) })` → Good: `assign({ a: pipe(get("a"), f) })`
 
