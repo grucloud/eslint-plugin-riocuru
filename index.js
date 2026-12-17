@@ -107,7 +107,7 @@ export const rules = {
 const plugin = {
   meta: {
     name: "@grucloud/eslint-plugin-rubico",
-    version: "0.14.0",
+    version: "0.15.0",
   },
   rules,
   configs: {},
