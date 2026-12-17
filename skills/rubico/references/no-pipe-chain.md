@@ -1,47 +1,63 @@
 # Keep continuations inside the pipeline (`rubico/no-pipe-chain`)
 
-Add the next operation to the stage list and use `tryCatch` around the work that can fail.
+Use `pipe` for the next operation and `tryCatch` for recovery. This applies to calls to ordinary functions, methods and named pipelines as well as direct `pipe` calls.
 
 ## Formal patterns
 
-**Bad**
-
-```js
-pipe(A, B).then(C);
-```
-
-**Good**
-
-```js
-pipe(A, B, C);
-```
+| Bad | Good |
+| --- | --- |
+| `f(a).then(g)` | `pipe(a, f, g)` |
+| `f(a).catch(recover)` | `pipe(a, tryCatch(f, recover))` |
+| `pipe(a, f).then(g)` | `pipe(a, f, g)` |
+| `f(a).then(g).catch(recover)` | `pipe(a, tryCatch(pipe(f, g), recover))` |
 
 ## Why this rule exists
 
-A synchronous result may have no `then` or `catch` method. A single stage list handles both forms and removes the extra promise chain. Limit recovery to the operation whose failure the handler understands.
+Rubico passes the resolved value to the next stage whether a function returns a plain value or a promise. Keeping the steps together makes it easy to inspect an intermediate result by inserting `tap` or placing a breakpoint in its callback. A separate promise chain assumes the previous operation always returns a thenable.
 
-## Real-world examples
+## Create a VPC and inspect its ID
 
 **Bad**
 
 ```js
-pipe(file, readText).then(parseCSV);
+client.createVpc(request).then(({ Vpc }) => console.log(Vpc.VpcId));
 ```
 
 **Good**
 
 ```js
-pipe(file, readText, parseCSV);
+pipe(
+  request,
+  client.createVpc.bind(client),
+  get("Vpc.VpcId"),
+  tap((id) => console.log(id)),
+);
 ```
+
+The SDK method calls `this.send`. Binding it to the client preserves that receiver while keeping the request first. The logging stage preserves the ID for subsequent stages.
+
+## Limit recovery to the work that can fail
 
 **Bad**
 
 ```js
-pipe(raw, parseJSON).catch(useDefaults);
+readText(path).then(parseCSV).catch(useDefaults);
 ```
 
 **Good**
 
 ```js
-pipe(raw, tryCatch(parseJSON, useDefaults));
+pipe(path, tryCatch(pipe(readText, parseCSV), useDefaults));
 ```
+
+This handles both reading and parsing failures. If only the read should recover, use `pipe(path, tryCatch(readText, defaultCSV), parseCSV)` instead. Rubico also catches synchronous exceptions and passes the original inputs after the error. Review handlers that depend on argument count or promise timing.
+
+## Cleanup and scope
+
+```js
+pipe(request, client.createVpc.bind(client), saveVpc).finally(() => client.destroy());
+```
+
+`.finally()` is allowed for cleanup on success or failure. Use it only when a promise is guaranteed.
+
+The rule checks the immediate receiver of each call, including optional calls and static bracket access such as `run()["then"](next)`. It leaves `promise.then(next)`, dynamic keys, and property reads such as `run().then` alone. The check is syntactic and can match non-Promise APIs with these method names. It does not rewrite code automatically.

@@ -1,45 +1,41 @@
-import { isPipe } from "./bindings.js";
 import rubico from "rubico";
 import isIn from "rubico/x/isIn.js";
 
 const { and, eq, get, not, or, pipe, switchCase, tap } = rubico;
 
-const isPipeCall = (context) => and([
+// Parentheses around an optional call introduce a ChainExpression.
+const callResult = or([
   eq(get("type"), "CallExpression"),
-  or([
-    isPipe(context),
-    and([eq(get("callee.type"), "CallExpression"), pipe(get("callee"), isPipe(context))]),
-  ]),
+  and([eq(get("type"), "ChainExpression"), eq(get("expression.type"), "CallExpression")]),
 ]);
 
-const reportWith = (context) => (message) => (node) => context.report({ node, message });
+const method = pipe(
+  get("callee"),
+  switchCase([
+    not(get("computed")), get("property.name"),
+    eq(get("property.type"), "Literal"), get("property.value"),
+    eq(get("property.expressions.length"), 0), get("property.quasis.0.value.cooked"),
+    () => undefined,
+  ]),
+);
 
 export default {
   meta: {
     type: "problem",
-    docs: {
-      description: "Disallow .then() and .catch() chained onto pipe(...)",
-    },
+    docs: { description: "Disallow .then() and .catch() on function call results" },
     schema: [],
+    messages: {
+      then: "Continue with a pipe stage instead of chaining .then() on a call.",
+      catch: "Wrap the failing stages in tryCatch instead of chaining .catch() on a call.",
+    },
   },
   create: (context) => ({
-    CallExpression: tap.if(
+    'CallExpression[callee.type="MemberExpression"]': tap.if(
       and([
-        eq(get("callee.type"), "MemberExpression"),
-        not(get("callee.computed")),
-        eq(get("callee.property.type"), "Identifier"),
-        pipe(get("callee.property.name"), isIn(["then", "catch"])),
-        pipe(get("callee.object"), isPipeCall(context)),
+        pipe(get("callee.object"), callResult),
+        pipe(method, isIn(["then", "catch"])),
       ]),
-      switchCase([
-        eq(get("callee.property.name"), "then"),
-        reportWith(context)(
-          "Continue with stages inside pipe(...) instead of chaining .then() onto pipe(...).",
-        ),
-        reportWith(context)(
-          "Handle errors with tryCatch inside pipe(...) instead of chaining .catch() onto pipe(...).",
-        ),
-      ]),
+      (node) => context.report({ node: node.callee.property, messageId: method(node) }),
     ),
   }),
 };

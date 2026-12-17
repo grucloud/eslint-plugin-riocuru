@@ -243,7 +243,7 @@ test("unrelated bindings stay outside the Rubico rules", () =>
       map(tap(log));
       filter(not(f));
       flatten(rows);
-      pipe(x, [map(f),map(g)]).then(h);
+      pipe(x, [map(f),map(g)]);
       callProp("map", f);
     `,
       plugin.configs.recommended,

@@ -65,7 +65,7 @@ ln -s "$PWD/skills/rubico" ~/.claude/skills/rubico
 | `rubico/no-manual-includes` | Prefer `isIn([...])` over `(x) => [...].includes(x)` | `(status) => ["valid", "ready"].includes(status)` | `isIn(["valid", "ready"])` |
 | `rubico/no-redundant-pipe-forward` | Disallow forwarding the whole parameter unchanged into `pipe(...)` | `(x) => pipe(x, a, b)` | `pipe(a, b)` |
 | `rubico/no-template-prepend-append` | Prefer `prepend(...)` and `append(...)` over prefix/suffix template arrows | ``(name) => `  ${name}` `` / ``(name) => `${name}.js` `` | `prepend("  ")` / `append(".js")` |
-| `rubico/no-pipe-chain` | Disallow `.then()` and `.catch()` chained onto `pipe(...)` | `pipe(data, run).catch(onError)` | `pipe(data, tryCatch(run, onError))` |
+| [`rubico/no-pipe-chain`](skills/rubico/references/no-pipe-chain.md) | Disallow `.then()` and `.catch()` on call results. Allow `.finally()` for cleanup | `pipe(data, run).catch(onError)` | `pipe(data, tryCatch(run, onError))` |
 | `rubico/no-callprop-collection` | Prefer Rubico collection combinators over `callProp(...)` | `callProp("map", fn)` | `map(fn)` |
 | `rubico/no-selector-param` | Disallow selector parameter as first stage of `pipe(...)` | `(idOf) => pipe([idOf, getRow])` | `pipe(get("id"), getRow)` |
 | [`rubico/no-spread-accumulator`](skills/rubico/references/no-spread-accumulator.md) | Disallow reduce rebuilding a spread accumulator | `reduce((acc, x) => [...acc, f(x)], [])` / `reduce((acc, x) => ({ ...acc, [x.k]: x.v }), {})` | `map(f)` / `pipe(map((x) => [x.k, x.v]), Object.fromEntries)` |

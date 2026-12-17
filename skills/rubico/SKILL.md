@@ -49,7 +49,7 @@ export default [...rubico.configs.recommended];
 | [`rubico/no-nested-call-arrow`](references/no-nested-call-arrow.md) | `(a) => g(f(a))` | `pipe(f, g)` |
 | [`rubico/no-object-assign-mutation`](references/no-object-assign-mutation.md) | `Object.assign(a, { b })` | `pipe(a, assign({ b: () => b }))` |
 | [`rubico/no-passthrough-wrapper`](references/no-passthrough-wrapper.md) | `(a) => f(a)` / `(a) => a` | `f` / `identity` |
-| [`rubico/no-pipe-chain`](references/no-pipe-chain.md) | `pipe(a, f).catch(g)` | `pipe(a, tryCatch(f, g))` |
+| [`rubico/no-pipe-chain`](references/no-pipe-chain.md) | `f(a).then(g)` / `f(a).catch(g)` | `pipe(a, f, g)` / `pipe(a, tryCatch(f, g))` |
 | [`rubico/no-redundant-pipe-forward`](references/no-redundant-pipe-forward.md) | `(a) => pipe(a, f, g)` | `pipe(f, g)` |
 | [`rubico/no-selector-param`](references/no-selector-param.md) | `(f) => pipe([f, g])` | `pipe(get("a"), g)` |
 | [`rubico/no-spread-accumulator`](references/no-spread-accumulator.md) | `reduce((acc, x) => [...acc, f(x)], [])` | `map(f)` |
@@ -219,7 +219,8 @@ export default [...rubico.configs.recommended];
 - **No ternaries (`rubico/no-ternary`):**
   - Bad: `f(a) ? a : b` → Good: `unless(f, () => b)`
 - **Change the value on one branch only ([`rubico/prefer-when-unless`](references/prefer-when-unless.md)).** Import `when` and `unless` from `rubico/x/when.js` and `rubico/x/unless.js`. Use `when(isString, callProp("trim"))` to transform matching values and `unless(Array.isArray, x => [x])` to transform the others. Only unary functions are flagged, since `switchCase` forwards every argument.
-- **No `.then()` or `.catch()` on `pipe` (`rubico/no-pipe-chain`):** a synchronous `pipe` returns a plain value, not a Promise; keep continuation stages in `pipe` and error handling in `tryCatch`.
+- **Keep continuations in the pipeline ([`rubico/no-pipe-chain`](references/no-pipe-chain.md)).** Replace `.then()` and `.catch()` on any function or method call with pipeline stages and scoped `tryCatch`. Keep `.finally()` for cleanup when the result is a promise. Start with the request data and bind methods that depend on `this`.
+  - Bad: `client.createVpc(input).then(show)` → Good: `pipe(input, client.createVpc.bind(client), show)`
   - Bad: `pipe(a, f).then(g)` → Good: `pipe(a, f, g)`
   - Bad: `pipe(a, f).catch(g)` → Good: `pipe(a, tryCatch(f, g))`
   - `tryCatch(f, (a, b) => ...)` passes the caught error as `a` and the tryer's input as `b`.

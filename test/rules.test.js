@@ -829,38 +829,31 @@ tester.run("rubico/no-redundant-pipe-forward", plugin.rules["no-redundant-pipe-f
 tester.run("rubico/no-pipe-chain", plugin.rules["no-pipe-chain"], {
   valid: [
     "pipe(data, [tryCatch(run, onError)]);",
-    "fetch(url).then(parse);",
-    "other(x).catch(onError);",
-    "pipe(data, [run]).finally(done);",
+    "pipe(url, fetch, parse);",
+    "pipe(data, run).finally(done);",
+    "demo().finally(() => client.destroy());",
+    "client.run()['finally'](clean);",
+    "promise.then(parse);",
+    "promise.catch(recover);",
+    "run().then;",
+    "run()[method](parse);",
+    "run()[then](parse);",
+    "run().thenLater(parse);",
+    "run().response.catch(recover);",
   ],
   invalid: [
-    {
-      code: "pipe(data, [run]).then(next);",
-      errors: [
-        {
-          message:
-            "Continue with stages inside pipe(...) instead of chaining .then() onto pipe(...).",
-        },
-      ],
-    },
-    {
-      code: "pipe(data, [run]).catch(onError);",
-      errors: [
-        {
-          message:
-            "Handle errors with tryCatch inside pipe(...) instead of chaining .catch() onto pipe(...).",
-        },
-      ],
-    },
-    {
-      code: "pipe([run])().catch(onError);",
-      errors: [
-        {
-          message:
-            "Handle errors with tryCatch inside pipe(...) instead of chaining .catch() onto pipe(...).",
-        },
-      ],
-    },
+    { code: "pipe(data, [run]).then(next);", errors: [{ messageId: "then" }] },
+    { code: "pipe(data, run).catch(onError);", errors: [{ messageId: "catch" }] },
+    { code: "pipe([run])().catch(onError);", errors: [{ messageId: "catch" }] },
+    { code: "fetch(url).then(parse);", errors: [{ messageId: "then" }] },
+    { code: "other(x).catch(onError);", errors: [{ messageId: "catch" }] },
+    { code: "client.describeVpcs(input).then(show).finally(clean);", errors: [{ messageId: "then" }] },
+    { code: "load().then(ok).catch(fail).finally(done);", errors: [{ messageId: "then" }, { messageId: "catch" }] },
+    { code: "run()?.then?.(next);", errors: [{ messageId: "then" }] },
+    { code: "(client?.run()).catch(recover);", errors: [{ messageId: "catch" }] },
+    { code: "run()['then'](next);", errors: [{ messageId: "then" }] },
+    { code: "run()[`catch`](recover);", errors: [{ messageId: "catch" }] },
+    { code: "import {pipe} from 'other'; pipe(x).then(h);", errors: [{ messageId: "then" }] },
   ],
 });
 
