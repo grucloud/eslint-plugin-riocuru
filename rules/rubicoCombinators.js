@@ -12,6 +12,7 @@ export const RUBICO_COMBINATORS = [
   "filter",
   "filterOut",
   "find",
+  "findIndex",
   "flatMap",
   "forEach",
   "forEach.series",

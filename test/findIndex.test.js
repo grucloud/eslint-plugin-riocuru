@@ -1,0 +1,54 @@
+import { describe, it } from "node:test";
+import { RuleTester } from "eslint";
+import plugin from "../index.js";
+
+const name = "prefer-find-index";
+RuleTester.describe = describe;
+RuleTester.it = it;
+
+const error = (messageId, predicate) => ({ messageId, data: { predicate } });
+const tester = new RuleTester({ languageOptions: { ecmaVersion: "latest", sourceType: "module" } });
+tester.run(name, plugin.rules[name], {
+  valid: [
+    'callProp("findIndex", (user, index) => index > 1)',
+    'callProp("findIndex", isAdmin, thisArg)',
+    'callProp("find", isAdmin)',
+    "pipe(users, findIndex(isAdmin), when(eq(identity, -1), () => 0))",
+    "pipe(users, findIndex(isAdmin), gte(identity, 1))",
+    "pipe(users, findIndex(isAdmin), gt(identity, 0))",
+    "pipe(users, findIndex(isAdmin), eq(identity, 0))",
+    "pipe(users, findIndex(isAdmin), lt(identity, -1))",
+    "pipe(users, findIndex(isAdmin), eq(get('index'), -1))",
+    "pipe(users, findIndex(isAdmin), eq(identity, -1, extra))",
+    "pipe(users, findIndex(isAdmin), not(eq(identity, 0)))",
+    "pipe(users, findIndex(isAdmin), not(eq(identity, -1), extra))",
+    "pipe(users, findIndex(isAdmin), not(isEmpty))",
+    "pipe(users, findIndex(isAdmin, extra), gte(identity, 0))",
+    "pipe(users, map(isAdmin), gte(identity, 0))",
+    'import findIndex from "lodash/findIndex"; pipe(users, findIndex(isAdmin), gte(identity, 0))',
+    "users.findIndex(isAdmin) !== 0",
+    "users.findIndex(isAdmin) >= 1",
+    "users.findIndex(isAdmin) + 1",
+    "users.findIndex((user, index) => index > 1) !== -1",
+    "users.findIndex(isAdmin, thisArg) !== -1",
+    "users[findIndex](isAdmin) !== -1",
+    "users.indexOf(admin) !== -1",
+    "findIndex(users) !== -1",
+    "users.findIndex(isAdmin) !== +1",
+  ],
+  invalid: [
+    { code: 'pipe(users, callProp("findIndex", isAdmin))', errors: [error("prefer", "isAdmin")] },
+    { code: "pipe(users, findIndex(isAdmin), gte(identity, 0))", errors: [error("some", "isAdmin")] },
+    { code: "pipe(users, findIndex(isAdmin), gt(identity, -1))", errors: [error("some", "isAdmin")] },
+    { code: "pipe(users, findIndex(isAdmin), not(eq(identity, -1)))", errors: [error("some", "isAdmin")] },
+    { code: "pipe([findIndex(get('admin')), eq(identity, -1)])", errors: [error("notSome", "get('admin')")] },
+    { code: "pipe(users, findIndex(isAdmin), lt(identity, 0))", errors: [error("notSome", "isAdmin")] },
+    { code: "users.findIndex(isAdmin) !== -1", errors: [error("some", "isAdmin")] },
+    { code: "users.findIndex(isAdmin) != -1", errors: [error("some", "isAdmin")] },
+    { code: "users.findIndex(isAdmin) > -1", errors: [error("some", "isAdmin")] },
+    { code: "users.findIndex((user) => user.admin) >= 0", errors: [error("some", "(user) => user.admin")] },
+    { code: "users.findIndex(isAdmin) === -1", errors: [error("notSome", "isAdmin")] },
+    { code: "users.findIndex(isAdmin) == -1", errors: [error("notSome", "isAdmin")] },
+    { code: "users.findIndex(isAdmin) < 0", errors: [error("notSome", "isAdmin")] },
+  ],
+});

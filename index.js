@@ -38,6 +38,7 @@ import noSwitchcaseWithoutDefault from "./rules/noSwitchcaseWithoutDefault.js";
 import noTwoFnComparison from "./rules/noTwoFnComparison.js";
 import noTypeof from "./rules/noTypeof.js";
 import preferFind from "./rules/preferFind.js";
+import preferFindIndex from "./rules/preferFindIndex.js";
 import preferFirstLast from "./rules/preferFirstLast.js";
 import preferGet from "./rules/preferGet.js";
 import preferIsEmpty from "./rules/preferIsEmpty.js";
@@ -87,6 +88,7 @@ export const rules = {
   "no-two-fn-comparison": noTwoFnComparison,
   "no-typeof": noTypeof,
   "prefer-find": preferFind,
+  "prefer-find-index": preferFindIndex,
   "prefer-first-last": preferFirstLast,
   "prefer-get": preferGet,
   "prefer-is-empty": preferIsEmpty,
@@ -150,6 +152,7 @@ export const configs = {
         "rubico/no-two-fn-comparison": "error",
         "rubico/no-typeof": "error",
         "rubico/prefer-find": "error",
+        "rubico/prefer-find-index": "error",
         "rubico/prefer-first-last": "error",
         "rubico/prefer-get": "error",
         "rubico/prefer-is-empty": "error",
