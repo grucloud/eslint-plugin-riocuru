@@ -65,7 +65,7 @@ flatten(recipientLists);
 ```js
 pipe(recipientLists,
   flatMap(
-    switchCase([Array.isArray, identity, (address) => [address]])
+    unless(Array.isArray, (address) => [address])
   ),
 );
 ```

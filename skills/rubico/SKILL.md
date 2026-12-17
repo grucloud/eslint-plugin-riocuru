@@ -31,7 +31,7 @@ export default [...rubico.configs.recommended];
 | [`rubico/no-eager-computed-pipe`](references/no-eager-computed-pipe.md) | `pipe(f(a), g)` / `pipe(a.b, f)` | `pipe(a, f, g)` / `pipe(a, get("b"), f)` |
 | [`rubico/no-eager-function-pipe`](references/no-eager-function-pipe.md) | `pipe(f, [g])` | `pipe(f, g)()` |
 | [`rubico/no-filter-not`](references/no-filter-not.md) | `filter(not(f))` | `filterOut(f)` |
-| [`rubico/no-flatten`](references/no-flatten.md) | `flatten(a)` | `pipe(a, flatMap(switchCase([Array.isArray, identity, x => [x]])))` |
+| [`rubico/no-flatten`](references/no-flatten.md) | `flatten(a)` | `pipe(a, flatMap(unless(Array.isArray, x => [x])))` |
 | [`rubico/no-imperative-control-flow`](references/no-imperative-control-flow.md) | `async x => g(await f(x))` | `pipe(f, g)` |
 | [`rubico/no-inline-negation`](references/no-inline-negation.md) | `() => !a` | `not(() => a)` |
 | [`rubico/no-logical-operators`](references/no-logical-operators.md) | `x => f(x) && g(x)` / `x => f(x) \|\| g(x)` | `and([f, g])` / `or([f, g])` |
@@ -52,13 +52,14 @@ export default [...rubico.configs.recommended];
 | [`rubico/no-selector-param`](references/no-selector-param.md) | `(f) => pipe([f, g])` | `pipe(get("a"), g)` |
 | [`rubico/no-strict-equality`](references/no-strict-equality.md) | `x => f(x) === b` / `x => f(x) !== b` | `eq(f, b)` / `not(eq(f, b))` |
 | [`rubico/no-template-prepend-append`](references/no-template-prepend-append.md) | ``(b) => `a${b}` `` / ``(a) => `${a}b` `` | `prepend("a")` / `append("b")` |
-| [`rubico/no-ternary`](references/no-ternary.md) | `f(a) ? a : b` | `switchCase([f, identity, () => b])` |
+| [`rubico/no-ternary`](references/no-ternary.md) | `f(a) ? a : b` | `unless(f, () => b)` |
 | [`rubico/no-two-fn-comparison`](references/no-two-fn-comparison.md) | `eq(f, g)` | `pipe(all([f, g]), ([a, b]) => eq(a, b))` |
 | [`rubico/no-typeof`](references/no-typeof.md) | `typeof a === "string"` | `isString(a)` |
 | [`rubico/prefer-first-last`](references/prefer-first-last.md) | `get(0)`, `callProp("at", -1)` | `first`, `last` |
 | [`rubico/prefer-is-empty`](references/prefer-is-empty.md) | `eq(size, 0)` / `gt(get("length"), 0)` | `isEmpty` / `not(isEmpty)` |
 | [`rubico/prefer-size`](references/prefer-size.md) | `eq(get("length"), 1)`, `items => items.length` | `eq(size, 1)`, `size` |
 | [`rubico/prefer-variadic-pipe`](references/prefer-variadic-pipe.md) | `pipe([f, g])` / `pipe(data, [f, g])` | `pipe(f, g)` / `pipe(data, f, g)` |
+| [`rubico/prefer-when-unless`](references/prefer-when-unless.md) | `switchCase([f, g, identity])` / `switchCase([f, identity, g])` | `when(f, g)` / `unless(f, g)` |
 
 ## 1. DATA FIRST
 
@@ -160,7 +161,7 @@ export default [...rubico.configs.recommended];
 - **Inverse filter (`rubico/no-filter-not`):**
   - Bad: `filter(not(f))` → Good: `filterOut(f)`
 - **Avoid `flatten` (`rubico/no-flatten`):** Rubico's `flatten` splits strings into single characters.
-  - Bad: `flatten(a)` → Good: `pipe(a, flatMap(switchCase([Array.isArray, identity, x => [x]])))`
+  - Bad: `flatten(a)` → Good: `pipe(a, flatMap(unless(Array.isArray, x => [x])))`
 
 ## 6. Comparisons & predicates
 
@@ -183,7 +184,8 @@ export default [...rubico.configs.recommended];
 - **No imperative control flow or `async`/`await` (`rubico/no-imperative-control-flow`):** no `if`, `switch`, `try/catch`, `for`, `while`, `do..while`, `throw`, `async`, `await`. Use `switchCase`, `tap.if`, `tryCatch`, `map`/`map.series`/`map.pool`, and returned or rejected promises.
   - Bad: `async x => g(await f(x))` → Good: `pipe(f, g)` when the caller accepts synchronous results too.
 - **No ternaries (`rubico/no-ternary`):**
-  - Bad: `f(a) ? a : b` → Good: `switchCase([f, identity, () => b])`
+  - Bad: `f(a) ? a : b` → Good: `unless(f, () => b)`
+- **Change the value on one branch only ([`rubico/prefer-when-unless`](references/prefer-when-unless.md)).** Import `when` and `unless` from `rubico/x/when.js` and `rubico/x/unless.js`. Use `when(isString, callProp("trim"))` to transform matching values and `unless(Array.isArray, x => [x])` to transform the others. Only unary functions are flagged, since `switchCase` forwards every argument.
 - **No `.then()` or `.catch()` on `pipe` (`rubico/no-pipe-chain`):** a synchronous `pipe` returns a plain value, not a Promise; keep continuation stages in `pipe` and error handling in `tryCatch`.
   - Bad: `pipe(a, f).then(g)` → Good: `pipe(a, f, g)`
   - Bad: `pipe(a, f).catch(g)` → Good: `pipe(a, tryCatch(f, g))`

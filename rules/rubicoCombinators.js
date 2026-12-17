@@ -40,4 +40,6 @@ export const RUBICO_COMBINATORS = [
   "tap.if",
   "transform",
   "tryCatch",
+  "unless",
+  "when",
 ];

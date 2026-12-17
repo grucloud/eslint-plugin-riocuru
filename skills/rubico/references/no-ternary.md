@@ -43,5 +43,5 @@ switchCase([isCached, readCache, loadPage]);
 **Good**
 
 ```js
-switchCase([isBlank, () => "Guest", identity]);
+when(isBlank, () => "Guest");
 ```
