@@ -11,10 +11,10 @@ const isIdentProp = and([
 ]);
 
 const matchesSamePairs = (node) =>
-  pipe(node, [
+  pipe(node,
     get("body.properties"),
     every((bodyProp) =>
-      pipe(node, [
+      pipe(node,
         get("params.0.properties"),
         some(
           and([
@@ -22,9 +22,9 @@ const matchesSamePairs = (node) =>
             eq(get("value.name"), bodyProp.value.name),
           ]),
         ),
-      ]),
+      ),
     ),
-  ]);
+  );
 
 export default {
   meta: {
@@ -42,9 +42,9 @@ export default {
         eq(get("params.0.type"), "ObjectPattern"),
         gt(get("params.0.properties.length"), 0),
         eq(get("body.type"), "ObjectExpression"),
-        (node) => pipe(node, [eq(get("body.properties.length"), node.params[0].properties.length)]),
-        pipe([get("params.0.properties"), every(isIdentProp)]),
-        pipe([get("body.properties"), every(isIdentProp)]),
+        (node) => pipe(node, eq(get("body.properties.length"), node.params[0].properties.length)),
+        pipe(get("params.0.properties"), every(isIdentProp)),
+        pipe(get("body.properties"), every(isIdentProp)),
         matchesSamePairs,
       ]),
       (node) =>
@@ -53,11 +53,11 @@ export default {
           message:
             "Use Rubico pick([{{keys}}]) instead of manually destructuring and rebuilding the same keys.",
           data: {
-            keys: pipe(node, [
+            keys: pipe(node,
               get("params.0.properties"),
               map((p) => `"${p.key.name}"`),
               callProp("join", ", "),
-            ]),
+            ),
           },
         }),
     ),

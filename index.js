@@ -37,6 +37,7 @@ import noTypeof from "./rules/noTypeof.js";
 import preferFirstLast from "./rules/preferFirstLast.js";
 import preferIsEmpty from "./rules/preferIsEmpty.js";
 import preferSize from "./rules/preferSize.js";
+import preferVariadicPipe from "./rules/preferVariadicPipe.js";
 
 export const rules = {
   "no-bare-console-stage": noBareConsoleStage,
@@ -78,6 +79,7 @@ export const rules = {
   "prefer-first-last": preferFirstLast,
   "prefer-is-empty": preferIsEmpty,
   "prefer-size": preferSize,
+  "prefer-variadic-pipe": preferVariadicPipe,
 };
 
 const plugin = {
@@ -133,6 +135,7 @@ export const configs = {
         "rubico/prefer-first-last": "error",
         "rubico/prefer-is-empty": "error",
         "rubico/prefer-size": "error",
+        "rubico/prefer-variadic-pipe": "error",
       },
     },
   ],

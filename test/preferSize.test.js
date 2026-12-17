@@ -59,9 +59,9 @@ tester.run("prefer-size", plugin.rules["prefer-size"], {
 });
 
 test("recommended rules prefer size for counts and pluck for other mapped fields", () =>
-  pipe([
+  pipe(
     () => new Linter(),
     callProp("verify", 'map(get("length")); map(get("size")); map(get("id")); map(size);', plugin.configs.recommended),
     pluck("ruleId"),
     tap((ids) => assert.deepEqual(ids, ["rubico/prefer-size", "rubico/no-map-get", "rubico/no-map-get"])),
-  ])());
+  )());

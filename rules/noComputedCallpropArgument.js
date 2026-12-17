@@ -15,42 +15,42 @@ const isValue = isIn([
 ]);
 
 export const isComputedArgument = (node) =>
-  pipe(node, [
+  pipe(node,
     switchCase([
       not(Boolean),
       () => false, // Array holes.
-      pipe([get("type"), isValue]),
+      pipe(get("type"), isValue),
       () => false,
       eq(get("type"), "TemplateLiteral"),
       not(eq(get("expressions.length"), 0)),
-      and([eq(get("type"), "UnaryExpression"), pipe([get("operator"), isIn(["+", "-"])])]),
-      pipe([get("argument"), isComputedArgument]),
+      and([eq(get("type"), "UnaryExpression"), pipe(get("operator"), isIn(["+", "-"]))]),
+      pipe(get("argument"), isComputedArgument),
       and([
         eq(get("type"), "BinaryExpression"),
-        pipe([get("operator"), isIn(["+", "-", "*", "/", "%", "**"])]),
+        pipe(get("operator"), isIn(["+", "-", "*", "/", "%", "**"])),
       ]),
-      or([pipe([get("left"), isComputedArgument]), pipe([get("right"), isComputedArgument])]),
+      or([pipe(get("left"), isComputedArgument), pipe(get("right"), isComputedArgument)]),
       eq(get("type"), "ObjectExpression"),
-      pipe([get("properties"), some(isComputedArgument)]),
+      pipe(get("properties"), some(isComputedArgument)),
       eq(get("type"), "ArrayExpression"),
-      pipe([get("elements"), some(isComputedArgument)]),
+      pipe(get("elements"), some(isComputedArgument)),
       eq(get("type"), "Property"),
       or([
-        and([get("computed"), pipe([get("key"), isComputedArgument])]),
-        pipe([get("value"), isComputedArgument]),
+        and([get("computed"), pipe(get("key"), isComputedArgument)]),
+        pipe(get("value"), isComputedArgument),
       ]),
       eq(get("type"), "SpreadElement"),
-      pipe([get("argument"), isComputedArgument]),
+      pipe(get("argument"), isComputedArgument),
       eq(get("type"), "ChainExpression"),
-      pipe([get("expression"), isComputedArgument]),
+      pipe(get("expression"), isComputedArgument),
       eq(get("type"), "MemberExpression"),
       or([
-        pipe([get("object"), isComputedArgument]),
-        and([get("computed"), pipe([get("property"), isComputedArgument])]),
+        pipe(get("object"), isComputedArgument),
+        and([get("computed"), pipe(get("property"), isComputedArgument)]),
       ]),
       () => true,
     ]),
-  ]);
+  );
 
 export default {
   meta: {
@@ -64,12 +64,12 @@ export default {
   create: (context) => ({
     CallExpression: tap.if(
       calls(context)("callProp"),
-      pipe([
+      pipe(
         get("arguments"),
         forEach(
           tap.if(isComputedArgument, (node) => context.report({ node, messageId: "computed" })),
         ),
-      ]),
+      ),
     ),
   }),
 };

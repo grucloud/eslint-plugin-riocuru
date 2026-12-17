@@ -18,7 +18,7 @@ get([A]);
 
 ## Why this rule exists
 
-A configured getter removes the arrow that repeats the record argument. The single-element path also treats a key such as `"price.usd"` as one property. When the key changes and the table stays fixed, use `code => pipe(labels, [get([code])])`.
+A configured getter removes the arrow that repeats the record argument. The single-element path also treats a key such as `"price.usd"` as one property. When the key changes and the table stays fixed, use `code => pipe(labels, get([code]))`.
 
 ## Real-world examples
 
@@ -43,5 +43,5 @@ get([column]);
 **Good**
 
 ```js
-(code) => pipe(labels, [get([code])]);
+(code) => pipe(labels, get([code]));
 ```

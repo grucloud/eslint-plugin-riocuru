@@ -11,9 +11,9 @@ import last from "rubico/x/last.js";
 
 | Bad | Good |
 | --- | --- |
-| `pipe([f, get(0), g])` | `pipe([f, first, g])` |
-| `pipe([f, callProp("at", 0)])` | `pipe([f, first])` |
-| `pipe([f, callProp("at", -1)])` | `pipe([f, last])` |
+| `pipe(f, get(0), g)` | `pipe(f, first, g)` |
+| `pipe(f, callProp("at", 0))` | `pipe(f, first)` |
+| `pipe(f, callProp("at", -1))` | `pipe(f, last)` |
 | `map(xs => xs[0])` | `map(first)` |
 | `map(xs => xs[xs.length - 1])` | `map(last)` |
 
@@ -28,13 +28,13 @@ The seed uses the first address in the ordered list of admin emails. An empty li
 **Bad**
 
 ```js
-const seedOwner = pipe([get("authConfig.admins"), get(0)]);
+const seedOwner = pipe(get("authConfig.admins"), get(0));
 ```
 
 **Good**
 
 ```js
-const seedOwner = pipe([get("authConfig.admins"), first]);
+const seedOwner = pipe(get("authConfig.admins"), first);
 ```
 
 ## Module name from an import path
@@ -44,13 +44,13 @@ For `rubico/x/first.js`, select the filename, then the part before its extension
 **Bad**
 
 ```js
-const moduleName = pipe([callProp("split", "/"), callProp("at", -1), callProp("split", "."), get(0)]);
+const moduleName = pipe(callProp("split", "/"), callProp("at", -1), callProp("split", "."), get(0));
 ```
 
 **Good**
 
 ```js
-const moduleName = pipe([callProp("split", "/"), last, callProp("split", "."), first]);
+const moduleName = pipe(callProp("split", "/"), last, callProp("split", "."), first);
 ```
 
 ## Most recent event in each ordered history

@@ -14,7 +14,7 @@ const h = A(get("C"));
 **Good**
 
 ```js
-const h = pipe([get("C"), B]);
+const h = pipe(get("C"), B);
 ```
 
 ## Why this rule exists
@@ -33,5 +33,9 @@ const loadRequestUser = lookup(get("userId"));
 **Good**
 
 ```js
-const loadRequestUser = pipe([get("userId"), loadUser]);
+const loadRequestUser = pipe(get("userId"), loadUser);
 ```
+
+## Variadic calls
+
+The array in `select => pipe([select, loadUser])` identifies `select` as a stage. In `x => pipe(x, loadUser)`, the parameter could also be data. The plugin leaves that case to [`rubico/no-redundant-pipe-forward`](no-redundant-pipe-forward.md) to avoid duplicate reports.

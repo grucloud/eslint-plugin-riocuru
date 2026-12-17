@@ -27,7 +27,7 @@ export default {
     type: "suggestion",
     docs: {
       description:
-        "Prefer pipe([..., callProp('method', ...)]) over chained string/array transform methods",
+        "Prefer pipe(..., callProp('method', ...)) over chained string/array transform methods",
     },
     schema: [],
   },
@@ -38,13 +38,13 @@ export default {
         eq(get("callee.type"), "MemberExpression"),
         not(get("callee.computed")),
         eq(get("callee.property.type"), "Identifier"),
-        pipe([get("callee.property.name"), isTransformMethod]),
-        pipe([get("callee.object.type"), isChainedReceiver]),
+        pipe(get("callee.property.name"), isTransformMethod),
+        pipe(get("callee.object.type"), isChainedReceiver),
       ]),
       (node) =>
         context.report({
           node,
-          message: 'Use pipe([..., callProp("{{method}}", ...)]) instead of chaining .{{method}}(...).',
+          message: 'Use pipe(..., callProp("{{method}}", ...)) instead of chaining .{{method}}(...).',
           data: { method: node.callee.property.name },
         }),
     ),

@@ -55,5 +55,5 @@ isFunction;
 **Good**
 
 ```js
-pipe([get("label"), isString]);
+pipe(get("label"), isString);
 ```

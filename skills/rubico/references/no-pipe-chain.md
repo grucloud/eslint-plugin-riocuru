@@ -7,13 +7,13 @@ Add the next operation to the stage list and use `tryCatch` around the work that
 **Bad**
 
 ```js
-pipe(A, [B]).then(C);
+pipe(A, B).then(C);
 ```
 
 **Good**
 
 ```js
-pipe(A, [B, C]);
+pipe(A, B, C);
 ```
 
 ## Why this rule exists
@@ -25,23 +25,23 @@ A synchronous result may have no `then` or `catch` method. A single stage list h
 **Bad**
 
 ```js
-pipe(file, [readText]).then(parseCSV);
+pipe(file, readText).then(parseCSV);
 ```
 
 **Good**
 
 ```js
-pipe(file, [readText, parseCSV]);
+pipe(file, readText, parseCSV);
 ```
 
 **Bad**
 
 ```js
-pipe(raw, [parseJSON]).catch(useDefaults);
+pipe(raw, parseJSON).catch(useDefaults);
 ```
 
 **Good**
 
 ```js
-pipe(raw, [tryCatch(parseJSON, useDefaults)]);
+pipe(raw, tryCatch(parseJSON, useDefaults));
 ```

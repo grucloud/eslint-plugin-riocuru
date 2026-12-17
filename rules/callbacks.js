@@ -18,16 +18,16 @@ const sensitiveBuiltin = or([eq(get("name"), "parseInt"), eq(get("property.name"
 
 const passedAsArgument = and([
   eq(get("identifier.parent.type"), "CallExpression"),
-  (ref) => pipe(ref, [not(eq(get("identifier.parent.callee"), ref.identifier))]),
+  (ref) => pipe(ref, not(eq(get("identifier.parent.callee"), ref.identifier))),
 ]);
 
 const usedAsCallback = (context) =>
   and([
     eq(get("parent.type"), "VariableDeclarator"),
-    pipe([
+    pipe(
       (node) => context.sourceCode.getDeclaredVariables(node.parent),
-      some(pipe([get("references"), some(passedAsArgument)])),
-    ]),
+      some(pipe(get("references"), some(passedAsArgument))),
+    ),
   ]);
 
 const resolveCallback = (context) =>
@@ -37,8 +37,8 @@ const resolveCallback = (context) =>
 // an index, an error or additional resolver arguments.
 export const keepAdapter = (context) =>
   or([
-    pipe([get("body.callee"), sensitiveBuiltin]),
-    pipe([get("body.callee"), declaredValue(context), usesExtraArgs]),
+    pipe(get("body.callee"), sensitiveBuiltin),
+    pipe(get("body.callee"), declaredValue(context), usesExtraArgs),
     eq(get("parent.type"), "CallExpression"),
     eq(get("parent.type"), "NewExpression"),
     usedAsCallback(context),
@@ -46,21 +46,21 @@ export const keepAdapter = (context) =>
 
 // Reject nested calls and updates, including inside arithmetic expressions.
 const simpleBody = (node) =>
-  pipe(node, [
+  pipe(node,
     or([
-      pipe([get("type"), isIn(["Identifier", "Literal"])]),
+      pipe(get("type"), isIn(["Identifier", "Literal"])),
       and([
         eq(get("type"), "MemberExpression"),
         not(get("computed")),
-        pipe([get("object"), simpleBody]),
+        pipe(get("object"), simpleBody),
       ]),
       and([
         eq(get("type"), "BinaryExpression"),
-        pipe([get("left"), simpleBody]),
-        pipe([get("right"), simpleBody]),
+        pipe(get("left"), simpleBody),
+        pipe(get("right"), simpleBody),
       ]),
     ]),
-  ]);
+  );
 
 export const canCombine = (context) =>
   and([
@@ -68,10 +68,10 @@ export const canCombine = (context) =>
     not(
       and([
         eq(get("type"), "Identifier"),
-        pipe([definition(context), eq(get("type"), "ImportBinding")]),
+        pipe(definition(context), eq(get("type"), "ImportBinding")),
       ]),
     ),
-    pipe([
+    pipe(
       resolveCallback(context),
       or([
         not(Boolean),
@@ -79,12 +79,12 @@ export const canCombine = (context) =>
           eq(get("type"), "ArrowFunctionExpression"),
           not(get("async")),
           not(usesExtraArgs),
-          pipe([get("body"), simpleBody]),
+          pipe(get("body"), simpleBody),
         ]),
         and([
           eq(get("type"), "CallExpression"),
-          pipe([get("callee.name"), isIn(["get", "eq", "lt", "lte", "gt", "gte"])]),
+          pipe(get("callee.name"), isIn(["get", "eq", "lt", "lte", "gt", "gte"])),
         ]),
       ]),
-    ]),
+    ),
   ]);

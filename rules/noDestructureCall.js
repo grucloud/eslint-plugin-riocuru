@@ -4,7 +4,7 @@ import callProp from "rubico/x/callProp.js";
 const { and, eq, get, not, pipe, switchCase, tap } = rubico;
 
 const extractTailPath = (bindingName) => (arg) =>
-  pipe(arg, [
+  pipe(arg,
     switchCase([
       and([eq(get("type"), "Identifier"), eq(get("name"), bindingName)]),
       () => [],
@@ -14,32 +14,32 @@ const extractTailPath = (bindingName) => (arg) =>
         eq(get("property.type"), "Identifier"),
       ]),
       (member) =>
-        pipe(member, [
+        pipe(member,
           get("object"),
           extractTailPath(bindingName),
           switchCase([Boolean, (tail) => [...tail, member.property.name], () => undefined]),
-        ]),
+        ),
       () => undefined,
     ]),
-  ]);
+  );
 
 const getDestructuredCallPath = (node) =>
-  pipe(node, [
+  pipe(node,
     get("body.arguments.0"),
     extractTailPath(node.params[0].properties[0].value.name),
     switchCase([
       Boolean,
-      pipe([(tail) => [node.params[0].properties[0].key.name, ...tail], callProp("join", ".")]),
+      pipe((tail) => [node.params[0].properties[0].key.name, ...tail], callProp("join", ".")),
       () => undefined,
     ]),
-  ]);
+  );
 
 export default {
   meta: {
     type: "suggestion",
     docs: {
       description:
-        "Disallow ({ x }) => fn(x) and ({ x }) => fn(x.y) in favor of pipe([get('x'), fn])",
+        "Disallow ({ x }) => fn(x) and ({ x }) => fn(x.y) in favor of pipe(get('x'), fn)",
     },
     schema: [],
   },
@@ -62,7 +62,7 @@ export default {
         context.report({
           node,
           message:
-            "Replace ({ {{prop}} }) => {{fn}}(...) with pipe([get('{{path}}'), {{fn}}]).",
+            "Replace ({ {{prop}} }) => {{fn}}(...) with pipe(get('{{path}}'), {{fn}}).",
           data: {
             prop: node.params[0].properties[0].key.name,
             fn: node.body.callee.name,

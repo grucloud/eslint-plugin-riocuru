@@ -7,13 +7,13 @@ Combine adjacent operations only when the callbacks are pure, unary and independ
 **Bad**
 
 ```js
-pipe([map(A), map(B)]);
+pipe(map(A), map(B));
 ```
 
 **Good**
 
 ```js
-map(pipe([A, B]));
+map(pipe(A, B));
 ```
 
 ## Why this rule exists
@@ -24,7 +24,7 @@ Two maps build a whole intermediate array. One map with a small pipeline describ
 
 ### 2. Preserve callback arguments and effects
 
-Keep `pipe([map(Number), map((value, index) => value + index)])` as two stages. For `[10, 20]` it produces `[10, 21]`. Inside a single mapper, only the first stage receives the index. The second would receive `undefined` for the index and produce `NaN`.
+Keep `pipe(map(Number), map((value, index) => value + index))` as two stages. For `[10, 20]` it produces `[10, 21]`. Inside a single mapper, only the first stage receives the index. The second would receive `undefined` for the index and produce `NaN`.
 
 Combining `map(save)` with `some(isOk)` can skip writes after the first success. Check the implementation of named callbacks before combining stages. ESLint cannot prove that an arbitrary function is pure.
 
@@ -34,11 +34,11 @@ Inspect one parsed row at a time inside the mapper. To inspect the entire parsed
 
 ```js
 map(
-  pipe([
+  pipe(
     parseRow,
     tap((row) => console.log("Parsed row", row.id)),
     normalizeRow,
-  ])
+  )
 );
 ```
 
@@ -47,19 +47,19 @@ map(
 **Bad**
 
 ```js
-pipe([map(parseRow), map(normalizeRow)]);
+pipe(map(parseRow), map(normalizeRow));
 ```
 
 **Good**
 
 ```js
-map(pipe([parseRow, normalizeRow]));
+map(pipe(parseRow, normalizeRow));
 ```
 
 **Bad**
 
 ```js
-pipe([filter(isPaid), filter(isLate)]);
+pipe(filter(isPaid), filter(isLate));
 ```
 
 **Good**
@@ -71,11 +71,11 @@ filter(and([isPaid, isLate]));
 **Bad**
 
 ```js
-pipe([map(balanceOf), some(isNegative)]);
+pipe(map(balanceOf), some(isNegative));
 ```
 
 **Good**
 
 ```js
-some(pipe([balanceOf, isNegative]));
+some(pipe(balanceOf, isNegative));
 ```

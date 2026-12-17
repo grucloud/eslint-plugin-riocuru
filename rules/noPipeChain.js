@@ -8,7 +8,7 @@ const isPipeCall = (context) => and([
   eq(get("type"), "CallExpression"),
   or([
     isPipe(context),
-    and([eq(get("callee.type"), "CallExpression"), pipe([get("callee"), isPipe(context)])]),
+    and([eq(get("callee.type"), "CallExpression"), pipe(get("callee"), isPipe(context))]),
   ]),
 ]);
 
@@ -28,16 +28,16 @@ export default {
         eq(get("callee.type"), "MemberExpression"),
         not(get("callee.computed")),
         eq(get("callee.property.type"), "Identifier"),
-        pipe([get("callee.property.name"), isIn(["then", "catch"])]),
-        pipe([get("callee.object"), isPipeCall(context)]),
+        pipe(get("callee.property.name"), isIn(["then", "catch"])),
+        pipe(get("callee.object"), isPipeCall(context)),
       ]),
       switchCase([
         eq(get("callee.property.name"), "then"),
         reportWith(context)(
-          "Continue with stages inside pipe([...]) instead of chaining .then() onto pipe(...).",
+          "Continue with stages inside pipe(...) instead of chaining .then() onto pipe(...).",
         ),
         reportWith(context)(
-          "Handle errors with tryCatch inside pipe([...]) instead of chaining .catch() onto pipe(...).",
+          "Handle errors with tryCatch inside pipe(...) instead of chaining .catch() onto pipe(...).",
         ),
       ]),
     ),

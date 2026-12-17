@@ -24,7 +24,7 @@ export default {
   },
   create: (context) => ({
     ImportDeclaration: tap.if(
-      pipe([get("source.value"), isIn(FLATTEN_IMPORTS)]),
+      pipe(get("source.value"), isIn(FLATTEN_IMPORTS)),
       reportFlatten(context),
     ),
     CallExpression: tap.if(calls(context)("flatten"), reportFlatten(context)),

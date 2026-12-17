@@ -18,7 +18,7 @@ const A = f(x);
 
 ## Why this rule exists
 
-Reusing `total` for the subtotal and final amount forces the reader to track its meaning line by line. `pipe(cart, [subtotal, addTax])` makes the order explicit without naming either intermediate result. Declaring an object with `const` still allows its properties to change.
+Reusing `total` for the subtotal and final amount forces the reader to track its meaning line by line. `pipe(cart, subtotal, addTax)` makes the order explicit without naming either intermediate result. Declaring an object with `const` still allows its properties to change.
 
 ## Real-world examples
 
@@ -56,5 +56,5 @@ total = addTax(total);
 **Good**
 
 ```js
-const total = pipe(cart, [subtotal, addTax]);
+const total = pipe(cart, subtotal, addTax);
 ```

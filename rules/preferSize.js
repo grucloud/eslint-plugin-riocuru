@@ -3,7 +3,7 @@ import { comparesZero, countSelector, lengthGet } from "./countSelectors.js";
 
 const { and, get, not, pipe, tap } = rubico;
 
-const outsideComparison = (context) => pipe([get("parent"), not(comparesZero(context))]);
+const outsideComparison = (context) => pipe(get("parent"), not(comparesZero(context)));
 
 const report = (context) => (node) => context.report({ node, messageId: "preferSize" });
 

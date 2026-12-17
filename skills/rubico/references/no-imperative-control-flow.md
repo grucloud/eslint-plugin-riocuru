@@ -54,7 +54,7 @@ for (const x of items) f(x);
 **Good**
 
 ```js
-pipe(items, [forEach(f)]);
+pipe(items, forEach(f));
 ```
 
 ### Sequence asynchronous steps with `pipe`
@@ -68,7 +68,7 @@ async (x) => B(await A(x));
 **Good**
 
 ```js
-pipe([A, B]);
+pipe(A, B);
 ```
 
 When `A` returns a promise, `pipe` waits for it to resolve before passing the result to `B`. If both stages are synchronous, the pipeline returns a plain value. Check whether the caller requires a promise.
@@ -86,10 +86,10 @@ Place a tap only in the cache-hit branch. If the breakpoint never fires, check t
 ```js
 switchCase([
   isCached,
-  pipe([
+  pipe(
     tap((req) => console.log("Cache hit", req.method)),
     readCache,
-  ]),
+  ),
   fetchPage,
 ]);
 ```
@@ -146,7 +146,7 @@ for (const row of rows) saveSync(row);
 **Good**
 
 ```js
-pipe(rows, [forEach(saveSync)]);
+pipe(rows, forEach(saveSync));
 ```
 
 ### Load a user before rendering
@@ -160,5 +160,5 @@ async (id) => renderUser(await loadUser(id));
 **Good**
 
 ```js
-pipe([loadUser, renderUser]);
+pipe(loadUser, renderUser);
 ```

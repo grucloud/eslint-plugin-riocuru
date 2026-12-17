@@ -6,24 +6,24 @@ const { and, eq, get, gte, lte, pipe, some, switchCase } = rubico;
 // Whether a variable among variables is referenced in a range of the source
 export const hasRefInRange = ([start, end]) =>
   some(
-    pipe([
+    pipe(
       get("references"),
       some(and([gte(get("identifier.range.0"), start), lte(get("identifier.range.1"), end)])),
-    ]),
+    ),
   );
 
-// Whether the stages of the pipe an arrow function returns, pipe(x, [...]), close over a variable of the
+// Whether the stages of the pipe an arrow function returns, pipe(x, ...), close over a variable of the
 // arrow, its parameter: a later stage reads it from the scope
 export const hasStageReference = (context) => (node) =>
-  pipe(node, [
+  pipe(node,
     (n) => context.sourceCode.getScope(n),
     get("variables"),
-    hasRefInRange(node.body.arguments[1].range),
-  ]);
+    hasRefInRange([node.body.arguments[1].range[0], node.body.range[1]]),
+  );
 
 // The declarator of the variable an arrow function, or a curried one, is assigned to: none without one
 const findEnclosingDeclarator = (node) =>
-  pipe(node, [
+  pipe(node,
     get("parent"),
     switchCase([
       eq(get("type"), "VariableDeclarator"),
@@ -32,19 +32,19 @@ const findEnclosingDeclarator = (node) =>
       findEnclosingDeclarator,
       () => undefined,
     ]),
-  ]);
+  );
 
 // Whether the stages of the pipe an arrow function returns call the function itself, by the name of its
 // variable
 export const isSelfRecursive = (context) => (node) =>
-  pipe(node, [
+  pipe(node,
     findEnclosingDeclarator,
     switchCase([
       Boolean,
-      pipe([
+      pipe(
         (decl) => context.sourceCode.getDeclaredVariables(decl),
-        hasRefInRange(node.body.arguments[1].range),
-      ]),
+        hasRefInRange([node.body.arguments[1].range[0], node.body.range[1]]),
+      ),
       () => false,
     ]),
-  ]);
+  );

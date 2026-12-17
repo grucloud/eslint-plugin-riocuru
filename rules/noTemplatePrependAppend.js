@@ -27,7 +27,7 @@ export default {
         eq(get("body.type"), "TemplateLiteral"),
         eq(get("body.expressions.length"), 1),
         eq(get("body.expressions.0.type"), "Identifier"),
-        (node) => pipe(node, [eq(get("body.expressions.0.name"), node.params[0].name)]),
+        (node) => pipe(node, eq(get("body.expressions.0.name"), node.params[0].name)),
         eq(get("body.quasis.length"), 2),
       ]),
       switchCase([

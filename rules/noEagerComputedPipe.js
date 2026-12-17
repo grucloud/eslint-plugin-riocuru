@@ -1,5 +1,5 @@
 import callProp from "rubico/x/callProp.js";
-import { isPipe, variableOf, isFunctionArg } from "./bindings.js";
+import { definition, isEagerPipe, variableOf, isFunctionArg } from "./bindings.js";
 import rubico from "rubico";
 import identity from "rubico/x/identity.js";
 import size from "rubico/x/size.js";
@@ -23,30 +23,30 @@ const isComputedExprType = isIn([
 ]);
 
 const hasComputedValue = (node) =>
-  pipe(node, [
+  pipe(node,
     switchCase([
       not(Boolean),
       () => false,
-      pipe([get("type"), isComputedExprType]),
+      pipe(get("type"), isComputedExprType),
       () => true,
       and([eq(get("type"), "TemplateLiteral"), gt(get("expressions.length"), 0)]),
       () => true,
       eq(get("type"), "ObjectExpression"),
-      pipe([
+      pipe(
         get("properties"),
         some(
           or([
             get("computed"),
-            and([eq(get("type"), "SpreadElement"), pipe([get("argument"), hasComputedValue])]),
-            and([eq(get("type"), "Property"), pipe([get("value"), hasComputedValue])]),
+            and([eq(get("type"), "SpreadElement"), pipe(get("argument"), hasComputedValue)]),
+            and([eq(get("type"), "Property"), pipe(get("value"), hasComputedValue)]),
           ]),
         ),
-      ]),
+      ),
       eq(get("type"), "ArrayExpression"),
-      pipe([get("elements"), some(hasComputedValue)]),
+      pipe(get("elements"), some(hasComputedValue)),
       () => false,
     ]),
-  ]);
+  );
 
 const isPromiseResolve = and([
   eq(get("callee.type"), "MemberExpression"),
@@ -59,7 +59,7 @@ const isProcessSource = and([
   eq(get("object.name"), "process"),
   not(get("computed")),
   eq(get("property.type"), "Identifier"),
-  pipe([get("property.name"), isIn(["env", "argv"])]),
+  pipe(get("property.name"), isIn(["env", "argv"])),
 ]);
 
 const exempt = or([
@@ -80,27 +80,27 @@ const isTemporary = (context) =>
     eq(get("type"), "Identifier"),
     not(isFunctionArg(context)),
     (id) =>
-      pipe(id, [
+      pipe(id,
         variableOf(context),
         and([
           eq(get("defs.0.parent.kind"), "const"),
           eq(get("defs.0.node.id.type"), "Identifier"),
-          pipe([get("references"), filter(callProp("isRead")), eq(size, 1)]),
-          pipe([get("defs.0.node.init"), and([not(exempt), hasComputedValue])]),
-          pipe([
+          pipe(get("references"), filter(callProp("isRead")), eq(size, 1)),
+          pipe(get("defs.0.node.init"), and([not(exempt), hasComputedValue])),
+          pipe(
             get("defs.0.parent"),
             (declaration) =>
-              pipe(declaration, [
+              pipe(declaration,
                 get("parent.body"),
                 and([
                   Array.isArray,
                   (body) =>
                     eq(body[body.indexOf(declaration) + 1], enclosingStatement(id.parent.parent)),
                 ]),
-              ]),
-          ]),
+              ),
+          ),
         ]),
-      ]),
+      ),
   ]);
 
 const reportWith = (context) => (message) => (node) => context.report({ node, message });
@@ -110,22 +110,27 @@ export default {
     type: "problem",
     docs: {
       description:
-        "Disallow pre-computed, member-access, indexed, interpolated, or undefined inputs in eager pipe(data, [...])",
+        "Disallow pre-computed, member-access, indexed, interpolated, or undefined inputs in eager pipe(data, ...)",
     },
     schema: [],
   },
   create: (context) => ({
     CallExpression: tap.if(
       and([
-        isPipe(context),
-        eq(get("arguments.length"), 2),
-        eq(get("arguments.1.type"), "ArrayExpression"),
+        isEagerPipe(context),
+        // Imported factories may return a stage. A literal stage array disambiguates data.
+        not(and([
+          not(eq(get("arguments.1.type"), "ArrayExpression")),
+          eq(get("arguments.0.type"), "CallExpression"),
+          eq(get("arguments.0.callee.type"), "Identifier"),
+          pipe(get("arguments.0.callee"), definition(context), eq(get("type"), "ImportBinding")),
+        ])),
       ]),
-      pipe([
+      pipe(
         get("arguments.0"),
         switchCase([
           and([eq(get("type"), "Identifier"), eq(get("name"), "undefined")]),
-          reportWith(context)("Use pipe([...])() instead of pipe(undefined, [...])."),
+          reportWith(context)("Use pipe(...)() instead of pipe(undefined, [...])."),
           and([eq(get("type"), "TemplateLiteral"), gt(get("expressions.length"), 0)]),
           reportWith(context)("Do not interpolate in eager pipe input; derive it as a stage."),
           and([eq(get("type"), "MemberExpression"), get("computed")]),
@@ -150,7 +155,7 @@ export default {
           ),
           identity,
         ]),
-      ]),
+      ),
     ),
   }),
 };

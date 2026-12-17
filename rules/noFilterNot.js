@@ -16,7 +16,7 @@ export default {
       and([
         calls(context)("filter"),
         eq(get("arguments.0.type"), "CallExpression"),
-        pipe([get("arguments.0"), calls(context)("not")]),
+        pipe(get("arguments.0"), calls(context)("not")),
         eq(get("arguments.0.arguments.length"), 1),
       ]),
       (node) =>

@@ -1,4 +1,4 @@
-import { isPipe } from "./bindings.js";
+import { isEagerPipe } from "./bindings.js";
 import rubico from "rubico";
 import { hasStageReference, isSelfRecursive } from "./stageReferences.js";
 
@@ -14,14 +14,14 @@ const isIdentProp = and([
 const isIdentForward = and([
   eq(get("params.0.type"), "Identifier"),
   eq(get("body.arguments.0.type"), "Identifier"),
-  (node) => pipe(node, [eq(get("body.arguments.0.name"), node.params[0].name)]),
+  (node) => pipe(node, eq(get("body.arguments.0.name"), node.params[0].name)),
 ]);
 
 const matchesSameObjectPairs = (node) =>
-  pipe(node, [
+  pipe(node,
     get("body.arguments.0.properties"),
     every((argProp) =>
-      pipe(node, [
+      pipe(node,
         get("params.0.properties"),
         some(
           and([
@@ -29,18 +29,18 @@ const matchesSameObjectPairs = (node) =>
             eq(get("value.name"), argProp.value.name),
           ]),
         ),
-      ]),
+      ),
     ),
-  ]);
+  );
 
 const isObjectForward = and([
   eq(get("params.0.type"), "ObjectPattern"),
   gt(get("params.0.properties.length"), 0),
   eq(get("body.arguments.0.type"), "ObjectExpression"),
   (node) =>
-    pipe(node, [eq(get("body.arguments.0.properties.length"), node.params[0].properties.length)]),
-  pipe([get("params.0.properties"), every(isIdentProp)]),
-  pipe([get("body.arguments.0.properties"), every(isIdentProp)]),
+    pipe(node, eq(get("body.arguments.0.properties.length"), node.params[0].properties.length)),
+  pipe(get("params.0.properties"), every(isIdentProp)),
+  pipe(get("body.arguments.0.properties"), every(isIdentProp)),
   matchesSameObjectPairs,
 ]);
 
@@ -49,7 +49,7 @@ export default {
     type: "suggestion",
     docs: {
       description:
-        "Disallow (x) => pipe(x, [...]) and ({ a, b }) => pipe({ a, b }, [...]) when stages do not close over the parameter",
+        "Disallow (x) => pipe(x, ...) and ({ a, b }) => pipe({ a, b }, ...) when stages do not close over the parameter",
     },
     schema: [],
   },
@@ -58,9 +58,7 @@ export default {
       and([
         eq(get("params.length"), 1),
         eq(get("body.type"), "CallExpression"),
-        pipe([get("body"), isPipe(context)]),
-        eq(get("body.arguments.length"), 2),
-        eq(get("body.arguments.1.type"), "ArrayExpression"),
+        pipe(get("body"), isEagerPipe(context)),
         or([isIdentForward, isObjectForward]),
         not(hasStageReference(context)),
         not(isSelfRecursive(context)),
@@ -69,7 +67,7 @@ export default {
         context.report({
           node,
           message:
-            "Return pipe([...]) directly instead of forwarding the whole input unchanged into pipe(...).",
+            "Return pipe(...) directly instead of forwarding the whole input unchanged into pipe(...).",
         }),
     ),
   }),

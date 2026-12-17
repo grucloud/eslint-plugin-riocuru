@@ -13,7 +13,7 @@ Use `assign` with a resolver for each field that needs a new value.
 **Good**
 
 ```js
-assign({ A: pipe([get("A"), B]) });
+assign({ A: pipe(get("A"), B) });
 ```
 
 ## Why this rule exists
@@ -31,5 +31,5 @@ Rest destructuring and spreading force readers to reconstruct which fields survi
 **Good**
 
 ```js
-assign({ price: pipe([get("price"), roundCents]) });
+assign({ price: pipe(get("price"), roundCents) });
 ```

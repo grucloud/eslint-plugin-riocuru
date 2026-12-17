@@ -16,7 +16,7 @@ export default {
       and([
         calls(context)("map"),
         eq(get("arguments.0.type"), "CallExpression"),
-        pipe([get("arguments.0"), or([calls(context)("tap"), calls(context)("tap.if")])]),
+        pipe(get("arguments.0"), or([calls(context)("tap"), calls(context)("tap.if")])),
       ]),
       (node) =>
         context.report({

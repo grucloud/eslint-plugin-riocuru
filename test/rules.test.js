@@ -30,7 +30,7 @@ tester.run("rubico/no-eager-computed-pipe", plugin.rules["no-eager-computed-pipe
   invalid: [
     {
       code: "pipe(undefined, [createServer]);",
-      errors: [{ message: "Use pipe([...])() instead of pipe(undefined, [...])." }],
+      errors: [{ message: "Use pipe(...)() instead of pipe(undefined, [...])." }],
     },
     {
       code: "pipe(`${host}/dir`, [fetch]);",
@@ -91,11 +91,11 @@ tester.run("rubico/no-data-last-combinator", plugin.rules["no-data-last-combinat
   invalid: [
     {
       code: "filter(isReady)(items);",
-      errors: [{ message: "Avoid data-last call filter(...)(data); feed data into pipe(data, [filter(...)]) first." }],
+      errors: [{ message: "Avoid data-last call filter(...)(data); feed data into pipe(data, filter(...)) first." }],
     },
     {
       code: "switchCase([ok, yes, no])(value);",
-      errors: [{ message: "Avoid data-last call switchCase(...)(data); feed data into pipe(data, [switchCase(...)]) first." }],
+      errors: [{ message: "Avoid data-last call switchCase(...)(data); feed data into pipe(data, switchCase(...)) first." }],
     },
   ],
 });
@@ -236,12 +236,12 @@ tester.run("rubico/no-destructure-pipe-wrapper", plugin.rules["no-destructure-pi
   invalid: [
     {
       code: "({ res: response }) => pipe(response, [send]);",
-      errors: [{ message: "Replace ({ res }) => pipe(...) with pipe([get('res'), ...])." }],
+      errors: [{ message: "Replace ({ res }) => pipe(...) with pipe(get('res'), ...)." }],
     },
     {
       // A stage's own parameter of the same name doesn't read the field
       code: "({ id }) => pipe(id, [(id) => one(id), ok()]);",
-      errors: [{ message: "Replace ({ id }) => pipe(...) with pipe([get('id'), ...])." }],
+      errors: [{ message: "Replace ({ id }) => pipe(...) with pipe(get('id'), ...)." }],
     },
   ],
 });
@@ -390,7 +390,7 @@ tester.run("rubico/no-eager-function-pipe", plugin.rules["no-eager-function-pipe
       errors: [
         {
           message:
-            "Eager pipe(fn, [...]) composes instead of running when the first argument is a function; use pipe([fn, ...])() or name the pipeline and call it.",
+            "Eager pipe(fn, [...]) composes instead of running when the first argument is a function; use pipe(fn, ...)() or name the pipeline and call it.",
         },
       ],
     },
@@ -399,7 +399,7 @@ tester.run("rubico/no-eager-function-pipe", plugin.rules["no-eager-function-pipe
       errors: [
         {
           message:
-            "Eager pipe(fn, [...]) composes instead of running when the first argument is a function; use pipe([fn, ...])() or name the pipeline and call it.",
+            "Eager pipe(fn, [...]) composes instead of running when the first argument is a function; use pipe(fn, ...)() or name the pipeline and call it.",
         },
       ],
     },
@@ -408,7 +408,7 @@ tester.run("rubico/no-eager-function-pipe", plugin.rules["no-eager-function-pipe
       errors: [
         {
           message:
-            "Eager pipe(fn, [...]) composes instead of running when the first argument is a function; use pipe([fn, ...])() or name the pipeline and call it.",
+            "Eager pipe(fn, [...]) composes instead of running when the first argument is a function; use pipe(fn, ...)() or name the pipeline and call it.",
         },
       ],
     },
@@ -417,7 +417,7 @@ tester.run("rubico/no-eager-function-pipe", plugin.rules["no-eager-function-pipe
       errors: [
         {
           message:
-            "Eager pipe(fn, [...]) composes instead of running when the first argument is a function; use pipe([fn, ...])() or name the pipeline and call it.",
+            "Eager pipe(fn, [...]) composes instead of running when the first argument is a function; use pipe(fn, ...)() or name the pipeline and call it.",
         },
       ],
     },
@@ -426,7 +426,7 @@ tester.run("rubico/no-eager-function-pipe", plugin.rules["no-eager-function-pipe
       errors: [
         {
           message:
-            "Eager pipe(fn, [...]) composes instead of running when the first argument is a function; use pipe([fn, ...])() or name the pipeline and call it.",
+            "Eager pipe(fn, [...]) composes instead of running when the first argument is a function; use pipe(fn, ...)() or name the pipeline and call it.",
         },
       ],
     },
@@ -574,27 +574,27 @@ tester.run("rubico/no-destructure-call", plugin.rules["no-destructure-call"], {
   invalid: [
     {
       code: "({ x }) => fn(x);",
-      errors: [{ message: "Replace ({ x }) => fn(...) with pipe([get('x'), fn])." }],
+      errors: [{ message: "Replace ({ x }) => fn(...) with pipe(get('x'), fn)." }],
     },
     {
       code: "({ onRenew: notify }) => checkAndRenew(notify);",
       errors: [
         {
           message:
-            "Replace ({ onRenew }) => checkAndRenew(...) with pipe([get('onRenew'), checkAndRenew]).",
+            "Replace ({ onRenew }) => checkAndRenew(...) with pipe(get('onRenew'), checkAndRenew).",
         },
       ],
     },
     {
       code: "({ req }) => parse(req.url);",
-      errors: [{ message: "Replace ({ req }) => parse(...) with pipe([get('req.url'), parse])." }],
+      errors: [{ message: "Replace ({ req }) => parse(...) with pipe(get('req.url'), parse)." }],
     },
     {
       code: "({ account: acc }) => validate(acc.key.id);",
       errors: [
         {
           message:
-            "Replace ({ account }) => validate(...) with pipe([get('account.key.id'), validate]).",
+            "Replace ({ account }) => validate(...) with pipe(get('account.key.id'), validate).",
         },
       ],
     },
@@ -720,7 +720,7 @@ tester.run("rubico/no-redundant-pipe-forward", plugin.rules["no-redundant-pipe-f
       errors: [
         {
           message:
-            "Return pipe([...]) directly instead of forwarding the whole input unchanged into pipe(...).",
+            "Return pipe(...) directly instead of forwarding the whole input unchanged into pipe(...).",
         },
       ],
     },
@@ -729,7 +729,7 @@ tester.run("rubico/no-redundant-pipe-forward", plugin.rules["no-redundant-pipe-f
       errors: [
         {
           message:
-            "Return pipe([...]) directly instead of forwarding the whole input unchanged into pipe(...).",
+            "Return pipe(...) directly instead of forwarding the whole input unchanged into pipe(...).",
         },
       ],
     },
@@ -738,7 +738,7 @@ tester.run("rubico/no-redundant-pipe-forward", plugin.rules["no-redundant-pipe-f
       errors: [
         {
           message:
-            "Return pipe([...]) directly instead of forwarding the whole input unchanged into pipe(...).",
+            "Return pipe(...) directly instead of forwarding the whole input unchanged into pipe(...).",
         },
       ],
     },
@@ -758,7 +758,7 @@ tester.run("rubico/no-pipe-chain", plugin.rules["no-pipe-chain"], {
       errors: [
         {
           message:
-            "Continue with stages inside pipe([...]) instead of chaining .then() onto pipe(...).",
+            "Continue with stages inside pipe(...) instead of chaining .then() onto pipe(...).",
         },
       ],
     },
@@ -767,7 +767,7 @@ tester.run("rubico/no-pipe-chain", plugin.rules["no-pipe-chain"], {
       errors: [
         {
           message:
-            "Handle errors with tryCatch inside pipe([...]) instead of chaining .catch() onto pipe(...).",
+            "Handle errors with tryCatch inside pipe(...) instead of chaining .catch() onto pipe(...).",
         },
       ],
     },
@@ -776,7 +776,7 @@ tester.run("rubico/no-pipe-chain", plugin.rules["no-pipe-chain"], {
       errors: [
         {
           message:
-            "Handle errors with tryCatch inside pipe([...]) instead of chaining .catch() onto pipe(...).",
+            "Handle errors with tryCatch inside pipe(...) instead of chaining .catch() onto pipe(...).",
         },
       ],
     },
@@ -825,7 +825,7 @@ tester.run("rubico/no-selector-param", plugin.rules["no-selector-param"], {
       errors: [
         {
           message:
-            "Avoid taking selector parameter idOf as the first stage of pipe([...]); take the value directly and let the caller compose pipe([get(...), fn]).",
+            "Avoid taking selector parameter idOf as the first stage of pipe(...); take the value directly and let the caller compose pipe(get(...), fn).",
         },
       ],
     },
@@ -894,13 +894,13 @@ tester.run("rubico/no-nested-call-arrow", plugin.rules["no-nested-call-arrow"], 
   invalid: [
     {
       code: "(x) => outer(inner(x));",
-      errors: [{ message: "Use pipe([inner, outer]) instead of (x) => outer(inner(x))." }],
+      errors: [{ message: "Use pipe(inner, outer) instead of (x) => outer(inner(x))." }],
     },
     {
       code: "(items) => encode(normalize(items));",
       errors: [
         {
-          message: "Use pipe([normalize, encode]) instead of (items) => encode(normalize(items)).",
+          message: "Use pipe(normalize, encode) instead of (items) => encode(normalize(items)).",
         },
       ],
     },
@@ -977,7 +977,7 @@ tester.run(
     invalid: [
       {
         code: "pipe(xs, [map(f), map(g)]);",
-        errors: [{ message: "Only for pure unary callbacks independent of traversal order, combine consecutive map(f), map(g) stages into map(pipe([f, g]))." }],
+        errors: [{ message: "Only for pure unary callbacks independent of traversal order, combine consecutive map(f), map(g) stages into map(pipe(f, g))." }],
       },
       {
         code: "pipe([filter(f), filter(g)]);",
@@ -987,12 +987,12 @@ tester.run(
       },
       {
         code: "pipe(xs, [map(f), some(g)]);",
-        errors: [{ message: "Only for pure unary callbacks independent of traversal order, combine consecutive map(f), some(g) stages into some(pipe([f, g]))." }],
+        errors: [{ message: "Only for pure unary callbacks independent of traversal order, combine consecutive map(f), some(g) stages into some(pipe(f, g))." }],
       },
       {
         code: "pipe([map(f), every(g)]);",
         errors: [
-          { message: "Only for pure unary callbacks independent of traversal order, combine consecutive map(f), every(g) stages into every(pipe([f, g]))." },
+          { message: "Only for pure unary callbacks independent of traversal order, combine consecutive map(f), every(g) stages into every(pipe(f, g))." },
         ],
       },
     ],
@@ -1032,30 +1032,30 @@ tester.run("rubico/no-method-chain", plugin.rules["no-method-chain"], {
     {
       code: 'f(a).split("/").join("-");',
       errors: [
-        { message: 'Use pipe([..., callProp("join", ...)]) instead of chaining .join(...).' },
-        { message: 'Use pipe([..., callProp("split", ...)]) instead of chaining .split(...).' },
+        { message: 'Use pipe(..., callProp("join", ...)) instead of chaining .join(...).' },
+        { message: 'Use pipe(..., callProp("split", ...)) instead of chaining .split(...).' },
       ],
     },
     {
       code: 'a.split("/").at(-2);',
-      errors: [{ message: 'Use pipe([..., callProp("at", ...)]) instead of chaining .at(...).' }],
+      errors: [{ message: 'Use pipe(..., callProp("at", ...)) instead of chaining .at(...).' }],
     },
     {
       code: '[a, b].join(".");',
-      errors: [{ message: 'Use pipe([..., callProp("join", ...)]) instead of chaining .join(...).' }],
+      errors: [{ message: 'Use pipe(..., callProp("join", ...)) instead of chaining .join(...).' }],
     },
     {
       code: "[...a].sort(f);",
-      errors: [{ message: 'Use pipe([..., callProp("sort", ...)]) instead of chaining .sort(...).' }],
+      errors: [{ message: 'Use pipe(..., callProp("sort", ...)) instead of chaining .sort(...).' }],
     },
   ],
 });
 
 test("recommended flat config lints via ESLint Linter", () =>
-  pipe([
+  pipe(
     () => new Linter({ configType: "flat" }),
     callProp("verify", "if (x) Object.assign(a, b);", plugin.configs.recommended),
     tap((messages) => assert.equal(messages.length, 2)),
     tap((messages) => assert.equal(messages[0].ruleId, "rubico/no-imperative-control-flow")),
     tap((messages) => assert.equal(messages[1].ruleId, "rubico/no-object-assign-mutation")),
-  ])());
+  )());

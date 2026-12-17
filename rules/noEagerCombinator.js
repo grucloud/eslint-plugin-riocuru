@@ -14,17 +14,17 @@ export default {
   },
   create: (context) => ({
     CallExpression: (node) =>
-      pipe(node, [
+      pipe(node,
         get("callee"),
         combinatorName(context),
-        tap.if(and([known, (name) => pipe(node, [isEager(context)(name)])]), (name) =>
+        tap.if(and([known, (name) => pipe(node, isEager(context)(name))]), (name) =>
           context.report({
             node,
             message:
-              "Pass data to pipe instead of {{name}}: use pipe(data, [{{name}}(...)]) even for one stage.",
+              "Pass data to pipe instead of {{name}}: use pipe(data, {{name}}(...)) even for one stage.",
             data: { name },
           }),
         ),
-      ]),
+      ),
   }),
 };

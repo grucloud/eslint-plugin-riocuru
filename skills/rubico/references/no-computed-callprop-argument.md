@@ -7,7 +7,7 @@ Compute the argument in a stage. When the receiver is fixed, capture it in a nam
 **Bad**
 
 ```js
-pipe(obj, [callProp("send", f(a))]);
+pipe(obj, callProp("send", f(a)));
 ```
 
 **Good**
@@ -15,7 +15,7 @@ pipe(obj, [callProp("send", f(a))]);
 ```js
 const send = (obj) => (value) => obj.send(value);
 
-pipe(a, [f, send(obj)]);
+pipe(a, f, send(obj));
 ```
 
 ## Why this rule exists
@@ -31,11 +31,11 @@ A named stage keeps the method bound to its receiver and avoids opening a second
 **Bad**
 
 ```js
-pipe(res, [
-  tap(callProp("end", pipe(body, [
+pipe(res,
+  tap(callProp("end", pipe(body,
     switchCase([eq(identity, null), () => "", JSON.stringify]),
-  ]))),
-]);
+  ))),
+);
 ```
 
 **Good**
@@ -43,10 +43,10 @@ pipe(res, [
 ```js
 const end = (res) => (body) => res.end(body);
 
-pipe(body, [
+pipe(body,
   switchCase([eq(identity, null), () => "", JSON.stringify]),
   end(res),
-]);
+);
 ```
 
 The stage returns the result of `res.end(body)`, which is the response in Node.js. Use `tap(end(res))` only if the next stage needs the serialized body.
@@ -56,9 +56,9 @@ The stage returns the result of `res.end(body)`, which is the response in Node.j
 **Bad**
 
 ```js
-pipe(res, [
+pipe(res,
   callProp("writeHead", status, { "Replay-Nonce": nextNonce() }),
-]);
+);
 ```
 
 **Good**
@@ -66,11 +66,11 @@ pipe(res, [
 ```js
 const writeHead = (res, status) => (headers) => res.writeHead(status, headers);
 
-pipe([
+pipe(
   nextNonce,
   (nonce) => ({ "Replay-Nonce": nonce }),
   writeHead(res, status),
-])();
+)();
 ```
 
 ## What counts as an argument

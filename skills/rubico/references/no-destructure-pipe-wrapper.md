@@ -7,13 +7,13 @@ Start the pipeline with a getter when the destructured field only supplies its i
 **Bad**
 
 ```js
-({ A }) => pipe(A, [B, C]);
+({ A }) => pipe(A, B, C);
 ```
 
 **Good**
 
 ```js
-pipe([get("A"), B, C]);
+pipe(get("A"), B, C);
 ```
 
 ## Why this rule exists
@@ -25,11 +25,11 @@ The wrapper introduces a parameter and a second call just to start the pipeline.
 **Bad**
 
 ```js
-({ filename }) => pipe(filename, [normalizePath, openFile]);
+({ filename }) => pipe(filename, normalizePath, openFile);
 ```
 
 **Good**
 
 ```js
-pipe([get("filename"), normalizePath, openFile]);
+pipe(get("filename"), normalizePath, openFile);
 ```

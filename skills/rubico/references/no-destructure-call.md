@@ -13,7 +13,7 @@ Use `get` to select the input and pass the consumer directly as the next stage.
 **Good**
 
 ```js
-pipe([get("A"), B]);
+pipe(get("A"), B);
 ```
 
 ## Why this rule exists
@@ -31,7 +31,7 @@ Destructuring binds a field only to repeat its name in the call. A getter states
 **Good**
 
 ```js
-pipe([get("email"), normalizeEmail]);
+pipe(get("email"), normalizeEmail);
 ```
 
 **Bad**
@@ -43,5 +43,5 @@ pipe([get("email"), normalizeEmail]);
 **Good**
 
 ```js
-pipe([get("request.url"), parseURL]);
+pipe(get("request.url"), parseURL);
 ```

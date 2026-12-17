@@ -1,18 +1,18 @@
-import { isPipe } from "./bindings.js";
+import { isEagerPipe } from "./bindings.js";
 import rubico from "rubico";
 import { hasStageReference, isSelfRecursive } from "./stageReferences.js";
 
 const { and, eq, get, not, pipe, tap } = rubico;
 
 const hasMatchingPipeFirstArg = (node) =>
-  pipe(node, [eq(get("body.arguments.0.name"), node.params[0].properties[0].value.name)]);
+  pipe(node, eq(get("body.arguments.0.name"), node.params[0].properties[0].value.name));
 
 export default {
   meta: {
     type: "suggestion",
     docs: {
       description:
-        "Disallow ({ x }) => pipe(x, [...]) wrappers in favor of pipe([get('x'), ...]) when stages do not close over x",
+        "Disallow ({ x }) => pipe(x, ...) wrappers in favor of pipe(get('x'), ...) when stages do not close over x",
     },
     schema: [],
   },
@@ -26,10 +26,8 @@ export default {
         eq(get("params.0.properties.0.key.type"), "Identifier"),
         eq(get("params.0.properties.0.value.type"), "Identifier"),
         eq(get("body.type"), "CallExpression"),
-        pipe([get("body"), isPipe(context)]),
-        eq(get("body.arguments.length"), 2),
+        pipe(get("body"), isEagerPipe(context)),
         eq(get("body.arguments.0.type"), "Identifier"),
-        eq(get("body.arguments.1.type"), "ArrayExpression"),
         hasMatchingPipeFirstArg,
         // A later stage reading the field from the scope keeps it: the pipe transforms it, the stage reuses it
         not(hasStageReference(context)),
@@ -39,7 +37,7 @@ export default {
         context.report({
           node,
           message:
-            "Replace ({ {{prop}} }) => pipe(...) with pipe([get('{{prop}}'), ...]).",
+            "Replace ({ {{prop}} }) => pipe(...) with pipe(get('{{prop}}'), ...).",
           data: { prop: node.params[0].properties[0].key.name },
         }),
     ),

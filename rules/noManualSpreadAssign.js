@@ -3,10 +3,10 @@ import find from "rubico/x/find.js";
 
 const { and, eq, get, pipe, some, tap } = rubico;
 
-const findRestParam = pipe([
+const findRestParam = pipe(
   get("params.0.properties"),
   find(eq(get("type"), "RestElement")),
-]);
+);
 
 const hasMatchingSpread = (restName) =>
   some(
@@ -34,10 +34,10 @@ export default {
         eq(get("body.type"), "ObjectExpression"),
         findRestParam,
         (node) =>
-          pipe(node, [
+          pipe(node,
             get("body.properties"),
             hasMatchingSpread(findRestParam(node).argument.name),
-          ]),
+          ),
       ]),
       (node) =>
         context.report({

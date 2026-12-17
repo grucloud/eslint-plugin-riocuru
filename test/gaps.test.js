@@ -14,7 +14,7 @@ const tester = new RuleTester({ languageOptions: { ecmaVersion: "latest", source
 const check = (name, valid, invalid) =>
   tester.run(name, plugin.rules[name], {
     valid,
-    invalid: pipe(invalid, [map((code) => ({ code, errors: 1 }))]),
+    invalid: pipe(invalid, map((code) => ({ code, errors: 1 }))),
   });
 
 check(
@@ -101,7 +101,7 @@ tester.run("pipe diagnostic", plugin.rules["no-data-last-combinator"], {
   invalid: [
     {
       code: "pipe([f,g])(x)",
-      errors: [{ message: "Use pipe(data, [f, g]) instead of pipe([f, g])(data)." }],
+      errors: [{ message: "Use pipe(data, f, g) instead of pipe(f, g)(data)." }],
     },
   ],
 });
@@ -216,26 +216,24 @@ check(
 );
 
 test("the recommended config reports eager combinators", () =>
-  pipe([
+  pipe(
     () => new Linter(),
     callProp("verify", "map(rows, f)", plugin.configs.recommended),
     tap((messages) => assert.equal(messages.length, 1)),
     tap((messages) => assert.equal(messages[0].ruleId, "rubico/no-eager-combinator")),
-  ])());
+  )());
 
 test("adapter discards the radix and the second map receives the index", () =>
   pipe(
     ["10", "11", "12"],
-    [
-      map((x) => parseInt(x)),
-      tap((values) => assert.deepEqual(values, [10, 11, 12])),
-      map((value, index) => value + index),
-      tap((values) => assert.deepEqual(values, [10, 12, 14])),
-    ],
+    map((x) => parseInt(x)),
+    tap((values) => assert.deepEqual(values, [10, 11, 12])),
+    map((value, index) => value + index),
+    tap((values) => assert.deepEqual(values, [10, 12, 14])),
   ));
 
 test("unrelated bindings stay outside the Rubico rules", () =>
-  pipe([
+  pipe(
     () => new Linter(),
     callProp(
       "verify",
@@ -251,4 +249,4 @@ test("unrelated bindings stay outside the Rubico rules", () =>
       plugin.configs.recommended,
     ),
     tap((messages) => assert.deepEqual(messages, [])),
-  ])());
+  )());

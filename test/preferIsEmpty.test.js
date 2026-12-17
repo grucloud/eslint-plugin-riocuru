@@ -55,9 +55,9 @@ tester.run("prefer-is-empty", plugin.rules["prefer-is-empty"], {
 });
 
 test("recommended rules report one suggestion for each comparison and keep size for other counts", () =>
-  pipe([
+  pipe(
     () => new Linter(),
     callProp("verify", 'eq(get("length"), 0); gt(xs => xs.length, 0); eq(get("length"), 1); eq(get("size"), 0); eq(get("length"), "0");', plugin.configs.recommended),
     pluck("ruleId"),
     tap((ids) => assert.deepEqual(ids, ["rubico/prefer-is-empty", "rubico/prefer-is-empty", "rubico/prefer-size", "rubico/prefer-size"])),
-  ])());
+  )());

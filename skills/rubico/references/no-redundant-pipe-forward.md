@@ -1,19 +1,19 @@
 # Return the composed pipeline directly (`rubico/no-redundant-pipe-forward`)
 
-Use `pipe([A, B])` when the outer arrow only forwards its input into `pipe`.
+Use `pipe(A, B)` when the outer arrow only forwards its input into `pipe`.
 
 ## Formal patterns
 
 **Bad**
 
 ```js
-(x) => pipe(x, [A, B]);
+(x) => pipe(x, A, B);
 ```
 
 **Good**
 
 ```js
-pipe([A, B]);
+pipe(A, B);
 ```
 
 ## Why this rule exists
@@ -25,11 +25,11 @@ The forwarding arrow names the same input twice and builds the pipeline on every
 **Bad**
 
 ```js
-(x) => pipe(x, [decodeMessage, dispatch]);
+(x) => pipe(x, decodeMessage, dispatch);
 ```
 
 **Good**
 
 ```js
-pipe([decodeMessage, dispatch]);
+pipe(decodeMessage, dispatch);
 ```

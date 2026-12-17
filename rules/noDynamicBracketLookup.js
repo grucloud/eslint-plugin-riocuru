@@ -19,10 +19,10 @@ export default {
         get("body.computed"),
         eq(get("body.property.type"), "Identifier"),
         or([
-          (node) => pipe(node, [eq(get("body.property.name"), node.params[0].name)]),
+          (node) => pipe(node, eq(get("body.property.name"), node.params[0].name)),
           and([
             eq(get("body.object.type"), "Identifier"),
-            (node) => pipe(node, [eq(get("body.object.name"), node.params[0].name)]),
+            (node) => pipe(node, eq(get("body.object.name"), node.params[0].name)),
           ]),
         ]),
       ]),

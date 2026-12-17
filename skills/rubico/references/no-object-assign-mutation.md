@@ -13,7 +13,7 @@ Object.assign(A, { B: C });
 **Good**
 
 ```js
-pipe(A, [assign({ B: () => C })]);
+pipe(A, assign({ B: () => C }));
 ```
 
 ## Why this rule exists
@@ -31,5 +31,5 @@ Object.assign(order, { status: "paid" });
 **Good**
 
 ```js
-pipe(order, [assign({ status: () => "paid" })]);
+pipe(order, assign({ status: () => "paid" }));
 ```

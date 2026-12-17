@@ -65,7 +65,7 @@ If the response is already available and the pipeline produces the body, capture
 **Bad**
 
 ```js
-pipe(body, [JSON.stringify, (value) => pipe(res, [callProp("end", value)])]);
+pipe(body, JSON.stringify, (value) => pipe(res, callProp("end", value)));
 ```
 
 **Good**
@@ -73,7 +73,7 @@ pipe(body, [JSON.stringify, (value) => pipe(res, [callProp("end", value)])]);
 ```js
 const end = (res) => (value) => res.end(value);
 
-pipe(body, [JSON.stringify, end(res)]);
+pipe(body, JSON.stringify, end(res));
 ```
 
-Here `callProp("end")` would try to call `end` on the serialized string. It is appropriate when the previous stage returns the response, as in `pipe(res, [callProp("writeHead", 204), callProp("end")])`.
+Here `callProp("end")` would try to call `end` on the serialized string. It is appropriate when the previous stage returns the response, as in `pipe(res, callProp("writeHead", 204), callProp("end"))`.

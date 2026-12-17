@@ -13,7 +13,7 @@ map(xs, f);
 **Good**
 
 ```js
-pipe(xs, [map(f)]);
+pipe(xs, map(f));
 ```
 
 ## Why this rule exists
@@ -21,13 +21,13 @@ pipe(xs, [map(f)]);
 A one-stage pipeline already has a place to inspect the raw input or the result. To debug rendering, insert a log before `map` and set a breakpoint on the log line. The mapper stays unchanged.
 
 ```js
-pipe(products, [
+pipe(products,
   tap((items) => console.log("Product count", items.length)),
   map(renderCard),
-]);
+);
 ```
 
-When defining a reusable stage, both `map(f)` and `pipe([map(f)])` are valid. Calling `map(f)(xs)` is a separate [data-last violation](no-data-last-combinator.md).
+When defining a reusable stage, both `map(f)` and `pipe(map(f))` are valid. Calling `map(f)(xs)` is a separate [data-last violation](no-data-last-combinator.md).
 
 ## Real-world examples
 
@@ -42,7 +42,7 @@ get(request, "user.id");
 **Good**
 
 ```js
-pipe(request, [get("user.id")]);
+pipe(request, get("user.id"));
 ```
 
 ### Limit concurrent requests
@@ -56,7 +56,7 @@ map.pool(urls, 4, fetchPage);
 **Good**
 
 ```js
-pipe(urls, [map.pool(4, fetchPage)]);
+pipe(urls, map.pool(4, fetchPage));
 ```
 
 ### Recover from a parsing error
@@ -70,7 +70,7 @@ tryCatch(text, JSON.parse, useDefaults);
 **Good**
 
 ```js
-pipe(text, [tryCatch(JSON.parse, useDefaults)]);
+pipe(text, tryCatch(JSON.parse, useDefaults));
 ```
 
 ## Recognize configuration arguments

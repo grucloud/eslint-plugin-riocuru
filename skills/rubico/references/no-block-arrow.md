@@ -16,12 +16,12 @@ When a block only names successive results and returns the last one, compose the
 **Good**
 
 ```js
-pipe([A, B]);
+pipe(A, B);
 ```
 
 ## Why this rule exists
 
-The block requires the reader to follow a parameter, a local variable and a return statement to discover two operations. `pipe([A, B])` lists those operations in execution order. The rule applies to every block-bodied arrow, including factories.
+The block requires the reader to follow a parameter, a local variable and a return statement to discover two operations. `pipe(A, B)` lists those operations in execution order. The rule applies to every block-bodied arrow, including factories.
 
 ## Real-world example
 
@@ -37,7 +37,7 @@ The block requires the reader to follow a parameter, a local variable and a retu
 **Good**
 
 ```js
-pipe([parseInvoice, totalLines]);
+pipe(parseInvoice, totalLines);
 ```
 
 ## Database factories
@@ -60,11 +60,11 @@ const statements = (db) => ({
   property: db.prepare("SELECT host_id AS hostId, status FROM properties WHERE id = ?"),
 });
 
-const accessResource = pipe([
+const accessResource = pipe(
   get("db"),
   statements,
   (queries) => ({ getProperty: (id) => queries.property.get(id) }),
-]);
+);
 ```
 
 The factory prepares the SQL once per resource. Each call to `getProperty` reuses the prepared statement. Extracting the SQL keeps the factory short and gives you a place to set a breakpoint before the handlers are created.

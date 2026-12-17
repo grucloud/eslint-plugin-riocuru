@@ -13,12 +13,12 @@ Replace a nested unary call with a pipeline of the same functions.
 **Good**
 
 ```js
-pipe([A, B]);
+pipe(A, B);
 ```
 
 ## Why this rule exists
 
-To follow `B(A(x))`, the reader starts in the middle and works outward. `pipe([A, B])` lists each operation once in execution order. If `A` returns a promise, the pipeline waits before passing its result to `B`.
+To follow `B(A(x))`, the reader starts in the middle and works outward. `pipe(A, B)` lists each operation once in execution order. If `A` returns a promise, the pipeline waits before passing its result to `B`.
 
 ## Real-world examples
 
@@ -31,7 +31,7 @@ To follow `B(A(x))`, the reader starts in the middle and works outward. `pipe([A
 **Good**
 
 ```js
-pipe([parseJSON, validateConfig]);
+pipe(parseJSON, validateConfig);
 ```
 
 **Bad**
@@ -43,5 +43,5 @@ pipe([parseJSON, validateConfig]);
 **Good**
 
 ```js
-pipe([loadCart, calculateTotal]);
+pipe(loadCart, calculateTotal);
 ```

@@ -8,7 +8,7 @@ const lengthKey = eq(get("value"), "length");
 // A single key selects the count of the input itself. Longer paths and defaults carry extra information.
 export const countPath = or([
   lengthKey,
-  and([eq(get("elements.length"), 1), pipe([get("elements.0"), lengthKey])]),
+  and([eq(get("elements.length"), 1), pipe(get("elements.0"), lengthKey)]),
 ]);
 
 export const countSelector = and([
@@ -16,17 +16,17 @@ export const countSelector = and([
   eq(get("params.length"), 1),
   eq(get("params.0.type"), "Identifier"),
   eq(get("body.type"), "MemberExpression"),
-  (node) => pipe(node, [eq(get("body.object.name"), node.params[0].name)]),
+  (node) => pipe(node, eq(get("body.object.name"), node.params[0].name)),
   or([
     and([not(get("body.computed")), eq(get("body.property.type"), "Identifier"), eq(get("body.property.name"), "length")]),
-    and([get("body.computed"), pipe([get("body.property"), lengthKey])]),
+    and([get("body.computed"), pipe(get("body.property"), lengthKey)]),
   ]),
 ]);
 
 export const lengthGet = (context) => and([
   eq(get("type"), "CallExpression"),
   eq(get("arguments.length"), 1),
-  pipe([get("arguments.0"), countPath]),
+  pipe(get("arguments.0"), countPath),
   calls(context)("get"),
 ]);
 

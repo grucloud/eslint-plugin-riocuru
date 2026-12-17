@@ -31,10 +31,10 @@ The host record always contains a bookings array.
 
 ```js
 // Bad
-const hasNoBookings = pipe([get("bookings"), eq(get("length"), 0)]);
+const hasNoBookings = pipe(get("bookings"), eq(get("length"), 0));
 
 // Good
-const hasNoBookings = pipe([get("bookings"), isEmpty]);
+const hasNoBookings = pipe(get("bookings"), isEmpty);
 ```
 
 ### Check whether a role has any permissions
@@ -43,10 +43,10 @@ The permissions are stored in a Set.
 
 ```js
 // Bad
-const hasPermissions = pipe([get("permissions"), gt(size, 0)]);
+const hasPermissions = pipe(get("permissions"), gt(size, 0));
 
 // Good
-const hasPermissions = pipe([get("permissions"), not(isEmpty)]);
+const hasPermissions = pipe(get("permissions"), not(isEmpty));
 ```
 
 ## Scope and semantics

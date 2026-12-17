@@ -13,7 +13,7 @@ Use a separate `callProp` stage for each transformation in a method chain.
 **Good**
 
 ```js
-pipe([f, callProp("trim"), callProp("toLowerCase")]);
+pipe(f, callProp("trim"), callProp("toLowerCase"));
 ```
 
 ## Why this rule exists
@@ -31,7 +31,7 @@ A chain such as `normalize(path).split("/").join("-")` hides the segments inside
 **Good**
 
 ```js
-pipe([readTitle, callProp("trim"), callProp("toLowerCase")]);
+pipe(readTitle, callProp("trim"), callProp("toLowerCase"));
 ```
 
 **Bad**
@@ -43,5 +43,5 @@ pipe([readTitle, callProp("trim"), callProp("toLowerCase")]);
 **Good**
 
 ```js
-pipe([normalize, callProp("split", "/"), callProp("join", "-")]);
+pipe(normalize, callProp("split", "/"), callProp("join", "-"));
 ```

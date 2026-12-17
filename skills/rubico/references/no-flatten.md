@@ -13,7 +13,7 @@ flatten(A);
 **Good**
 
 ```js
-pipe(A, [
+pipe(A,
   flatMap(
     switchCase([
       Array.isArray,
@@ -21,7 +21,7 @@ pipe(A, [
       (value) => [value],
     ])
   ),
-]);
+);
 ```
 
 ## Why this rule exists
@@ -39,7 +39,7 @@ flatten(regionCodes);
 **Good**
 
 ```js
-pipe(regionCodes, [flatMap((code) => [code])]);
+pipe(regionCodes, flatMap((code) => [code]));
 ```
 
 **Bad**
@@ -51,7 +51,7 @@ flatten(tagGroups);
 **Good**
 
 ```js
-pipe(tagGroups, [flatMap((tags) => [...tags])]);
+pipe(tagGroups, flatMap((tags) => [...tags]));
 ```
 
 **Bad**
@@ -63,9 +63,9 @@ flatten(recipientLists);
 **Good**
 
 ```js
-pipe(recipientLists, [
+pipe(recipientLists,
   flatMap(
     switchCase([Array.isArray, identity, (address) => [address]])
   ),
-]);
+);
 ```

@@ -50,18 +50,18 @@ tester.run(name, plugin.rules[name], {
       "callProp(resolveMethod(), value)",
       'import method from "rubico/x/callProp.js"; method("write", build())',
     ],
-    [map((code) => ({ code, errors: [{ messageId: "computed" }] }))],
+    map((code) => ({ code, errors: [{ messageId: "computed" }] }))
   ),
 });
 
 test("recommended config reports each computed argument once", () =>
-  pipe([
+  pipe(
     () => new Linter(),
     callProp("verify", 'callProp("send", a(), {x: b(), y: c()})', plugin.configs.recommended),
     tap((messages) => assert.equal(messages.length, 2)),
     tap((messages) => assert.equal(messages[0].ruleId, "rubico/no-computed-callprop-argument")),
     tap((messages) => assert.equal(messages[1].column, 23)),
-  ])());
+  )());
 
 tester.run("consistent method wrapper advice", plugin.rules["no-method-wrapper"], {
   valid: [
@@ -76,15 +76,15 @@ tester.run("consistent method wrapper advice", plugin.rules["no-method-wrapper"]
 });
 
 test("recommended rules allow stages that capture a fixed method receiver", () =>
-  pipe([
+  pipe(
     () => new Linter(),
     callProp(
       "verify",
       `const end = (res) => (body) => res.end(body);
        const writeHead = (res, status) => (headers) => res.writeHead(status, headers);
-       pipe(body, [JSON.stringify, end(res)]);
-       pipe(headers, [writeHead(res, 204), callProp("end")]);`,
+       pipe(body, JSON.stringify, end(res));
+       pipe(headers, writeHead(res, 204), callProp("end"));`,
       plugin.configs.recommended,
     ),
     tap((messages) => assert.deepEqual(messages, [])),
-  ])());
+  )());

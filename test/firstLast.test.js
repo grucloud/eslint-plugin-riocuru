@@ -56,9 +56,9 @@ tester.run(name, plugin.rules[name], {
 });
 
 test("recommended rules give a single suggestion for each endpoint selector", () =>
-  pipe([
+  pipe(
     () => new Linter(),
     callProp("verify", 'xs => xs.at(-1); path.split("/").at(0);', plugin.configs.recommended),
     pluck("ruleId"),
     tap((ids) => assert.deepEqual(ids, ["rubico/prefer-first-last", "rubico/prefer-first-last"])),
-  ])());
+  )());

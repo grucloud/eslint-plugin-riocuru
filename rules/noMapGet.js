@@ -17,9 +17,9 @@ export default {
       and([
         calls(context)("map"),
         eq(get("arguments.0.type"), "CallExpression"),
-        pipe([get("arguments.0"), calls(context)("get")]),
+        pipe(get("arguments.0"), calls(context)("get")),
         eq(get("arguments.0.arguments.length"), 1),
-        pipe([get("arguments.0.arguments.0"), not(countPath)]),
+        pipe(get("arguments.0.arguments.0"), not(countPath)),
       ]),
       (node) =>
         context.report({

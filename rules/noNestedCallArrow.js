@@ -7,7 +7,7 @@ export default {
     type: "suggestion",
     docs: {
       description:
-        "Disallow nested call arrows (x) => outer(inner(x)) in favor of pipe([inner, outer])",
+        "Disallow nested call arrows (x) => outer(inner(x)) in favor of pipe(inner, outer)",
     },
     schema: [],
   },
@@ -24,13 +24,13 @@ export default {
         eq(get("body.arguments.0.arguments.length"), 1),
         eq(get("body.arguments.0.arguments.0.type"), "Identifier"),
         (node) =>
-          pipe(node, [eq(get("body.arguments.0.arguments.0.name"), node.params[0].name)]),
+          pipe(node, eq(get("body.arguments.0.arguments.0.name"), node.params[0].name)),
       ]),
       (node) =>
         context.report({
           node,
           message:
-            "Use pipe([{{inner}}, {{outer}}]) instead of ({{param}}) => {{outer}}({{inner}}({{param}})).",
+            "Use pipe({{inner}}, {{outer}}) instead of ({{param}}) => {{outer}}({{inner}}({{param}})).",
           data: {
             param: node.params[0].name,
             inner: node.body.arguments[0].callee.name,

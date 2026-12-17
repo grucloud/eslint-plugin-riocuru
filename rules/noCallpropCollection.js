@@ -29,7 +29,7 @@ export default {
         calls(context)("callProp"),
         gt(get("arguments.length"), 0),
         eq(get("arguments.0.type"), "Literal"),
-        pipe([get("arguments.0.value"), isCollectionMethod]),
+        pipe(get("arguments.0.value"), isCollectionMethod),
       ]),
       (node) =>
         context.report({

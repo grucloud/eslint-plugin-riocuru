@@ -1,7 +1,7 @@
-import { definition, isPipe } from "./bindings.js";
+import { definition, isPipe, pipeStages } from "./bindings.js";
 import rubico from "rubico";
 
-const { and, eq, forEach, get, not, or, pipe, switchCase, tap } = rubico;
+const { and, eq, forEach, get, not, or, pipe, tap } = rubico;
 
 const consoleMethod = (node) => node.body?.callee ?? node;
 
@@ -12,26 +12,17 @@ const isBareConsole = (context) =>
       eq(get("type"), "MemberExpression"),
       and([eq(get("type"), "ArrowFunctionExpression"), eq(get("body.type"), "CallExpression")]),
     ]),
-    pipe([
+    pipe(
       consoleMethod,
       and([
         eq(get("type"), "MemberExpression"),
         not(get("computed")),
         eq(get("object.type"), "Identifier"),
         eq(get("object.name"), "console"),
-        not(pipe([get("object"), definition(context)])),
+        not(pipe(get("object"), definition(context))),
         eq(get("property.type"), "Identifier"),
       ]),
-    ]),
-  ]);
-
-const isPipeArrayCall = (context) =>
-  and([
-    isPipe(context),
-    or([
-      and([eq(get("arguments.length"), 1), eq(get("arguments.0.type"), "ArrayExpression")]),
-      and([eq(get("arguments.length"), 2), eq(get("arguments.1.type"), "ArrayExpression")]),
-    ]),
+    ),
   ]);
 
 export default {
@@ -39,19 +30,15 @@ export default {
     type: "suggestion",
     docs: {
       description:
-        "Disallow bare console.*(...) stages inside pipe([...]) stages; wrap side effects in tap(...)",
+        "Disallow bare console.*(...) stages inside pipe(...) stages; wrap side effects in tap(...)",
     },
     schema: [],
   },
   create: (context) => ({
     CallExpression: tap.if(
-      isPipeArrayCall(context),
-      pipe([
-        switchCase([
-          eq(get("arguments.length"), 1),
-          get("arguments.0.elements"),
-          get("arguments.1.elements"),
-        ]),
+      isPipe(context),
+      pipe(
+        pipeStages,
         forEach(
           tap.if(isBareConsole(context), (stage) =>
             context.report({
@@ -62,7 +49,7 @@ export default {
             }),
           ),
         ),
-      ]),
+      ),
     ),
   }),
 };

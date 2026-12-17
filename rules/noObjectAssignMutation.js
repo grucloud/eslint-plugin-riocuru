@@ -6,7 +6,7 @@ const { and, eq, get, gt, not, pipe, tap } = rubico;
 const isErrorConstructor = and([
   eq(get("type"), "NewExpression"),
   eq(get("callee.type"), "Identifier"),
-  pipe([get("callee.name"), callProp("endsWith", "Error")]),
+  pipe(get("callee.name"), callProp("endsWith", "Error")),
 ]);
 
 export default {
@@ -27,7 +27,7 @@ export default {
         eq(get("callee.property.type"), "Identifier"),
         eq(get("callee.property.name"), "assign"),
         gt(get("arguments.length"), 0),
-        pipe([get("arguments.0"), not(isErrorConstructor)]),
+        pipe(get("arguments.0"), not(isErrorConstructor)),
       ]),
       (node) =>
         context.report({

@@ -6,7 +6,7 @@ import { comparesZero, countSelector, lengthGet } from "./countSelectors.js";
 const { and, eq, get, or, pipe, switchCase, tap } = rubico;
 
 const count = (context) => or([
-  pipe([combinatorName(context), eq(identity, "size")]),
+  pipe(combinatorName(context), eq(identity, "size")),
   lengthGet(context),
   and([eq(get("type"), "ArrowFunctionExpression"), countSelector]),
 ]);
@@ -23,7 +23,7 @@ export default {
   },
   create: (context) => ({
     "CallExpression[arguments.length=2]": tap.if(
-      and([comparesZero(context), pipe([get("arguments.0"), count(context)])]),
+      and([comparesZero(context), pipe(get("arguments.0"), count(context))]),
       switchCase([
         calls(context)("eq"),
         (node) => context.report({ node, messageId: "empty" }),

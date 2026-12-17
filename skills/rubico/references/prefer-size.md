@@ -13,7 +13,7 @@ For `eq` and `gt` with a count selector followed by literal `0`, [`rubico/prefer
 | Bad | Good |
 | --- | --- |
 | `eq(get("length"), n)` | `eq(size, n)` |
-| `pipe([filter(isValid), get("length")])` | `pipe([filter(isValid), size])` |
+| `pipe(filter(isValid), get("length"))` | `pipe(filter(isValid), size)` |
 | `map(xs => xs.length)` | `map(size)` |
 | `map(get("length"))` | `map(size)` |
 
@@ -28,13 +28,13 @@ The phone lookup must identify a single host before sign-in can proceed.
 **Bad**
 
 ```js
-const hasOneMatch = pipe([filter(matchesPhone), eq(get("length"), 1)]);
+const hasOneMatch = pipe(filter(matchesPhone), eq(get("length"), 1));
 ```
 
 **Good**
 
 ```js
-const hasOneMatch = pipe([filter(matchesPhone), eq(size, 1)]);
+const hasOneMatch = pipe(filter(matchesPhone), eq(size, 1));
 ```
 
 ## Check a minimum buffer length

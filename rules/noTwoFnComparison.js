@@ -18,10 +18,10 @@ export default {
   create: (context) => ({
     CallExpression: tap.if(
       and([
-        pipe([get("callee"), combinatorName(context), isComparison]),
+        pipe(get("callee"), combinatorName(context), isComparison),
         eq(get("arguments.length"), 2),
-        pipe([get("arguments.0"), isFunctionArg(context)]),
-        pipe([get("arguments.1"), isFunctionArg(context)]),
+        pipe(get("arguments.0"), isFunctionArg(context)),
+        pipe(get("arguments.1"), isFunctionArg(context)),
       ]),
       (node) =>
         context.report({

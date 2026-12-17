@@ -24,7 +24,7 @@ export default {
         eq(get("body.callee.property.name"), "includes"),
         eq(get("body.arguments.length"), 1),
         eq(get("body.arguments.0.type"), "Identifier"),
-        (node) => pipe(node, [eq(get("body.arguments.0.name"), node.params[0].name)]),
+        (node) => pipe(node, eq(get("body.arguments.0.name"), node.params[0].name)),
       ]),
       (node) =>
         context.report({
