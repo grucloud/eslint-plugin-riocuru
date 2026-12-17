@@ -54,7 +54,7 @@ ln -s "$PWD/skills/rubico" ~/.claude/skills/rubico
 | [`rubico/no-manual-spread-assign`](skills/rubico/references/no-manual-spread-assign.md) | Update a record while retaining its other fields | `x => ({ ...x, status: "sent" })` | `assign({ status: "sent" })` |
 | `rubico/no-map-get` | Prefer `pluck(path)` over `map(get(path))` | `map(get("name"))` | `pluck("name")` |
 | `rubico/no-map-tap` | Prefer `forEach(run)` over `map(tap(run))` | `map(tap(run))` | `forEach(run)` |
-| `rubico/no-method-wrapper` | Prefer `callProp("method", ...args)` over `(x) => x.method(...args)` | `(reader) => reader.cancel()` | `callProp("cancel")` |
+| `rubico/no-method-wrapper` | Prefer `callProp` for method wrappers, including comparisons with fixed values | `(reader) => reader.cancel()` | `callProp("cancel")` |
 | [`rubico/no-switchcase-without-default`](skills/rubico/references/no-switchcase-without-default.md) | End a `switchCase` array with a default, its last element | `switchCase([isAdmin, grant])` | `switchCase([isAdmin, grant, deny])` |
 | `rubico/no-ternary` | Disallow ternary expressions (`? :`) | `ok ? a : b` | `switchCase([ok, a, b])` |
 | `rubico/no-block-arrow` | Disallow block-bodied arrow functions (`=> { ... }`) | `(x) => { const y = f(x); return g(y); }` | `pipe(f, g)` |

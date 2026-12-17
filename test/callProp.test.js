@@ -88,3 +88,43 @@ test("recommended rules allow stages that capture a fixed method receiver", () =
     ),
     tap((messages) => assert.deepEqual(messages, [])),
   )());
+
+tester.run("method wrappers inside comparisons", plugin.rules["no-method-wrapper"], {
+  valid: [
+    'eq(callProp("get", "Version"), "2011-06-15")',
+    'p => eq(p.get("a"), p.get("b"))',
+    'p => eq(p.get("a"), p.expected)',
+    'p => eq(p.get(p.key), "value")',
+    'p => eq(p.get(key()), 0)',
+    'p => eq(p.get("a"), get("b"))',
+    'p => eq(p.get("a"), () => 1)',
+    'const limit = x => x; p => gt(limit, p.count())',
+    'let limit = 5; p => gt(p.count(), limit)',
+    'p => eq(p.get("a"), unknown)',
+    'p => eq(p.at(0), 1)',
+    'p => eq(p[key](), 0)',
+    'p => eq(other.get("a"), 0)',
+    'p => eq(p.get("a"), 1, 2)',
+    'p => custom.eq(p.get("a"), 1)',
+    'function compare(eq) { return p => eq(p.count(), 1) }',
+    'import { eq } from "other"; p => eq(p.count(), 1)',
+    'async p => eq(p.count(), 1)',
+    'p => eq(p?.count(), 1)',
+    'p => eq(p.count(), `value ${p.id}`)',
+    'p => eq(p.count(), -p.limit)',
+    'p => eq(p.count(), !true)',
+  ],
+  invalid: [
+    {
+      code: 'params => eq(params.get("Version"), "2011-06-15")',
+      errors: [{ message: 'Use eq(callProp("get", "Version"), "2011-06-15") with callProp from rubico/x/callProp.js instead of wrapping the comparison in an arrow.' }],
+    },
+    { code: 'p => gt(p.count(), 1)', errors: [{message: /gt\(callProp\("count"\), 1\)/}] },
+    { code: 'p => gte(p.indexOf("x", 2), -1)', errors: [{message: /gte\(callProp\("indexOf", "x", 2\), -1\)/}] },
+    { code: 'p => lt(5, p.count())', errors: [{message: /lt\(5, callProp\("count"\)\)/}] },
+    { code: 'const max = 2; p => lte(p.count(), max)', errors: 1 },
+    { code: 'import { eq as same } from "rubico"; p => same(p.get(key), null)', errors: [{message: /same\(callProp/}] },
+    { code: 'p => rubico.eq(p.has("a"), true)', errors: 1 },
+    { code: 'p => eq(p.get("DryRun"), `true`)', errors: 1 },
+  ],
+});

@@ -45,7 +45,7 @@ export default [...rubico.configs.recommended];
 | [`rubico/no-map-get`](references/no-map-get.md) | `map(get("a"))` | `pluck("a")` |
 | [`rubico/no-map-tap`](references/no-map-tap.md) | `map(tap(f))` | `forEach(f)` |
 | [`rubico/no-method-chain`](references/no-method-chain.md) | `f(a).split("/").join("-")` / `[a, b].join(".")` | `pipe(a, f, callProp("split", "/"), callProp("join", "-"))` |
-| [`rubico/no-method-wrapper`](references/no-method-wrapper.md) | `(a) => a.f(b)` | `callProp("f", b)` |
+| [`rubico/no-method-wrapper`](references/no-method-wrapper.md) | `p => eq(p.get("Version"), "2011-06-15")` | `eq(callProp("get", "Version"), "2011-06-15")` |
 | [`rubico/no-mutable-binding`](references/no-mutable-binding.md) | `let a = f(x); a = g(a);` | `const a = pipe(x, f, g);` |
 | [`rubico/no-nested-call-arrow`](references/no-nested-call-arrow.md) | `(a) => g(f(a))` | `pipe(f, g)` |
 | [`rubico/no-object-assign-mutation`](references/no-object-assign-mutation.md) | `Object.assign(a, { b })` | `pipe(a, assign({ b: () => b }))` |
@@ -155,6 +155,8 @@ export default [...rubico.configs.recommended];
   - Bad: `(a) => f(a)` → Good: `f`
 - **Method calls on the piped value (`rubico/no-method-wrapper`):**
   - Bad: `(a) => a.f(b)` → Good: `callProp("f", b)`
+  - In `eq`, `gt`, `gte`, `lt` and `lte`, use `callProp` on the same side as the original method call when the other operand is a fixed value. See the [comparison examples](references/no-method-wrapper.md#comparisons).
+  - Bad: `p => eq(p.get("DryRun"), "true")` → Good: `eq(callProp("get", "DryRun"), "true")`
 - **Resolve method arguments first ([`rubico/no-computed-callprop-argument`](references/no-computed-callprop-argument.md)).** Keep simple arithmetic such as `offset + 1` and `-suffix.length` inline. Move calls into preceding stages, including calls nested in arithmetic, options or arrays. When the pipeline supplies a method argument, capture the receiver in a named stage such as `const end = (res) => (body) => res.end(body)`.
   - Bad: `pipe(res, callProp("end", serialize(body)))` → Good: `pipe(body, serialize, end(res))`
 - **Chained transform methods (`rubico/no-method-chain`):** replace chained string/array transform methods (`split`, `join`, `slice`, `trim`, `toLowerCase`, `toUpperCase`, `replace`, `replaceAll`, `startsWith`, `endsWith`, `at`, `reverse`, `sort`) on calls or array literals with `pipe(..., callProp(...))`.

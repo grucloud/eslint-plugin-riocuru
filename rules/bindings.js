@@ -123,7 +123,7 @@ const threeArgs = isIn([
   "lte",
 ]);
 const configurationOnly = isIn(["callProp", "pipe", "filterOut", "append", "prepend", "find", "when", "unless"]);
-const comparisons = isIn(["eq", "gt", "gte", "lt", "lte"]);
+export const comparisons = isIn(["eq", "gt", "gte", "lt", "lte"]);
 export const declaredValue = (context) =>
   pipe(
     definition(context),

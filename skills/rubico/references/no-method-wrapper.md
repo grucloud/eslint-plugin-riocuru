@@ -8,13 +8,19 @@ Configure `callProp` with the method name and any fixed arguments.
 
 ```js
 (x) => x.A(B);
+(x) => compare(x.A(B), value);
+(x) => compare(value, x.A(B));
 ```
 
 **Good**
 
 ```js
 callProp("A", B);
+compare(callProp("A", B), value);
+compare(value, callProp("A", B));
 ```
+
+Here `compare` stands for Rubico’s `eq`, `gt`, `gte`, `lt` or `lte`. The method arguments and the comparison value must be independent of `x`.
 
 ## Why this rule exists
 
@@ -34,29 +40,47 @@ The arrow in `x => x.slice(1)` exists only to name the receiver. `callProp("slic
 callProp("slice", 1);
 ```
 
+## Comparisons
+
+A Rubico comparison can call one function with the current input. Passing the method as that function removes the forwarding arrow and keeps the comparison visible in the pipeline.
+
+### Route an AWS Query request by version
+
 **Bad**
 
 ```js
-(x) => x.split("/");
+const isSts = (params) => eq(params.get("Version"), "2011-06-15");
 ```
 
 **Good**
 
 ```js
-callProp("split", "/");
+const isSts = eq(callProp("get", "Version"), "2011-06-15");
 ```
+
+`params` is a `URLSearchParams` instance. Its `.get()` method reads a query parameter. Rubico’s `get("Version")` would look for a JavaScript property on the instance.
+
+### Keep the comparison direction
 
 **Bad**
 
 ```js
-(x) => x.endsWith(".json");
+const exceedsLimit = (queue) => lt(100, queue.pendingCount());
 ```
 
 **Good**
 
 ```js
-callProp("endsWith", ".json");
+const exceedsLimit = lt(100, callProp("pendingCount"));
 ```
+
+The predicate is true when the queue has more than 100 pending items. Moving the method to the left of `lt` reverses the test.
+
+### When to keep the arrow
+
+The rule recognizes literals, signed numbers, template strings without interpolation and local `const` bindings initialized with those values. It skips unknown bindings because they may hold functions. It also skips async arrows and method arguments that depend on the receiver.
+
+Keep `params => eq(params.get("from"), params.get("to"))` when both values come from the same input. Replacing both calls with `callProp` would pass [two functions to the comparison](no-two-fn-comparison.md).
 
 ## When the argument flows through the pipeline
 
