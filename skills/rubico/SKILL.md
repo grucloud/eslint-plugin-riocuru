@@ -54,6 +54,7 @@ export default [...rubico.configs.recommended];
 | [`rubico/no-ternary`](references/no-ternary.md) | `f(a) ? a : b` | `switchCase([f, identity, () => b])` |
 | [`rubico/no-two-fn-comparison`](references/no-two-fn-comparison.md) | `eq(f, g)` | `pipe([all([f, g]), ([a, b]) => eq(a, b)])` |
 | [`rubico/no-typeof`](references/no-typeof.md) | `typeof a === "string"` | `isString(a)` |
+| [`rubico/prefer-first-last`](references/prefer-first-last.md) | `get(0)`, `callProp("at", -1)` | `first`, `last` |
 
 ## 1. DATA FIRST
 
@@ -146,6 +147,7 @@ export default [...rubico.configs.recommended];
   - Bad: `[filter(f), filter(g)]` → Good: `[filter(and([f, g]))]`
   - Bad: `[map(f), some(g)]` → Good: `[some(pipe([f, g]))]`
   - Bad: `[map(f), every(g)]` → Good: `[every(pipe([f, g]))]`
+- **First and last elements ([`rubico/prefer-first-last`](references/prefer-first-last.md)).** Import `first` and `last` from `rubico/x/first.js` and `rubico/x/last.js`. Use `pipe([get("authConfig.admins"), first])` for the first configured admin. Preserve explicit defaults and named property paths. Review nullable elements before replacing `get(0)`.
 - **Inverse filter (`rubico/no-filter-not`):**
   - Bad: `filter(not(f))` → Good: `filterOut(f)`
 - **Avoid `flatten` (`rubico/no-flatten`):** Rubico's `flatten` splits strings into single characters.

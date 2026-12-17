@@ -1,3 +1,5 @@
+import first from "rubico/x/first.js";
+import last from "rubico/x/last.js";
 import isString from "rubico/x/isString.js";
 import rubico from "rubico";
 import isIn from "rubico/x/isIn.js";
@@ -44,7 +46,7 @@ const fromRubico = and([
 const moduleName = switchCase([
   eq(identity, "rubico"),
   () => "rubico",
-  pipe([callProp("split", "/"), callProp("at", -1), callProp("split", "."), get(0)]),
+  pipe([callProp("split", "/"), last, callProp("split", "."), first]),
 ]);
 
 const isRubicoObject = (context) =>

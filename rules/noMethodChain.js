@@ -1,3 +1,4 @@
+import { edgeAt } from "./preferFirstLast.js";
 import rubico from "rubico";
 import isIn from "rubico/x/isIn.js";
 
@@ -33,6 +34,7 @@ export default {
   create: (context) => ({
     CallExpression: tap.if(
       and([
+        not(edgeAt),
         eq(get("callee.type"), "MemberExpression"),
         not(get("callee.computed")),
         eq(get("callee.property.type"), "Identifier"),

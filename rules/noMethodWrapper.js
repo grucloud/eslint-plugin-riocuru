@@ -1,3 +1,4 @@
+import { edgeAt } from "./preferFirstLast.js";
 import rubico from "rubico";
 import { isComputedArgument } from "./noComputedCallpropArgument.js";
 import { hasRefInRange } from "./stageReferences.js";
@@ -23,6 +24,7 @@ export default {
   create: (context) => ({
     ArrowFunctionExpression: tap.if(
       and([
+        pipe([get("body"), not(edgeAt)]),
         eq(get("params.length"), 1),
         eq(get("params.0.type"), "Identifier"),
         eq(get("body.type"), "CallExpression"),

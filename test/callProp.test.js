@@ -70,7 +70,7 @@ tester.run("consistent method wrapper advice", plugin.rules["no-method-wrapper"]
     'x => x.on("open", () => x.read())',
   ],
   invalid: [
-    { code: "x => x.at(-1)", errors: 1 },
+    { code: "x => x.at(-2)", errors: 1 },
     { code: "x => x.at(offset + 1)", errors: 1 },
   ],
 });

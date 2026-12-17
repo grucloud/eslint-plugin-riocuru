@@ -1037,7 +1037,7 @@ tester.run("rubico/no-method-chain", plugin.rules["no-method-chain"], {
       ],
     },
     {
-      code: 'a.split("/").at(-1);',
+      code: 'a.split("/").at(-2);',
       errors: [{ message: 'Use pipe([..., callProp("at", ...)]) instead of chaining .at(...).' }],
     },
     {
