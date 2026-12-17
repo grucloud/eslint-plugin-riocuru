@@ -1,6 +1,7 @@
 import noBareConsoleStage from "./rules/noBareConsoleStage.js";
 import noBlockArrow from "./rules/noBlockArrow.js";
 import noCallpropCollection from "./rules/noCallpropCollection.js";
+import noComposeData from "./rules/noComposeData.js";
 import noComputedCallpropArgument from "./rules/noComputedCallpropArgument.js";
 import noConsecutiveCollectionStages from "./rules/noConsecutiveCollectionStages.js";
 import noDataLastCombinator from "./rules/noDataLastCombinator.js";
@@ -53,6 +54,7 @@ export const rules = {
   "no-bare-console-stage": noBareConsoleStage,
   "no-block-arrow": noBlockArrow,
   "no-callprop-collection": noCallpropCollection,
+  "no-compose-data": noComposeData,
   "no-computed-callprop-argument": noComputedCallpropArgument,
   "no-consecutive-collection-stages": noConsecutiveCollectionStages,
   "no-data-last-combinator": noDataLastCombinator,
@@ -119,6 +121,7 @@ export const configs = {
         "rubico/no-bare-console-stage": "error",
         "rubico/no-block-arrow": "error",
         "rubico/no-callprop-collection": "error",
+        "rubico/no-compose-data": "error",
         "rubico/no-computed-callprop-argument": "error",
         "rubico/no-consecutive-collection-stages": "error",
         "rubico/no-data-last-combinator": "error",

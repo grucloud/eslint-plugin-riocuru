@@ -21,6 +21,7 @@ export default [...rubico.configs.recommended];
 | [`rubico/no-bare-console-stage`](references/no-bare-console-stage.md) | `pipe(a, (b) => console.log(b), f)` | `pipe(a, tap((b) => console.log(b)), f)` |
 | [`rubico/no-block-arrow`](references/no-block-arrow.md) | `(a) => { const b = f(a); return g(b); }` | `pipe(f, g)` |
 | [`rubico/no-callprop-collection`](references/no-callprop-collection.md) | `callProp("map", f)` | `map(f)` |
+| [`rubico/no-compose-data`](references/no-compose-data.md) | `compose(map(f), filter(p))` | `pipe(filter(p), map(f))` |
 | [`rubico/no-computed-callprop-argument`](references/no-computed-callprop-argument.md) | `pipe(obj, callProp("send", f(a)))` | `pipe(a, f, send(obj))` |
 | [`rubico/no-consecutive-collection-stages`](references/no-consecutive-collection-stages.md) | `[map(f), map(g)]` / `[filter(f), filter(g)]` | `map(pipe(f, g))` / `filter(and([f, g]))` |
 | [`rubico/no-data-last-combinator`](references/no-data-last-combinator.md) | `switchCase([f, g, h])(a)` | `pipe(a, switchCase([f, g, h]))` |
@@ -94,6 +95,9 @@ export default [...rubico.configs.recommended];
   - Bad: ``pipe(`${a}b`, f)`` → Good: `pipe(a, append("b"), f)`
   - Bad: `pipe({ b: f(a) }, g)` → Good: `pipe(a, all({ b: f }), g)`
   - Bad: `pipe(undefined, f, g)` → Good: `pipe(f, g)()`
+- **`pipe` for data, `compose` for wrappers ([`rubico/no-compose-data`](references/no-compose-data.md)):** `compose(f, g)` is `pipe(g, f)`. Keep `compose` to stack functions that take a handler and return one, such as `const adminJson = compose(admin, withBody)`.
+  - Bad: `compose(map(f), filter(p))` → Good: `pipe(filter(p), map(f))`
+  - Bad: `compose(x, f, g)` or `compose(f, g, x)` → Good: `pipe(x, g, f)`
 - **No function as eager pipe input (`rubico/no-eager-function-pipe`)** ([details](references/no-eager-function-pipe.md)): `pipe(f, [g])` composes instead of executing.
   - Bad: `pipe(f, [g])` → Good: `pipe(f, g)()` (to run `f()` then `g`) or `g(f)` (to pass the function `f` itself into `g`)
 - **Data-first combinators (`rubico/no-data-last-combinator`):** feed data through `pipe` instead of `combinator(cfg)(a)`. Zero-arg `pipe(f, g)()` is allowed.

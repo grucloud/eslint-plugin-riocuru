@@ -73,6 +73,7 @@ ln -s "$PWD/skills/rubico" ~/.claude/skills/rubico
 | `rubico/no-nested-call-arrow` | Disallow `(x) => outer(inner(x))` nested call arrows | `(x) => outer(inner(x))` | `pipe(inner, outer)` |
 | `rubico/no-mutable-binding` | Disallow mutable `let` and `var` declarations | `let count = 0` | Flow values through `pipe`, `assign`, or `all` |
 | `rubico/no-bare-console-stage` | Disallow bare console methods and logging arrows inside `pipe(...)` stages | `pipe(data, (v) => console.log(v), next)` | `tap((v) => console.log(v))` |
+| [`rubico/no-compose-data`](skills/rubico/references/no-compose-data.md) | Keep compose for stacking wrappers; data and data stages go through pipe | `compose(x, f, g)` / `compose(map(f), filter(p))` | `pipe(x, g, f)` / `pipe(filter(p), map(f))` |
 | [`rubico/no-computed-callprop-argument`](skills/rubico/references/no-computed-callprop-argument.md) | Resolve calls before configuring `callProp`, including nested calls in options and arrays. Simple arithmetic is allowed | `pipe(res, callProp("end", encode(body)))` | `pipe(body, encode, end(res))` |
 | `rubico/no-consecutive-collection-stages` | Combine adjacent pure, order-independent unary `map`/`filter`/`some`/`every` stages into single-pass pipelines | `[map(f), map(g)]` / `[filter(f), filter(g)]` | `map(pipe(f, g))` / `filter(and([f, g]))` |
 | [`rubico/no-empty-defaults-deep`](skills/rubico/references/no-empty-defaults-deep.md) | Drop `defaultsDeep` with empty defaults, which only copies the object | `pipe([() => props, defaultsDeep({})])()` | `props` |
