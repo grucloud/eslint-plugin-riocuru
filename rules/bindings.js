@@ -6,6 +6,7 @@ import rubico from "rubico";
 import isIn from "rubico/x/isIn.js";
 import callProp from "rubico/x/callProp.js";
 import identity from "rubico/x/identity.js";
+import unless from "rubico/x/unless.js";
 import { RUBICO_COMBINATORS } from "./rubicoCombinators.js";
 
 const { and, eq, get, gt, lt, not, or, pipe, some, switchCase } = rubico;
@@ -275,11 +276,7 @@ export const isFunctionArg = (context) =>
 
 // The first argument can be data or a stage. Stage visitors match only
 // functions and stage factories, so they can scan both without guessing.
-export const stageArray = pipe(get("arguments"), last, switchCase([
-  eq(get("type"), "ArrayExpression"),
-  identity,
-  () => undefined,
-]));
+export const stageArray = pipe(get("arguments"), last, unless(eq(get("type"), "ArrayExpression"), () => undefined));
 
 export const pipeStages = switchCase([
   stageArray,
