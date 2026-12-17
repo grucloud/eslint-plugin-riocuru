@@ -77,7 +77,7 @@ ln -s "$PWD/skills/rubico" ~/.claude/skills/rubico
 | [`rubico/no-empty-defaults-deep`](skills/rubico/references/no-empty-defaults-deep.md) | Drop `defaultsDeep` with empty defaults, which only copies the object | `pipe([() => props, defaultsDeep({})])()` | `props` |
 | `rubico/no-filter-not` | Prefer `filterOut(f)` over `filter(not(f))` | `filter(not(isEmpty))` | `filterOut(isEmpty)` |
 | `rubico/no-method-chain` | Prefer `pipe(..., callProp("method", ...))` over chained transform methods | `f(a).split("/").join("-")` / `[a, b].join(".")` | `pipe(f, callProp("split", "/"), callProp("join", "-"))` |
-| `rubico/no-typeof` | Disallow `typeof` checks | `typeof x === "string"` | `isString(x)` |
+| `rubico/no-typeof` | Disallow `typeof` checks, naming the Rubico predicate for `"string"`, `"function"` and `"object"` | `typeof x === "string"` / `(x) => typeof x !== "object"` | `isString(x)` / `not(isObject)` |
 | [`rubico/prefer-find`](skills/rubico/references/prefer-find.md) | Take the first match with `find` | `pipe(filter(p), first)` / `xs.filter(p)[0]` | `find(p)` |
 | [`rubico/prefer-find-index`](skills/rubico/references/prefer-find-index.md) | Use Rubico `findIndex` for an index, and `some` for a `findIndex` compared with `-1` | `xs.findIndex(p) !== -1` | `pipe(xs, some(p))` |
 | [`rubico/prefer-first-last`](skills/rubico/references/prefer-first-last.md) | Select the first or last element with a named Rubico stage | `get(0)` / `callProp("at", -1)` | `first` / `last` |

@@ -56,7 +56,7 @@ export default [...rubico.configs.recommended];
 | [`rubico/no-switchcase-without-default`](references/no-switchcase-without-default.md) | `switchCase([p, f])` | `switchCase([p, f, () => undefined])` |
 | [`rubico/no-ternary`](references/no-ternary.md) | `f(a) ? a : b` | `unless(f, () => b)` |
 | [`rubico/no-two-fn-comparison`](references/no-two-fn-comparison.md) | `eq(f, g)` | `pipe(all([f, g]), ([a, b]) => eq(a, b))` |
-| [`rubico/no-typeof`](references/no-typeof.md) | `typeof a === "string"` | `isString(a)` |
+| [`rubico/no-typeof`](references/no-typeof.md) | `typeof a === "string"` / `(a) => typeof a !== "object"` | `isString(a)` / `not(isObject)` |
 | [`rubico/prefer-find`](references/prefer-find.md) | `pipe(filter(p), first)` / `xs.filter(p)[0]` | `find(p)` |
 | [`rubico/prefer-find-index`](references/prefer-find-index.md) | `pipe(findIndex(p), gte(identity, 0))` / `callProp("findIndex", p)` | `some(p)` / `findIndex(p)` |
 | [`rubico/prefer-first-last`](references/prefer-first-last.md) | `get(0)`, `callProp("at", -1)` | `first`, `last` |
@@ -188,6 +188,7 @@ export default [...rubico.configs.recommended];
   - Bad: `(a) => !f(a)` / `() => !a` → Good: `not(f)` / `not(() => a)`
 - **Type and emptiness checks (`rubico/no-typeof`):**
   - Bad: `typeof a === "string"` → Good: `isString(a)` (also `isFunction`, `isObject`, `isEmpty`)
+  - Bad: `(a) => typeof a !== "object"` → Good: `not(isObject)`. `isObject` rejects `null` and accepts functions; `isString` accepts boxed strings.
 - **Membership checks (`rubico/no-manual-includes`):** keep the container an array or `Set` (`isIn` matches substrings on strings).
   - Bad: `(x) => [a, b].includes(x)` → Good: `isIn([a, b])`
 

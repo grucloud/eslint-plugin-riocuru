@@ -4,17 +4,14 @@ Use an existing predicate such as `isString` or `isFunction` when its accepted v
 
 ## Formal patterns
 
-**Bad**
+| Bad | Good |
+| --- | --- |
+| `(x) => typeof x === "string"` | `isString` |
+| `(x) => typeof x === "function"` | `isFunction` |
+| `(x) => typeof x === "object"` | `isObject` |
+| `(x) => typeof x !== "string"` | `not(isString)` |
 
-```js
-(x) => typeof x === "string";
-```
-
-**Good**
-
-```js
-isString;
-```
+The rule names the predicate for a comparison with `"string"`, `"function"` or `"object"`, written with `==`, `===`, `!=` or `!==`, on either side. It reports any other `typeof` with a general message.
 
 ## Why this rule exists
 
@@ -57,3 +54,15 @@ isFunction;
 ```js
 pipe(get("label"), isString);
 ```
+
+## Limits
+
+The predicates do not match `typeof` exactly. Check the values your code receives:
+
+| Check | Differs on |
+| --- | --- |
+| `isString` | also accepts a boxed string, `new String("a")` |
+| `isObject` | rejects `null`, which `typeof` calls `"object"`, and accepts a function |
+| `isFunction` | none |
+
+Rubico has no predicate for `"number"`, `"boolean"`, `"undefined"`, `"bigint"` or `"symbol"`: name the check in one helper and keep `typeof` there.

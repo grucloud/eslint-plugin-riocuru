@@ -345,13 +345,51 @@ tester.run("rubico/no-manual-pick", plugin.rules["no-manual-pick"], {
 });
 
 tester.run("rubico/no-typeof", plugin.rules["no-typeof"], {
-  valid: ["isString(x);", "isFunction(cb);"],
+  valid: ["isString(x);", "isFunction(cb);", "pipe(x, not(isString));"],
   invalid: [
     {
-      code: 'typeof x === "string";',
-      errors: [
-        { message: "Avoid typeof; use type predicates from rubico/x (isString, isFunction, isObject, etc.)." },
-      ],
+      code: `typeof x === "string";`,
+      errors: [{ message: `Use Rubico isString instead of typeof === "string".` }],
+    },
+    {
+      code: `typeof x == "function";`,
+      errors: [{ message: `Use Rubico isFunction instead of typeof == "function".` }],
+    },
+    {
+      code: `"object" === typeof x;`,
+      errors: [{ message: `Use Rubico isObject instead of typeof === "object".` }],
+    },
+    {
+      code: `typeof x !== "string";`,
+      errors: [{ message: `Use Rubico not(isString) instead of typeof !== "string".` }],
+    },
+    {
+      code: `typeof x != "object";`,
+      errors: [{ message: `Use Rubico not(isObject) instead of typeof != "object".` }],
+    },
+    {
+      code: `typeof x === "number";`,
+      errors: [{ message: "Avoid typeof; use type predicates from rubico/x (isString, isFunction, isObject, etc.)." }],
+    },
+    {
+      code: `typeof x;`,
+      errors: [{ message: "Avoid typeof; use type predicates from rubico/x (isString, isFunction, isObject, etc.)." }],
+    },
+    {
+      code: `typeof x === y;`,
+      errors: [{ message: "Avoid typeof; use type predicates from rubico/x (isString, isFunction, isObject, etc.)." }],
+    },
+    {
+      code: `typeof x < "string";`,
+      errors: [{ message: "Avoid typeof; use type predicates from rubico/x (isString, isFunction, isObject, etc.)." }],
+    },
+    {
+      code: `typeof x === \`string\`;`,
+      errors: [{ message: "Avoid typeof; use type predicates from rubico/x (isString, isFunction, isObject, etc.)." }],
+    },
+    {
+      code: `typeof x === "constructor";`,
+      errors: [{ message: "Avoid typeof; use type predicates from rubico/x (isString, isFunction, isObject, etc.)." }],
     },
   ],
 });
