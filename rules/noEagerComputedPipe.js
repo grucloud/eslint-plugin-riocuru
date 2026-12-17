@@ -22,10 +22,13 @@ const isComputedExprType = isIn([
   "BinaryExpression",
 ]);
 
-const hasComputedValue = (node) =>
+// A Rubico stage, such as get("url") in a table of cases, is a function: a value, not a computation.
+const hasComputedValue = (context) => (node) =>
   pipe(node,
     switchCase([
       not(Boolean),
+      () => false,
+      and([eq(get("type"), "CallExpression"), isFunctionArg(context)]),
       () => false,
       pipe(get("type"), isComputedExprType),
       () => true,
@@ -37,13 +40,13 @@ const hasComputedValue = (node) =>
         some(
           or([
             get("computed"),
-            and([eq(get("type"), "SpreadElement"), pipe(get("argument"), hasComputedValue)]),
-            and([eq(get("type"), "Property"), pipe(get("value"), hasComputedValue)]),
+            and([eq(get("type"), "SpreadElement"), pipe(get("argument"), hasComputedValue(context))]),
+            and([eq(get("type"), "Property"), pipe(get("value"), hasComputedValue(context))]),
           ]),
         ),
       ),
       eq(get("type"), "ArrayExpression"),
-      pipe(get("elements"), some(hasComputedValue)),
+      pipe(get("elements"), some(hasComputedValue(context))),
       () => false,
     ]),
   );
@@ -86,7 +89,7 @@ const isTemporary = (context) =>
           eq(get("defs.0.parent.kind"), "const"),
           eq(get("defs.0.node.id.type"), "Identifier"),
           pipe(get("references"), filter(callProp("isRead")), eq(size, 1)),
-          pipe(get("defs.0.node.init"), and([not(exempt), hasComputedValue])),
+          pipe(get("defs.0.node.init"), and([not(exempt), hasComputedValue(context)])),
           pipe(
             get("defs.0.parent"),
             (declaration) =>
@@ -145,11 +148,11 @@ export default {
           identity,
           isTemporary(context),
           reportWith(context)("Move this single-use computation into the following pipeline."),
-          and([eq(get("type"), "ObjectExpression"), hasComputedValue]),
+          and([eq(get("type"), "ObjectExpression"), hasComputedValue(context)]),
           reportWith(context)(
             "Data first: pass raw input into pipe(...) and derive fields with all({ ... }) or assign({ ... }).",
           ),
-          hasComputedValue,
+          hasComputedValue(context),
           reportWith(context)(
             "Data first: pass raw input into pipe(...) and move computations into stages.",
           ),

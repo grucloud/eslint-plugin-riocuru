@@ -191,3 +191,12 @@ pipe(createAcmeServer, tap(console.log), runTests)();
 ## Variadic calls
 
 In `pipe(get("id"), loadUser)` the getter is a stage. In `pipe(user.id, loadUser)` the member access derives an input before the pipeline runs. Use `pipe(user, get("id"), loadUser)`. The rule skips calls to directly imported helpers in the first variadic position because their return type may be a function.
+
+## Stages in data
+
+A Rubico stage such as `get("newAccount")` or `map(Number)` builds a function and computes nothing. In array or object data, the rule treats it as a value, like an arrow function:
+
+```js
+// Good: a table of cases, each with the endpoint to read
+pipe([[get("newAccount"), signAccount, 400], [get("newOrder"), signOrder, 400]], map(checkProblem));
+```

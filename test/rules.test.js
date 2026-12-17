@@ -21,6 +21,8 @@ tester.run("rubico/no-eager-computed-pipe", plugin.rules["no-eager-computed-pipe
     "pipe(Promise.resolve(domains), [map(normalize)]);",
     "pipe(process.env, [get('PORT')]);",
     "pipe(process.argv, [get(2)]);",
+    "pipe([[get('newAccount'), sign, 400], [get('newOrder'), sign, 400]], map(check));",
+    "pipe({ read: get('url'), parse: map(Number) }, run);",
     "pipe(`plain`, [identity]);",
     "pipe({ a, ...rest }, [assign({ c: () => 1 })]);",
     "pipe({ items: [1, , 2] }, [identity]);",
@@ -31,6 +33,10 @@ tester.run("rubico/no-eager-computed-pipe", plugin.rules["no-eager-computed-pipe
     {
       code: "pipe(undefined, [createServer]);",
       errors: [{ message: "Use pipe(...)() instead of pipe(undefined, [...])." }],
+    },
+    {
+      code: "pipe([[fetch(url), 400]], map(check));",
+      errors: [{ message: "Data first: pass raw input into pipe(...) and move computations into stages." }],
     },
     {
       code: "pipe(`${host}/dir`, [fetch]);",
