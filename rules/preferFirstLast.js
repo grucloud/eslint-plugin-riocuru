@@ -21,6 +21,13 @@ export const edgeAt = and([
   pipe(get("arguments.0"), edgeIndex),
 ]);
 
+// xs.filter(p).at(0) is reported by prefer-find, which suggests find(p).
+const atAfterFilter = and([
+  eq(get("callee.object.type"), "CallExpression"),
+  eq(get("callee.object.callee.property.name"), "filter"),
+  eq(get("arguments.0.value"), 0),
+]);
+
 const callPropAt = (context) => and([
   eq(get("arguments.length"), 2),
   eq(get("arguments.0.value"), "at"),
@@ -71,7 +78,7 @@ export default {
   },
   create: (context) => ({
     CallExpression: tap.if(
-      or([firstGet(context), callPropAt(context), edgeAt]),
+      or([firstGet(context), callPropAt(context), and([edgeAt, not(atAfterFilter)])]),
       switchCase([
         or([pipe(get("arguments.0"), negativeOne), pipe(get("arguments.1"), negativeOne)]),
         report(context, "last"),

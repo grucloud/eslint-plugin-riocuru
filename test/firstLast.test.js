@@ -38,6 +38,7 @@ tester.run(name, plugin.rules[name], {
     'import get from "lodash/get"; get(0)',
     'function f(callProp) { return callProp("at", -1) }',
     'cache.get(0)',
+    'users.filter(isAdmin).at(0)',
   ],
   invalid: [
     { code: 'pipe([get("authConfig.admins"), get(0)])', errors: [suggestion("first")] },

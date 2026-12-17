@@ -3,71 +3,15 @@ import append from "rubico/x/append.js";
 import callProp from "rubico/x/callProp.js";
 import first from "rubico/x/first.js";
 import identity from "rubico/x/identity.js";
-import isIn from "rubico/x/isIn.js";
 import size from "rubico/x/size.js";
 import when from "rubico/x/when.js";
 import {
-  calls, combinatorName, declaredValue, definition, isEagerPipe, isFunctionArg, isPipe, isPipeFunction,
-  pipeStages, variableOf,
+  calls, combinatorName, definition, isEagerPipe, isPipe, isPipeFunction, pipeStages, variableOf,
 } from "./bindings.js";
+import { factoryCall, unary } from "./unary.js";
 
 const { all, and, eq, every, filter, get, gt, map, not, or, pipe, switchCase, tap } = rubico;
 
-const unaryArrow = and([
-  eq(get("type"), "ArrowFunctionExpression"),
-  not(gt(get("params.length"), 1)),
-  not(eq(get("params.0.type"), "RestElement")),
-]);
-
-// These configured stages consume just the input value. Other combinators
-// can forward additional callback arguments to user-supplied resolvers.
-const unaryFactory = isIn([
-  "get", "omit", "pick", "map", "filter", "filterOut", "callProp",
-  "append", "prepend", "pluck", "isIn", "when", "unless",
-]);
-
-// A call to a local curried factory, such as const f = (cfg) => () => g(cfg), whose returned arrow fits: f(cfg)
-const factoryCall = ({ context, returned }) => and([
-  eq(get("type"), "CallExpression"),
-  eq(get("callee.type"), "Identifier"),
-  pipe(get("callee"), declaredValue(context), and([
-    eq(get("type"), "ArrowFunctionExpression"),
-    pipe(get("body"), returned),
-  ])),
-]);
-const unaryFactoryCall = (context) => factoryCall({ context, returned: unaryArrow });
-
-const unaryValue = (context) => or([
-  unaryArrow,
-  and([
-    eq(get("type"), "CallExpression"),
-    pipe(get("callee"), combinatorName(context), unaryFactory),
-    isFunctionArg(context),
-  ]),
-  unaryFactoryCall(context),
-]);
-
-// Host functions that read a second argument, unbound when the config does not declare them:
-// in map(switchCase([p, fetch, identity])), fetch gets the index as its options.
-const multiArgHost = isIn(["fetch", "structuredClone", "setTimeout", "setInterval", "setImmediate"]);
-
-// switchCase forwards every argument to its functions, when and unless only the value.
-const unary = (context) => or([
-  unaryValue(context),
-  pipe(combinatorName(context), isIn([
-    "identity", "isEmpty", "isString", "isObject", "isFunction",
-    "size", "first", "last", "Boolean", "String", "Number", "Array.isArray",
-    "isNaN", "isFinite", "parseFloat", "encodeURIComponent", "decodeURIComponent",
-  ])),
-  and([
-    eq(get("type"), "Identifier"),
-    or([
-      // A global may be a value, which switchCase returns and when calls: only an unbound name stands for a function.
-      and([not(variableOf(context)), not(pipe(get("name"), multiArgHost))]),
-      pipe(declaredValue(context), unaryValue(context)),
-    ]),
-  ]),
-]);
 
 // A pipe stage gets one value: every stage of pipe(data, ...), and the later stages of pipe(f, g, ...).
 // There, any function fits, whatever its arity.

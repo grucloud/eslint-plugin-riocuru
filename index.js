@@ -37,6 +37,7 @@ import noTernary from "./rules/noTernary.js";
 import noSwitchcaseWithoutDefault from "./rules/noSwitchcaseWithoutDefault.js";
 import noTwoFnComparison from "./rules/noTwoFnComparison.js";
 import noTypeof from "./rules/noTypeof.js";
+import preferFind from "./rules/preferFind.js";
 import preferFirstLast from "./rules/preferFirstLast.js";
 import preferGet from "./rules/preferGet.js";
 import preferIsEmpty from "./rules/preferIsEmpty.js";
@@ -85,6 +86,7 @@ export const rules = {
   "no-switchcase-without-default": noSwitchcaseWithoutDefault,
   "no-two-fn-comparison": noTwoFnComparison,
   "no-typeof": noTypeof,
+  "prefer-find": preferFind,
   "prefer-first-last": preferFirstLast,
   "prefer-get": preferGet,
   "prefer-is-empty": preferIsEmpty,
@@ -147,6 +149,7 @@ export const configs = {
         "rubico/no-switchcase-without-default": "error",
         "rubico/no-two-fn-comparison": "error",
         "rubico/no-typeof": "error",
+        "rubico/prefer-find": "error",
         "rubico/prefer-first-last": "error",
         "rubico/prefer-get": "error",
         "rubico/prefer-is-empty": "error",

@@ -57,6 +57,7 @@ export default [...rubico.configs.recommended];
 | [`rubico/no-ternary`](references/no-ternary.md) | `f(a) ? a : b` | `unless(f, () => b)` |
 | [`rubico/no-two-fn-comparison`](references/no-two-fn-comparison.md) | `eq(f, g)` | `pipe(all([f, g]), ([a, b]) => eq(a, b))` |
 | [`rubico/no-typeof`](references/no-typeof.md) | `typeof a === "string"` | `isString(a)` |
+| [`rubico/prefer-find`](references/prefer-find.md) | `pipe(filter(p), first)` / `xs.filter(p)[0]` | `find(p)` |
 | [`rubico/prefer-first-last`](references/prefer-first-last.md) | `get(0)`, `callProp("at", -1)` | `first`, `last` |
 | [`rubico/prefer-get`](references/prefer-get.md) | `(x) => x.a.b` / `pipe(get("a"), get("b"))` | `get("a.b")` |
 | [`rubico/prefer-is-empty`](references/prefer-is-empty.md) | `eq(size, 0)` / `gt(get("length"), 0)` | `isEmpty` / `not(isEmpty)` |
@@ -159,6 +160,7 @@ export default [...rubico.configs.recommended];
   - Bad: `[filter(f), filter(g)]` → Good: `[filter(and([f, g]))]`
   - Bad: `[map(f), some(g)]` → Good: `[some(pipe(f, g))]`
   - Bad: `[map(f), every(g)]` → Good: `[every(pipe(f, g))]`
+- **First match ([`rubico/prefer-find`](references/prefer-find.md)).** Import `find` from `rubico/x/find.js`. Use `find(p)`, not `filter(p)` then `first`, `xs.filter(p)[0]` or `callProp("find", p)`. Rubico `find` passes the item only: keep `filter` when the predicate reads the index.
 - **First and last elements ([`rubico/prefer-first-last`](references/prefer-first-last.md)).** Import `first` and `last` from `rubico/x/first.js` and `rubico/x/last.js`. Use `pipe(get("authConfig.admins"), first)` for the first configured admin. Preserve explicit defaults and named property paths. Review nullable elements before replacing `get(0)`.
 - **Field reads ([`rubico/prefer-get`](references/prefer-get.md)).** Read a field with `get("a.b")`, not `(x) => x.a.b`, `(x) => x?.a?.b` or `({ a: { b } }) => b`, and merge adjacent `get` stages into one path. Keep `x.a ?? fallback`: `get`'s default replaces `undefined` only.
 - **Empty collections ([`rubico/prefer-is-empty`](references/prefer-is-empty.md)).** Import `isEmpty` from `rubico/x/isEmpty.js`. Use `isEmpty` for zero elements and `not(isEmpty)` for at least one. Both `null` and `undefined` count as empty.
