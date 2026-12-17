@@ -27,7 +27,14 @@ pipe(products,
 );
 ```
 
-When defining a reusable stage, both `map(f)` and `pipe(map(f))` are valid. Calling `map(f)(xs)` is a separate [data-last violation](no-data-last-combinator.md).
+To reuse a pipeline, configure its stages without data and name it. One configured combinator, such as `map(renderCard)`, is already a stage. Calling `map(f)(xs)` is a separate [data-last violation](no-data-last-combinator.md).
+
+```js
+const renderCards = pipe(filter(get("inStock")), map(renderCard));
+
+pipe(products, renderCards);
+pipe(searchResults, renderCards);
+```
 
 ## Real-world examples
 

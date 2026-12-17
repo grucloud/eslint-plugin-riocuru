@@ -11,7 +11,7 @@ Start every eager `pipe(a, ...)` from the raw input `a`, not a pre-computed expr
 | Constructor | `pipe(new URL(text), f)` | `pipe(text, value => new URL(value), f)` |
 | Nested field | `pipe({ id: row.id }, f)` | `pipe(row, pick(["id"]), f)` |
 | Member access | `pipe(a.b, f)` | `pipe(a, get("b"), f)` |
-| Indexed lookup | `pipe(a[b], f)` | `pipe(a, callProp("at", b), f)` or `pipe(a, get([b]), f)` |
+| Indexed lookup | `pipe(a[b], f)` | `pipe(a, get([b]), f)` |
 | Template interpolation | ``pipe(`${a}b`, f)`` | `pipe(a, append("b"), f)` |
 | Computed object fields | `pipe({ b: f(a) }, g)` | `pipe(a, all({ b: f }), g)` |
 | Empty placeholder | `pipe(undefined, f, g)` | `pipe(f, g)()` |
@@ -140,7 +140,7 @@ const readTlvLength = ({ buf, offset }) =>
 // Good
 const readTlvLength = ({ buf, offset }) =>
   pipe(buf,
-    callProp("at", offset + 1),
+    get([offset + 1]),
     decodeLength,
   );
 ```

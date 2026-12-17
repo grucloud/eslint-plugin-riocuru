@@ -75,12 +75,21 @@ export default [...rubico.configs.recommended];
 **Only `pipe` takes eager data.** See [`rubico/no-eager-combinator`](references/no-eager-combinator.md). Pass the raw input to `pipe` and configure other Rubico combinators as stages. Keep the pipeline even for one operation so you can insert a `tap`, set a breakpoint in its callback, or add a stage without rewriting the call.
 
 - **Execute now.** Bad: `map(rows, f)` or `map(f)(rows)` → Good: `pipe(rows, map(f))`
-- **Define a reusable stage.** Both `map(f)` and `pipe(map(f))` are valid.
+- **Define a reusable stage.** Configure the stages without data, name the result after what it returns, and place it in any pipeline:
+
+  ```js
+  const activeEmails = pipe(filter(get("active")), pluck("email"));
+
+  pipe(users, activeEmails, sendNewsletter);
+  pipe(team, get("members"), activeEmails, notifyAll);
+  ```
+
+  One configured combinator is already a stage: `const emails = pluck("email")`.
 
 - **Raw input first (`rubico/no-eager-computed-pipe`)** ([details](references/no-eager-computed-pipe.md)): start eager `pipe` from the raw value (`a`), not a computed call, constructor, arithmetic expression, template interpolation, indexed lookup, member access, `undefined`, or an object with computed fields. Exempts `Promise.resolve(a)`, `process.env`, and `process.argv`.
   - Bad: `pipe(f(a), g)` → Good: `pipe(a, f, g)`
   - Bad: `pipe(a.b, f)` → Good: `pipe(a, get("b"), f)`
-  - Bad: `pipe(a[b], f)` → Good: `pipe(a, callProp("at", b), f)` or `pipe(a, get([b]), f)`
+  - Bad: `pipe(a[b], f)` → Good: `pipe(a, get([b]), f)`. Keep `callProp("at", b)` for a negative index counted from the end.
   - Bad: ``pipe(`${a}b`, f)`` → Good: `pipe(a, append("b"), f)`
   - Bad: `pipe({ b: f(a) }, g)` → Good: `pipe(a, all({ b: f }), g)`
   - Bad: `pipe(undefined, f, g)` → Good: `pipe(f, g)()`
