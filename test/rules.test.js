@@ -796,6 +796,12 @@ tester.run("rubico/no-callprop-collection", plugin.rules["no-callprop-collection
     'callProp("join", ",");',
     "callProp(methodName, fn);",
     'obj.callProp("map", fn);',
+    'callProp("some", (user, index) => index > 1);',
+    'callProp("every", (user, index, users) => users.length > index);',
+    'callProp("flatMap", toLines);',
+    'callProp("flatMap", (line) => line.text);',
+    'callProp("flatMap", (path) => { return [path]; });',
+    'callProp("flatMap", function (path) { return [path]; });',
   ],
   invalid: [
     {
@@ -809,6 +815,18 @@ tester.run("rubico/no-callprop-collection", plugin.rules["no-callprop-collection
     {
       code: 'callProp("every", isValid);',
       errors: [{ message: 'Use Rubico every(...) instead of callProp("every", ...).' }],
+    },
+    {
+      code: 'callProp("some", (user) => user.admin);',
+      errors: [{ message: 'Use Rubico some(...) instead of callProp("some", ...).' }],
+    },
+    {
+      code: 'callProp("forEach", (line, index) => log(index, line));',
+      errors: [{ message: 'Use Rubico forEach(...) instead of callProp("forEach", ...).' }],
+    },
+    {
+      code: 'callProp("flatMap", (path) => [path, `${path}/callback`]);',
+      errors: [{ message: 'Use Rubico flatMap(...) instead of callProp("flatMap", ...).' }],
     },
     {
       code: 'callProp("reduce", sum, 0);',

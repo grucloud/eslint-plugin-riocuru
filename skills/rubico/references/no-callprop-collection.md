@@ -57,3 +57,13 @@ callProp("some", isOverdue);
 ```js
 some(isOverdue);
 ```
+
+## Limits
+
+The Rubico combinator and the native method differ for some callbacks, and the rule reports only where they agree:
+
+- `map`, `filter`, `forEach` and `reduce` pass the same arguments as the native methods: always reported;
+- `some` and `every` pass the item only, where the native methods also pass the index and the array: reported when the callback reads one argument;
+- `flatMap` splits a string result into characters, where the native method keeps it whole: reported when the callback is an arrow returning an array literal, such as ``(path) => [path, `${path}/callback`]``.
+
+Without an initial value, Rubico `reduce` returns `undefined` for an empty array, where the native method throws.

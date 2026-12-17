@@ -154,7 +154,7 @@ export default [...rubico.configs.recommended];
   - Bad: `map(get("a"))` → Good: `pluck("a")`
 - **Side effects per item (`rubico/no-map-tap`):**
   - Bad: `map(tap(f))` → Good: `forEach(f)`
-- **Use Rubico collection combinators (`rubico/no-callprop-collection`):** use `map`, `filter`, `every`, `some`, `forEach`, `flatMap`, `reduce` directly instead of `callProp(...)`.
+- **Use Rubico collection combinators (`rubico/no-callprop-collection`):** use `map`, `filter`, `every`, `some`, `forEach`, `flatMap`, `reduce` directly instead of `callProp(...)`. Rubico `some` and `every` pass the item only, and `flatMap` splits a string result: keep `callProp` for a callback that reads the index, or a `flatMap` callback that may return a string.
   - Bad: `callProp("map", f)` → Good: `map(f)`
 - **Fuse safe adjacent collection stages (`rubico/no-consecutive-collection-stages`):** combine only pure unary callbacks. Keep separate stages when callbacks use the index or collection, or when execution order matters. Leave stages separated by `tap(...)` or `[map(f), filter(g)]` untouched (`map` + `filter` returns `f(x)`, while `filter(pipe(f, g))` returns `x`).
   - Bad: `[map(f), map(g)]` → Good: `[map(pipe(f, g))]`

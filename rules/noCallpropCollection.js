@@ -1,17 +1,25 @@
 import { calls } from "./bindings.js";
+import { unary } from "./unary.js";
 import rubico from "rubico";
 import isIn from "rubico/x/isIn.js";
 
-const { and, eq, get, gt, pipe, tap } = rubico;
+const { and, eq, get, gt, pipe, switchCase, tap } = rubico;
 
-const isCollectionMethod = isIn([
-  "map",
-  "filter",
-  "every",
-  "some",
-  "forEach",
-  "flatMap",
-  "reduce",
+// The Rubico combinator matches the native method whatever the callback.
+const sameCallback = isIn(["map", "filter", "forEach", "reduce"]);
+
+// An arrow returning an array literal: Rubico flatMap splits a string result into characters, the native method does not.
+const returnsArray = and([
+  eq(get("type"), "ArrowFunctionExpression"),
+  eq(get("body.type"), "ArrayExpression"),
+]);
+
+// Rubico some and every pass the item only, the native methods the index and the array too.
+const fitsCallback = (context) => switchCase([
+  pipe(get("arguments.0.value"), sameCallback), () => true,
+  pipe(get("arguments.0.value"), isIn(["some", "every"])), pipe(get("arguments.1"), unary(context)),
+  eq(get("arguments.0.value"), "flatMap"), pipe(get("arguments.1"), returnsArray),
+  () => false,
 ]);
 
 export default {
@@ -29,7 +37,7 @@ export default {
         calls(context)("callProp"),
         gt(get("arguments.length"), 0),
         eq(get("arguments.0.type"), "Literal"),
-        pipe(get("arguments.0.value"), isCollectionMethod),
+        fitsCallback(context),
       ]),
       (node) =>
         context.report({
