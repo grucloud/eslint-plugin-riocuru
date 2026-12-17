@@ -215,6 +215,19 @@ tester.run("rubico/no-passthrough-wrapper", plugin.rules["no-passthrough-wrapper
     "() => obj.fn();",
     // A stage calling a function without the value it gets: net.createServer(value) would take it as options
     "() => createNetServer();",
+    // The stage drops the value pipe gets
+    "pipe(() => createServer(), listen)(options);",
+    "pipe(config, () => createServer(), listen);",
+    "pipe(() => createServer(), listen);",
+    "pipe(load, () => createServer(), listen)();",
+    "pipe([load, () => createServer()])();",
+    "pipe(x, [() => createServer(), listen])();",
+    "run(() => createServer(), listen)();",
+    "pipe(() => createServer(1), listen)();",
+    "pipe(() => server.create(), listen)();",
+    "pipe(async () => createServer(), listen)();",
+    "wrap(pipe(() => createServer(), listen));",
+    "import { pipe } from 'other'; pipe(() => createServer(), listen)();",
   ],
   invalid: [
     {
@@ -225,6 +238,12 @@ tester.run("rubico/no-passthrough-wrapper", plugin.rules["no-passthrough-wrapper
       code: "(text) => parseJson(text);",
       errors: [{ message: "Pass parseJson directly instead of (text) => parseJson(text)." }],
     },
+    {
+      code: "pipe(() => createMockServer(), listen)();",
+      errors: [{ message: "Pass createMockServer directly instead of () => createMockServer(): pipe(...)() runs its first stage without a value." }],
+    },
+    { code: "pipe([() => createMockServer(), listen])();", errors: 1 },
+    { code: "rubico.pipe(() => createMockServer())();", errors: 1 },
   ],
 });
 

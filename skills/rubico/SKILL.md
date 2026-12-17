@@ -150,7 +150,8 @@ export default [...rubico.configs.recommended];
 
 ## 4. Stages & lookups
 
-- **Drop redundant wrappers (`rubico/no-passthrough-wrapper`):** pass functions directly when extra arguments are harmless. Keep `map(x => parseInt(x))` to discard the index, `(a) => b.f(a)` when `this` binding matters, and `() => f()` when discarding the stage input.
+- **Drop redundant wrappers (`rubico/no-passthrough-wrapper`):** pass functions directly when extra arguments are harmless. Keep `map(x => parseInt(x))` to discard the index, `(a) => b.f(a)` when `this` binding matters, and `() => f()` when discarding the stage input. The first stage of `pipe(...)()` gets no input, so pass it directly there.
+  - Bad: `pipe(() => createServer(), listen)()` → Good: `pipe(createServer, listen)()`
   - Bad: `(a) => a` → Good: `identity`
   - Bad: `(a) => f(a)` → Good: `f`
 - **Method calls on the piped value (`rubico/no-method-wrapper`):**
