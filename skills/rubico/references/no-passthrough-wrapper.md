@@ -64,6 +64,22 @@ pipe(
 )();
 ```
 
+When the first stage calls a function on a constant, the constant is the pipe's input:
+
+**Bad**
+
+```js
+pipe(() => randomBytes(9), callProp("toString", "hex"))();
+```
+
+**Good**
+
+```js
+pipe(9, randomBytes, callProp("toString", "hex"));
+```
+
+The rule reports a string, number or other literal, and a template without `${}`. It leaves a name, `() => randomBytes(size)`: the name may hold a function, which `pipe` would compose instead of running.
+
 Keep the arrow when the pipe gets a value, `pipe(() => f(), g)(options)`, in a later stage, or for a method, `() => server.create()`, which needs its receiver.
 
 ## Real-world examples

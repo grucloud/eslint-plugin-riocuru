@@ -229,11 +229,17 @@ tester.run("rubico/no-passthrough-wrapper", plugin.rules["no-passthrough-wrapper
     "pipe([load, () => createServer()])();",
     "pipe(x, [() => createServer(), listen])();",
     "run(() => createServer(), listen)();",
-    "pipe(() => createServer(1), listen)();",
     "pipe(() => server.create(), listen)();",
     "pipe(async () => createServer(), listen)();",
     "wrap(pipe(() => createServer(), listen));",
     "import { pipe } from 'other'; pipe(() => createServer(), listen)();",
+    // A name may hold a function, a computed argument runs in the arrow, several arguments
+    "pipe(() => randomBytes(size), hex)();",
+    "pipe(() => randomBytes(n * 2), hex)();",
+    "pipe(() => randomBytes(`${n}`), hex)();",
+    "pipe(() => randomBytes(9, done), hex)();",
+    "pipe(() => randomBytes(9), hex)(seed);",
+    "pipe(id, () => randomBytes(9), hex)();",
   ],
   invalid: [
     {
@@ -260,6 +266,13 @@ tester.run("rubico/no-passthrough-wrapper", plugin.rules["no-passthrough-wrapper
     },
     { code: "pipe([() => createMockServer(), listen])();", errors: 1 },
     { code: "rubico.pipe(() => createMockServer())();", errors: 1 },
+    {
+      code: "pipe(() => randomBytes(9), callProp('toString', 'hex'))();",
+      errors: [{ message: "Start the pipe with 9 and pass randomBytes as its first stage instead of () => randomBytes(9)." }],
+    },
+    { code: "pipe([() => readFile('a.json'), JSON.parse])();", errors: 1 },
+    { code: "pipe(() => load(`plain`), parse)();", errors: 1 },
+    { code: "pipe(() => createServer(1), listen)();", errors: 1 },
   ],
 });
 
@@ -1127,6 +1140,14 @@ tester.run(
       "pipe([filter(and([f, g]))]);",
       "pipe(xs, [map(f), , map(g)]);",
       "other(xs, [map(f), map(g)]);",
+      // A method that writes, a global regex keeping its lastIndex, a method of an unknown object
+      "pipe(keys, filter(callProp('push', 1)), filter(callProp('endsWith', 'x')));",
+      "pipe(keys, filter((key) => /a/g.test(key)), filter(callProp('endsWith', 'x')));",
+      "pipe(keys, filter((key) => pattern.test(key)), filter(callProp('endsWith', 'x')));",
+      "pipe(keys, filter((key) => key.slice(next())), filter(callProp('endsWith', 'x')));",
+      "pipe(keys, filter((key) => key[m]()), filter(callProp('endsWith', 'x')));",
+      "pipe(keys, filter((key) => cache.add(key)), filter(callProp('endsWith', 'x')));",
+      "pipe(keys, filter((key) => f(key).trim()), filter(callProp('endsWith', 'x')));",
     ],
     invalid: [
       {
@@ -1143,6 +1164,11 @@ tester.run(
         code: "pipe(xs, [map(f), some(g)]);",
         errors: [{ message: "Only for pure unary callbacks independent of traversal order, combine consecutive map(f), some(g) stages into some(pipe(f, g))." }],
       },
+      {
+        code: "pipe(params, keys, filter(callProp('startsWith', prefix + '.')), filter(callProp('endsWith', suffix)), filter((key) => /^\\d+$/.test(key.slice(prefix.length + 1, key.length - suffix.length))));",
+        errors: 2,
+      },
+      { code: "pipe(names, [filter((name) => name.trim().toLowerCase().includes(q)), filter(Boolean)]);", errors: 1 },
       {
         code: "pipe([map(f), every(g)]);",
         errors: [

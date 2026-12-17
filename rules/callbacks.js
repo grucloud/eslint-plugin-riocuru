@@ -1,9 +1,11 @@
 import identity from "rubico/x/identity.js";
 import rubico from "rubico";
+import callProp from "rubico/x/callProp.js";
 import isIn from "rubico/x/isIn.js";
+import isString from "rubico/x/isString.js";
 import { declaredValue, definition, isPipe } from "./bindings.js";
 
-const { and, eq, get, gt, not, or, pipe, some, switchCase } = rubico;
+const { and, eq, every, get, gt, not, or, pipe, some, switchCase } = rubico;
 
 // Collection callbacks receive more than the item. A rest parameter and
 // `arguments` can observe these arguments even without a second formal.
@@ -48,11 +50,19 @@ export const keepAdapter = (context) =>
     usedAsCallback(context),
   ]);
 
-// Reject nested calls and updates, including inside arithmetic expressions.
+// String methods that only read their receiver and arguments
+const stringMethods = isIn([
+  "at", "charAt", "endsWith", "includes", "indexOf", "lastIndexOf", "padEnd", "padStart", "slice", "split",
+  "startsWith", "substring", "toLowerCase", "toUpperCase", "trim", "trimEnd", "trimStart",
+]);
+
+// Reject nested calls and updates, including inside arithmetic expressions. Calls of string methods and of
+// regex.test, on simple values, read only.
 const simpleBody = (node) =>
   pipe(node,
     or([
       pipe(get("type"), isIn(["Identifier", "Literal"])),
+      readingCall,
       and([
         eq(get("type"), "MemberExpression"),
         not(get("computed")),
@@ -65,6 +75,20 @@ const simpleBody = (node) =>
       ]),
     ]),
   );
+
+// A regex literal without the g or y flag: its test keeps no lastIndex between calls
+const statelessRegex = pipe(get("regex.flags"), and([isString, not(or([callProp("includes", "g"), callProp("includes", "y")]))]));
+
+const readingCall = and([
+  eq(get("type"), "CallExpression"),
+  eq(get("callee.type"), "MemberExpression"),
+  not(get("callee.computed")),
+  or([
+    and([pipe(get("callee.property.name"), stringMethods), pipe(get("callee.object"), simpleBody)]),
+    and([eq(get("callee.property.name"), "test"), pipe(get("callee.object"), statelessRegex)]),
+  ]),
+  pipe(get("arguments"), every(simpleBody)),
+]);
 
 export const canCombine = (context) =>
   and([
@@ -88,6 +112,11 @@ export const canCombine = (context) =>
         and([
           eq(get("type"), "CallExpression"),
           pipe(get("callee.name"), isIn(["get", "eq", "lt", "lte", "gt", "gte"])),
+        ]),
+        and([
+          eq(get("type"), "CallExpression"),
+          eq(get("callee.name"), "callProp"),
+          pipe(get("arguments.0.value"), stringMethods),
         ]),
       ]),
     ),
