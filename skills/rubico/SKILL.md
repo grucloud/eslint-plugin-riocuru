@@ -52,6 +52,7 @@ export default [...rubico.configs.recommended];
 | [`rubico/no-selector-param`](references/no-selector-param.md) | `(f) => pipe([f, g])` | `pipe(get("a"), g)` |
 | [`rubico/no-strict-equality`](references/no-strict-equality.md) | `x => f(x) === b` / `x => f(x) !== b` | `eq(f, b)` / `not(eq(f, b))` |
 | [`rubico/no-template-prepend-append`](references/no-template-prepend-append.md) | ``(b) => `a${b}` `` / ``(a) => `${a}b` `` | `prepend("a")` / `append("b")` |
+| [`rubico/no-switchcase-without-default`](references/no-switchcase-without-default.md) | `switchCase([p, f])` | `switchCase([p, f, () => undefined])` |
 | [`rubico/no-ternary`](references/no-ternary.md) | `f(a) ? a : b` | `unless(f, () => b)` |
 | [`rubico/no-two-fn-comparison`](references/no-two-fn-comparison.md) | `eq(f, g)` | `pipe(all([f, g]), ([a, b]) => eq(a, b))` |
 | [`rubico/no-typeof`](references/no-typeof.md) | `typeof a === "string"` | `isString(a)` |
@@ -183,6 +184,7 @@ export default [...rubico.configs.recommended];
 
 - **No imperative control flow or `async`/`await` (`rubico/no-imperative-control-flow`):** no `if`, `switch`, `try/catch`, `for`, `while`, `do..while`, `throw`, `async`, `await`. Use `switchCase`, `tap.if`, `tryCatch`, `map`/`map.series`/`map.pool`, and returned or rejected promises.
   - Bad: `async x => g(await f(x))` → Good: `pipe(f, g)` when the caller accepts synchronous results too.
+- **End every `switchCase` with a default ([`rubico/no-switchcase-without-default`](references/no-switchcase-without-default.md)).** An even number of elements leaves no default, and `switchCase` returns `undefined` when no condition holds. Write the fallback: `() => undefined` when that is intended, `identity` to pass the value on, or `when(p, f)` for a single condition.
 - **No ternaries (`rubico/no-ternary`):**
   - Bad: `f(a) ? a : b` → Good: `unless(f, () => b)`
 - **Change the value on one branch only ([`rubico/prefer-when-unless`](references/prefer-when-unless.md)).** Import `when` and `unless` from `rubico/x/when.js` and `rubico/x/unless.js`. Use `when(isString, callProp("trim"))` to transform matching values and `unless(Array.isArray, x => [x])` to transform the others. Only unary functions are flagged, since `switchCase` forwards every argument.
