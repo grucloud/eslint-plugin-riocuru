@@ -16,6 +16,7 @@ import noImperativeControlFlow from "./rules/noImperativeControlFlow.js";
 import noInlineNegation from "./rules/noInlineNegation.js";
 import noLogicalOperators from "./rules/noLogicalOperators.js";
 import noManualIncludes from "./rules/noManualIncludes.js";
+import noManualOmit from "./rules/noManualOmit.js";
 import noManualPick from "./rules/noManualPick.js";
 import noManualSpreadAssign from "./rules/noManualSpreadAssign.js";
 import noMapGet from "./rules/noMapGet.js";
@@ -58,6 +59,7 @@ export const rules = {
   "no-inline-negation": noInlineNegation,
   "no-logical-operators": noLogicalOperators,
   "no-manual-includes": noManualIncludes,
+  "no-manual-omit": noManualOmit,
   "no-manual-pick": noManualPick,
   "no-manual-spread-assign": noManualSpreadAssign,
   "no-map-get": noMapGet,
@@ -114,6 +116,7 @@ export const configs = {
         "rubico/no-inline-negation": "error",
         "rubico/no-logical-operators": "error",
         "rubico/no-manual-includes": "error",
+        "rubico/no-manual-omit": "error",
         "rubico/no-manual-pick": "error",
         "rubico/no-manual-spread-assign": "error",
         "rubico/no-map-get": "error",

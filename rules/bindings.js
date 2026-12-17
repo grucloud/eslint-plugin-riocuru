@@ -148,6 +148,20 @@ const knownPath = (context) =>
     and([eq(get("type"), "Identifier"), pipe(declaredValue(context), pathLiteral)]),
   ]);
 
+// A string first argument selects the variadic path overload of omit.
+const stringPath = or([
+  eq(get("type"), "TemplateLiteral"),
+  and([eq(get("type"), "Literal"), pipe(get("value"), isString)]),
+]);
+
+const startsWithPath = (context) => pipe(
+  get("arguments.0"),
+  or([
+    stringPath,
+    and([eq(get("type"), "Identifier"), pipe(declaredValue(context), stringPath)]),
+  ]),
+);
+
 export const isEager = (context) => (name) =>
   and([
     gt(get("arguments.length"), 1),
@@ -163,6 +177,8 @@ export const isEager = (context) => (name) =>
           ]),
         ]),
       ]),
+      () => eq(name, "omit"),
+      not(startsWithPath(context)),
       () => reductions(name),
       or([
         gt(get("arguments.length"), 2),

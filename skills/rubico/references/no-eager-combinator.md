@@ -76,3 +76,19 @@ pipe(text, tryCatch(JSON.parse, useDefaults));
 ## Recognize configuration arguments
 
 A second argument can be configuration. For example, `get("port", 80)` supplies a default, `reduce(sum, 0)` supplies a seed, and `callProp("slice", 1, 3)` supplies method arguments. Two variable names alone may leave the overload ambiguous. Check the intended input when reviewing calls such as `get(record, path)`.
+
+### Configure multiple paths with `omit`
+
+**Bad**
+
+```js
+omit(property, "id", "createdAt");
+```
+
+**Good**
+
+```js
+pipe(property, omit("id", "createdAt"));
+```
+
+Rubico 2.24.0 treats a string first argument as the first path. Both `omit("id", "createdAt")` and `omit(["id", "createdAt"])` define reusable stages. The rule recognizes string literals, template literals and simple `const` bindings initialized with either. If the first key is only known at runtime, use `omit([firstKey, secondKey])` to make the configuration unambiguous.

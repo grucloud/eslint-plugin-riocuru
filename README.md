@@ -48,6 +48,7 @@ ln -s "$PWD/skills/rubico" ~/.claude/skills/rubico
 | `rubico/no-imperative-control-flow` | Disallow `if`, `switch`, `try/catch`, `for`, `while`, `throw`, `async`, and `await` | `if (ok) return x;` / `try { ... } catch (e) {}` | `switchCase` / `tap.if` / `tryCatch` / returned promises |
 | `rubico/no-inline-negation` | Disallow inline negation arrows (`=> !...`) | `() => !allowedOrigin` | `not(() => allowedOrigin)` |
 | `rubico/no-logical-operators` | Disallow inline `&&` and `||` (allows `??` defaults) | `a && b` / `a \|\| b` | `and([a, b])` / `or([a, b])` |
+| [`rubico/no-manual-omit`](skills/rubico/references/no-manual-omit.md) | Use `omit` when returning the remaining fields unchanged | `({ id, ...row }) => row` | `omit(["id"])` |
 | `rubico/no-manual-pick` | Disallow destructuring and rebuilding identical object keys | `({ crv, kty, x, y }) => ({ crv, kty, x, y })` | `pick(["crv", "kty", "x", "y"])` |
 | `rubico/no-manual-spread-assign` | Disallow destructuring `...rest` and spreading it into a new object | `({ a, ...rest }) => ({ ...rest, a: fn(a) })` | `assign({ a: pipe(get("a"), fn) })` |
 | `rubico/no-map-get` | Prefer `pluck(path)` over `map(get(path))` | `map(get("name"))` | `pluck("name")` |

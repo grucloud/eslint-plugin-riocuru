@@ -36,6 +36,7 @@ export default [...rubico.configs.recommended];
 | [`rubico/no-inline-negation`](references/no-inline-negation.md) | `() => !a` | `not(() => a)` |
 | [`rubico/no-logical-operators`](references/no-logical-operators.md) | `x => f(x) && g(x)` / `x => f(x) \|\| g(x)` | `and([f, g])` / `or([f, g])` |
 | [`rubico/no-manual-includes`](references/no-manual-includes.md) | `(x) => [a, b].includes(x)` | `isIn([a, b])` |
+| [`rubico/no-manual-omit`](references/no-manual-omit.md) | `({ id, ...row }) => row` | `omit(["id"])` |
 | [`rubico/no-manual-pick`](references/no-manual-pick.md) | `({ a, b }) => ({ a, b })` | `pick(["a", "b"])` |
 | [`rubico/no-manual-spread-assign`](references/no-manual-spread-assign.md) | `({ a, ...b }) => ({ ...b, a: f(a) })` | `assign({ a: pipe(get("a"), f) })` |
 | [`rubico/no-map-get`](references/no-map-get.md) | `map(get("a"))` | `pluck("a")` |
@@ -115,6 +116,7 @@ export default [...rubico.configs.recommended];
 - **No in-place mutation (`rubico/no-object-assign-mutation`):** derive updated objects with `assign({ ... })`. Reserve `Object.assign` strictly for attaching metadata to `new Error(a)`.
   - Bad: `Object.assign(a, { b })` → Good: `pipe(a, assign({ b: () => b }))`
   - Allowed: `Object.assign(new Error(a), { status: b })`
+- **Omit fields ([`rubico/no-manual-omit`](references/no-manual-omit.md)).** Replace `({ id, createdAt, ...row }) => row` with `omit(["id", "createdAt"])` or `omit("id", "createdAt")` for plain records. Check that copying nested values is acceptable. Pass data through `pipe(row, omit("id", "createdAt"))`.
 - **Pick keys declaratively (`rubico/no-manual-pick`):**
   - Bad: `({ a, b }) => ({ a, b })` → Good: `pick(["a", "b"])`
 - **Update fields without rest-spread (`rubico/no-manual-spread-assign`):**
