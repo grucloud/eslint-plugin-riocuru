@@ -1,3 +1,4 @@
+import append from "rubico/x/append.js";
 import isFunction from "rubico/x/isFunction.js";
 import first from "rubico/x/first.js";
 import last from "rubico/x/last.js";
@@ -99,7 +100,9 @@ export const combinatorName = (context) =>
         switchCase([
           eq(identity, "rubico"),
           () => node.property.name,
-          (name) => `${name}.${node.property.name}`,
+          isString,
+          append(`.${node.property.name}`),
+          () => undefined,
         ]),
       ),
     () => undefined,

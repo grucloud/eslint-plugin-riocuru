@@ -775,6 +775,11 @@ tester.run("rubico/no-template-prepend-append", plugin.rules["no-template-prepen
     "(x) => `prefix${y}`;",
     "(x) => `${x}${x}`;",
     "({ x }) => `prefix${x}`;",
+    "(x) => `${x}/${x}`;",
+    "(x) => `${y}/${x.id}`;",
+    "(x) => `${f(x)}/${y}`;",
+    "(x) => `${y}${x}/`;",
+    "(x) => `/${x}${y}`;",
   ],
   invalid: [
     {
@@ -795,6 +800,16 @@ tester.run("rubico/no-template-prepend-append", plugin.rules["no-template-prepen
         },
       ],
     },
+    {
+      code: "(network) => `${network}/${prefix}`;",
+      errors: [{ message: "Use append(...) from rubico/x/append.js instead of (network) => `${network}...`." }],
+    },
+    {
+      code: "(id) => `${base}/${id}`;",
+      errors: [{ message: "Use prepend(...) from rubico/x/prepend.js instead of (id) => `...${id}`." }],
+    },
+    { code: "(x) => `${x}${y}`;", errors: 1 },
+    { code: "(x) => `${y}${x}`;", errors: 1 },
   ],
 });
 
