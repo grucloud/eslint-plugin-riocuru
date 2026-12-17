@@ -55,7 +55,7 @@ export default [...rubico.configs.recommended];
 | [`rubico/no-redundant-pipe-forward`](references/no-redundant-pipe-forward.md) | `(a) => pipe(a, f, g)` | `pipe(f, g)` |
 | [`rubico/no-selector-param`](references/no-selector-param.md) | `(f) => pipe([f, g])` | `pipe(get("a"), g)` |
 | [`rubico/no-spread-accumulator`](references/no-spread-accumulator.md) | `reduce((acc, x) => [...acc, f(x)], [])` | `map(f)` |
-| [`rubico/no-strict-equality`](references/no-strict-equality.md) | `x => f(x) === b` / `x => f(x) !== b` | `eq(f, b)` / `not(eq(f, b))` |
+| [`rubico/no-strict-equality`](references/no-strict-equality.md) | `x => f(x) === b` / `x => f(x) <= b` | `eq(f, b)` / `lte(f, b)` |
 | [`rubico/no-template-prepend-append`](references/no-template-prepend-append.md) | ``(b) => `a${b}` `` / ``(a) => `${a}b` `` | `prepend("a")` / `append("b")` |
 | [`rubico/no-switchcase-without-default`](references/no-switchcase-without-default.md) | `switchCase([p, f])` | `switchCase([p, f, () => undefined])` |
 | [`rubico/no-ternary`](references/no-ternary.md) | `f(a) ? a : b` | `unless(f, () => b)` |
@@ -157,6 +157,7 @@ export default [...rubico.configs.recommended];
   - Bad: `pipe(() => createServer(), listen)()` → Good: `pipe(createServer, listen)()`
   - Bad: `(a) => a` → Good: `identity`
   - Bad: `(a) => f(a)` → Good: `f`
+  - Bad: `pipe(a, (b) => Array.from(b))` → Good: `pipe(a, Array.from)`, for the functions of `JSON`, `Math`, `Object`, `Array`, `Number`, `String` and `Buffer`
 - **Method calls on the piped value (`rubico/no-method-wrapper`):**
   - Bad: `(a) => a.f(b)` → Good: `callProp("f", b)`
   - In `eq`, `gt`, `gte`, `lt` and `lte`, use `callProp` on the same side as the original method call when the other operand is a fixed value. See the [comparison examples](references/no-method-wrapper.md#comparisons).
@@ -205,8 +206,9 @@ export default [...rubico.configs.recommended];
 
 ## 6. Comparisons & predicates
 
-- **No strict equality operators (`rubico/no-strict-equality`):**
+- **No comparison operators (`rubico/no-strict-equality`):** `===`, `!==`, `<`, `<=`, `>` and `>=`.
   - Bad: `x => f(x) === b` / `x => f(x) !== b` → Good: `eq(f, b)` / `not(eq(f, b))`
+  - Bad: `x => f(x) <= b` / `x => f(x) > b` → Good: `lte(f, b)` / `gt(f, b)`
 - **Never put functions on both sides of `eq`/`gt`/`gte`/`lt`/`lte` (`rubico/no-two-fn-comparison`):** in `rubico@2.x`, the right function receives `args[1]` (`undefined`), not the input. Resolve values first, then compare.
   - Bad: `eq(f, g)` → Good: `pipe(all([f, g]), ([a, b]) => eq(a, b))`
   - Bad: `lt(f, g)` → Good: `pipe(all([f, g]), ([a, b]) => lt(a, b))`

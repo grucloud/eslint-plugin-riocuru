@@ -1,6 +1,6 @@
 # Configure a comparison predicate (`rubico/no-strict-equality`)
 
-Use `eq` with a fixed value and a resolver. Use `not` to invert the predicate.
+Use `eq` with a fixed value and a resolver. Use `not` to invert the predicate. Order comparisons work the same way: `lt` for `<`, `lte` for `<=`, `gt` for `>` and `gte` for `>=`.
 
 ## Formal patterns
 
@@ -14,6 +14,18 @@ Use `eq` with a fixed value and a resolver. Use `not` to invert the predicate.
 
 ```js
 eq(identity, A);
+```
+
+**Bad**
+
+```js
+(x) => f(x) <= A;
+```
+
+**Good**
+
+```js
+lte(f, A);
 ```
 
 ## Why this rule exists
@@ -57,3 +69,23 @@ eq(get("status"), 204);
 ```js
 not(eq(get("state"), "failed"));
 ```
+
+### Compare the input with a fixed value
+
+`network` is fixed for the call and `block` is the stage input. Compute the fixed side once and give the comparison one resolver.
+
+**Bad**
+
+```js
+pipe(block, and([() => prefixLength(network) <= prefixLength(block), sameNetwork]));
+```
+
+**Good**
+
+```js
+pipe(block, and([lte(prefixLength(network), prefixLength), sameNetwork]));
+```
+
+Keep one side a value: in `lte(f, g)` the right function does not get the input. See [`rubico/no-two-fn-comparison`](no-two-fn-comparison.md).
+
+A length compared with 0, such as `xs.length > 0`, is reported by [`rubico/prefer-is-empty`](prefer-is-empty.md) instead.

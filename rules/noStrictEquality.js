@@ -11,7 +11,7 @@ export default {
   meta: {
     type: "suggestion",
     docs: {
-      description: "Disallow inline === and !==; compare with Rubico eq(left, right)",
+      description: "Disallow inline ===, !==, <, <=, > and >=; compare with Rubico eq, lt, lte, gt or gte",
     },
     schema: [],
   },
@@ -21,6 +21,18 @@ export default {
     ),
     'BinaryExpression[operator="!=="]': reportStrict(context)(
       "Avoid inline !==; compare with Rubico not(eq(left, right)).",
+    ),
+    'BinaryExpression[operator="<"]': reportStrict(context)(
+      "Avoid inline <; compare with Rubico lt(left, right).",
+    ),
+    'BinaryExpression[operator="<="]': reportStrict(context)(
+      "Avoid inline <=; compare with Rubico lte(left, right).",
+    ),
+    'BinaryExpression[operator=">"]': reportStrict(context)(
+      "Avoid inline >; compare with Rubico gt(left, right).",
+    ),
+    'BinaryExpression[operator=">="]': reportStrict(context)(
+      "Avoid inline >=; compare with Rubico gte(left, right).",
     ),
   }),
 };

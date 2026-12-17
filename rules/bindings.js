@@ -308,10 +308,11 @@ const returnsStage = (context) => and([
   ])),
 ]);
 
-// Check actual methods so data properties such as Math.PI stay eager inputs.
+// Check actual methods so data properties such as Math.PI stay eager inputs. These functions need no
+// receiver: Array.from, JSON.parse or console.log work detached.
 const namespaces = { JSON, console, Math, Object, Array, Number, String, Buffer };
 
-const stageMember = (context) => and([
+export const stageMember = (context) => and([
   eq(get("type"), "MemberExpression"),
   not(get("computed")),
   eq(get("object.type"), "Identifier"),

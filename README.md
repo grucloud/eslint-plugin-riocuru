@@ -58,8 +58,8 @@ ln -s "$PWD/skills/rubico" ~/.claude/skills/rubico
 | [`rubico/no-switchcase-without-default`](skills/rubico/references/no-switchcase-without-default.md) | End a `switchCase` array with a default, its last element | `switchCase([isAdmin, grant])` | `switchCase([isAdmin, grant, deny])` |
 | `rubico/no-ternary` | Disallow ternary expressions (`? :`) | `ok ? a : b` | `switchCase([ok, a, b])` |
 | `rubico/no-block-arrow` | Disallow block-bodied arrow functions (`=> { ... }`) | `(x) => { const y = f(x); return g(y); }` | `pipe(f, g)` |
-| `rubico/no-passthrough-wrapper` | Remove redundant forwarding arrows. Preserve receivers and argument adapters such as `map(x => parseInt(x))`. `() => f()` as the first stage of `pipe(...)()` is redundant too | `(text) => normalize(text)` | `normalize` |
-| `rubico/no-strict-equality` | Disallow inline `===` and `!==` | `x === "valid"` / `x !== undefined` | `eq(identity, "valid")` / `not(eq(...))` |
+| `rubico/no-passthrough-wrapper` | Remove redundant forwarding arrows, built-ins such as `Array.from` included. Preserve receivers and argument adapters such as `map(x => parseInt(x))`. `() => f()` as the first stage of `pipe(...)()` is redundant too | `(text) => normalize(text)` | `normalize` |
+| `rubico/no-strict-equality` | Disallow inline `===`, `!==`, `<`, `<=`, `>` and `>=` | `x === "valid"` / `x.count <= 10` | `eq(identity, "valid")` / `lte(get("count"), 10)` |
 | `rubico/no-destructure-pipe-wrapper` | Disallow `({ x }) => pipe(x, ...)` wrappers, unless a stage reads `x` from the scope | `({ res }) => pipe(res, send)` | `pipe(get("res"), send)` |
 | `rubico/no-destructure-call` | Disallow `({ x }) => fn(x)` and `({ x }) => fn(x.y)` wrappers | `({ onRenew: notify }) => checkAndRenew(notify)` | `pipe(get("onRenew"), checkAndRenew)` |
 | `rubico/no-dynamic-bracket-lookup` | Disallow `(key) => obj[key]` and `(obj) => obj[key]` dynamic bracket lookups | `(env) => process.env[env]` | `pipe(process.env, get([env]))` |

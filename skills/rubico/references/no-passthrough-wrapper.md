@@ -20,6 +20,24 @@ A;
 
 An extra arrow gives the reader another call to check and the debugger another frame to step through. Keep a wrapper when it binds a receiver, discards arguments or adapts a callback signature.
 
+### Built-ins that need no receiver
+
+`Array.from`, `JSON.parse`, `Math.abs` and the other functions of `JSON`, `console`, `Math`, `Object`, `Array`, `Number`, `String` and `Buffer` work detached, so the rule reports their wrappers too. A method of another object, such as `(x) => Promise.resolve(x)` or `(x) => client.send(x)`, may need its receiver and stays.
+
+**Bad**
+
+```js
+pipe(params, callProp("keys"), (keys) => Array.from(keys));
+```
+
+**Good**
+
+```js
+pipe(params, callProp("keys"), Array.from);
+```
+
+A stage after the first argument of `pipe` gets one value, so the wrapper adds nothing there. As a callback of another function, `map((keys) => Array.from(keys))` stays: `map` also passes the index, which `Array.from` would take as its mapping function.
+
 ### Preserve argument adapters
 
 Array mappers receive the item, index and array. With `["10", "11", "12"]`, `map(parseInt)` produces `[10, NaN, 1]` because `parseInt` treats the index as its radix. Keep `map((text) => parseInt(text))` to pass only the text. This gives `[10, 11, 12]`.

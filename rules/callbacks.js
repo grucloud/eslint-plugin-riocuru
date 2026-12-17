@@ -1,7 +1,7 @@
 import identity from "rubico/x/identity.js";
 import rubico from "rubico";
 import isIn from "rubico/x/isIn.js";
-import { declaredValue, definition } from "./bindings.js";
+import { declaredValue, definition, isPipe } from "./bindings.js";
 
 const { and, eq, get, gt, not, or, pipe, some, switchCase } = rubico;
 
@@ -33,13 +33,17 @@ const usedAsCallback = (context) =>
 const resolveCallback = (context) =>
   switchCase([eq(get("type"), "Identifier"), declaredValue(context), identity]);
 
+// A stage after the first argument of pipe(...) gets one value: the previous stage's result.
+const laterPipeStage = (context) => (node) =>
+  pipe(node, get("parent"), and([isPipe(context), not(eq(get("arguments.0"), node))]));
+
 // Keep opaque callbacks passed to other functions. Their caller may supply
 // an index, an error or additional resolver arguments.
 export const keepAdapter = (context) =>
   or([
     pipe(get("body.callee"), sensitiveBuiltin),
     pipe(get("body.callee"), declaredValue(context), usesExtraArgs),
-    eq(get("parent.type"), "CallExpression"),
+    and([eq(get("parent.type"), "CallExpression"), not(laterPipeStage(context))]),
     eq(get("parent.type"), "NewExpression"),
     usedAsCallback(context),
   ]);

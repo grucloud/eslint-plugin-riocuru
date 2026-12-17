@@ -206,7 +206,6 @@ tester.run("rubico/no-block-arrow", plugin.rules["no-block-arrow"], {
 tester.run("rubico/no-passthrough-wrapper", plugin.rules["no-passthrough-wrapper"], {
   valid: [
     "(name) => list.has(name);",
-    "(text) => JSON.parse(text);",
     "(x) => fn(y);",
     "(x) => y;",
     "(a, b) => fn(a, b);",
@@ -216,6 +215,13 @@ tester.run("rubico/no-passthrough-wrapper", plugin.rules["no-passthrough-wrapper
     // A stage calling a function without the value it gets: net.createServer(value) would take it as options
     "() => createNetServer();",
     // The stage drops the value pipe gets
+    // A built-in method that needs its receiver, or the index map gives: Array.from(x, i) calls i
+    "(x) => Promise.resolve(x);",
+    "(x) => other.from(x);",
+    "(x) => Array[name](x);",
+    "(x) => Math.PI(x);",
+    "map((keys) => Array.from(keys));",
+    "const Array = { from }; const f = (keys) => Array.from(keys);",
     "pipe(() => createServer(), listen)(options);",
     "pipe(config, () => createServer(), listen);",
     "pipe(() => createServer(), listen);",
@@ -238,6 +244,16 @@ tester.run("rubico/no-passthrough-wrapper", plugin.rules["no-passthrough-wrapper
       code: "(text) => parseJson(text);",
       errors: [{ message: "Pass parseJson directly instead of (text) => parseJson(text)." }],
     },
+    {
+      code: "(text) => JSON.parse(text);",
+      errors: [{ message: "Pass JSON.parse directly instead of (text) => JSON.parse(text)." }],
+    },
+    {
+      code: "pipe(params, callProp('keys'), (keys) => Array.from(keys));",
+      errors: [{ message: "Pass Array.from directly instead of (keys) => Array.from(keys)." }],
+    },
+    { code: "pipe(text, (body) => JSON.parse(body));", errors: 1 },
+    { code: "pipe(value, (n) => Math.abs(n));", errors: 1 },
     {
       code: "pipe(() => createMockServer(), listen)();",
       errors: [{ message: "Pass createMockServer directly instead of () => createMockServer(): pipe(...)() runs its first stage without a value." }],
@@ -422,7 +438,15 @@ tester.run("rubico/no-ternary", plugin.rules["no-ternary"], {
 });
 
 tester.run("rubico/no-strict-equality", plugin.rules["no-strict-equality"], {
-  valid: ["const ok = eq(get('status'), 'valid');", "const changed = not(eq(identity, undefined));"],
+  valid: [
+    "const ok = eq(get('status'), 'valid');",
+    "const changed = not(eq(identity, undefined));",
+    "const covers = lte(prefixLength(network), prefixLength);",
+    "const sum = a + b;",
+    "const shifted = a << 2;",
+    // prefer-is-empty reports a length compared with 0
+    "(xs) => xs.length > 0;",
+  ],
   invalid: [
     {
       code: "const ok = status === 'valid';",
@@ -432,6 +456,13 @@ tester.run("rubico/no-strict-equality", plugin.rules["no-strict-equality"], {
       code: "const changed = status !== 'valid';",
       errors: [{ message: "Avoid inline !==; compare with Rubico not(eq(left, right))." }],
     },
+    {
+      code: "() => prefixLength(network) <= prefixLength(block);",
+      errors: [{ message: "Avoid inline <=; compare with Rubico lte(left, right)." }],
+    },
+    { code: "(x) => x.count < 10;", errors: [{ message: "Avoid inline <; compare with Rubico lt(left, right)." }] },
+    { code: "(x) => x.count > 10;", errors: [{ message: "Avoid inline >; compare with Rubico gt(left, right)." }] },
+    { code: "(x) => x.count >= 10;", errors: [{ message: "Avoid inline >=; compare with Rubico gte(left, right)." }] },
   ],
 });
 

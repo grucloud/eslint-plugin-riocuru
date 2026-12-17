@@ -2,9 +2,9 @@ import { keepAdapter } from "./callbacks.js";
 import identity from "rubico/x/identity.js";
 import unless from "rubico/x/unless.js";
 import rubico from "rubico";
-import { isPipe } from "./bindings.js";
+import { isPipe, stageMember } from "./bindings.js";
 
-const { and, eq, get, not, pipe, switchCase } = rubico;
+const { and, eq, get, not, or, pipe, switchCase } = rubico;
 
 const isIdentityWrapper = and([
   eq(get("params.length"), 1),
@@ -13,11 +13,12 @@ const isIdentityWrapper = and([
   (node) => pipe(node, eq(get("body.name"), node.params[0].name)),
 ]);
 
-const isUnaryCallWrapper = and([
+// The callee is a name, or a built-in that needs no receiver, such as Array.from
+const isUnaryCallWrapper = (context) => and([
   eq(get("params.length"), 1),
   eq(get("params.0.type"), "Identifier"),
   eq(get("body.type"), "CallExpression"),
-  eq(get("body.callee.type"), "Identifier"),
+  pipe(get("body.callee"), or([eq(get("type"), "Identifier"), stageMember(context)])),
   eq(get("body.arguments.length"), 1),
   eq(get("body.arguments.0.type"), "Identifier"),
   (node) => pipe(node, eq(get("body.arguments.0.name"), node.params[0].name)),
@@ -74,12 +75,17 @@ export default {
           node,
           message: "Use identity from rubico/x instead of (x) => x.",
         }),
-      and([isUnaryCallWrapper, not(keepAdapter(context))]),
+      and([isUnaryCallWrapper(context), not(keepAdapter(context))]),
       (node) =>
-        context.report({
-          node,
-          message: `Pass ${node.body.callee.name} directly instead of (${node.params[0].name}) => ${node.body.callee.name}(${node.params[0].name}).`,
-        }),
+        pipe(node,
+          get("body.callee"),
+          (callee) => context.sourceCode.getText(callee),
+          (callee) => ({
+            node,
+            message: `Pass ${callee} directly instead of (${node.params[0].name}) => ${callee}(${node.params[0].name}).`,
+          }),
+          (descriptor) => context.report(descriptor),
+        ),
       isNullaryFirstStage(context),
       (node) =>
         context.report({
