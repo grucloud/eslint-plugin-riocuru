@@ -79,6 +79,7 @@ ln -s "$PWD/skills/rubico" ~/.claude/skills/rubico
 | `rubico/no-typeof` | Disallow `typeof` checks | `typeof x === "string"` | `isString(x)` |
 | [`rubico/prefer-first-last`](skills/rubico/references/prefer-first-last.md) | Select the first or last element with a named Rubico stage | `get(0)` / `callProp("at", -1)` | `first` / `last` |
 | [`rubico/prefer-is-empty`](skills/rubico/references/prefer-is-empty.md) | Test whether a collection is empty | `eq(size, 0)` / `gt(get("length"), 0)` | `isEmpty` / `not(isEmpty)` |
+| [`rubico/prefer-set`](skills/rubico/references/prefer-set.md) | Update one field with `set`: a nested update, or a literal | `assign({ order: pipe(get("order"), assign({ status: () => s })) })` | `set("order.status", () => s)` |
 | [`rubico/prefer-size`](skills/rubico/references/prefer-size.md) | Use Rubico `size` to count a collection | `eq(get("length"), 1)` / `items => items.length` | `eq(size, 1)` / `size` |
 | [`rubico/prefer-variadic-pipe`](skills/rubico/references/prefer-variadic-pipe.md) | Pass stages as separate arguments | `pipe([f, g])` / `pipe(data, [f, g])` | `pipe(f, g)` / `pipe(data, f, g)` |
 | [`rubico/prefer-when-unless`](skills/rubico/references/prefer-when-unless.md) | Transform a value on one branch and pass it through on the other | `switchCase([isString, trim, identity])` | `when(isString, trim)` |

@@ -31,5 +31,5 @@ Object.assign(order, { status: "paid" });
 **Good**
 
 ```js
-pipe(order, assign({ status: () => "paid" }));
+pipe(order, set("status", "paid"));
 ```

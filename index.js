@@ -38,6 +38,7 @@ import noTwoFnComparison from "./rules/noTwoFnComparison.js";
 import noTypeof from "./rules/noTypeof.js";
 import preferFirstLast from "./rules/preferFirstLast.js";
 import preferIsEmpty from "./rules/preferIsEmpty.js";
+import preferSet from "./rules/preferSet.js";
 import preferSize from "./rules/preferSize.js";
 import preferVariadicPipe from "./rules/preferVariadicPipe.js";
 import preferWhenUnless from "./rules/preferWhenUnless.js";
@@ -83,6 +84,7 @@ export const rules = {
   "no-typeof": noTypeof,
   "prefer-first-last": preferFirstLast,
   "prefer-is-empty": preferIsEmpty,
+  "prefer-set": preferSet,
   "prefer-size": preferSize,
   "prefer-variadic-pipe": preferVariadicPipe,
   "prefer-when-unless": preferWhenUnless,
@@ -142,6 +144,7 @@ export const configs = {
         "rubico/no-typeof": "error",
         "rubico/prefer-first-last": "error",
         "rubico/prefer-is-empty": "error",
+        "rubico/prefer-set": "error",
         "rubico/prefer-size": "error",
         "rubico/prefer-variadic-pipe": "error",
         "rubico/prefer-when-unless": "error",

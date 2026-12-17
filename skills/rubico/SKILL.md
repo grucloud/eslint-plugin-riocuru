@@ -58,6 +58,7 @@ export default [...rubico.configs.recommended];
 | [`rubico/no-typeof`](references/no-typeof.md) | `typeof a === "string"` | `isString(a)` |
 | [`rubico/prefer-first-last`](references/prefer-first-last.md) | `get(0)`, `callProp("at", -1)` | `first`, `last` |
 | [`rubico/prefer-is-empty`](references/prefer-is-empty.md) | `eq(size, 0)` / `gt(get("length"), 0)` | `isEmpty` / `not(isEmpty)` |
+| [`rubico/prefer-set`](references/prefer-set.md) | `assign({ a: pipe(get("a"), assign({ b: () => c })) })` / `assign({ b: () => "x" })` | `set("a.b", () => c)` / `set("b", "x")` |
 | [`rubico/prefer-size`](references/prefer-size.md) | `eq(get("length"), 1)`, `items => items.length` | `eq(size, 1)`, `size` |
 | [`rubico/prefer-variadic-pipe`](references/prefer-variadic-pipe.md) | `pipe([f, g])` / `pipe(data, [f, g])` | `pipe(f, g)` / `pipe(data, f, g)` |
 | [`rubico/prefer-when-unless`](references/prefer-when-unless.md) | `switchCase([f, g, identity])` / `switchCase([f, identity, g])` | `when(f, g)` / `unless(f, g)` |
@@ -158,6 +159,7 @@ export default [...rubico.configs.recommended];
   - Bad: `[map(f), every(g)]` → Good: `[every(pipe(f, g))]`
 - **First and last elements ([`rubico/prefer-first-last`](references/prefer-first-last.md)).** Import `first` and `last` from `rubico/x/first.js` and `rubico/x/last.js`. Use `pipe(get("authConfig.admins"), first)` for the first configured admin. Preserve explicit defaults and named property paths. Review nullable elements before replacing `get(0)`.
 - **Empty collections ([`rubico/prefer-is-empty`](references/prefer-is-empty.md)).** Import `isEmpty` from `rubico/x/isEmpty.js`. Use `isEmpty` for zero elements and `not(isEmpty)` for at least one. Both `null` and `undefined` count as empty.
+- **One field ([`rubico/prefer-set`](references/prefer-set.md)).** Use `set("order.status", () => status)` for a nested update instead of an `assign` inside an `assign`, and `set("status", "paid")` for a literal. Keep `assign` for fields computed from the object and for several fields at once.
 - **Collection counts ([`rubico/prefer-size`](references/prefer-size.md)).** Import `size` from `rubico/x/size.js`. Use `eq(size, 1)` for exactly one match and `map(size)` to count each group. Only direct `length` selectors are flagged. Fields named `size`, explicit defaults and nested paths are allowed. Both `size(null)` and `size(undefined)` return zero.
 - **Inverse filter (`rubico/no-filter-not`):**
   - Bad: `filter(not(f))` → Good: `filterOut(f)`
