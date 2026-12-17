@@ -42,6 +42,7 @@ import preferFindIndex from "./rules/preferFindIndex.js";
 import preferFirstLast from "./rules/preferFirstLast.js";
 import preferGet from "./rules/preferGet.js";
 import preferIsEmpty from "./rules/preferIsEmpty.js";
+import preferKeysValues from "./rules/preferKeysValues.js";
 import preferSet from "./rules/preferSet.js";
 import preferSize from "./rules/preferSize.js";
 import preferVariadicPipe from "./rules/preferVariadicPipe.js";
@@ -92,6 +93,7 @@ export const rules = {
   "prefer-first-last": preferFirstLast,
   "prefer-get": preferGet,
   "prefer-is-empty": preferIsEmpty,
+  "prefer-keys-values": preferKeysValues,
   "prefer-set": preferSet,
   "prefer-size": preferSize,
   "prefer-variadic-pipe": preferVariadicPipe,
@@ -156,6 +158,7 @@ export const configs = {
         "rubico/prefer-first-last": "error",
         "rubico/prefer-get": "error",
         "rubico/prefer-is-empty": "error",
+        "rubico/prefer-keys-values": "error",
         "rubico/prefer-set": "error",
         "rubico/prefer-size": "error",
         "rubico/prefer-variadic-pipe": "error",

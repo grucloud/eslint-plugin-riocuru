@@ -4,6 +4,7 @@ import last from "rubico/x/last.js";
 import isString from "rubico/x/isString.js";
 import rubico from "rubico";
 import isIn from "rubico/x/isIn.js";
+import keys from "rubico/x/keys.js";
 import callProp from "rubico/x/callProp.js";
 import identity from "rubico/x/identity.js";
 import unless from "rubico/x/unless.js";
@@ -311,7 +312,7 @@ const stageMember = (context) => and([
   eq(get("type"), "MemberExpression"),
   not(get("computed")),
   eq(get("object.type"), "Identifier"),
-  pipe(get("object.name"), isIn(Object.keys(namespaces))),
+  pipe(get("object.name"), isIn(keys(namespaces))),
   not(pipe(get("object"), definition(context))),
   pipe(
     (node) => Object.getOwnPropertyDescriptor(namespaces[node.object.name], node.property.name),
