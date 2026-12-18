@@ -1,4 +1,4 @@
-# Pipe into a configured function (`rubico/no-nested-curried-call`)
+# Pipe into a configured function (`riocuru/no-nested-curried-call`)
 
 A curried function `f(a)` is configured first, then called with the data. When that data is the result of another call, `f(a)(g(x))` runs `g` first but reads it last. Pipe the value through `g`, then through `f(a)`.
 
@@ -49,6 +49,6 @@ The rule reports a call whose callee is a call of a name, `f(a)`, and whose sing
 
 - other arguments: a value, `f(a)(x)`, or several, `f(a)(g(x), y)`;
 - inner calls with several or spread arguments, `g(x, y)`, and method calls, `obj.g(x)`, which need their receiver;
-- Rubico combinators called with data, `switchCase([...])(x)`: see [`rubico/no-data-last-combinator`](no-data-last-combinator.md).
+- Rubico combinators called with data, `switchCase([...])(x)`: see [`riocuru/no-data-last-combinator`](no-data-last-combinator.md).
 
 There is no automatic fix.

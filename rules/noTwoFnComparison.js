@@ -27,8 +27,10 @@ export default {
         context.report({
           node,
           message:
-            "Avoid passing functions on both sides of {{op}}(...): in rubico@2.x the right function receives the second argument (undefined), not the input.",
-          data: { op: context.sourceCode.getText(node.callee) },
+            "Avoid passing functions on both sides of {{op}}(...): in riocuru the right function receives the second argument (undefined), not the input.",
+          data: {
+            op: context.sourceCode.getText(node.callee),
+          },
         }),
     ),
   }),

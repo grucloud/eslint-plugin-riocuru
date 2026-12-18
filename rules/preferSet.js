@@ -107,7 +107,7 @@ const report = (context) => (node) => pipe(node,
 export default {
   meta: {
     type: "suggestion",
-    docs: { description: "Prefer Rubico set for a nested update or a constant field" },
+    docs: { description: "Prefer riocuru set for a nested update or a constant field" },
     schema: [],
     messages: { prefer: 'Use set("{{path}}", {{value}}) from rubico to update one field.' },
   },

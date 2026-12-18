@@ -22,7 +22,7 @@ export default {
       (node) =>
         context.report({
           node,
-          message: "Use filterOut(f) from rubico/x/filterOut.js instead of filter(not(f)).",
+          message: "Use filterOut(f) from riocuru instead of filter(not(f)).",
         }),
     ),
   }),

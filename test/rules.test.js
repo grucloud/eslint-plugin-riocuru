@@ -14,7 +14,7 @@ const tester = new RuleTester({
   languageOptions: { ecmaVersion: "latest", sourceType: "module" },
 });
 
-tester.run("rubico/no-eager-computed-pipe", plugin.rules["no-eager-computed-pipe"], {
+tester.run("riocuru/no-eager-computed-pipe", plugin.rules["no-eager-computed-pipe"], {
   valid: [
     "pipe([createServer, get('port')])();",
     "pipe(rawEnv, [all({ port: pipe([get('PORT', 80), Number]) })]);",
@@ -87,7 +87,7 @@ tester.run("rubico/no-eager-computed-pipe", plugin.rules["no-eager-computed-pipe
   ],
 });
 
-tester.run("rubico/no-data-last-combinator", plugin.rules["no-data-last-combinator"], {
+tester.run("riocuru/no-data-last-combinator", plugin.rules["no-data-last-combinator"], {
   valid: [
     "pipe([createServer])();",
     "pipe(items, [filter(isReady)]);",
@@ -100,13 +100,13 @@ tester.run("rubico/no-data-last-combinator", plugin.rules["no-data-last-combinat
       errors: [{ message: "Avoid data-last call filter(...)(data); feed data into pipe(data, filter(...)) first." }],
     },
     {
-      code: "switchCase([ok, yes, no])(value);",
+      code: "switchCase(ok, yes, no)(value);",
       errors: [{ message: "Avoid data-last call switchCase(...)(data); feed data into pipe(data, switchCase(...)) first." }],
     },
   ],
 });
 
-tester.run("rubico/no-object-assign-mutation", plugin.rules["no-object-assign-mutation"], {
+tester.run("riocuru/no-object-assign-mutation", plugin.rules["no-object-assign-mutation"], {
   valid: [
     "Object.assign(new Error(detail), { status });",
     "Object.assign(new TypeError('bad'), { code: 1 });",
@@ -118,21 +118,21 @@ tester.run("rubico/no-object-assign-mutation", plugin.rules["no-object-assign-mu
     {
       code: "Object.assign(state, { ready: true });",
       errors: [
-        { message: "Avoid in-place Object.assign mutation; use Rubico assign({ ... }) (keep Object.assign only for Error metadata)." },
+        { message: "Avoid in-place Object.assign mutation; use riocuru assign({ ... }) (keep Object.assign only for Error metadata)." },
       ],
     },
     {
       code: "Object.assign(new Set(), source);",
       errors: [
-        { message: "Avoid in-place Object.assign mutation; use Rubico assign({ ... }) (keep Object.assign only for Error metadata)." },
+        { message: "Avoid in-place Object.assign mutation; use riocuru assign({ ... }) (keep Object.assign only for Error metadata)." },
       ],
     },
   ],
 });
 
-tester.run("rubico/no-imperative-control-flow", plugin.rules["no-imperative-control-flow"], {
+tester.run("riocuru/no-imperative-control-flow", plugin.rules["no-imperative-control-flow"], {
   valid: [
-    "const ok = pipe([switchCase([Boolean, identity, rejectBad])]);",
+    "const ok = pipe([switchCase(Boolean, identity, rejectBad)]);",
   ],
   invalid: [
     { code: "if (ok) doIt();", errors: [{ message: "Avoid if statements; use switchCase or tap.if instead." }] },
@@ -150,7 +150,7 @@ tester.run("rubico/no-imperative-control-flow", plugin.rules["no-imperative-cont
   ],
 });
 
-tester.run("rubico/no-block-arrow", plugin.rules["no-block-arrow"], {
+tester.run("riocuru/no-block-arrow", plugin.rules["no-block-arrow"], {
   valid: [
     "const f = pipe([a, b]);",
     "const obj = () => ({ ok: true });",
@@ -203,7 +203,7 @@ tester.run("rubico/no-block-arrow", plugin.rules["no-block-arrow"], {
   ],
 });
 
-tester.run("rubico/no-passthrough-wrapper", plugin.rules["no-passthrough-wrapper"], {
+tester.run("riocuru/no-passthrough-wrapper", plugin.rules["no-passthrough-wrapper"], {
   valid: [
     "(name) => list.has(name);",
     "(x) => fn(y);",
@@ -244,7 +244,7 @@ tester.run("rubico/no-passthrough-wrapper", plugin.rules["no-passthrough-wrapper
   invalid: [
     {
       code: "(value) => value;",
-      errors: [{ message: "Use identity from rubico/x instead of (x) => x." }],
+      errors: [{ message: "Use identity from riocuru instead of (x) => x." }],
     },
     {
       code: "(text) => parseJson(text);",
@@ -265,7 +265,7 @@ tester.run("rubico/no-passthrough-wrapper", plugin.rules["no-passthrough-wrapper
       errors: [{ message: "Pass createMockServer directly instead of () => createMockServer(): pipe(...)() runs its first stage without a value." }],
     },
     { code: "pipe([() => createMockServer(), listen])();", errors: 1 },
-    { code: "rubico.pipe(() => createMockServer())();", errors: 1 },
+    { code: "riocuru.pipe(() => createMockServer())();", errors: 1 },
     {
       code: "pipe(() => randomBytes(9), callProp('toString', 'hex'))();",
       errors: [{ message: "Start the pipe with 9 and pass randomBytes as its first stage instead of () => randomBytes(9)." }],
@@ -276,7 +276,7 @@ tester.run("rubico/no-passthrough-wrapper", plugin.rules["no-passthrough-wrapper
   ],
 });
 
-tester.run("rubico/no-destructure-pipe-wrapper", plugin.rules["no-destructure-pipe-wrapper"], {
+tester.run("riocuru/no-destructure-pipe-wrapper", plugin.rules["no-destructure-pipe-wrapper"], {
   valid: [
     "pipe([get('res'), send]);",
     "({ a, b }) => pipe(a, [send]);",
@@ -300,7 +300,7 @@ tester.run("rubico/no-destructure-pipe-wrapper", plugin.rules["no-destructure-pi
   ],
 });
 
-tester.run("rubico/no-logical-operators", plugin.rules["no-logical-operators"], {
+tester.run("riocuru/no-logical-operators", plugin.rules["no-logical-operators"], {
   valid: [
     "const x = a ?? b;",
     "const ok = and([isString, not(isEmpty)]);",
@@ -309,18 +309,18 @@ tester.run("rubico/no-logical-operators", plugin.rules["no-logical-operators"], 
   invalid: [
     {
       code: "const ok = a && b;",
-      errors: [{ message: "Avoid inline &&; compose predicates with Rubico and([...])." }],
+      errors: [{ message: "Avoid inline &&; compose predicates with riocuru and([...])." }],
     },
     {
       code: "const either = a || b;",
       errors: [
-        { message: "Avoid inline ||; compose predicates with Rubico or([...]) (or use ?? for nullish defaults)." },
+        { message: "Avoid inline ||; compose predicates with riocuru or([...]) (or use ?? for nullish defaults)." },
       ],
     },
   ],
 });
 
-tester.run("rubico/no-manual-pick", plugin.rules["no-manual-pick"], {
+tester.run("riocuru/no-manual-pick", plugin.rules["no-manual-pick"], {
   valid: [
     "(info) => ({ info });",
     "() => ({ ok: true });",
@@ -358,33 +358,33 @@ tester.run("rubico/no-manual-pick", plugin.rules["no-manual-pick"], {
     {
       code: "({ status }) => ({ status });",
       errors: [
-        { message: 'Use Rubico pick(["status"]) instead of manually destructuring and rebuilding the same keys.' },
+        { message: 'Use riocuru pick(["status"]) instead of manually destructuring and rebuilding the same keys.' },
       ],
     },
     {
       code: "({ crv, kty, x, y }) => ({ crv, kty, x, y });",
       errors: [
-        { message: 'Use Rubico pick(["crv", "kty", "x", "y"]) instead of manually destructuring and rebuilding the same keys.' },
+        { message: 'Use riocuru pick(["crv", "kty", "x", "y"]) instead of manually destructuring and rebuilding the same keys.' },
       ],
     },
     {
       code: "(version) => ({ Key: version.Key, VersionId: version.VersionId });",
       errors: [
-        { message: 'Use Rubico pick(["Key", "VersionId"]) instead of rebuilding an object from the same keys.' },
+        { message: 'Use riocuru pick(["Key", "VersionId"]) instead of rebuilding an object from the same keys.' },
       ],
     },
     {
       code: '(x) => ({ "a": x.a });',
-      errors: [{ message: 'Use Rubico pick(["a"]) instead of rebuilding an object from the same keys.' }],
+      errors: [{ message: 'Use riocuru pick(["a"]) instead of rebuilding an object from the same keys.' }],
     },
     {
       code: 'all({ a: get("a"), b: get("b") });',
-      errors: [{ message: 'Use Rubico pick(["a", "b"]) instead of all({ key: get(key) }).' }],
+      errors: [{ message: 'Use riocuru pick(["a", "b"]) instead of all({ key: get(key) }).' }],
     },
     {
       code: "({ a: x, b: y }) => ({ b: y, a: x });",
       errors: [
-        { message: 'Use Rubico pick(["a", "b"]) instead of manually destructuring and rebuilding the same keys.' },
+        { message: 'Use riocuru pick(["a", "b"]) instead of manually destructuring and rebuilding the same keys.' },
       ],
     },
   ],
@@ -397,7 +397,7 @@ const callbackMessage = (name, stem) =>
   `${blocks(name)} Return the promise of promisify(${stem}) instead, with promisify from node:util.`;
 const otherMessage = (name) => `${blocks(name)} Return the promise of an asynchronous version instead.`;
 
-tester.run("rubico/no-sync", plugin.rules["no-sync"], {
+tester.run("riocuru/no-sync", plugin.rules["no-sync"], {
   valid: [
     "readFile(path);",
     "fs.readFile(path);",
@@ -435,67 +435,67 @@ tester.run("rubico/no-sync", plugin.rules["no-sync"], {
   ],
 });
 
-tester.run("rubico/no-typeof", plugin.rules["no-typeof"], {
+tester.run("riocuru/no-typeof", plugin.rules["no-typeof"], {
   valid: ["isString(x);", "isFunction(cb);", "pipe(x, not(isString));"],
   invalid: [
     {
       code: `typeof x === "string";`,
-      errors: [{ message: `Use Rubico isString instead of typeof === "string".` }],
+      errors: [{ message: `Use riocuru isString instead of typeof === "string".` }],
     },
     {
       code: `typeof x == "function";`,
-      errors: [{ message: `Use Rubico isFunction instead of typeof == "function".` }],
+      errors: [{ message: `Use riocuru isFunction instead of typeof == "function".` }],
     },
     {
       code: `"object" === typeof x;`,
-      errors: [{ message: `Use Rubico isObject instead of typeof === "object".` }],
+      errors: [{ message: `Use riocuru isObject instead of typeof === "object".` }],
     },
     {
       code: `typeof x !== "string";`,
-      errors: [{ message: `Use Rubico not(isString) instead of typeof !== "string".` }],
+      errors: [{ message: `Use riocuru not(isString) instead of typeof !== "string".` }],
     },
     {
       code: `typeof x != "object";`,
-      errors: [{ message: `Use Rubico not(isObject) instead of typeof != "object".` }],
+      errors: [{ message: `Use riocuru not(isObject) instead of typeof != "object".` }],
     },
     {
       code: `typeof x === "number";`,
-      errors: [{ message: "Avoid typeof; use type predicates from rubico/x (isString, isFunction, isObject, etc.)." }],
+      errors: [{ message: "Avoid typeof; use type predicates from riocuru (isString, isFunction, isObject, etc.)." }],
     },
     {
       code: `typeof x;`,
-      errors: [{ message: "Avoid typeof; use type predicates from rubico/x (isString, isFunction, isObject, etc.)." }],
+      errors: [{ message: "Avoid typeof; use type predicates from riocuru (isString, isFunction, isObject, etc.)." }],
     },
     {
       code: `typeof x === y;`,
-      errors: [{ message: "Avoid typeof; use type predicates from rubico/x (isString, isFunction, isObject, etc.)." }],
+      errors: [{ message: "Avoid typeof; use type predicates from riocuru (isString, isFunction, isObject, etc.)." }],
     },
     {
       code: `typeof x < "string";`,
-      errors: [{ message: "Avoid typeof; use type predicates from rubico/x (isString, isFunction, isObject, etc.)." }],
+      errors: [{ message: "Avoid typeof; use type predicates from riocuru (isString, isFunction, isObject, etc.)." }],
     },
     {
       code: `typeof x === \`string\`;`,
-      errors: [{ message: "Avoid typeof; use type predicates from rubico/x (isString, isFunction, isObject, etc.)." }],
+      errors: [{ message: "Avoid typeof; use type predicates from riocuru (isString, isFunction, isObject, etc.)." }],
     },
     {
       code: `typeof x === "constructor";`,
-      errors: [{ message: "Avoid typeof; use type predicates from rubico/x (isString, isFunction, isObject, etc.)." }],
+      errors: [{ message: "Avoid typeof; use type predicates from riocuru (isString, isFunction, isObject, etc.)." }],
     },
   ],
 });
 
-tester.run("rubico/no-ternary", plugin.rules["no-ternary"], {
-  valid: ["const x = switchCase([ok, () => 1, () => 2]);"],
+tester.run("riocuru/no-ternary", plugin.rules["no-ternary"], {
+  valid: ["const x = switchCase(ok, () => 1, () => 2);"],
   invalid: [
     {
       code: "const x = ok ? 1 : 2;",
-      errors: [{ message: "Avoid ternary (? :); branch with Rubico switchCase([...])." }],
+      errors: [{ message: "Avoid ternary (? :); branch with riocuru switchCase(...)." }],
     },
   ],
 });
 
-tester.run("rubico/no-strict-equality", plugin.rules["no-strict-equality"], {
+tester.run("riocuru/no-strict-equality", plugin.rules["no-strict-equality"], {
   valid: [
     "const ok = eq(get('status'), 'valid');",
     "const changed = not(eq(identity, undefined));",
@@ -508,23 +508,23 @@ tester.run("rubico/no-strict-equality", plugin.rules["no-strict-equality"], {
   invalid: [
     {
       code: "const ok = status === 'valid';",
-      errors: [{ message: "Avoid inline ===; compare with Rubico eq(left, right)." }],
+      errors: [{ message: "Avoid inline ===; compare with riocuru eq(left, right), a stage: with two values, call it, eq(left, right)()." }],
     },
     {
       code: "const changed = status !== 'valid';",
-      errors: [{ message: "Avoid inline !==; compare with Rubico not(eq(left, right))." }],
+      errors: [{ message: "Avoid inline !==; compare with riocuru not(eq(left, right)), a stage: with two values, call it, not(eq(left, right))()." }],
     },
     {
       code: "() => prefixLength(network) <= prefixLength(block);",
-      errors: [{ message: "Avoid inline <=; compare with Rubico lte(left, right)." }],
+      errors: [{ message: "Avoid inline <=; compare with riocuru lte(left, right), a stage: with two values, call it, lte(left, right)()." }],
     },
-    { code: "(x) => x.count < 10;", errors: [{ message: "Avoid inline <; compare with Rubico lt(left, right)." }] },
-    { code: "(x) => x.count > 10;", errors: [{ message: "Avoid inline >; compare with Rubico gt(left, right)." }] },
-    { code: "(x) => x.count >= 10;", errors: [{ message: "Avoid inline >=; compare with Rubico gte(left, right)." }] },
+    { code: "(x) => x.count < 10;", errors: [{ message: "Avoid inline <; compare with riocuru lt(left, right), a stage: with two values, call it, lt(left, right)()." }] },
+    { code: "(x) => x.count > 10;", errors: [{ message: "Avoid inline >; compare with riocuru gt(left, right), a stage: with two values, call it, gt(left, right)()." }] },
+    { code: "(x) => x.count >= 10;", errors: [{ message: "Avoid inline >=; compare with riocuru gte(left, right), a stage: with two values, call it, gte(left, right)()." }] },
   ],
 });
 
-tester.run("rubico/no-manual-spread-assign", plugin.rules["no-manual-spread-assign"], {
+tester.run("riocuru/no-manual-spread-assign", plugin.rules["no-manual-spread-assign"], {
   valid: [
     "assign({ images: pipe([get('images'), JSON.parse]) });",
     "({ a, ...rest }) => ({ ...other, a });",
@@ -537,31 +537,31 @@ tester.run("rubico/no-manual-spread-assign", plugin.rules["no-manual-spread-assi
     {
       code: "({ images, ...photo }) => ({ ...photo, images: JSON.parse(images) });",
       errors: [
-        { message: "Use Rubico assign({ ... }) instead of destructuring ...photo and spreading it back into a new object." },
+        { message: "Use riocuru assign({ ... }) instead of destructuring ...photo and spreading it back into a new object." },
       ],
     },
   ],
 });
 
-tester.run("rubico/no-inline-negation", plugin.rules["no-inline-negation"], {
+tester.run("riocuru/no-inline-negation", plugin.rules["no-inline-negation"], {
   valid: ["not(Boolean);", "const obj = { useJwk: !accountUrl };"],
   invalid: [
     {
       code: "(x) => !isValid(x);",
       errors: [
-        { message: "Avoid inline negation arrow (=> !...); wrap the predicate with Rubico not(...)." },
+        { message: "Avoid inline negation arrow (=> !...); wrap the predicate with riocuru not(...)." },
       ],
     },
     {
       code: "() => !allowedOrigin;",
       errors: [
-        { message: "Avoid inline negation arrow (=> !...); wrap the predicate with Rubico not(...)." },
+        { message: "Avoid inline negation arrow (=> !...); wrap the predicate with riocuru not(...)." },
       ],
     },
   ],
 });
 
-tester.run("rubico/no-eager-function-pipe", plugin.rules["no-eager-function-pipe"], {
+tester.run("riocuru/no-eager-function-pipe", plugin.rules["no-eager-function-pipe"], {
   valid: [
     "pipe([createServer, get('port')])();",
     "const data = { a: 1 }; pipe(data, [get('a')]);",
@@ -619,7 +619,7 @@ tester.run("rubico/no-eager-function-pipe", plugin.rules["no-eager-function-pipe
   ],
 });
 
-tester.run("rubico/no-map-get", plugin.rules["no-map-get"], {
+tester.run("riocuru/no-map-get", plugin.rules["no-map-get"], {
   valid: [
     'pluck("name");',
     "map(x);",
@@ -631,20 +631,20 @@ tester.run("rubico/no-map-get", plugin.rules["no-map-get"], {
   invalid: [
     {
       code: 'map(get("name"));',
-      errors: [{ message: "Use pluck(...) from rubico/x/pluck.js instead of map(get(...))." }],
+      errors: [{ message: "Use pluck(...) from riocuru instead of map(get(...))." }],
     },
     {
       code: 'map(get("a.b"));',
-      errors: [{ message: "Use pluck(...) from rubico/x/pluck.js instead of map(get(...))." }],
+      errors: [{ message: "Use pluck(...) from riocuru instead of map(get(...))." }],
     },
     {
       code: 'map(get(["a", 0]));',
-      errors: [{ message: "Use pluck(...) from rubico/x/pluck.js instead of map(get(...))." }],
+      errors: [{ message: "Use pluck(...) from riocuru instead of map(get(...))." }],
     },
   ],
 });
 
-tester.run("rubico/no-map-tap", plugin.rules["no-map-tap"], {
+tester.run("riocuru/no-map-tap", plugin.rules["no-map-tap"], {
   valid: [
     "forEach(run);",
     "map(x);",
@@ -656,16 +656,16 @@ tester.run("rubico/no-map-tap", plugin.rules["no-map-tap"], {
   invalid: [
     {
       code: "map(tap(run));",
-      errors: [{ message: "Use forEach(run) from rubico/x/forEach.js instead of map(tap(run))." }],
+      errors: [{ message: "Use forEach(run) from riocuru instead of map(tap(run))." }],
     },
     {
       code: "map(tap.if(ok, run));",
-      errors: [{ message: "Use forEach(run) from rubico/x/forEach.js instead of map(tap(run))." }],
+      errors: [{ message: "Use forEach(run) from riocuru instead of map(tap(run))." }],
     },
   ],
 });
 
-tester.run("rubico/no-method-wrapper", plugin.rules["no-method-wrapper"], {
+tester.run("riocuru/no-method-wrapper", plugin.rules["no-method-wrapper"], {
   valid: [
     'callProp("split", "\\n");',
     "({ x }) => x.foo();",
@@ -689,7 +689,7 @@ tester.run("rubico/no-method-wrapper", plugin.rules["no-method-wrapper"], {
       errors: [
         {
           message:
-            'Use callProp("split"...) from rubico/x/callProp.js instead of (text) => text.split(...).',
+            'Use callProp("split"...) from riocuru instead of (text) => text.split(...).',
         },
       ],
     },
@@ -698,7 +698,7 @@ tester.run("rubico/no-method-wrapper", plugin.rules["no-method-wrapper"], {
       errors: [
         {
           message:
-            'Use callProp("cancel"...) from rubico/x/callProp.js instead of (reader) => reader.cancel(...).',
+            'Use callProp("cancel"...) from riocuru instead of (reader) => reader.cancel(...).',
         },
       ],
     },
@@ -707,26 +707,26 @@ tester.run("rubico/no-method-wrapper", plugin.rules["no-method-wrapper"], {
       errors: [
         {
           message:
-            'Use callProp("matchesKey"...) from rubico/x/callProp.js instead of (spec) => spec.matchesKey(...).',
+            'Use callProp("matchesKey"...) from riocuru instead of (spec) => spec.matchesKey(...).',
         },
       ],
     },
   ],
 });
 
-tester.run("rubico/no-flatten", plugin.rules["no-flatten"], {
+tester.run("riocuru/no-flatten", plugin.rules["no-flatten"], {
   valid: [
-    'import flatMap from "rubico";',
+    'import * as flatMap from "riocuru";',
     'flatMap((name) => ["--filter", name]);',
     "obj.flatten(x);",
   ],
   invalid: [
     {
-      code: 'import flatten from "rubico/x/flatten.js";',
+      code: 'import { flatten } from "riocuru";',
       errors: [
         {
           message:
-            "Avoid Rubico flatten (it splits strings into characters); use flatMap with array spreads instead.",
+            "Avoid riocuru flatten (it splits strings into characters); use flatMap with array spreads instead.",
         },
       ],
     },
@@ -735,14 +735,14 @@ tester.run("rubico/no-flatten", plugin.rules["no-flatten"], {
       errors: [
         {
           message:
-            "Avoid Rubico flatten (it splits strings into characters); use flatMap with array spreads instead.",
+            "Avoid riocuru flatten (it splits strings into characters); use flatMap with array spreads instead.",
         },
       ],
     },
   ],
 });
 
-tester.run("rubico/no-destructure-call", plugin.rules["no-destructure-call"], {
+tester.run("riocuru/no-destructure-call", plugin.rules["no-destructure-call"], {
   valid: [
     'pipe([get("x"), fn]);',
     "({ x }) => obj.method(x);",
@@ -787,7 +787,7 @@ tester.run("rubico/no-destructure-call", plugin.rules["no-destructure-call"], {
   ],
 });
 
-tester.run("rubico/no-manual-includes", plugin.rules["no-manual-includes"], {
+tester.run("riocuru/no-manual-includes", plugin.rules["no-manual-includes"], {
   valid: [
     'isIn(["a", "b"]);',
     "(x) => allowed.includes(x);",
@@ -802,7 +802,7 @@ tester.run("rubico/no-manual-includes", plugin.rules["no-manual-includes"], {
       errors: [
         {
           message:
-            "Use isIn([...]) from rubico/x/isIn.js instead of (status) => [...].includes(status).",
+            "Use isIn([...]) from riocuru instead of (status) => [...].includes(status).",
         },
       ],
     },
@@ -811,14 +811,14 @@ tester.run("rubico/no-manual-includes", plugin.rules["no-manual-includes"], {
       errors: [
         {
           message:
-            "Use isIn([...]) from rubico/x/isIn.js instead of (code) => [...].includes(code).",
+            "Use isIn([...]) from riocuru instead of (code) => [...].includes(code).",
         },
       ],
     },
   ],
 });
 
-tester.run("rubico/no-dynamic-bracket-lookup", plugin.rules["no-dynamic-bracket-lookup"], {
+tester.run("riocuru/no-dynamic-bracket-lookup", plugin.rules["no-dynamic-bracket-lookup"], {
   valid: [
     "get([key]);",
     "(arr) => arr[0];",
@@ -855,7 +855,7 @@ tester.run("rubico/no-dynamic-bracket-lookup", plugin.rules["no-dynamic-bracket-
   ],
 });
 
-tester.run("rubico/no-template-prepend-append", plugin.rules["no-template-prepend-append"], {
+tester.run("riocuru/no-template-prepend-append", plugin.rules["no-template-prepend-append"], {
   valid: [
     'prepend("  ");',
     'append(".js");',
@@ -876,7 +876,7 @@ tester.run("rubico/no-template-prepend-append", plugin.rules["no-template-prepen
       errors: [
         {
           message:
-            "Use prepend(...) from rubico/x/prepend.js instead of (name) => `...${name}`.",
+            "Use prepend(...) from riocuru instead of (name) => `...${name}`.",
         },
       ],
     },
@@ -885,24 +885,24 @@ tester.run("rubico/no-template-prepend-append", plugin.rules["no-template-prepen
       errors: [
         {
           message:
-            "Use append(...) from rubico/x/append.js instead of (name) => `${name}...`.",
+            "Use append(...) from riocuru instead of (name) => `${name}...`.",
         },
       ],
     },
     {
       code: "(network) => `${network}/${prefix}`;",
-      errors: [{ message: "Use append(...) from rubico/x/append.js instead of (network) => `${network}...`." }],
+      errors: [{ message: "Use append(...) from riocuru instead of (network) => `${network}...`." }],
     },
     {
       code: "(id) => `${base}/${id}`;",
-      errors: [{ message: "Use prepend(...) from rubico/x/prepend.js instead of (id) => `...${id}`." }],
+      errors: [{ message: "Use prepend(...) from riocuru instead of (id) => `...${id}`." }],
     },
     { code: "(x) => `${x}${y}`;", errors: 1 },
     { code: "(x) => `${y}${x}`;", errors: 1 },
   ],
 });
 
-tester.run("rubico/no-redundant-pipe-forward", plugin.rules["no-redundant-pipe-forward"], {
+tester.run("riocuru/no-redundant-pipe-forward", plugin.rules["no-redundant-pipe-forward"], {
   valid: [
     "pipe([a, b]);",
     '(ctx) => pipe(ctx, [eq(get("a"), ctx.account.url)]);',
@@ -946,7 +946,7 @@ tester.run("rubico/no-redundant-pipe-forward", plugin.rules["no-redundant-pipe-f
   ],
 });
 
-tester.run("rubico/no-pipe-chain", plugin.rules["no-pipe-chain"], {
+tester.run("riocuru/no-pipe-chain", plugin.rules["no-pipe-chain"], {
   valid: [
     "pipe(data, [tryCatch(run, onError)]);",
     "pipe(url, fetch, parse);",
@@ -977,7 +977,7 @@ tester.run("rubico/no-pipe-chain", plugin.rules["no-pipe-chain"], {
   ],
 });
 
-tester.run("rubico/no-callprop-collection", plugin.rules["no-callprop-collection"], {
+tester.run("riocuru/no-callprop-collection", plugin.rules["no-callprop-collection"], {
   valid: [
     "map(fn);",
     'callProp("split", "\\n");',
@@ -994,36 +994,36 @@ tester.run("rubico/no-callprop-collection", plugin.rules["no-callprop-collection
   invalid: [
     {
       code: 'callProp("map", fn);',
-      errors: [{ message: 'Use Rubico map(...) instead of callProp("map", ...).' }],
+      errors: [{ message: 'Use riocuru map(...) instead of callProp("map", ...).' }],
     },
     {
       code: 'callProp("filter", isReady);',
-      errors: [{ message: 'Use Rubico filter(...) instead of callProp("filter", ...).' }],
+      errors: [{ message: 'Use riocuru filter(...) instead of callProp("filter", ...).' }],
     },
     {
       code: 'callProp("every", isValid);',
-      errors: [{ message: 'Use Rubico every(...) instead of callProp("every", ...).' }],
+      errors: [{ message: 'Use riocuru every(...) instead of callProp("every", ...).' }],
     },
     {
       code: 'callProp("some", (user) => user.admin);',
-      errors: [{ message: 'Use Rubico some(...) instead of callProp("some", ...).' }],
+      errors: [{ message: 'Use riocuru some(...) instead of callProp("some", ...).' }],
     },
     {
       code: 'callProp("forEach", (line, index) => log(index, line));',
-      errors: [{ message: 'Use Rubico forEach(...) instead of callProp("forEach", ...).' }],
+      errors: [{ message: 'Use riocuru forEach(...) instead of callProp("forEach", ...).' }],
     },
     {
       code: 'callProp("flatMap", (path) => [path, `${path}/callback`]);',
-      errors: [{ message: 'Use Rubico flatMap(...) instead of callProp("flatMap", ...).' }],
+      errors: [{ message: 'Use riocuru flatMap(...) instead of callProp("flatMap", ...).' }],
     },
     {
       code: 'callProp("reduce", sum, 0);',
-      errors: [{ message: 'Use Rubico reduce(...) instead of callProp("reduce", ...).' }],
+      errors: [{ message: 'Use riocuru reduce(...) instead of callProp("reduce", ...).' }],
     },
   ],
 });
 
-tester.run("rubico/no-selector-param", plugin.rules["no-selector-param"], {
+tester.run("riocuru/no-selector-param", plugin.rules["no-selector-param"], {
   valid: [
     'pipe([get("id"), run]);',
     "(num) => pipe([Buffer.concat, derTag(num)]);",
@@ -1044,7 +1044,7 @@ tester.run("rubico/no-selector-param", plugin.rules["no-selector-param"], {
   ],
 });
 
-tester.run("rubico/no-two-fn-comparison", plugin.rules["no-two-fn-comparison"], {
+tester.run("riocuru/no-two-fn-comparison", plugin.rules["no-two-fn-comparison"], {
   valid: [
     'eq(get("status"), "valid");',
     "gt(size, 0);",
@@ -1059,7 +1059,7 @@ tester.run("rubico/no-two-fn-comparison", plugin.rules["no-two-fn-comparison"], 
       errors: [
         {
           message:
-            "Avoid passing functions on both sides of eq(...): in rubico@2.x the right function receives the second argument (undefined), not the input.",
+            "Avoid passing functions on both sides of eq(...): in riocuru the right function receives the second argument (undefined), not the input.",
         },
       ],
     },
@@ -1068,7 +1068,7 @@ tester.run("rubico/no-two-fn-comparison", plugin.rules["no-two-fn-comparison"], 
       errors: [
         {
           message:
-            "Avoid passing functions on both sides of lt(...): in rubico@2.x the right function receives the second argument (undefined), not the input.",
+            "Avoid passing functions on both sides of lt(...): in riocuru the right function receives the second argument (undefined), not the input.",
         },
       ],
     },
@@ -1077,7 +1077,7 @@ tester.run("rubico/no-two-fn-comparison", plugin.rules["no-two-fn-comparison"], 
       errors: [
         {
           message:
-            "Avoid passing functions on both sides of gt(...): in rubico@2.x the right function receives the second argument (undefined), not the input.",
+            "Avoid passing functions on both sides of gt(...): in riocuru the right function receives the second argument (undefined), not the input.",
         },
       ],
     },
@@ -1086,14 +1086,14 @@ tester.run("rubico/no-two-fn-comparison", plugin.rules["no-two-fn-comparison"], 
       errors: [
         {
           message:
-            "Avoid passing functions on both sides of lte(...): in rubico@2.x the right function receives the second argument (undefined), not the input.",
+            "Avoid passing functions on both sides of lte(...): in riocuru the right function receives the second argument (undefined), not the input.",
         },
       ],
     },
   ],
 });
 
-tester.run("rubico/no-nested-call-arrow", plugin.rules["no-nested-call-arrow"], {
+tester.run("riocuru/no-nested-call-arrow", plugin.rules["no-nested-call-arrow"], {
   valid: [
     "pipe([inner, outer]);",
     "(x) => outer(x);",
@@ -1119,7 +1119,7 @@ tester.run("rubico/no-nested-call-arrow", plugin.rules["no-nested-call-arrow"], 
   ],
 });
 
-tester.run("rubico/no-mutable-binding", plugin.rules["no-mutable-binding"], {
+tester.run("riocuru/no-mutable-binding", plugin.rules["no-mutable-binding"], {
   valid: ["const x = 1;", "const { a } = obj;"],
   invalid: [
     {
@@ -1141,7 +1141,7 @@ tester.run("rubico/no-mutable-binding", plugin.rules["no-mutable-binding"], {
   ],
 });
 
-tester.run("rubico/no-bare-console-stage", plugin.rules["no-bare-console-stage"], {
+tester.run("riocuru/no-bare-console-stage", plugin.rules["no-bare-console-stage"], {
   valid: [
     "pipe(data, [tap((v) => console.log(v)), next]);",
     "pipe([tap((err) => console.error(err.message))]);",
@@ -1172,7 +1172,7 @@ tester.run("rubico/no-bare-console-stage", plugin.rules["no-bare-console-stage"]
 });
 
 tester.run(
-  "rubico/no-consecutive-collection-stages",
+  "riocuru/no-consecutive-collection-stages",
   plugin.rules["no-consecutive-collection-stages"],
   {
     valid: [
@@ -1224,7 +1224,7 @@ tester.run(
   },
 );
 
-tester.run("rubico/no-filter-not", plugin.rules["no-filter-not"], {
+tester.run("riocuru/no-filter-not", plugin.rules["no-filter-not"], {
   valid: [
     "filterOut(isEmpty);",
     "filter(isValid);",
@@ -1236,16 +1236,16 @@ tester.run("rubico/no-filter-not", plugin.rules["no-filter-not"], {
   invalid: [
     {
       code: "filter(not(isEmpty));",
-      errors: [{ message: "Use filterOut(f) from rubico/x/filterOut.js instead of filter(not(f))." }],
+      errors: [{ message: "Use filterOut(f) from riocuru instead of filter(not(f))." }],
     },
     {
       code: "filter(not(eq(get('status'), 'deleted')));",
-      errors: [{ message: "Use filterOut(f) from rubico/x/filterOut.js instead of filter(not(f))." }],
+      errors: [{ message: "Use filterOut(f) from riocuru instead of filter(not(f))." }],
     },
   ],
 });
 
-tester.run("rubico/no-method-chain", plugin.rules["no-method-chain"], {
+tester.run("riocuru/no-method-chain", plugin.rules["no-method-chain"], {
   valid: [
     'pipe([callProp("split", "/"), callProp("join", "-")]);',
     'items.join(", ");',
@@ -1281,6 +1281,6 @@ test("recommended flat config lints via ESLint Linter", () =>
     () => new Linter({ configType: "flat" }),
     callProp("verify", "if (x) Object.assign(a, b);", plugin.configs.recommended),
     tap((messages) => assert.equal(messages.length, 2)),
-    tap((messages) => assert.equal(messages[0].ruleId, "rubico/no-imperative-control-flow")),
-    tap((messages) => assert.equal(messages[1].ruleId, "rubico/no-object-assign-mutation")),
+    tap((messages) => assert.equal(messages[0].ruleId, "riocuru/no-imperative-control-flow")),
+    tap((messages) => assert.equal(messages[1].ruleId, "riocuru/no-object-assign-mutation")),
   )());

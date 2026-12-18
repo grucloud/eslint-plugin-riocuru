@@ -48,17 +48,18 @@ const negated = (context) => and([
 ]);
 const predicateOf = (context) => switchCase([negated(context), get("arguments.0"), identity]);
 
-const branches = get("arguments.0.elements");
+// The three cases of switchCase(p, f, g)
 const matches = (context) => and([
   calls(context)("switchCase"),
-  eq(get("arguments.0.type"), "ArrayExpression"),
-  eq(get("arguments.0.elements.length"), 3),
   (node) => pipe(node,
-    branches,
-    all([pipe(first, predicateOf(context)), get(1), get(2)]),
-    every(fits(context)(node)),
+    get("arguments"),
+    and([
+      Array.isArray,
+      eq(size, 3),
+      pipe(all([pipe(first, predicateOf(context)), get(1), get(2)]), every(fits(context)(node))),
+      pipe(callProp("slice", 1), filter(isIdentity(context)), eq(size, 1)),
+    ]),
   ),
-  pipe(branches, callProp("slice", 1), filter(isIdentity(context)), eq(size, 1)),
 ]);
 
 // A negated predicate swaps the helper: switchCase([not(p), identity, f]) is when(p, f).
@@ -77,14 +78,17 @@ const text = (context) => pipe(
   when(gt(size, 40), pipe(callProp("slice", 0, 39), append("…"))),
 );
 
-const report = (context) => pipe(
+const report = (context) => (node) => pipe(node,
+  get("arguments"),
   all({
-    node: identity,
-    messageId: pipe(branches, messageIdOf(context)),
-    data: pipe(branches, all({
-      predicate: pipe(first, predicateOf(context), text(context)),
-      transform: pipe(transformOf(context), text(context)),
-    })),
+    messageId: messageIdOf(context),
+    predicate: pipe(first, predicateOf(context), text(context)),
+    transform: pipe(transformOf(context), text(context)),
+  }),
+  ({ messageId, predicate, transform }) => ({
+    node,
+    messageId,
+    data: { predicate, transform },
   }),
   (descriptor) => context.report(descriptor),
 );
@@ -95,11 +99,11 @@ export default {
     docs: { description: "Prefer when or unless for a unary switchCase with an identity branch" },
     schema: [],
     messages: {
-      when: "Use when({{predicate}}, {{transform}}) from rubico/x/when.js.",
-      unless: "Use unless({{predicate}}, {{transform}}) from rubico/x/unless.js.",
+      when: "Use when({{predicate}}, {{transform}}) from riocuru.",
+      unless: "Use unless({{predicate}}, {{transform}}) from riocuru.",
     },
   },
   create: (context) => ({
-    "CallExpression[arguments.length=1]": tap.if(matches(context), report(context)),
+    CallExpression: tap.if(matches(context), report(context)),
   }),
 };

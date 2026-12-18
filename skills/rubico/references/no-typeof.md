@@ -1,4 +1,4 @@
-# Use a named type predicate (`rubico/no-typeof`)
+# Use a named type predicate (`riocuru/no-typeof`)
 
 Use an existing predicate such as `isString` or `isFunction` when its accepted values match the intended contract.
 

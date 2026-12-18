@@ -21,7 +21,7 @@ export default {
       (node) =>
         context.report({
           node,
-          message: "Use forEach(run) from rubico/x/forEach.js instead of map(tap(run)).",
+          message: "Use forEach(run) from riocuru instead of map(tap(run)).",
         }),
     ),
   }),

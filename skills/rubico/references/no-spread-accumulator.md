@@ -1,4 +1,4 @@
-# Map instead of spreading the accumulator (`rubico/no-spread-accumulator`)
+# Map instead of spreading the accumulator (`riocuru/no-spread-accumulator`)
 
 A `reduce` that only spreads its accumulator and adds one item or one key does the work of `map`. Use `map`, and `Object.fromEntries` to build an object.
 

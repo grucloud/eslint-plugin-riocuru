@@ -1,4 +1,4 @@
-# Write transformations in execution order (`rubico/no-nested-call-arrow`)
+# Write transformations in execution order (`riocuru/no-nested-call-arrow`)
 
 Replace a nested unary call with a pipeline of the same functions.
 

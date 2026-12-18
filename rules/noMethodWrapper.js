@@ -63,7 +63,7 @@ const report = (context, node) => (call) =>
   context.report({
     node,
     message:
-      'Use callProp("{{method}}"...) from rubico/x/callProp.js instead of ({{param}}) => {{param}}.{{method}}(...).',
+      'Use callProp("{{method}}"...) from riocuru instead of ({{param}}) => {{param}}.{{method}}(...).',
     data: { param: node.params[0].name, method: call.callee.property.name },
   });
 
@@ -80,7 +80,7 @@ const methodText = (context) => (call) =>
 const reportComparison = (context, node) => (call) =>
   context.report({
     node,
-    message: "Use {{op}}({{operands}}) with callProp from rubico/x/callProp.js instead of wrapping the comparison in an arrow.",
+    message: "Use {{op}}({{operands}}) with callProp from riocuru instead of wrapping the comparison in an arrow.",
     data: {
       op: context.sourceCode.getText(node.body.callee),
       operands: pipe(

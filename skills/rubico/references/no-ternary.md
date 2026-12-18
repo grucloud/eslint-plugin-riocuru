@@ -1,4 +1,4 @@
-# Separate the decision from the branches (`rubico/no-ternary`)
+# Separate the decision from the branches (`riocuru/no-ternary`)
 
 Use `switchCase` with a predicate and two stages for the possible outcomes.
 
@@ -45,3 +45,5 @@ switchCase([isCached, readCache, loadPage]);
 ```js
 when(isBlank, () => "Guest");
 ```
+
+riocuru takes the cases of `switchCase` as arguments: `switchCase(p, f, g)`.

@@ -1,4 +1,4 @@
-# Read keys and values with Rubico (`rubico/prefer-keys-values`)
+# Read keys and values with Rubico (`riocuru/prefer-keys-values`)
 
 Use `keys` and `values` from `rubico/x` instead of `Object.keys` and `Object.values`, as a call or as a stage.
 

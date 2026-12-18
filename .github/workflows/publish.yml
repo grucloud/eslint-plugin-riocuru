@@ -1,12 +1,12 @@
 name: Publish
 
-# Publishes @grucloud/eslint-plugin-rubico to npm using npm trusted publishing (OIDC):
-# GitHub proves to npm that this workflow runs in grucloud/eslint-plugin-rubico,
+# Publishes eslint-plugin-riocuru to npm using npm trusted publishing (OIDC):
+# GitHub proves to npm that this workflow runs in grucloud/eslint-plugin-riocuru,
 # so no long-lived NPM_TOKEN secret is needed.
 #
 # Configure once on npmjs.com (after initial publish or in org trusted publisher settings):
 #   Settings > Trusted Publisher > GitHub Actions
-#   Owner: grucloud | Repository: eslint-plugin-rubico | Workflow: publish.yml
+#   Owner: grucloud | Repository: eslint-plugin-riocuru | Workflow: publish.yml
 
 on:
   push:

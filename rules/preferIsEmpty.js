@@ -22,8 +22,8 @@ export default {
     docs: { description: "Prefer isEmpty and not(isEmpty) for comparisons of collection counts with zero" },
     schema: [],
     messages: {
-      empty: "Use isEmpty from rubico/x/isEmpty.js to check for an empty collection.",
-      nonempty: "Use not(isEmpty) with isEmpty from rubico/x/isEmpty.js to check for a nonempty collection.",
+      empty: "Use isEmpty from riocuru to check for an empty collection.",
+      nonempty: "Use not(isEmpty) with isEmpty from riocuru to check for a nonempty collection.",
     },
   },
   create: (context) => ({

@@ -16,7 +16,7 @@ const diagnostic = switchCase([
 export default {
   meta: {
     type: "suggestion",
-    docs: { description: "Disallow calling Rubico combinators in data-last form fn(cfg)(data)" },
+    docs: { description: "Disallow calling riocuru combinators in data-last form fn(cfg)(data)" },
     schema: [],
   },
   create: (context) => ({

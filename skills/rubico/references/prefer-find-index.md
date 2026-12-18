@@ -1,4 +1,4 @@
-# Use findIndex for an index, some for a match (`rubico/prefer-find-index`)
+# Use findIndex for an index, some for a match (`riocuru/prefer-find-index`)
 
 `findIndex(predicate)` returns the index of the first item for which the predicate holds, or `-1`. Comparing that index with `-1` only asks whether an item matches, which `some` answers.
 

@@ -1,4 +1,4 @@
-# Preserve the value when logging (`rubico/no-bare-console-stage`)
+# Preserve the value when logging (`riocuru/no-bare-console-stage`)
 
 Wrap a logging callback in `tap` whenever the next stage needs the current value.
 

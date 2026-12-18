@@ -1,4 +1,4 @@
-# Return the composed pipeline directly (`rubico/no-redundant-pipe-forward`)
+# Return the composed pipeline directly (`riocuru/no-redundant-pipe-forward`)
 
 Use `pipe(A, B)` when the outer arrow only forwards its input into `pipe`.
 

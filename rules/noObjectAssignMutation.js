@@ -14,7 +14,7 @@ export default {
     type: "problem",
     docs: {
       description:
-        "Disallow in-place Object.assign(target, ...); use Rubico assign({ ... }) except for new Error(...)",
+        "Disallow in-place Object.assign(target, ...); use riocuru assign({ ... }) except for new Error(...)",
     },
     schema: [],
   },
@@ -33,7 +33,7 @@ export default {
         context.report({
           node,
           message:
-            "Avoid in-place Object.assign mutation; use Rubico assign({ ... }) (keep Object.assign only for Error metadata).",
+            "Avoid in-place Object.assign mutation; use riocuru assign({ ... }) (keep Object.assign only for Error metadata).",
         }),
     ),
   }),

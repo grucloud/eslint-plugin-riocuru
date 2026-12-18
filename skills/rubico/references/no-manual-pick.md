@@ -1,4 +1,4 @@
-# Declare the fields to keep (`rubico/no-manual-pick`)
+# Declare the fields to keep (`riocuru/no-manual-pick`)
 
 Use `pick` to keep selected fields. If the output also needs one independent value, declare the entire output in a single `all` stage.
 

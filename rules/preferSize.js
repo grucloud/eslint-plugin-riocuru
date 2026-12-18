@@ -10,9 +10,9 @@ const report = (context) => (node) => context.report({ node, messageId: "preferS
 export default {
   meta: {
     type: "suggestion",
-    docs: { description: "Prefer Rubico size for length selectors" },
+    docs: { description: "Prefer riocuru size for length selectors" },
     schema: [],
-    messages: { preferSize: "Use size from rubico/x/size.js to count the collection." },
+    messages: { preferSize: "Use size from riocuru to count the collection." },
   },
   create: (context) => ({
     "CallExpression[arguments.length=1]": tap.if(

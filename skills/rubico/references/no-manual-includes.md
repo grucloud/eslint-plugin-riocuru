@@ -1,4 +1,4 @@
-# Configure a membership test once (`rubico/no-manual-includes`)
+# Configure a membership test once (`riocuru/no-manual-includes`)
 
 Use `isIn` with an array or Set of accepted values.
 

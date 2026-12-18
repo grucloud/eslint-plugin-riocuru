@@ -72,8 +72,8 @@ tester.run("no-manual-pick with one additional field", plugin.rules["no-manual-p
     projection("({id}) => ({id, status: 'new'})", 'id: get("id")', "status: 'new'"),
     projection('pipe(pick(["ReceiptHandle"]), set("QueueUrl", QueueUrl))', 'ReceiptHandle: get("ReceiptHandle")', "QueueUrl"),
     projection('pipe(data, [pick(["a", "b"]), set("group", team), send])', 'a: get("a"), b: get("b")', "group: team"),
-    projection('import {pipe as flow, pick as keep, set as put} from "rubico"; flow(keep(["id"]), put("active", true))', 'id: get("id")', "active: true"),
-    projection('rubico.pipe(row, rubico.pick(["order-id"]), rubico.set("type", "new"))', '"order-id": get("order-id")', 'type: "new"'),
+    projection('import {pipe as flow, pick as keep, set as put} from "riocuru"; flow(keep(["id"]), put("active", true))', 'id: get("id")', "active: true"),
+    projection('riocuru.pipe(row, riocuru.pick(["order-id"]), riocuru.set("type", "new"))', '"order-id": get("order-id")', 'type: "new"'),
   ],
 });
 
@@ -115,7 +115,7 @@ test("recommended rules report each shape once and accept the replacement", () =
       pipe(assign({MessageBody: "hello"}), send);
     `, plugin.configs.recommended),
     pluck("ruleId"),
-    tap((ids) => assert.deepEqual(ids, ["rubico/no-manual-pick", "rubico/no-manual-spread-assign"])),
+    tap((ids) => assert.deepEqual(ids, ["riocuru/no-manual-pick", "riocuru/no-manual-spread-assign"])),
   )());
 
 test("projection drops the message body while an update preserves the queue URL", () =>

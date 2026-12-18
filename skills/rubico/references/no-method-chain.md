@@ -1,4 +1,4 @@
-# Expose each method as a stage (`rubico/no-method-chain`)
+# Expose each method as a stage (`riocuru/no-method-chain`)
 
 Use a separate `callProp` stage for each transformation in a method chain.
 

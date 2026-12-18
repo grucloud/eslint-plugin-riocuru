@@ -219,7 +219,7 @@ export default {
         context.report({
           node,
           message:
-            "Use Rubico pick([{{keys}}]) instead of manually destructuring and rebuilding the same keys.",
+            "Use riocuru pick([{{keys}}]) instead of manually destructuring and rebuilding the same keys.",
           data: {
             keys: pipe(node,
               get("params.0.properties"),
@@ -232,7 +232,7 @@ export default {
     "ArrowFunctionExpression[params.0.type='Identifier']": tap.if(memberObject, (node) =>
       context.report({
         node,
-        message: "Use Rubico pick([{{keys}}]) instead of rebuilding an object from the same keys.",
+        message: "Use riocuru pick([{{keys}}]) instead of rebuilding an object from the same keys.",
         data: { keys: pipe(node, get("body.properties"), keysOf) },
       }),
     ),
@@ -243,7 +243,7 @@ export default {
     CallExpression: tap.if(allOfGets(context), (node) =>
       context.report({
         node,
-        message: "Use Rubico pick([{{keys}}]) instead of all({ key: get(key) }).",
+        message: "Use riocuru pick([{{keys}}]) instead of all({ key: get(key) }).",
         data: { keys: pipe(node, get("arguments.0.properties"), keysOf) },
       }),
     ),

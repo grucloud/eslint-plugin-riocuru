@@ -11,7 +11,7 @@ const explicitStages = and([
 export default {
   meta: {
     type: "suggestion",
-    docs: { description: "Prefer variadic Rubico pipe stages over a literal stage array" },
+    docs: { description: "Prefer variadic riocuru pipe stages over a literal stage array" },
     schema: [],
     messages: { variadic: "Pass the stages directly to pipe without the surrounding array." },
   },

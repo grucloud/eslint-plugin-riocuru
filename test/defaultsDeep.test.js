@@ -30,8 +30,8 @@ tester.run(name, plugin.rules[name], {
     { code: "defaultsDeep([])", errors },
     { code: "pipe([() => otherProps, defaultsDeep({})])()", errors },
     { code: "defaultsDeep(properties, {})", errors },
-    { code: 'const { defaultsDeep } = require("rubico/x"); defaultsDeep({})(properties)', errors },
-    { code: 'import defaultsDeep from "rubico/x/defaultsDeep.js"; pipe(properties, defaultsDeep({}))', errors },
+    { code: 'const { defaultsDeep } = require("riocuru"); defaultsDeep({})(properties)', errors },
+    { code: 'import { defaultsDeep } from "riocuru"; pipe(properties, defaultsDeep({}))', errors },
   ],
 });
 
@@ -40,9 +40,9 @@ test("recommended rules: a data-last defaultsDeep and empty defaults", () =>
     () => new Linter(),
     callProp(
       "verify",
-      'import defaultsDeep from "rubico/x/defaultsDeep.js"; defaultsDeep(defaults)(properties); pipe(properties, defaultsDeep({}));',
+      'import { defaultsDeep } from "riocuru"; defaultsDeep(defaults)(properties); pipe(properties, defaultsDeep({}));',
       plugin.configs.recommended,
     ),
     pluck("ruleId"),
-    tap((ids) => assert.deepEqual(ids, ["rubico/no-data-last-combinator", "rubico/no-empty-defaults-deep"])),
+    tap((ids) => assert.deepEqual(ids, ["riocuru/no-data-last-combinator", "riocuru/no-empty-defaults-deep"])),
   )());

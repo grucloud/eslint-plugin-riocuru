@@ -19,9 +19,9 @@ tester.run("no-nested-curried-call", plugin.rules["no-nested-curried-call"], {
     "respond(res)(makeXml(a)(b))",
     "api.respond(res)(errorXml(a))",
     "respond(errorXml(a))",
-    "import { switchCase } from 'rubico'; switchCase([f, g, h])(build(a))",
-    "import rubico from 'rubico'; const { map } = rubico; map(f)(rowsOf(a))",
-    "switchCase([f, g, h])(build(a))",
+    "import { switchCase } from 'riocuru'; switchCase(f, g, h)(build(a))",
+    "import * as rubico from 'riocuru'; const { map } = rubico; map(f)(rowsOf(a))",
+    "switchCase(f, g, h)(build(a))",
   ],
   invalid: [
     {
@@ -30,6 +30,6 @@ tester.run("no-nested-curried-call", plugin.rules["no-nested-curried-call"], {
     },
     { code: "opsFromSpec({ axios })(containersSpec())", errors },
     { code: "(outer) => nestedUpdate(context)(keyOf(outer))(valueOf(outer))", errors },
-    { code: "import { switchCase } from 'other'; switchCase([f])(build(a))", errors },
+    { code: "import { switchCase } from 'other'; switchCase(f)(build(a))", errors },
   ],
 });

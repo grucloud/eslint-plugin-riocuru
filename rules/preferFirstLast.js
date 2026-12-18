@@ -72,9 +72,9 @@ const report = (context, helper) => (node) => context.report({
 export default {
   meta: {
     type: "suggestion",
-    docs: { description: "Prefer Rubico first and last for first and last element selectors" },
+    docs: { description: "Prefer riocuru first and last for first and last element selectors" },
     schema: [],
-    messages: { prefer: "Use {{helper}} from rubico/x/{{helper}}.js to select the {{helper}} element." },
+    messages: { prefer: "Use {{helper}} from riocuru to select the {{helper}} element." },
   },
   create: (context) => ({
     CallExpression: tap.if(

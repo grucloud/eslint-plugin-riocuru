@@ -1,4 +1,4 @@
-# Update one field with set (`rubico/prefer-set`)
+# Update one field with set (`riocuru/prefer-set`)
 
 `set(path, value)` returns a copy of an object with one field changed. With a nested path, it copies each object along the way. A function value is called with the object, like an `assign` resolver.
 

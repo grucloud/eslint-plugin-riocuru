@@ -9,10 +9,10 @@ const globalObject = (context) => pipe(get("object"), not(definition(context)));
 export default {
   meta: {
     type: "suggestion",
-    docs: { description: "Prefer Rubico keys and values to Object.keys and Object.values" },
+    docs: { description: "Prefer riocuru keys and values to Object.keys and Object.values" },
     schema: [],
     messages: {
-      member: "Use {{name}} from rubico/x/{{name}}.js instead of Object.{{name}}.",
+      member: "Use {{name}} from riocuru instead of Object.{{name}}.",
     },
   },
   create: (context) => ({

@@ -1,4 +1,4 @@
-# Test for empty collections (`rubico/prefer-is-empty`)
+# Test for empty collections (`riocuru/prefer-is-empty`)
 
 Use `isEmpty` when a collection must contain zero elements and `not(isEmpty)` when it must contain at least one.
 
@@ -54,6 +54,6 @@ const hasPermissions = pipe(get("permissions"), not(isEmpty));
 ## Scope and semantics
 
 - The rule recognizes direct `length` selectors, including `get(["length"])` and `xs => xs["length"]`. It leaves `get("size")`, nested paths and getters with explicit defaults unchanged.
-- Native checks: `xs.length` compared with `0` using `===`, `==`, `!==`, `!=`, `>` or `<=`, or with `1` using `<` or `>=`, on either side, and `!xs.length` and `!!xs.length`. `rubico/no-strict-equality` leaves these comparisons to this rule. `xs?.length`, `xs.size` and computed keys other than `"length"` are left alone.
-- Only a numeric literal `0` in the second argument of `eq` or `gt` triggers this rule. For exactly one element, use `eq(size, 1)` as described in [`rubico/prefer-size`](prefer-size.md).
+- Native checks: `xs.length` compared with `0` using `===`, `==`, `!==`, `!=`, `>` or `<=`, or with `1` using `<` or `>=`, on either side, and `!xs.length` and `!!xs.length`. `riocuru/no-strict-equality` leaves these comparisons to this rule. `xs?.length`, `xs.size` and computed keys other than `"length"` are left alone.
+- Only a numeric literal `0` in the second argument of `eq` or `gt` triggers this rule. For exactly one element, use `eq(size, 1)` as described in [`riocuru/prefer-size`](prefer-size.md).
 - `isEmpty(null)` and `isEmpty(undefined)` return `true`. A missing `length` yields `undefined` with `get` and direct access can throw. If missing data has a distinct meaning, handle it before testing emptiness. The rule cannot infer the input type and offers no automatic fix.

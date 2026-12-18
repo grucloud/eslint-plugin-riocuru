@@ -1,4 +1,4 @@
-# Preserve complete strings when flattening (`rubico/no-flatten`)
+# Preserve complete strings when flattening (`riocuru/no-flatten`)
 
 Use `flatMap` with a mapper that returns an array of complete output items.
 

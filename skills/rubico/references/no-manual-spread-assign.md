@@ -1,4 +1,4 @@
-# Describe only the fields that change (`rubico/no-manual-spread-assign`)
+# Describe only the fields that change (`riocuru/no-manual-spread-assign`)
 
 Use `assign` when the output keeps the input record and updates fields. Supply fixed values directly and compute per-item values with resolvers.
 

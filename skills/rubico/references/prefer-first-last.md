@@ -1,4 +1,4 @@
-# Select the first or last element (`rubico/prefer-first-last`)
+# Select the first or last element (`riocuru/prefer-first-last`)
 
 Use the named selector when the intent is to take the first or last element of a sequence.
 
@@ -76,6 +76,6 @@ The rule also recognizes `get("0")`, `get([0])`, and direct calls to `.at(0)` an
 - Review nullable data. In Rubico 2.24, `get(0)([null])` returns `undefined`, while `first([null])` returns `null`.
 - Both selectors return `undefined` for nullish input. Direct indexing may throw, and a custom `.at()` method may implement different behavior.
 
-It leaves `xs.filter(p).at(0)` to [`rubico/prefer-find`](prefer-find.md), which suggests `find(p)`.
+It leaves `xs.filter(p).at(0)` to [`riocuru/prefer-find`](prefer-find.md), which suggests `find(p)`.
 
 The rule reports suggestions without automatically changing code or imports.

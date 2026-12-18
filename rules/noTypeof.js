@@ -10,7 +10,7 @@ const PREDICATES = new Map([
   ["object", "isObject"],
 ]);
 
-const GENERIC = "Avoid typeof; use type predicates from rubico/x (isString, isFunction, isObject, etc.).";
+const GENERIC = "Avoid typeof; use type predicates from riocuru (isString, isFunction, isObject, etc.).";
 
 const hasPredicate = (value) => PREDICATES.has(value);
 
@@ -40,7 +40,7 @@ const predicateOf = (node) =>
 
 const typeReport = (node) => ({
   node: node.parent,
-  message: 'Use Rubico {{predicate}} instead of typeof {{operator}} "{{type}}".',
+  message: 'Use riocuru {{predicate}} instead of typeof {{operator}} "{{type}}".',
   data: { predicate: predicateOf(node), operator: node.parent.operator, type: comparedType(node) },
 });
 
@@ -48,7 +48,7 @@ export default {
   meta: {
     type: "suggestion",
     docs: {
-      description: "Disallow typeof checks; use Rubico type predicates (isString, isFunction, isObject, etc.)",
+      description: "Disallow typeof checks; use riocuru type predicates (isString, isFunction, isObject, etc.)",
     },
     schema: [],
   },

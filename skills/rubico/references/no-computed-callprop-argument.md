@@ -1,4 +1,4 @@
-# Resolve arguments before calling a method (`rubico/no-computed-callprop-argument`)
+# Resolve arguments before calling a method (`riocuru/no-computed-callprop-argument`)
 
 Compute the argument in a stage. When the receiver is fixed, capture it in a named function that accepts the resolved argument.
 

@@ -1,4 +1,4 @@
-# Express control flow with stages (`rubico/no-imperative-control-flow`)
+# Express control flow with stages (`riocuru/no-imperative-control-flow`)
 
 Use `switchCase` for branches, `tryCatch` for error recovery, collection operations for iteration, and `pipe` to sequence asynchronous steps.
 

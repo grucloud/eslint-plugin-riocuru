@@ -39,10 +39,10 @@ export default {
     type: "suggestion",
     docs: {
       description:
-        "Prefer Rubico assign for object updates using an input or rest spread",
+        "Prefer riocuru assign for object updates using an input or rest spread",
     },
     schema: [],
-    messages: { spreadInput: "Use Rubico assign({ ... }) to update fields instead of spreading the input." },
+    messages: { spreadInput: "Use riocuru assign({ ... }) to update fields instead of spreading the input." },
   },
   create: (context) => ({
     'ArrowFunctionExpression[params.0.type="Identifier"]': tap.if(
@@ -65,7 +65,7 @@ export default {
         context.report({
           node,
           message:
-            "Use Rubico assign({ ... }) instead of destructuring ...{{rest}} and spreading it back into a new object.",
+            "Use riocuru assign({ ... }) instead of destructuring ...{{rest}} and spreading it back into a new object.",
           data: { rest: findRestParam(node).argument.name },
         }),
     ),

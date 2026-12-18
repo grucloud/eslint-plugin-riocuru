@@ -1,4 +1,4 @@
-# Combine compatible collection stages (`rubico/no-consecutive-collection-stages`)
+# Combine compatible collection stages (`riocuru/no-consecutive-collection-stages`)
 
 Combine adjacent operations only when the callbacks are pure, unary and independent of traversal order.
 

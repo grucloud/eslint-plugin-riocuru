@@ -1,4 +1,4 @@
-# Read a field with get (`rubico/prefer-get`)
+# Read a field with get (`riocuru/prefer-get`)
 
 `get(path)` reads a field, nested or not, and returns `undefined` when a step along the path is missing.
 
@@ -35,7 +35,7 @@ const newAccountUrl = get("newAccount");
 
 ## Domains of the presented challenges
 
-In `map`, the selector becomes `get`, then `pluck` by `rubico/no-map-get`.
+In `map`, the selector becomes `get`, then `pluck` by `riocuru/no-map-get`.
 
 **Bad**
 
@@ -83,7 +83,7 @@ const isForm = pipe(get("headers.content-type"), (contentType) => formType.test(
 
 ## Logging the message of an error
 
-A `console` call stays in its own `tap`, as `rubico/no-bare-console-stage` asks, after the `get` stage.
+A `console` call stays in its own `tap`, as `riocuru/no-bare-console-stage` asks, after the `get` stage.
 
 **Bad**
 
@@ -126,11 +126,11 @@ The rule reports an arrow with one parameter, not async, whose body reads a chai
 
 It also reports an arrow that calls a named function with one such chain, `(x) => f(x.a.b)`. `pipe(get("a.b"), f)` reads `f` when it is built, where the arrow reads it when called, so `f` must be defined before the arrow: a global, an import, a parameter, a function declaration, or a variable declared earlier. Any other call whose one argument is such a chain, and which uses the parameter nowhere else, is reported too, such as a method: `(x) => o.f(x.a)` gives `pipe(get("a"), (value) => o.f(value))`. The stage after `get` keeps the call in an arrow, so a method keeps its object as `this`, and the callee is read when the stage runs, defined before or not. Its parameter is named `value`, or after the parameter when the call reads a `value` of its own.
 
-A `console` call is the exception: `(x) => console.log(x.a.b)` gives `pipe(get("a.b"), tap(console.log))`, the `console` call in its own `tap` as `rubico/no-bare-console-stage` asks. Node binds the `console` methods, so they are passed alone.
+A `console` call is the exception: `(x) => console.log(x.a.b)` gives `pipe(get("a.b"), tap(console.log))`, the `console` call in its own `tap` as `riocuru/no-bare-console-stage` asks. Node binds the `console` methods, so they are passed alone.
 
 It leaves alone:
 
-- `.length`, reported by `rubico/prefer-size`, and number indexes, reported by `rubico/prefer-first-last`;
+- `.length`, reported by `riocuru/prefer-size`, and number indexes, reported by `riocuru/prefer-first-last`;
 - `x.a ?? fallback`: `get("a", fallback)` replaces `undefined` only, while `??` also replaces `null`;
 - a method of the parameter, `x.a()`, which needs its object;
 - a call with other arguments, `(x) => assert.equal(x.status, "valid")`: the stage after `get` would be a longer arrow, `(value) => assert.equal(value, "valid")`;

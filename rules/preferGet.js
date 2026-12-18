@@ -142,7 +142,7 @@ const callText = ({ context, name }) => pipe(
   callProp("join", ""),
 );
 
-// console.error(x.message): rubico/no-bare-console-stage wants a console call in its own tap, and Node binds
+// console.error(x.message): riocuru/no-bare-console-stage wants a console call in its own tap, and Node binds
 // the console methods: pipe(get("message"), tap(console.error))
 const isConsoleCall = pipe(bodyCall, get("callee"), and([
   eq(get("type"), "MemberExpression"),
@@ -170,7 +170,7 @@ const report = (context) => ({ node, path, messageId, callee, name, call }) =>
 export default {
   meta: {
     type: "suggestion",
-    docs: { description: "Prefer Rubico get for selector arrows and adjacent get stages" },
+    docs: { description: "Prefer riocuru get for selector arrows and adjacent get stages" },
     schema: [],
     messages: {
       selector: "Use get({{path}}) instead of the selector arrow.",

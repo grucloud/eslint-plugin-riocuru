@@ -1,4 +1,4 @@
-# Start from the input (`rubico/no-data-last-combinator`)
+# Start from the input (`riocuru/no-data-last-combinator`)
 
 Pass available data to `pipe` and list the configured operations in execution order.
 

@@ -47,7 +47,7 @@ export default {
           or([gt(get("body.quasis.length"), 2), gt(get("body.quasis.0.value.raw.length"), 0)]),
         ]),
         reportWith(context)(
-          "Use prepend(...) from rubico/x/prepend.js instead of ({{param}}) => `...${{{param}}}`.",
+          "Use prepend(...) from riocuru instead of ({{param}}) => `...${{{param}}}`.",
         ),
         and([
           isParamAt(first),
@@ -55,7 +55,7 @@ export default {
           or([gt(get("body.quasis.length"), 2), gt(get("body.quasis.1.value.raw.length"), 0)]),
         ]),
         reportWith(context)(
-          "Use append(...) from rubico/x/append.js instead of ({{param}}) => `${{{param}}}...`.",
+          "Use append(...) from riocuru instead of ({{param}}) => `${{{param}}}...`.",
         ),
         identity,
       ]),

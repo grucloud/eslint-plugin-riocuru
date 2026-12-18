@@ -1,4 +1,4 @@
-# Configure a fixed prefix or suffix (`rubico/no-template-prepend-append`)
+# Configure a fixed prefix or suffix (`riocuru/no-template-prepend-append`)
 
 Use `prepend` or `append` when the value a stage gets is at one end of a string and the rest is the same for every value.
 

@@ -5,7 +5,7 @@ import plugin from "../index.js";
 RuleTester.describe = describe;
 RuleTester.it = it;
 const tester = new RuleTester({ languageOptions: { ecmaVersion: "latest", sourceType: "module" } });
-const error = (name) => [{ message: `Use ${name} from rubico/x/${name}.js instead of Object.${name}.` }];
+const error = (name) => [{ message: `Use ${name} from riocuru instead of Object.${name}.` }];
 
 tester.run("prefer-keys-values", plugin.rules["prefer-keys-values"], {
   valid: [

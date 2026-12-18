@@ -6,7 +6,7 @@ export default {
     type: "problem",
     docs: {
       description:
-        "Disallow imperative control flow and async/await syntax; use Rubico combinators instead",
+        "Disallow imperative control flow and async/await syntax; use riocuru combinators instead",
     },
     schema: [],
   },

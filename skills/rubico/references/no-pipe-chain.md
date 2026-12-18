@@ -1,4 +1,4 @@
-# Keep continuations inside the pipeline (`rubico/no-pipe-chain`)
+# Keep continuations inside the pipeline (`riocuru/no-pipe-chain`)
 
 Use `pipe` for the next operation and `tryCatch` for recovery. This applies to calls to ordinary functions, methods and named pipelines as well as direct `pipe` calls.
 

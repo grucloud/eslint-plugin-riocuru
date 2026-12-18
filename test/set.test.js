@@ -51,6 +51,6 @@ tester.run(name, plugin.rules[name], {
       code: 'assign({ a: pipe(get("a"), assign({ b: pipe(get("b"), assign({ c: () => c })) })) })',
       errors: [error("a.b.c", "() => c")],
     },
-    { code: 'rubico.assign({ status: () => "paid" })', errors: [error("status", '"paid"')] },
+    { code: 'riocuru.assign({ status: () => "paid" })', errors: [error("status", '"paid"')] },
   ],
 });

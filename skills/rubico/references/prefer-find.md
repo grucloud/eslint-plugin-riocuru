@@ -1,4 +1,4 @@
-# Take the first match with find (`rubico/prefer-find`)
+# Take the first match with find (`riocuru/prefer-find`)
 
 `find(predicate)` returns the first item for which the predicate holds, or `undefined`. It stops at that item, where `filter` tests every item, then builds an array that is mostly dropped.
 
@@ -58,6 +58,6 @@ It leaves alone:
 
 On a plain object, `find` searches its values, while `filter` then `first` gives `undefined`. On an array, they return the same item.
 
-`rubico/prefer-first-last` leaves `xs.filter(p).at(0)` to this rule.
+`riocuru/prefer-first-last` leaves `xs.filter(p).at(0)` to this rule.
 
 The rule reports suggestions without automatically changing code or imports.

@@ -1,4 +1,4 @@
-# Raw input first (`rubico/no-eager-computed-pipe`)
+# Raw input first (`riocuru/no-eager-computed-pipe`)
 
 Start every eager `pipe(a, ...)` from the raw input `a`, not a pre-computed expression, member access, indexed lookup, template interpolation, object with computed fields, or `undefined`.
 

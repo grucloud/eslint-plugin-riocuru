@@ -1,4 +1,4 @@
-# Select the input at the call site (`rubico/no-selector-param`)
+# Select the input at the call site (`riocuru/no-selector-param`)
 
 Give the consumer the selected value. Let each caller choose how to obtain it.
 
@@ -38,4 +38,4 @@ const loadRequestUser = pipe(get("userId"), loadUser);
 
 ## Variadic calls
 
-The array in `select => pipe([select, loadUser])` identifies `select` as a stage. In `x => pipe(x, loadUser)`, the parameter could also be data. The plugin leaves that case to [`rubico/no-redundant-pipe-forward`](no-redundant-pipe-forward.md) to avoid duplicate reports.
+The array in `select => pipe([select, loadUser])` identifies `select` as a stage. In `x => pipe(x, loadUser)`, the parameter could also be data. The plugin leaves that case to [`riocuru/no-redundant-pipe-forward`](no-redundant-pipe-forward.md) to avoid duplicate reports.

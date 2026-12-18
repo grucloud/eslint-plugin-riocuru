@@ -37,9 +37,9 @@ tester.run("prefer-variadic-pipe", plugin.rules["prefer-variadic-pipe"], {
     { code: "pipe([f])", errors },
     { code: "pipe([1, 2], [map(f)])", errors },
     { code: "pipe([all([f, g]), join])", errors },
-    { code: "import { pipe as flow } from 'rubico'; flow(data, [f])", errors },
-    { code: "rubico.pipe([f, g])", errors },
-    { code: "const {pipe: flow} = require('rubico'); flow([f, g])", errors },
+    { code: "import { pipe as flow } from 'riocuru'; flow(data, [f])", errors },
+    { code: "riocuru.pipe([f, g])", errors },
+    { code: "const {pipe: flow} = require('riocuru'); flow([f, g])", errors },
   ],
 });
 
@@ -51,14 +51,14 @@ const check = (code, expected) => test(code, () =>
     tap((ids) => assert.deepEqual(ids, expected)),
   )());
 
-check("pipe(rows, map(f), map(g))", ["rubico/no-consecutive-collection-stages"]);
-check("pipe(map(f), map(g))", ["rubico/no-consecutive-collection-stages"]);
-check("pipe(rows, console.log, f)", ["rubico/no-bare-console-stage"]);
-check("pipe(console.log, f)", ["rubico/no-bare-console-stage"]);
-check("pipe(user.name, normalize)", ["rubico/no-eager-computed-pipe"]);
-check("pipe(f(x), normalize)", ["rubico/no-eager-computed-pipe"]);
-check("x => pipe(x, f, g)", ["rubico/no-redundant-pipe-forward"]);
-check("({x}) => pipe(x, f, g)", ["rubico/no-destructure-pipe-wrapper"]);
+check("pipe(rows, map(f), map(g))", ["riocuru/no-consecutive-collection-stages"]);
+check("pipe(map(f), map(g))", ["riocuru/no-consecutive-collection-stages"]);
+check("pipe(rows, console.log, f)", ["riocuru/no-bare-console-stage"]);
+check("pipe(console.log, f)", ["riocuru/no-bare-console-stage"]);
+check("pipe(user.name, normalize)", ["riocuru/no-eager-computed-pipe"]);
+check("pipe(f(x), normalize)", ["riocuru/no-eager-computed-pipe"]);
+check("x => pipe(x, f, g)", ["riocuru/no-redundant-pipe-forward"]);
+check("({x}) => pipe(x, f, g)", ["riocuru/no-destructure-pipe-wrapper"]);
 check("x => pipe(x, f, y => use(x, y))", []);
 check("({x}) => pipe(x, f, y => use(x, y))", []);
 check("const recur = x => pipe(x, f, recur)", []);
@@ -67,16 +67,16 @@ check("pipe(JSON.stringify, send)", []);
 check("const end = res => body => res.end(body); pipe(end(res), done)", []);
 check("import { build } from './helpers.js'; pipe(build(cfg), done)", []);
 check("const make = cfg => pipe(get(cfg), String); pipe(make(key), done)", []);
-check("const make = cfg => pipe(make(cfg), done)", ["rubico/no-eager-computed-pipe"]);
-check("const transform = pipe(map(f), g); pipe(transform, [h])", ["rubico/no-eager-function-pipe"]);
-check("pipe(x, [console.log, f])", ["rubico/prefer-variadic-pipe", "rubico/no-bare-console-stage"]);
+check("const make = cfg => pipe(make(cfg), done)", ["riocuru/no-eager-computed-pipe"]);
+check("const transform = pipe(map(f), g); pipe(transform, [h])", ["riocuru/no-eager-function-pipe"]);
+check("pipe(x, [console.log, f])", ["riocuru/prefer-variadic-pipe", "riocuru/no-bare-console-stage"]);
 check("pipe([1, 2], map(f))", []);
 check("pipe(f, tap(log), g)", []);
-check("pipe([f, g])", ["rubico/prefer-variadic-pipe"]);
-check("pipe(Math.PI, round)", ["rubico/no-eager-computed-pipe"]);
-check("pipe(JSON.stringify, [send])", ["rubico/no-eager-function-pipe"]);
+check("pipe([f, g])", ["riocuru/prefer-variadic-pipe"]);
+check("pipe(Math.PI, round)", ["riocuru/no-eager-computed-pipe"]);
+check("pipe(JSON.stringify, [send])", ["riocuru/no-eager-function-pipe"]);
 check("pipe(Math.round, String)", []);
-check("const Math = obj; pipe(Math.round, String)", ["rubico/no-eager-computed-pipe"]);
-check("pipe(a, b, [add, console.log])", ["rubico/no-bare-console-stage"]);
-check("import {pipe as flow} from 'rubico'; flow(data, f, console.log)", ["rubico/no-bare-console-stage"]);
+check("const Math = obj; pipe(Math.round, String)", ["riocuru/no-eager-computed-pipe"]);
+check("pipe(a, b, [add, console.log])", ["riocuru/no-bare-console-stage"]);
+check("import {pipe as flow} from 'riocuru'; flow(data, f, console.log)", ["riocuru/no-bare-console-stage"]);
 check("import {pipe} from 'other'; pipe(data, f, console.log)", []);

@@ -1,4 +1,4 @@
-# No function as eager pipe input (`rubico/no-eager-function-pipe`)
+# No function as eager pipe input (`riocuru/no-eager-function-pipe`)
 
 Never pass a function (arrow, function expression, or variable/declaration holding a function) as the eager first argument of `pipe(f, [g])`.
 

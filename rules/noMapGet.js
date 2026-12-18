@@ -24,7 +24,7 @@ export default {
       (node) =>
         context.report({
           node,
-          message: "Use pluck(...) from rubico/x/pluck.js instead of map(get(...)).",
+          message: "Use pluck(...) from riocuru instead of map(get(...)).",
         }),
     ),
   }),

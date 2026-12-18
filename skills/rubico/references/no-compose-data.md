@@ -1,4 +1,4 @@
-# Data through pipe, compose for wrappers (`rubico/no-compose-data`)
+# Data through pipe, compose for wrappers (`riocuru/no-compose-data`)
 
 `compose` runs its functions from right to left: `compose(f, g)(x)` is `f(g(x))`. Use it to stack wrappers, functions that take a handler and return a handler. Pass data and data stages through `pipe`, which lists the functions in the order they run.
 

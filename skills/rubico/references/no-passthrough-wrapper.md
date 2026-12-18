@@ -1,4 +1,4 @@
-# Pass the function directly (`rubico/no-passthrough-wrapper`)
+# Pass the function directly (`riocuru/no-passthrough-wrapper`)
 
 Use the existing function as a stage when an arrow only forwards its argument. Use `identity` when it only returns its input.
 

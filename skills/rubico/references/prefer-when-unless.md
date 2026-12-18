@@ -1,4 +1,4 @@
-# Transform on one branch only (`rubico/prefer-when-unless`)
+# Transform on one branch only (`riocuru/prefer-when-unless`)
 
 Use `when` or `unless` when one branch of a `switchCase` returns its input unchanged.
 

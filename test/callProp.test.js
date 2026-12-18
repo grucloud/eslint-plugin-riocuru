@@ -32,7 +32,7 @@ tester.run(name, plugin.rules[name], {
   invalid: pipe(
     [
       'callProp("end", serialize(body))',
-      'tap(callProp("end", pipe(body, [switchCase([eq(identity, null), () => "", JSON.stringify])])))',
+      'tap(callProp("end", pipe(body, [switchCase(eq(identity, null), () => "", JSON.stringify)])))',
       'callProp("writeHead", status, { "Replay-Nonce": nextNonce(), ...headers })',
       'callProp("set", { nested: [1, { body: build() }] })',
       'callProp("send", { ...makeHeaders() })',
@@ -48,7 +48,7 @@ tester.run(name, plugin.rules[name], {
       'callProp("end", `Hello ${user}`)',
       'callProp("write", override ?? build())',
       "callProp(resolveMethod(), value)",
-      'import method from "rubico/x/callProp.js"; method("write", build())',
+      'import { callProp as method } from "riocuru"; method("write", build())',
     ],
     map((code) => ({ code, errors: [{ messageId: "computed" }] }))
   ),
@@ -59,7 +59,7 @@ test("recommended config reports each computed argument once", () =>
     () => new Linter(),
     callProp("verify", 'callProp("send", a(), {x: b(), y: c()})', plugin.configs.recommended),
     tap((messages) => assert.equal(messages.length, 2)),
-    tap((messages) => assert.equal(messages[0].ruleId, "rubico/no-computed-callprop-argument")),
+    tap((messages) => assert.equal(messages[0].ruleId, "riocuru/no-computed-callprop-argument")),
     tap((messages) => assert.equal(messages[1].column, 23)),
   )());
 
@@ -117,14 +117,14 @@ tester.run("method wrappers inside comparisons", plugin.rules["no-method-wrapper
   invalid: [
     {
       code: 'params => eq(params.get("Version"), "2011-06-15")',
-      errors: [{ message: 'Use eq(callProp("get", "Version"), "2011-06-15") with callProp from rubico/x/callProp.js instead of wrapping the comparison in an arrow.' }],
+      errors: [{ message: 'Use eq(callProp("get", "Version"), "2011-06-15") with callProp from riocuru instead of wrapping the comparison in an arrow.' }],
     },
     { code: 'p => gt(p.count(), 1)', errors: [{message: /gt\(callProp\("count"\), 1\)/}] },
     { code: 'p => gte(p.indexOf("x", 2), -1)', errors: [{message: /gte\(callProp\("indexOf", "x", 2\), -1\)/}] },
     { code: 'p => lt(5, p.count())', errors: [{message: /lt\(5, callProp\("count"\)\)/}] },
     { code: 'const max = 2; p => lte(p.count(), max)', errors: 1 },
-    { code: 'import { eq as same } from "rubico"; p => same(p.get(key), null)', errors: [{message: /same\(callProp/}] },
-    { code: 'p => rubico.eq(p.has("a"), true)', errors: 1 },
+    { code: 'import { eq as same } from "riocuru"; p => same(p.get(key), null)', errors: [{message: /same\(callProp/}] },
+    { code: 'p => riocuru.eq(p.has("a"), true)', errors: 1 },
     { code: 'p => eq(p.get("DryRun"), `true`)', errors: 1 },
   ],
 });

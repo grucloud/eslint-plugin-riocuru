@@ -54,9 +54,9 @@ tester.run("no-inline-method-argument", plugin.rules["no-inline-method-argument"
     { code: "pipe(id, [tap(x => client.send({x}))])", errors },
     { code: "pipe(tap(() => client.send({})), done)", errors },
     { code: "pipe(x => batch.write([x]))", errors },
-    { code: "rubico.pipe(id, rubico.tap(x => client.send({x})))", errors },
-    { code: "import { pipe as flow, tap as peek } from 'rubico'; flow(peek(x => api.save({x})))", errors },
-    { code: "const {pipe: flow} = require('rubico'); flow(x => api.save({x}))", errors },
+    { code: "riocuru.pipe(id, riocuru.tap(x => client.send({x})))", errors },
+    { code: "import { pipe as flow, tap as peek } from 'riocuru'; flow(peek(x => api.save({x})))", errors },
+    { code: "const {pipe: flow} = require('riocuru'); flow(x => api.save({x}))", errors },
   ],
 });
 
@@ -65,5 +65,5 @@ test("recommended config distinguishes an input method from a captured method", 
     () => new Linter(),
     callProp("verify", "pipe(x => x.send({id}), y => client.send({y}))", plugin.configs.recommended),
     pluck("ruleId"),
-    tap((ids) => assert.deepEqual(ids, ["rubico/no-method-wrapper", "rubico/no-inline-method-argument"])),
+    tap((ids) => assert.deepEqual(ids, ["riocuru/no-method-wrapper", "riocuru/no-inline-method-argument"])),
   )());

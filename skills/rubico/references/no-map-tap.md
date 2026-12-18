@@ -1,4 +1,4 @@
-# Run an effect for each item (`rubico/no-map-tap`)
+# Run an effect for each item (`riocuru/no-map-tap`)
 
 Use `forEach` when each callback performs an effect and the original array should continue downstream.
 

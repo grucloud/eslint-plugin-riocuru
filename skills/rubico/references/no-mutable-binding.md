@@ -1,4 +1,4 @@
-# Carry results through the pipeline (`rubico/no-mutable-binding`)
+# Carry results through the pipeline (`riocuru/no-mutable-binding`)
 
 Use `const` for a stable binding. When a value changes through successive operations, compose those operations.
 

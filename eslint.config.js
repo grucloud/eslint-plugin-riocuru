@@ -1,6 +1,6 @@
-import rubicoPlugin from "./index.js";
+import riocuruPlugin from "./index.js";
 
 export default [
   { ignores: ["node_modules/**"] },
-  ...rubicoPlugin.configs.recommended,
+  ...riocuruPlugin.configs.recommended,
 ];

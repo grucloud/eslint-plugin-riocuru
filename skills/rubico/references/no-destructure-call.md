@@ -1,4 +1,4 @@
-# Select a field before calling its consumer (`rubico/no-destructure-call`)
+# Select a field before calling its consumer (`riocuru/no-destructure-call`)
 
 Use `get` to select the input and pass the consumer directly as the next stage.
 

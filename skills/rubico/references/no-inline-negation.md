@@ -1,4 +1,4 @@
-# Negate the predicate directly (`rubico/no-inline-negation`)
+# Negate the predicate directly (`riocuru/no-inline-negation`)
 
 Pass a predicate to `not` instead of writing an arrow that calls it and negates the result.
 

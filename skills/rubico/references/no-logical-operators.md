@@ -1,4 +1,4 @@
-# Compose boolean predicates (`rubico/no-logical-operators`)
+# Compose boolean predicates (`riocuru/no-logical-operators`)
 
 Use `and` and `or` when combining tests on the same input.
 

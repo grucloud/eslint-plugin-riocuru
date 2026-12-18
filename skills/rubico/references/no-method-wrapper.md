@@ -1,4 +1,4 @@
-# Call a method on the current value (`rubico/no-method-wrapper`)
+# Call a method on the current value (`riocuru/no-method-wrapper`)
 
 Configure `callProp` with the method name and any fixed arguments.
 

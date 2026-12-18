@@ -1,4 +1,4 @@
-# Derive an updated record (`rubico/no-object-assign-mutation`)
+# Derive an updated record (`riocuru/no-object-assign-mutation`)
 
 Use Rubico `assign` to produce an updated object while preserving the original top-level fields.
 

@@ -1,4 +1,4 @@
-# Pass stages directly to `pipe` (`rubico/prefer-variadic-pipe`)
+# Pass stages directly to `pipe` (`riocuru/prefer-variadic-pipe`)
 
 In Rubico 2.24.0, pass each stage as a separate argument. The first argument determines whether Rubico composes functions or runs the pipeline immediately.
 
@@ -54,6 +54,6 @@ A breakpoint in `logPayload` lets you inspect the serialized body before the res
 ## Scope and migration
 
 - The rule reports a nonempty literal array of stages with zero or one preceding input. It skips named lists, sparse arrays, spreads and calls with multiple inputs. Keep `pipe(a, b, [combine, format])` when `combine` receives both inputs.
-- If `f` is a function, `pipe(f, g)` defines a composition. To run `f()` and pass its result to `g`, use `pipe(f, g)()`. To pass the function itself to `g`, use `g(f)`. Known function inputs with a bracketed stage list are handled by [`rubico/no-eager-function-pipe`](no-eager-function-pipe.md).
+- If `f` is a function, `pipe(f, g)` defines a composition. To run `f()` and pass its result to `g`, use `pipe(f, g)()`. To pass the function itself to `g`, use `g(f)`. Known function inputs with a bracketed stage list are handled by [`riocuru/no-eager-function-pipe`](no-eager-function-pipe.md).
 - The rule provides a diagnostic without an automatic fix. Check that the first argument has the intended runtime type and that the first stage is callable.
-- The other pipeline rules accept both syntaxes. Disable `rubico/prefer-variadic-pipe` to keep literal stage arrays.
+- The other pipeline rules accept both syntaxes. Disable `riocuru/prefer-variadic-pipe` to keep literal stage arrays.

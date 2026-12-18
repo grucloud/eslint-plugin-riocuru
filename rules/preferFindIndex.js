@@ -68,10 +68,10 @@ const existence = ({ found, missing }) => switchCase([found, () => "some", missi
 export default {
   meta: {
     type: "suggestion",
-    docs: { description: "Prefer Rubico findIndex, and some for a findIndex compared with -1" },
+    docs: { description: "Prefer riocuru findIndex, and some for a findIndex compared with -1" },
     schema: [],
     messages: {
-      prefer: "Use findIndex({{predicate}}) from rubico/x/findIndex.js.",
+      prefer: "Use findIndex({{predicate}}) from riocuru.",
       some: "Use some({{predicate}}): comparing findIndex with -1 only tests for a match.",
       notSome: "Use not(some({{predicate}})): comparing findIndex with -1 only tests for a match.",
     },

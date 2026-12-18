@@ -1,4 +1,4 @@
-# Remove fields with `omit` (`rubico/no-manual-omit`)
+# Remove fields with `omit` (`riocuru/no-manual-omit`)
 
 Use `omit` when a synchronous arrow destructures a plain record and returns the rest binding unchanged. Import `omit` from Rubico alongside `pipe` and `map`.
 
@@ -65,4 +65,4 @@ The source key is `"x-trace-id"`. The local name `traceId` never appears in the 
 - The rule checks single-parameter, expression-bodied arrows. It skips computed keys, defaults, nested patterns, async arrows and bodies that use the discarded values or transform the rest binding.
 - Rubico treats dots and brackets in string keys as path syntax. The rule skips literal keys such as `"user.id"`.
 - Object rest makes a shallow copy. Rubico 2.24.0 copies nested plain objects and arrays before removing paths. Keep object rest when callers rely on shared nested references. The rule offers no automatic fix.
-- Pass data through `pipe` as described in [`rubico/no-eager-combinator`](no-eager-combinator.md). To retain a specific set of fields, see [`rubico/no-manual-pick`](no-manual-pick.md).
+- Pass data through `pipe` as described in [`riocuru/no-eager-combinator`](no-eager-combinator.md). To retain a specific set of fields, see [`riocuru/no-manual-pick`](no-manual-pick.md).

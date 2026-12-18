@@ -1,4 +1,4 @@
-# Use collection combinators directly (`rubico/no-callprop-collection`)
+# Use collection combinators directly (`riocuru/no-callprop-collection`)
 
 Choose the Rubico operation that describes what happens to the collection, such as `map` or `filter`.
 

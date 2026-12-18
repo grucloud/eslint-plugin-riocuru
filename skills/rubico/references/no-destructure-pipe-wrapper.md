@@ -1,4 +1,4 @@
-# Move field selection into the pipeline (`rubico/no-destructure-pipe-wrapper`)
+# Move field selection into the pipeline (`riocuru/no-destructure-pipe-wrapper`)
 
 Start the pipeline with a getter when the destructured field only supplies its initial value.
 

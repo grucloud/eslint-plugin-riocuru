@@ -41,7 +41,7 @@ check(
     "tap.if(test, effect)",
     "const map = (x, y) => x + y; map(a, b)",
     "import { map } from 'other'; map(items, fn)",
-    "import r from 'rubico'; function run(r) { return r.map(items, fn) }",
+    "import * as r from 'riocuru'; function run(r) { return r.map(items, fn) }",
     "rows.map(fn, ctx)",
     "const { get } = config; get(data, 'x')",
   ],
@@ -49,9 +49,9 @@ check(
     "reduce([1, 2], sum)",
     "reduce(rows, (a, b) => a + b)",
     "map.call(rows, f, ctx)",
-    "const {map: project}=require('rubico');project(rows,f)",
-    "const r=require('rubico');const {map}=r;map(rows,f)",
-    "const {map}=rubico;map(rows,f)",
+    "const {map: project}=require('riocuru');project(rows,f)",
+    "const r=require('riocuru');const {map}=r;map(rows,f)",
+    "const {map}=riocuru;map(rows,f)",
     "map(rows, f)",
     "assign(user, { name: f })",
     "get(row, 'name')",
@@ -60,19 +60,17 @@ check(
     "get({}, path)",
     "pluck(rows, 'id')",
     "filter(xs, ok)",
-    "tryCatch(data, read, recover)",
     "set(row, 'x', f)",
     "reduce(xs, sum, 0)",
     "map.pool(rows, 4, f)",
     "tap.if(row, test, effect)",
     "forEach.series(rows, save)",
     "map.series(rows, fn)",
-    "switchCase(x, [test, yes, no])",
     "all(row, { key: f })",
-    "import r from 'rubico'; r.map(rows, f)",
-    "import { map as project } from 'rubico'; project(rows, f)",
-    "import r from 'rubico'; const { map: project } = r; project(rows, f)",
-    "import project from 'rubico/x/pluck.js'; project(rows, 'id')",
+    "import * as r from 'riocuru'; r.map(rows, f)",
+    "import { map as project } from 'riocuru'; project(rows, f)",
+    "import * as r from 'riocuru'; const { map: project } = r; project(rows, f)",
+    "import { pluck as project } from 'riocuru'; project(rows, 'id')",
   ],
 );
 
@@ -91,8 +89,8 @@ check(
     "map.series(f)(rows)",
     "map.pool(4, f)(rows)",
     "tap.if(ok, save)(row)",
-    "import r from 'rubico'; r.filter(f)(rows)",
-    "import drop from 'rubico/x/filterOut.js'; drop(f)(rows)",
+    "import * as r from 'riocuru'; r.filter(f)(rows)",
+    "import { filterOut as drop } from 'riocuru'; drop(f)(rows)",
   ],
 );
 
@@ -173,17 +171,18 @@ check(
 check(
   "no-eager-function-pipe",
   [
-    "const f=all([1,2]);pipe(f,[g])",
-    "const f=all({a:1});pipe(f,[g])",
-    "const f=all(values);pipe(f,[g])",
     "const f=pipe(data,[g]);pipe(f,[h])",
-    "const f=eq(1,2);pipe(f,[h])",
     "const f=map(xs,fn);pipe(f,[h])",
     "const a=b,b=a;pipe(b,[h])",
-    "const f = eq(f, 0); pipe(f,[h])",
     "const f=unknown(x);pipe(f,[g])",
   ],
   [
+    // A comparison and all return a stage, values only included
+    "const f=all([1,2]);pipe(f,[g])",
+    "const f=all({a:1});pipe(f,[g])",
+    "const f=all(values);pipe(f,[g])",
+    "const f=eq(1,2);pipe(f,[h])",
+    "const f = eq(f, 0); pipe(f,[h])",
     "pipe(f,[g]);function f(){return 5}",
     "const f=all({id:get('id')});pipe(f,[g])",
     "const f=map(Number);pipe(f,[g])",
@@ -220,7 +219,7 @@ test("the recommended config reports eager combinators", () =>
     () => new Linter(),
     callProp("verify", "map(rows, f)", plugin.configs.recommended),
     tap((messages) => assert.equal(messages.length, 1)),
-    tap((messages) => assert.equal(messages[0].ruleId, "rubico/no-eager-combinator")),
+    tap((messages) => assert.equal(messages[0].ruleId, "riocuru/no-eager-combinator")),
   )());
 
 test("adapter discards the radix and the second map receives the index", () =>
@@ -232,7 +231,7 @@ test("adapter discards the radix and the second map receives the index", () =>
     tap((values) => assert.deepEqual(values, [10, 12, 14])),
   ));
 
-test("unrelated bindings stay outside the Rubico rules", () =>
+test("unrelated bindings stay outside the riocuru rules", () =>
   pipe(
     () => new Linter(),
     callProp(

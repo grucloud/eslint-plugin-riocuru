@@ -1,7 +1,7 @@
 {
-  "name": "@grucloud/eslint-plugin-rubico",
+  "name": "eslint-plugin-riocuru",
   "version": "0.21.0",
-  "description": "ESLint rules for writing data-first JavaScript with Rubico pipelines",
+  "description": "ESLint rules for writing data-first JavaScript with riocuru pipelines",
   "license": "MIT",
   "author": "Frederic Heem",
   "type": "module",
@@ -27,12 +27,12 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/grucloud/eslint-plugin-rubico.git"
+    "url": "git+https://github.com/grucloud/eslint-plugin-riocuru.git"
   },
   "bugs": {
-    "url": "https://github.com/grucloud/eslint-plugin-rubico/issues"
+    "url": "https://github.com/grucloud/eslint-plugin-riocuru/issues"
   },
-  "homepage": "https://github.com/grucloud/eslint-plugin-rubico#readme",
+  "homepage": "https://github.com/grucloud/eslint-plugin-riocuru#readme",
   "engines": {
     "node": ">=26"
   },

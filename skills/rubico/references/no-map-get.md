@@ -1,8 +1,8 @@
-# Project one field with pluck (`rubico/no-map-get`)
+# Project one field with pluck (`riocuru/no-map-get`)
 
 Use `pluck` when every item contributes the same field path.
 
-For collection counts, [`rubico/prefer-size`](prefer-size.md) recommends `map(size)` for `map(get("length"))`. For a field named `size`, use `pluck("size")`.
+For collection counts, [`riocuru/prefer-size`](prefer-size.md) recommends `map(size)` for `map(get("length"))`. For a field named `size`, use `pluck("size")`.
 
 ## Formal patterns
 

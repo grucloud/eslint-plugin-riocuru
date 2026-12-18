@@ -34,7 +34,7 @@ const keys = pipe(excluded, map(quotedKey), callProp("join", ", "));
 export default {
   meta: {
     type: "suggestion",
-    docs: { description: "Prefer Rubico omit when an arrow returns the remaining object properties" },
+    docs: { description: "Prefer riocuru omit when an arrow returns the remaining object properties" },
     schema: [],
     messages: { manualOmit: "Use omit([{{keys}}]) to remove these properties." },
   },

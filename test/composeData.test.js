@@ -35,7 +35,7 @@ tester.run("no-compose-data", plugin.rules["no-compose-data"], {
     { code: "compose(map(inc), filter(p))", errors: stages },
     { code: "compose(f, get(\"a\"))", errors: stages },
     { code: "compose([map(inc), filter(p)])", errors: stages },
-    { code: 'import rubico from "rubico"; rubico.compose(tap(log), f)', errors: stages },
-    { code: 'const { compose: c } = require("rubico"); c(3, f)', errors: data },
+    { code: 'import * as rubico from "riocuru"; riocuru.compose(tap(log), f)', errors: stages },
+    { code: 'const { compose: c } = require("riocuru"); c(3, f)', errors: data },
   ],
 });

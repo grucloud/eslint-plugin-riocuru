@@ -1,11 +1,13 @@
-// The names of the Rubico combinators and rubico/x helpers the rules recognize
+// The names of the Rubico combinators and rubico/x helpers the rules recognize, and the ones riocuru adds
 export const RUBICO_COMBINATORS = [
   "all",
   "all.series",
   "and",
   "append",
+  "applyTo",
   "assign",
   "callProp",
+  "compose",
   "defaultsDeep",
   "eq",
   "every",
@@ -28,6 +30,7 @@ export const RUBICO_COMBINATORS = [
   "map.pool",
   "map.series",
   "not",
+  "objOf",
   "omit",
   "or",
   "pick",

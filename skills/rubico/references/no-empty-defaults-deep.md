@@ -1,4 +1,4 @@
-# Drop empty defaults (`rubico/no-empty-defaults-deep`)
+# Drop empty defaults (`riocuru/no-empty-defaults-deep`)
 
 `defaultsDeep(defaults)` fills the fields of an object that are missing or `undefined`, at any depth. With empty defaults, `{}` or `[]`, it fills nothing.
 
@@ -50,6 +50,6 @@ const configDefault = get("otherProps");
 
 The rule reports `defaultsDeep({})`, `defaultsDeep([])` and the eager `defaultsDeep(data, {})`, for `defaultsDeep` imported from Rubico. It leaves alone defaults held in a variable, which may be empty only at runtime.
 
-Before removing the call, check that no code mutates the result: the copy then protects the original. Mutation is what `rubico/no-object-assign-mutation` already rules out.
+Before removing the call, check that no code mutates the result: the copy then protects the original. Mutation is what `riocuru/no-object-assign-mutation` already rules out.
 
 The rule reports suggestions without automatically changing code or imports.

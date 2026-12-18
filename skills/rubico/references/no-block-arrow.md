@@ -1,4 +1,4 @@
-# Replace a block with a single expression (`rubico/no-block-arrow`)
+# Replace a block with a single expression (`riocuru/no-block-arrow`)
 
 When a block only names successive results and returns the last one, compose the operations with `pipe`.
 

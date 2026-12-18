@@ -30,7 +30,7 @@ export default {
         context.report({
           node,
           message:
-            "Use isIn([...]) from rubico/x/isIn.js instead of ({{param}}) => [...].includes({{param}}).",
+            "Use isIn([...]) from riocuru instead of ({{param}}) => [...].includes({{param}}).",
           data: { param: node.params[0].name },
         }),
     ),

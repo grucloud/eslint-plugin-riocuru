@@ -2,7 +2,7 @@ export default {
   meta: {
     type: "suggestion",
     docs: {
-      description: "Disallow inline negation arrows (=> !...); wrap predicates with Rubico not(...)",
+      description: "Disallow inline negation arrows (=> !...); wrap predicates with riocuru not(...)",
     },
     schema: [],
   },
@@ -10,7 +10,7 @@ export default {
     'ArrowFunctionExpression[body.type="UnaryExpression"][body.operator="!"]': (node) =>
       context.report({
         node,
-        message: "Avoid inline negation arrow (=> !...); wrap the predicate with Rubico not(...).",
+        message: "Avoid inline negation arrow (=> !...); wrap the predicate with riocuru not(...).",
       }),
   }),
 };

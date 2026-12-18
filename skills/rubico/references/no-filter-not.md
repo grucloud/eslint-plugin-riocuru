@@ -1,4 +1,4 @@
-# Express exclusions directly (`rubico/no-filter-not`)
+# Express exclusions directly (`riocuru/no-filter-not`)
 
 Use `filterOut` with a predicate that identifies the items to discard.
 

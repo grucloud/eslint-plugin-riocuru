@@ -1,4 +1,4 @@
-# Resolve both operands before comparing (`rubico/no-two-fn-comparison`)
+# Resolve both operands before comparing (`riocuru/no-two-fn-comparison`)
 
 Use `all` to obtain both values from the same input, then compare the resulting pair.
 

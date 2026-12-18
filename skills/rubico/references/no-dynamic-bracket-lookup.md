@@ -1,4 +1,4 @@
-# Make a dynamic lookup a stage (`rubico/no-dynamic-bracket-lookup`)
+# Make a dynamic lookup a stage (`riocuru/no-dynamic-bracket-lookup`)
 
 Use `get([key])` for a variable property name. Keep the key in scope when it varies per call.
 

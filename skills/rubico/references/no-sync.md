@@ -1,4 +1,4 @@
-# Return a promise instead of blocking (`rubico/no-sync`)
+# Return a promise instead of blocking (`riocuru/no-sync`)
 
 Call the asynchronous version of a function and return its promise to the pipeline, rather than its synchronous `Sync` twin.
 

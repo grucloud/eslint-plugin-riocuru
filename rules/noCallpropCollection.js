@@ -27,7 +27,7 @@ export default {
     type: "suggestion",
     docs: {
       description:
-        "Prefer Rubico collection combinators (map, filter, every, some, forEach, flatMap, reduce) over callProp(...)",
+        "Prefer riocuru collection combinators (map, filter, every, some, forEach, flatMap, reduce) over callProp(...)",
     },
     schema: [],
   },
@@ -42,7 +42,7 @@ export default {
       (node) =>
         context.report({
           node,
-          message: 'Use Rubico {{method}}(...) instead of callProp("{{method}}", ...).',
+          message: 'Use riocuru {{method}}(...) instead of callProp("{{method}}", ...).',
           data: { method: node.arguments[0].value },
         }),
     ),

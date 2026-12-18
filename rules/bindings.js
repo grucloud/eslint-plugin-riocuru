@@ -1,17 +1,15 @@
 import append from "rubico/x/append.js";
 import isFunction from "rubico/x/isFunction.js";
-import first from "rubico/x/first.js";
 import last from "rubico/x/last.js";
 import isString from "rubico/x/isString.js";
 import rubico from "rubico";
 import isIn from "rubico/x/isIn.js";
 import keys from "rubico/x/keys.js";
-import callProp from "rubico/x/callProp.js";
 import identity from "rubico/x/identity.js";
 import unless from "rubico/x/unless.js";
 import { RUBICO_COMBINATORS } from "./rubicoCombinators.js";
 
-const { and, eq, get, gt, lt, not, or, pipe, some, switchCase } = rubico;
+const { and, eq, get, gt, lt, not, or, pipe, switchCase } = rubico;
 
 const findVariable = (name) => (scope) =>
   pipe(scope,
@@ -29,38 +27,30 @@ export const variableOf = (context) => (id) =>
 
 export const definition = (context) => pipe(variableOf(context), get("defs.0"));
 
-// Keep unbound names for global Rubico helpers and standalone examples.
+// Keep unbound names for global riocuru helpers and standalone examples.
 // A local declaration or an import from another package takes precedence.
-const isRubicoModule = or([
-  eq(identity, "rubico"),
-  and([isString, callProp("startsWith", "rubico/")]),
-]);
+const isRiocuruModule = eq(identity, "riocuru");
 
 const isRequire = and([
   eq(get("type"), "CallExpression"),
   eq(get("callee.name"), "require"),
-  pipe(get("arguments.0.value"), isRubicoModule),
+  pipe(get("arguments.0.value"), isRiocuruModule),
 ]);
 
-const fromRubico = and([
+const fromRiocuru = and([
   eq(get("type"), "ImportBinding"),
-  pipe(get("parent.source.value"), isRubicoModule),
+  pipe(get("parent.source.value"), isRiocuruModule),
 ]);
 
-const moduleName = switchCase([
-  eq(identity, "rubico"),
-  () => "rubico",
-  pipe(callProp("split", "/"), last, callProp("split", "."), first),
-]);
-
-const isRubicoObject = (context) =>
+// The module as a whole, import * as riocuru from "riocuru": its helpers are its members
+const isRiocuruObject = (context) =>
   or([
     isRequire,
     and([
       eq(get("type"), "Identifier"),
       or([
-        and([eq(get("name"), "rubico"), not(definition(context))]),
-        pipe(definition(context), or([fromRubico, pipe(get("node.init"), isRequire)])),
+        and([eq(get("name"), "riocuru"), not(definition(context))]),
+        pipe(definition(context), or([fromRiocuru, pipe(get("node.init"), isRequire)])),
       ]),
     ]),
   ]);
@@ -71,17 +61,13 @@ const identifierName = (context) => (id) =>
     switchCase([
       not(Boolean),
       () => id.name,
-      fromRubico,
-      switchCase([
-        get("node.imported.name"),
-        get("node.imported.name"),
-        pipe(get("parent.source.value"), moduleName),
-      ]),
+      fromRiocuru,
+      switchCase([get("node.imported.name"), get("node.imported.name"), () => "riocuru"]),
       and([eq(get("node.id.type"), "Identifier"), pipe(get("node.init"), isRequire)]),
-      pipe(get("node.init.arguments.0.value"), moduleName),
+      () => "riocuru",
       and([
         eq(get("node.id.type"), "ObjectPattern"),
-        pipe(get("node.init"), isRubicoObject(context)),
+        pipe(get("node.init"), isRiocuruObject(context)),
       ]),
       (def) => def.node.id.properties.find(eq(get("value.name"), id.name))?.key.name,
       () => undefined,
@@ -98,7 +84,7 @@ export const combinatorName = (context) =>
         get("object"),
         combinatorName(context),
         switchCase([
-          eq(identity, "rubico"),
+          eq(identity, "riocuru"),
           () => node.property.name,
           isString,
           append(`.${node.property.name}`),
@@ -167,10 +153,16 @@ const startsWithPath = (context) => pipe(
   ]),
 );
 
+// Several arguments configure these stages: the stages of compose, the cases of switchCase, and the
+// cleanup of tryCatch(attempt, recover, finalize)
+const variadicStages = isIn(["compose", "switchCase", "tryCatch"]);
+
 export const isEager = (context) => (name) =>
   and([
     gt(get("arguments.length"), 1),
     switchCase([
+      () => variadicStages(name),
+      () => false,
       () => eq(name, "get"),
       or([
         gt(get("arguments.length"), 2),
@@ -221,23 +213,6 @@ const isFunctionType = isIn([
   "FunctionDeclaration",
 ]);
 
-// all resolves collections of values immediately. Only a resolver makes
-// the single-argument form a stage.
-const hasResolvers = (context) =>
-  and([
-    eq(get("arguments.length"), 1),
-    pipe(
-      get("arguments.0"),
-      switchCase([
-        eq(get("type"), "ArrayExpression"),
-        pipe(get("elements"), some(isFunctionArg(context))),
-        eq(get("type"), "ObjectExpression"),
-        pipe(get("properties"), some(pipe(get("value"), isFunctionArg(context)))),
-        () => false,
-      ]),
-    ),
-  ]);
-
 const isStageCall = (context) => (node) =>
   pipe(node,
     get("callee"),
@@ -247,10 +222,9 @@ const isStageCall = (context) => (node) =>
       switchCase([
         eq(identity, "pipe"),
         () => isComposition(context)(node),
-        comparisons,
-        () => pipe(node, get("arguments"), some(isFunctionArg(context))),
-        isIn(["all", "all.series"]),
-        () => pipe(node, hasResolvers(context)),
+        // Every comparison and all return a stage, values only included
+        or([comparisons, isIn(["all", "all.series"])]),
+        () => true,
         (name) => pipe(node, not(isEager(context)(name))),
       ]),
     ]),

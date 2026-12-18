@@ -5,79 +5,79 @@ description: Write or review JavaScript built with Rubico pipelines (pipe, all, 
 
 # Rubico pipelines
 
-Apply this style across the entire repo — library modules, examples, helpers, and tests. Enforce it automatically with `@grucloud/eslint-plugin-rubico`:
+Apply this style across the entire repo — library modules, examples, helpers, and tests. Enforce it automatically with `eslint-plugin-riocuru`:
 
 ```js
 // eslint.config.js
-import rubico from "@grucloud/eslint-plugin-rubico";
+import riocuru from "eslint-plugin-riocuru";
 
-export default [...rubico.configs.recommended];
+export default [...riocuru.configs.recommended];
 ```
 
 ## Rule quick reference
 
 | ESLint rule | Bad | Good |
 | --- | --- | --- |
-| [`rubico/no-bare-console-stage`](references/no-bare-console-stage.md) | `pipe(a, (b) => console.log(b), f)` | `pipe(a, tap((b) => console.log(b)), f)` |
-| [`rubico/no-block-arrow`](references/no-block-arrow.md) | `(a) => { const b = f(a); return g(b); }` | `pipe(f, g)` |
-| [`rubico/no-callprop-collection`](references/no-callprop-collection.md) | `callProp("map", f)` | `map(f)` |
-| [`rubico/no-nested-curried-call`](references/no-nested-curried-call.md) | `f(a)(g(x))` | `pipe(x, g, f(a))` |
-| [`rubico/no-compose-data`](references/no-compose-data.md) | `compose(map(f), filter(p))` | `pipe(filter(p), map(f))` |
-| [`rubico/no-computed-callprop-argument`](references/no-computed-callprop-argument.md) | `pipe(obj, callProp("send", f(a)))` | `pipe(a, f, send(obj))` |
-| [`rubico/no-consecutive-collection-stages`](references/no-consecutive-collection-stages.md) | `[map(f), map(g)]` / `[filter(f), filter(g)]` | `map(pipe(f, g))` / `filter(and([f, g]))` |
-| [`rubico/no-data-last-combinator`](references/no-data-last-combinator.md) | `switchCase([f, g, h])(a)` | `pipe(a, switchCase([f, g, h]))` |
-| [`rubico/no-destructure-call`](references/no-destructure-call.md) | `({ a }) => f(a)` / `({ a }) => f(a.b)` | `pipe(get("a"), f)` / `pipe(get("a.b"), f)` |
-| [`rubico/no-destructure-pipe-wrapper`](references/no-destructure-pipe-wrapper.md) | `({ a }) => pipe(a, f)` | `pipe(get("a"), f)` |
-| [`rubico/no-dynamic-bracket-lookup`](references/no-dynamic-bracket-lookup.md) | `(b) => a[b]` / `(a) => a[b]` | `(b) => pipe(a, get([b]))` / `get([b])` |
-| [`rubico/no-eager-combinator`](references/no-eager-combinator.md) | `map(rows, f)` | `pipe(rows, map(f))` |
-| [`rubico/no-eager-computed-pipe`](references/no-eager-computed-pipe.md) | `pipe(f(a), g)` / `pipe(a.b, f)` | `pipe(a, f, g)` / `pipe(a, get("b"), f)` |
-| [`rubico/no-eager-function-pipe`](references/no-eager-function-pipe.md) | `pipe(f, [g])` | `pipe(f, g)()` |
-| [`rubico/no-empty-defaults-deep`](references/no-empty-defaults-deep.md) | `pipe(f, defaultsDeep({}), g)` | `pipe(f, g)` |
-| [`rubico/no-filter-not`](references/no-filter-not.md) | `filter(not(f))` | `filterOut(f)` |
-| [`rubico/no-flatten`](references/no-flatten.md) | `flatten(a)` | `pipe(a, flatMap(unless(Array.isArray, x => [x])))` |
-| [`rubico/no-imperative-control-flow`](references/no-imperative-control-flow.md) | `async x => g(await f(x))` | `pipe(f, g)` |
-| [`rubico/no-inline-method-argument`](references/no-inline-method-argument.md) | `pipe(id => JSON.stringify({ id }))` | `pipe(id => ({ id }), JSON.stringify)` |
-| [`rubico/no-inline-negation`](references/no-inline-negation.md) | `() => !a` | `not(() => a)` |
-| [`rubico/no-logical-operators`](references/no-logical-operators.md) | `x => f(x) && g(x)` / `x => f(x) \|\| g(x)` | `and([f, g])` / `or([f, g])` |
-| [`rubico/no-manual-includes`](references/no-manual-includes.md) | `(x) => [a, b].includes(x)` | `isIn([a, b])` |
-| [`rubico/no-manual-omit`](references/no-manual-omit.md) | `({ id, ...row }) => row` | `omit(["id"])` |
-| [`rubico/no-manual-pick`](references/no-manual-pick.md) | `({ ReceiptHandle }) => ({ QueueUrl, ReceiptHandle })` | `all({ ReceiptHandle: get("ReceiptHandle"), QueueUrl })` |
-| [`rubico/no-manual-spread-assign`](references/no-manual-spread-assign.md) | `x => ({ ...x, status: "sent" })` | `assign({ status: "sent" })` |
-| [`rubico/no-map-get`](references/no-map-get.md) | `map(get("a"))` | `pluck("a")` |
-| [`rubico/no-map-tap`](references/no-map-tap.md) | `map(tap(f))` | `forEach(f)` |
-| [`rubico/no-method-chain`](references/no-method-chain.md) | `f(a).split("/").join("-")` / `[a, b].join(".")` | `pipe(a, f, callProp("split", "/"), callProp("join", "-"))` |
-| [`rubico/no-method-wrapper`](references/no-method-wrapper.md) | `p => eq(p.get("Version"), "2011-06-15")` | `eq(callProp("get", "Version"), "2011-06-15")` |
-| [`rubico/no-mutable-binding`](references/no-mutable-binding.md) | `let a = f(x); a = g(a);` | `const a = pipe(x, f, g);` |
-| [`rubico/no-nested-call-arrow`](references/no-nested-call-arrow.md) | `(a) => g(f(a))` | `pipe(f, g)` |
-| [`rubico/no-object-assign-mutation`](references/no-object-assign-mutation.md) | `Object.assign(a, { b })` | `pipe(a, assign({ b: () => b }))` |
-| [`rubico/no-passthrough-wrapper`](references/no-passthrough-wrapper.md) | `(a) => f(a)` / `(a) => a` | `f` / `identity` |
-| [`rubico/no-pipe-chain`](references/no-pipe-chain.md) | `f(a).then(g)` / `f(a).catch(g)` | `pipe(a, f, g)` / `pipe(a, tryCatch(f, g))` |
-| [`rubico/no-redundant-pipe-forward`](references/no-redundant-pipe-forward.md) | `(a) => pipe(a, f, g)` | `pipe(f, g)` |
-| [`rubico/no-selector-param`](references/no-selector-param.md) | `(f) => pipe([f, g])` | `pipe(get("a"), g)` |
-| [`rubico/no-spread-accumulator`](references/no-spread-accumulator.md) | `reduce((acc, x) => [...acc, f(x)], [])` | `map(f)` |
-| [`rubico/no-strict-equality`](references/no-strict-equality.md) | `x => f(x) === b` / `x => f(x) <= b` | `eq(f, b)` / `lte(f, b)` |
-| [`rubico/no-template-prepend-append`](references/no-template-prepend-append.md) | ``(b) => `a${b}` `` / ``(a) => `${a}b` `` | `prepend("a")` / `append("b")` |
-| [`rubico/no-switchcase-without-default`](references/no-switchcase-without-default.md) | `switchCase([p, f])` | `switchCase([p, f, () => undefined])` |
-| [`rubico/no-sync`](references/no-sync.md) | `fSync(a)` | `f(a)` |
-| [`rubico/no-ternary`](references/no-ternary.md) | `f(a) ? a : b` | `unless(f, () => b)` |
-| [`rubico/no-two-fn-comparison`](references/no-two-fn-comparison.md) | `eq(f, g)` | `pipe(all([f, g]), ([a, b]) => eq(a, b))` |
-| [`rubico/no-typeof`](references/no-typeof.md) | `typeof a === "string"` / `(a) => typeof a !== "object"` | `isString(a)` / `not(isObject)` |
-| [`rubico/prefer-find`](references/prefer-find.md) | `pipe(filter(p), first)` / `xs.filter(p)[0]` | `find(p)` |
-| [`rubico/prefer-find-index`](references/prefer-find-index.md) | `pipe(findIndex(p), gte(identity, 0))` / `callProp("findIndex", p)` | `some(p)` / `findIndex(p)` |
-| [`rubico/prefer-first-last`](references/prefer-first-last.md) | `get(0)`, `callProp("at", -1)` | `first`, `last` |
-| [`rubico/prefer-get`](references/prefer-get.md) | `(x) => x.a.b` / `pipe(get("a"), get("b"))` / `(x) => f(x.a)` | `get("a.b")` / `pipe(get("a"), f)` |
-| [`rubico/prefer-is-empty`](references/prefer-is-empty.md) | `eq(size, 0)` / `gt(get("length"), 0)` / `xs.length === 0` / `!xs.length` | `isEmpty` / `not(isEmpty)` / `isEmpty(xs)` |
-| [`rubico/prefer-keys-values`](references/prefer-keys-values.md) | `Object.keys(o)` / `map(Object.values)` | `keys(o)` / `map(values)` |
-| [`rubico/prefer-set`](references/prefer-set.md) | `assign({ a: pipe(get("a"), assign({ b: () => c })) })` / `assign({ b: () => "x" })` | `set("a.b", () => c)` / `set("b", "x")` |
-| [`rubico/prefer-size`](references/prefer-size.md) | `eq(get("length"), 1)`, `items => items.length` | `eq(size, 1)`, `size` |
-| [`rubico/prefer-variadic-pipe`](references/prefer-variadic-pipe.md) | `pipe([f, g])` / `pipe(data, [f, g])` | `pipe(f, g)` / `pipe(data, f, g)` |
-| [`rubico/prefer-when-unless`](references/prefer-when-unless.md) | `switchCase([f, g, identity])` / `switchCase([f, identity, g])` | `when(f, g)` / `unless(f, g)` |
+| [`riocuru/no-bare-console-stage`](references/no-bare-console-stage.md) | `pipe(a, (b) => console.log(b), f)` | `pipe(a, tap((b) => console.log(b)), f)` |
+| [`riocuru/no-block-arrow`](references/no-block-arrow.md) | `(a) => { const b = f(a); return g(b); }` | `pipe(f, g)` |
+| [`riocuru/no-callprop-collection`](references/no-callprop-collection.md) | `callProp("map", f)` | `map(f)` |
+| [`riocuru/no-nested-curried-call`](references/no-nested-curried-call.md) | `f(a)(g(x))` | `pipe(x, g, f(a))` |
+| [`riocuru/no-compose-data`](references/no-compose-data.md) | `compose(map(f), filter(p))` | `pipe(filter(p), map(f))` |
+| [`riocuru/no-computed-callprop-argument`](references/no-computed-callprop-argument.md) | `pipe(obj, callProp("send", f(a)))` | `pipe(a, f, send(obj))` |
+| [`riocuru/no-consecutive-collection-stages`](references/no-consecutive-collection-stages.md) | `[map(f), map(g)]` / `[filter(f), filter(g)]` | `map(pipe(f, g))` / `filter(and([f, g]))` |
+| [`riocuru/no-data-last-combinator`](references/no-data-last-combinator.md) | `switchCase([f, g, h])(a)` | `pipe(a, switchCase([f, g, h]))` |
+| [`riocuru/no-destructure-call`](references/no-destructure-call.md) | `({ a }) => f(a)` / `({ a }) => f(a.b)` | `pipe(get("a"), f)` / `pipe(get("a.b"), f)` |
+| [`riocuru/no-destructure-pipe-wrapper`](references/no-destructure-pipe-wrapper.md) | `({ a }) => pipe(a, f)` | `pipe(get("a"), f)` |
+| [`riocuru/no-dynamic-bracket-lookup`](references/no-dynamic-bracket-lookup.md) | `(b) => a[b]` / `(a) => a[b]` | `(b) => pipe(a, get([b]))` / `get([b])` |
+| [`riocuru/no-eager-combinator`](references/no-eager-combinator.md) | `map(rows, f)` | `pipe(rows, map(f))` |
+| [`riocuru/no-eager-computed-pipe`](references/no-eager-computed-pipe.md) | `pipe(f(a), g)` / `pipe(a.b, f)` | `pipe(a, f, g)` / `pipe(a, get("b"), f)` |
+| [`riocuru/no-eager-function-pipe`](references/no-eager-function-pipe.md) | `pipe(f, [g])` | `pipe(f, g)()` |
+| [`riocuru/no-empty-defaults-deep`](references/no-empty-defaults-deep.md) | `pipe(f, defaultsDeep({}), g)` | `pipe(f, g)` |
+| [`riocuru/no-filter-not`](references/no-filter-not.md) | `filter(not(f))` | `filterOut(f)` |
+| [`riocuru/no-flatten`](references/no-flatten.md) | `flatten(a)` | `pipe(a, flatMap(unless(Array.isArray, x => [x])))` |
+| [`riocuru/no-imperative-control-flow`](references/no-imperative-control-flow.md) | `async x => g(await f(x))` | `pipe(f, g)` |
+| [`riocuru/no-inline-method-argument`](references/no-inline-method-argument.md) | `pipe(id => JSON.stringify({ id }))` | `pipe(id => ({ id }), JSON.stringify)` |
+| [`riocuru/no-inline-negation`](references/no-inline-negation.md) | `() => !a` | `not(() => a)` |
+| [`riocuru/no-logical-operators`](references/no-logical-operators.md) | `x => f(x) && g(x)` / `x => f(x) \|\| g(x)` | `and([f, g])` / `or([f, g])` |
+| [`riocuru/no-manual-includes`](references/no-manual-includes.md) | `(x) => [a, b].includes(x)` | `isIn([a, b])` |
+| [`riocuru/no-manual-omit`](references/no-manual-omit.md) | `({ id, ...row }) => row` | `omit(["id"])` |
+| [`riocuru/no-manual-pick`](references/no-manual-pick.md) | `({ ReceiptHandle }) => ({ QueueUrl, ReceiptHandle })` | `all({ ReceiptHandle: get("ReceiptHandle"), QueueUrl })` |
+| [`riocuru/no-manual-spread-assign`](references/no-manual-spread-assign.md) | `x => ({ ...x, status: "sent" })` | `assign({ status: "sent" })` |
+| [`riocuru/no-map-get`](references/no-map-get.md) | `map(get("a"))` | `pluck("a")` |
+| [`riocuru/no-map-tap`](references/no-map-tap.md) | `map(tap(f))` | `forEach(f)` |
+| [`riocuru/no-method-chain`](references/no-method-chain.md) | `f(a).split("/").join("-")` / `[a, b].join(".")` | `pipe(a, f, callProp("split", "/"), callProp("join", "-"))` |
+| [`riocuru/no-method-wrapper`](references/no-method-wrapper.md) | `p => eq(p.get("Version"), "2011-06-15")` | `eq(callProp("get", "Version"), "2011-06-15")` |
+| [`riocuru/no-mutable-binding`](references/no-mutable-binding.md) | `let a = f(x); a = g(a);` | `const a = pipe(x, f, g);` |
+| [`riocuru/no-nested-call-arrow`](references/no-nested-call-arrow.md) | `(a) => g(f(a))` | `pipe(f, g)` |
+| [`riocuru/no-object-assign-mutation`](references/no-object-assign-mutation.md) | `Object.assign(a, { b })` | `pipe(a, assign({ b: () => b }))` |
+| [`riocuru/no-passthrough-wrapper`](references/no-passthrough-wrapper.md) | `(a) => f(a)` / `(a) => a` | `f` / `identity` |
+| [`riocuru/no-pipe-chain`](references/no-pipe-chain.md) | `f(a).then(g)` / `f(a).catch(g)` | `pipe(a, f, g)` / `pipe(a, tryCatch(f, g))` |
+| [`riocuru/no-redundant-pipe-forward`](references/no-redundant-pipe-forward.md) | `(a) => pipe(a, f, g)` | `pipe(f, g)` |
+| [`riocuru/no-selector-param`](references/no-selector-param.md) | `(f) => pipe([f, g])` | `pipe(get("a"), g)` |
+| [`riocuru/no-spread-accumulator`](references/no-spread-accumulator.md) | `reduce((acc, x) => [...acc, f(x)], [])` | `map(f)` |
+| [`riocuru/no-strict-equality`](references/no-strict-equality.md) | `x => f(x) === b` / `x => f(x) <= b` | `eq(f, b)` / `lte(f, b)` |
+| [`riocuru/no-template-prepend-append`](references/no-template-prepend-append.md) | ``(b) => `a${b}` `` / ``(a) => `${a}b` `` | `prepend("a")` / `append("b")` |
+| [`riocuru/no-switchcase-without-default`](references/no-switchcase-without-default.md) | `switchCase([p, f])` | `switchCase([p, f, () => undefined])` |
+| [`riocuru/no-sync`](references/no-sync.md) | `fSync(a)` | `f(a)` |
+| [`riocuru/no-ternary`](references/no-ternary.md) | `f(a) ? a : b` | `unless(f, () => b)` |
+| [`riocuru/no-two-fn-comparison`](references/no-two-fn-comparison.md) | `eq(f, g)` | `pipe(all([f, g]), ([a, b]) => eq(a, b))` |
+| [`riocuru/no-typeof`](references/no-typeof.md) | `typeof a === "string"` / `(a) => typeof a !== "object"` | `isString(a)` / `not(isObject)` |
+| [`riocuru/prefer-find`](references/prefer-find.md) | `pipe(filter(p), first)` / `xs.filter(p)[0]` | `find(p)` |
+| [`riocuru/prefer-find-index`](references/prefer-find-index.md) | `pipe(findIndex(p), gte(identity, 0))` / `callProp("findIndex", p)` | `some(p)` / `findIndex(p)` |
+| [`riocuru/prefer-first-last`](references/prefer-first-last.md) | `get(0)`, `callProp("at", -1)` | `first`, `last` |
+| [`riocuru/prefer-get`](references/prefer-get.md) | `(x) => x.a.b` / `pipe(get("a"), get("b"))` / `(x) => f(x.a)` | `get("a.b")` / `pipe(get("a"), f)` |
+| [`riocuru/prefer-is-empty`](references/prefer-is-empty.md) | `eq(size, 0)` / `gt(get("length"), 0)` / `xs.length === 0` / `!xs.length` | `isEmpty` / `not(isEmpty)` / `isEmpty(xs)` |
+| [`riocuru/prefer-keys-values`](references/prefer-keys-values.md) | `Object.keys(o)` / `map(Object.values)` | `keys(o)` / `map(values)` |
+| [`riocuru/prefer-set`](references/prefer-set.md) | `assign({ a: pipe(get("a"), assign({ b: () => c })) })` / `assign({ b: () => "x" })` | `set("a.b", () => c)` / `set("b", "x")` |
+| [`riocuru/prefer-size`](references/prefer-size.md) | `eq(get("length"), 1)`, `items => items.length` | `eq(size, 1)`, `size` |
+| [`riocuru/prefer-variadic-pipe`](references/prefer-variadic-pipe.md) | `pipe([f, g])` / `pipe(data, [f, g])` | `pipe(f, g)` / `pipe(data, f, g)` |
+| [`riocuru/prefer-when-unless`](references/prefer-when-unless.md) | `switchCase([f, g, identity])` / `switchCase([f, identity, g])` | `when(f, g)` / `unless(f, g)` |
 
 ## 1. DATA FIRST
 
-**Prefer [variadic pipelines](references/prefer-variadic-pipe.md).** In Rubico 2.24.0, `pipe(f, g)` composes functions and `pipe(data, f, g)` runs immediately for non-function data. Keep arrays that represent data, paths or configuration. The plugin checks both syntaxes. Disable only `rubico/prefer-variadic-pipe` to keep using bracketed stages.
+**Prefer [variadic pipelines](references/prefer-variadic-pipe.md).** In Rubico 2.24.0, `pipe(f, g)` composes functions and `pipe(data, f, g)` runs immediately for non-function data. Keep arrays that represent data, paths or configuration. The plugin checks both syntaxes. Disable only `riocuru/prefer-variadic-pipe` to keep using bracketed stages.
 
-**Only `pipe` takes eager data.** See [`rubico/no-eager-combinator`](references/no-eager-combinator.md). Pass the raw input to `pipe` and configure other Rubico combinators as stages. Keep the pipeline even for one operation so you can insert a `tap`, set a breakpoint in its callback, or add a stage without rewriting the call.
+**Only `pipe` takes eager data.** See [`riocuru/no-eager-combinator`](references/no-eager-combinator.md). Pass the raw input to `pipe` and configure other Rubico combinators as stages. Keep the pipeline even for one operation so you can insert a `tap`, set a breakpoint in its callback, or add a stage without rewriting the call.
 
 - **Execute now.** Bad: `map(rows, f)` or `map(f)(rows)` → Good: `pipe(rows, map(f))`
 - **Define a reusable stage.** Configure the stages without data, name the result after what it returns, and place it in any pipeline:
@@ -91,31 +91,31 @@ export default [...rubico.configs.recommended];
 
   One configured combinator is already a stage: `const emails = pluck("email")`.
 
-- **Raw input first (`rubico/no-eager-computed-pipe`)** ([details](references/no-eager-computed-pipe.md)): start eager `pipe` from the raw value (`a`), not a computed call, constructor, arithmetic expression, template interpolation, indexed lookup, member access, `undefined`, or an object with computed fields. Exempts `Promise.resolve(a)`, `process.env`, and `process.argv`.
+- **Raw input first (`riocuru/no-eager-computed-pipe`)** ([details](references/no-eager-computed-pipe.md)): start eager `pipe` from the raw value (`a`), not a computed call, constructor, arithmetic expression, template interpolation, indexed lookup, member access, `undefined`, or an object with computed fields. Exempts `Promise.resolve(a)`, `process.env`, and `process.argv`.
   - Bad: `pipe(f(a), g)` → Good: `pipe(a, f, g)`
   - Bad: `pipe(a.b, f)` → Good: `pipe(a, get("b"), f)`
   - Bad: `pipe(a[b], f)` → Good: `pipe(a, get([b]), f)`. Keep `callProp("at", b)` for a negative index counted from the end.
   - Bad: ``pipe(`${a}b`, f)`` → Good: `pipe(a, append("b"), f)`
   - Bad: `pipe({ b: f(a) }, g)` → Good: `pipe(a, all({ b: f }), g)`
   - Bad: `pipe(undefined, f, g)` → Good: `pipe(f, g)()`
-- **`pipe` for data, `compose` for wrappers ([`rubico/no-compose-data`](references/no-compose-data.md)):** `compose(f, g)` is `pipe(g, f)`. Keep `compose` to stack functions that take a handler and return one, such as `const adminJson = compose(admin, withBody)`.
+- **`pipe` for data, `compose` for wrappers ([`riocuru/no-compose-data`](references/no-compose-data.md)):** `compose(f, g)` is `pipe(g, f)`. Keep `compose` to stack functions that take a handler and return one, such as `const adminJson = compose(admin, withBody)`.
   - Bad: `compose(map(f), filter(p))` → Good: `pipe(filter(p), map(f))`
   - Bad: `compose(x, f, g)` or `compose(f, g, x)` → Good: `pipe(x, g, f)`
-- **No function as eager pipe input (`rubico/no-eager-function-pipe`)** ([details](references/no-eager-function-pipe.md)): `pipe(f, [g])` composes instead of executing.
+- **No function as eager pipe input (`riocuru/no-eager-function-pipe`)** ([details](references/no-eager-function-pipe.md)): `pipe(f, [g])` composes instead of executing.
   - Bad: `pipe(f, [g])` → Good: `pipe(f, g)()` (to run `f()` then `g`) or `g(f)` (to pass the function `f` itself into `g`)
-- **Data-first combinators (`rubico/no-data-last-combinator`):** feed data through `pipe` instead of `combinator(cfg)(a)`. Zero-arg `pipe(f, g)()` is allowed.
+- **Data-first combinators (`riocuru/no-data-last-combinator`):** feed data through `pipe` instead of `combinator(cfg)(a)`. Zero-arg `pipe(f, g)()` is allowed.
   - Bad: `switchCase([f, g, h])(a)` → Good: `pipe(a, switchCase([f, g, h]))`
   - Bad: `filter(f)(a)` → Good: `pipe(a, filter(f))`
-- **No nested curried calls ([`rubico/no-nested-curried-call`](references/no-nested-curried-call.md)):** pipe the result of a call into a configured function.
+- **No nested curried calls ([`riocuru/no-nested-curried-call`](references/no-nested-curried-call.md)):** pipe the result of a call into a configured function.
   - Bad: `respond(res, 500)(errorXml(error))` → Good: `pipe(error, errorXml, respond(res, 500))`
-- **No nested call arrows (`rubico/no-nested-call-arrow`):** write stages left-to-right instead of inside-out `g(f(a))`.
+- **No nested call arrows (`riocuru/no-nested-call-arrow`):** write stages left-to-right instead of inside-out `g(f(a))`.
   - Bad: `(a) => g(f(a))` → Good: `pipe(f, g)`
-- **No destructure-and-call (`rubico/no-destructure-call`):** extract with `get` and pipe directly into `f`.
+- **No destructure-and-call (`riocuru/no-destructure-call`):** extract with `get` and pipe directly into `f`.
   - Bad: `({ a }) => f(a)` → Good: `pipe(get("a"), f)`
   - Bad: `({ a }) => f(a.b)` → Good: `pipe(get("a.b"), f)`
-- **No destructure-and-pipe (`rubico/no-destructure-pipe-wrapper`):** unless a stage closes over `a`, compose `get("a")` directly.
+- **No destructure-and-pipe (`riocuru/no-destructure-pipe-wrapper`):** unless a stage closes over `a`, compose `get("a")` directly.
   - Bad: `({ a }) => pipe(a, f, g)` → Good: `pipe(get("a"), f, g)`
-- **No redundant pipe forwarding (`rubico/no-redundant-pipe-forward`):** return `pipe(...)` directly when stages do not close over the parameter or recurse on it.
+- **No redundant pipe forwarding (`riocuru/no-redundant-pipe-forward`):** return `pipe(...)` directly when stages do not close over the parameter or recurse on it.
   - Bad: `(a) => pipe(a, f, g)` → Good: `pipe(f, g)`
   - Bad: `({ a, b }) => pipe({ a, b }, f, g)` → Good: `pipe(f, g)`
 
@@ -129,117 +129,117 @@ export default [...rubico.configs.recommended];
     - Bad: `const joinPath = (dir, file) => join(dir, file);` called as `assign({ path: ({ dir }) => joinPath(dir, "account.json") });`
     - Good: `const joinIn = (file) => (dir) => join(dir, file);` called as `assign({ path: pipe(get("dir"), joinIn("account.json")) });`
 - **Single parameter or options object:** prefer `(a) => ...` or `({ a, b }) => ...` over positional `(a, b) => ...`, and take dependencies as parameters rather than reading module globals.
-- **No selector parameters (`rubico/no-selector-param`):** take the value directly and let the caller compose `pipe(get("a"), g)`.
+- **No selector parameters (`riocuru/no-selector-param`):** take the value directly and let the caller compose `pipe(get("a"), g)`.
   - Bad: `const f = (g) => pipe(g, h); const run = f(get("a"));` → Good: `const run = pipe(get("a"), h);`
 - **Function wrappers take an options object:** pass a wrapped handler inside the options object rather than data-last currying `f(a)(g)`.
   - Bad: `f(a)(g)` → Good: `f({ a, handler: g })` (or `f(g)` when nothing else is configured)
-- **Single-expression arrows (`rubico/no-block-arrow`):** Use expression bodies for every arrow. For factories, [extract shared setup](references/no-block-arrow.md#database-factories) into a stage that runs once per resource.
+- **Single-expression arrows (`riocuru/no-block-arrow`):** Use expression bodies for every arrow. For factories, [extract shared setup](references/no-block-arrow.md#database-factories) into a stage that runs once per resource.
   - Bad: `(a) => { const b = f(a); return g(b); }` → Good: `pipe(f, g)`
 
 ## 3. Immutability & objects
 
-- **No `let` or `var` (`rubico/no-mutable-binding`):** declare with `const` and carry state forward via `pipe`, `assign`, and `all`.
+- **No `let` or `var` (`riocuru/no-mutable-binding`):** declare with `const` and carry state forward via `pipe`, `assign`, and `all`.
   - Bad: `let a = f(x); a = g(a);` → Good: `const a = pipe(x, f, g);`
-- **No in-place mutation (`rubico/no-object-assign-mutation`):** derive updated objects with `assign({ ... })`. Reserve `Object.assign` strictly for attaching metadata to `new Error(a)`.
+- **No in-place mutation (`riocuru/no-object-assign-mutation`):** derive updated objects with `assign({ ... })`. Reserve `Object.assign` strictly for attaching metadata to `new Error(a)`.
   - Bad: `Object.assign(a, { b })` → Good: `pipe(a, assign({ b: () => b }))`
   - Allowed: `Object.assign(new Error(a), { status: b })`
-- **Omit fields ([`rubico/no-manual-omit`](references/no-manual-omit.md)).** Replace `({ id, createdAt, ...row }) => row` with `omit(["id", "createdAt"])` or `omit("id", "createdAt")` for plain records. Check that copying nested values is acceptable. Pass data through `pipe(row, omit("id", "createdAt"))`.
-- **Pick keys declaratively ([`rubico/no-manual-pick`](references/no-manual-pick.md)).** When the output needs only selected fields and one extra value, use one `all` stage with a getter for each selected field. Use `pick` alone for a pure selection.
+- **Omit fields ([`riocuru/no-manual-omit`](references/no-manual-omit.md)).** Replace `({ id, createdAt, ...row }) => row` with `omit(["id", "createdAt"])` or `omit("id", "createdAt")` for plain records. Check that copying nested values is acceptable. Pass data through `pipe(row, omit("id", "createdAt"))`.
+- **Pick keys declaratively ([`riocuru/no-manual-pick`](references/no-manual-pick.md)).** When the output needs only selected fields and one extra value, use one `all` stage with a getter for each selected field. Use `pick` alone for a pure selection.
   - Bad: `x => ({ id: x.id, team })` → Good: `all({ id: get("id"), team })`
   - Bad: `({ a, b }) => ({ a, b })` → Good: `pick(["a", "b"])`
   - Bad: `(x) => ({ a: x.a, b: x.b })` / `all({ a: get("a"), b: get("b") })` → Good: `pick(["a", "b"])`. `pick` leaves out a missing key, where these set it to `undefined`.
-- **Update the full input ([`rubico/no-manual-spread-assign`](references/no-manual-spread-assign.md)).** Use `assign` for an input spread followed by field updates. Keep per-item computations inside resolvers.
+- **Update the full input ([`riocuru/no-manual-spread-assign`](references/no-manual-spread-assign.md)).** Use `assign` for an input spread followed by field updates. Keep per-item computations inside resolvers.
   - Bad: `request => ({ ...request, MessageBody: "Hello" })` → Good: `assign({ MessageBody: "Hello" })`
   - Bad: `({ a, ...b }) => ({ ...b, a: f(a) })` → Good: `assign({ a: pipe(get("a"), f) })`
 
 ## 4. Stages & lookups
 
-- **Drop redundant wrappers (`rubico/no-passthrough-wrapper`):** pass functions directly when extra arguments are harmless. Keep `map(x => parseInt(x))` to discard the index, `(a) => b.f(a)` when `this` binding matters, and `() => f()` when discarding the stage input. The first stage of `pipe(...)()` gets no input, so pass it directly there, and start the pipe with a constant it was called with.
+- **Drop redundant wrappers (`riocuru/no-passthrough-wrapper`):** pass functions directly when extra arguments are harmless. Keep `map(x => parseInt(x))` to discard the index, `(a) => b.f(a)` when `this` binding matters, and `() => f()` when discarding the stage input. The first stage of `pipe(...)()` gets no input, so pass it directly there, and start the pipe with a constant it was called with.
   - Bad: `pipe(() => createServer(), listen)()` → Good: `pipe(createServer, listen)()`
   - Bad: `pipe(() => randomBytes(9), hex)()` → Good: `pipe(9, randomBytes, hex)`
   - Bad: `(a) => a` → Good: `identity`
   - Bad: `(a) => f(a)` → Good: `f`
   - Bad: `pipe(a, (b) => Array.from(b))` → Good: `pipe(a, Array.from)`, for the functions of `JSON`, `Math`, `Object`, `Array`, `Number`, `String` and `Buffer`
-- **Method calls on the piped value (`rubico/no-method-wrapper`):**
+- **Method calls on the piped value (`riocuru/no-method-wrapper`):**
   - Bad: `(a) => a.f(b)` → Good: `callProp("f", b)`
   - In `eq`, `gt`, `gte`, `lt` and `lte`, use `callProp` on the same side as the original method call when the other operand is a fixed value. See the [comparison examples](references/no-method-wrapper.md#comparisons).
   - Bad: `p => eq(p.get("DryRun"), "true")` → Good: `eq(callProp("get", "DryRun"), "true")`
-- **Resolve method arguments first ([`rubico/no-computed-callprop-argument`](references/no-computed-callprop-argument.md)).** Keep simple arithmetic such as `offset + 1` and `-suffix.length` inline. Move calls into preceding stages, including calls nested in arithmetic, options or arrays. When the pipeline supplies a method argument, capture the receiver in a named stage such as `const end = (res) => (body) => res.end(body)`.
+- **Resolve method arguments first ([`riocuru/no-computed-callprop-argument`](references/no-computed-callprop-argument.md)).** Keep simple arithmetic such as `offset + 1` and `-suffix.length` inline. Move calls into preceding stages, including calls nested in arithmetic, options or arrays. When the pipeline supplies a method argument, capture the receiver in a named stage such as `const end = (res) => (body) => res.end(body)`.
   - Bad: `pipe(res, callProp("end", serialize(body)))` → Good: `pipe(body, serialize, end(res))`
-- **Chained transform methods (`rubico/no-method-chain`):** replace chained string/array transform methods (`split`, `join`, `slice`, `trim`, `toLowerCase`, `toUpperCase`, `replace`, `replaceAll`, `startsWith`, `endsWith`, `at`, `reverse`, `sort`) on calls or array literals with `pipe(..., callProp(...))`.
+- **Chained transform methods (`riocuru/no-method-chain`):** replace chained string/array transform methods (`split`, `join`, `slice`, `trim`, `toLowerCase`, `toUpperCase`, `replace`, `replaceAll`, `startsWith`, `endsWith`, `at`, `reverse`, `sort`) on calls or array literals with `pipe(..., callProp(...))`.
   - Bad: `f(a).split("/").join("-")` / `[a, b].join(".")` → Good: `pipe(a, f, callProp("split", "/"), callProp("join", "-"))` / `pipe(() => [a, b], callProp("join", "."))()`
-- **Dynamic key lookup (`rubico/no-dynamic-bracket-lookup`):** read variable keys with `get([k])` rather than `a[b]` inside a lambda.
+- **Dynamic key lookup (`riocuru/no-dynamic-bracket-lookup`):** read variable keys with `get([k])` rather than `a[b]` inside a lambda.
   - Bad: `(b) => a[b]` → Good: `(b) => pipe(a, get([b]))`
   - Bad: `(a) => a[b]` → Good: `get([b])`
-- **Prefix and suffix strings (`rubico/no-template-prepend-append`):**
+- **Prefix and suffix strings (`riocuru/no-template-prepend-append`):**
   - Bad: ``(b) => `a${b}` `` → Good: `prepend("a")`
   - Bad: ``(a) => `${a}b` `` → Good: `append("b")`
 - **Plain objects from entry iterables:** convert `URLSearchParams`, `Headers`, `FormData`, or `Map` with `Object.fromEntries` at the start of `pipe` before `get` or `assign`.
 
 ## 5. Collections
 
-- **Pluck one field (`rubico/no-map-get`):**
+- **Pluck one field (`riocuru/no-map-get`):**
   - Bad: `map(get("a"))` → Good: `pluck("a")`
-- **Side effects per item (`rubico/no-map-tap`):**
+- **Side effects per item (`riocuru/no-map-tap`):**
   - Bad: `map(tap(f))` → Good: `forEach(f)`
-- **Use Rubico collection combinators (`rubico/no-callprop-collection`):** use `map`, `filter`, `every`, `some`, `forEach`, `flatMap`, `reduce` directly instead of `callProp(...)`. Rubico `some` and `every` pass the item only, and `flatMap` splits a string result: keep `callProp` for a callback that reads the index, or a `flatMap` callback that may return a string.
+- **Use Rubico collection combinators (`riocuru/no-callprop-collection`):** use `map`, `filter`, `every`, `some`, `forEach`, `flatMap`, `reduce` directly instead of `callProp(...)`. Rubico `some` and `every` pass the item only, and `flatMap` splits a string result: keep `callProp` for a callback that reads the index, or a `flatMap` callback that may return a string.
   - Bad: `callProp("map", f)` → Good: `map(f)`
-- **Fuse safe adjacent collection stages (`rubico/no-consecutive-collection-stages`):** combine only pure unary callbacks. Keep separate stages when callbacks use the index or collection, or when execution order matters. Leave stages separated by `tap(...)` or `[map(f), filter(g)]` untouched (`map` + `filter` returns `f(x)`, while `filter(pipe(f, g))` returns `x`).
+- **Fuse safe adjacent collection stages (`riocuru/no-consecutive-collection-stages`):** combine only pure unary callbacks. Keep separate stages when callbacks use the index or collection, or when execution order matters. Leave stages separated by `tap(...)` or `[map(f), filter(g)]` untouched (`map` + `filter` returns `f(x)`, while `filter(pipe(f, g))` returns `x`).
   - Bad: `[map(f), map(g)]` → Good: `[map(pipe(f, g))]`
   - Bad: `[filter(f), filter(g)]` → Good: `[filter(and([f, g]))]`
   - Bad: `[map(f), some(g)]` → Good: `[some(pipe(f, g))]`
   - Bad: `[map(f), every(g)]` → Good: `[every(pipe(f, g))]`
-- **First match ([`rubico/prefer-find`](references/prefer-find.md)).** Import `find` from `rubico/x/find.js`. Use `find(p)`, not `filter(p)` then `first`, `xs.filter(p)[0]` or `callProp("find", p)`. Rubico `find` passes the item only: keep `filter` when the predicate reads the index.
-- **Index or match ([`rubico/prefer-find-index`](references/prefer-find-index.md)).** Import `findIndex` from `rubico/x/findIndex.js` for the index of the first match. To test whether an item matches, use `some(p)`, not `findIndex(p)` compared with `-1`.
-- **First and last elements ([`rubico/prefer-first-last`](references/prefer-first-last.md)).** Import `first` and `last` from `rubico/x/first.js` and `rubico/x/last.js`. Use `pipe(get("authConfig.admins"), first)` for the first configured admin. Preserve explicit defaults and named property paths. Review nullable elements before replacing `get(0)`.
-- **Field reads ([`rubico/prefer-get`](references/prefer-get.md)).** Read a field with `get("a.b")`, not `(x) => x.a.b`, `(x) => x?.a?.b` or `({ a: { b } }) => b`, read then call with `pipe(get("a"), f)`, not `(x) => f(x.a)`, and merge adjacent `get` stages into one path. Keep `x.a ?? fallback`: `get`'s default replaces `undefined` only.
-- **Empty collections ([`rubico/prefer-is-empty`](references/prefer-is-empty.md)).** Import `isEmpty` from `rubico/x/isEmpty.js`. Use `isEmpty` for zero elements and `not(isEmpty)` for at least one. Both `null` and `undefined` count as empty.
-- **Keys and values ([`rubico/prefer-keys-values`](references/prefer-keys-values.md)).** Import `keys` from `rubico/x/keys.js` and `values` from `rubico/x/values.js` instead of `Object.keys` and `Object.values`. They return `[]` for `null`, list a `Map` or `Set`, and give array keys as numbers.
-- **One field ([`rubico/prefer-set`](references/prefer-set.md)).** Use `set("order.status", () => status)` for a nested update instead of an `assign` inside an `assign`, and `set("status", "paid")` for a literal. Keep `assign` for fields computed from the object and for several fields at once.
-- **Collection counts ([`rubico/prefer-size`](references/prefer-size.md)).** Import `size` from `rubico/x/size.js`. Use `eq(size, 1)` for exactly one match and `map(size)` to count each group. Only direct `length` selectors are flagged. Fields named `size`, explicit defaults and nested paths are allowed. Both `size(null)` and `size(undefined)` return zero.
-- **Empty defaults ([`rubico/no-empty-defaults-deep`](references/no-empty-defaults-deep.md)).** `defaultsDeep({})` fills nothing and only copies the object: drop the stage, or use the data. Apply `defaultsDeep(defaults)` as a stage, `pipe(data, defaultsDeep(defaults))`, not `defaultsDeep(defaults)(data)`.
-- **Map instead of spreading the accumulator ([`rubico/no-spread-accumulator`](references/no-spread-accumulator.md)):** the spread copies the accumulator at every item.
+- **First match ([`riocuru/prefer-find`](references/prefer-find.md)).** Import `find` from `rubico/x/find.js`. Use `find(p)`, not `filter(p)` then `first`, `xs.filter(p)[0]` or `callProp("find", p)`. Rubico `find` passes the item only: keep `filter` when the predicate reads the index.
+- **Index or match ([`riocuru/prefer-find-index`](references/prefer-find-index.md)).** Import `findIndex` from `rubico/x/findIndex.js` for the index of the first match. To test whether an item matches, use `some(p)`, not `findIndex(p)` compared with `-1`.
+- **First and last elements ([`riocuru/prefer-first-last`](references/prefer-first-last.md)).** Import `first` and `last` from `rubico/x/first.js` and `rubico/x/last.js`. Use `pipe(get("authConfig.admins"), first)` for the first configured admin. Preserve explicit defaults and named property paths. Review nullable elements before replacing `get(0)`.
+- **Field reads ([`riocuru/prefer-get`](references/prefer-get.md)).** Read a field with `get("a.b")`, not `(x) => x.a.b`, `(x) => x?.a?.b` or `({ a: { b } }) => b`, read then call with `pipe(get("a"), f)`, not `(x) => f(x.a)`, and merge adjacent `get` stages into one path. Keep `x.a ?? fallback`: `get`'s default replaces `undefined` only.
+- **Empty collections ([`riocuru/prefer-is-empty`](references/prefer-is-empty.md)).** Import `isEmpty` from `rubico/x/isEmpty.js`. Use `isEmpty` for zero elements and `not(isEmpty)` for at least one. Both `null` and `undefined` count as empty.
+- **Keys and values ([`riocuru/prefer-keys-values`](references/prefer-keys-values.md)).** Import `keys` from `rubico/x/keys.js` and `values` from `rubico/x/values.js` instead of `Object.keys` and `Object.values`. They return `[]` for `null`, list a `Map` or `Set`, and give array keys as numbers.
+- **One field ([`riocuru/prefer-set`](references/prefer-set.md)).** Use `set("order.status", () => status)` for a nested update instead of an `assign` inside an `assign`, and `set("status", "paid")` for a literal. Keep `assign` for fields computed from the object and for several fields at once.
+- **Collection counts ([`riocuru/prefer-size`](references/prefer-size.md)).** Import `size` from `rubico/x/size.js`. Use `eq(size, 1)` for exactly one match and `map(size)` to count each group. Only direct `length` selectors are flagged. Fields named `size`, explicit defaults and nested paths are allowed. Both `size(null)` and `size(undefined)` return zero.
+- **Empty defaults ([`riocuru/no-empty-defaults-deep`](references/no-empty-defaults-deep.md)).** `defaultsDeep({})` fills nothing and only copies the object: drop the stage, or use the data. Apply `defaultsDeep(defaults)` as a stage, `pipe(data, defaultsDeep(defaults))`, not `defaultsDeep(defaults)(data)`.
+- **Map instead of spreading the accumulator ([`riocuru/no-spread-accumulator`](references/no-spread-accumulator.md)):** the spread copies the accumulator at every item.
   - Bad: `reduce((acc, x) => [...acc, f(x)], [])` → Good: `map(f)`
   - Bad: `reduce((acc, x) => ({ ...acc, [x.k]: x.v }), {})` → Good: `pipe(map((x) => [x.k, x.v]), Object.fromEntries)`
-- **Inverse filter (`rubico/no-filter-not`):**
+- **Inverse filter (`riocuru/no-filter-not`):**
   - Bad: `filter(not(f))` → Good: `filterOut(f)`
-- **Avoid `flatten` (`rubico/no-flatten`):** Rubico's `flatten` splits strings into single characters.
+- **Avoid `flatten` (`riocuru/no-flatten`):** Rubico's `flatten` splits strings into single characters.
   - Bad: `flatten(a)` → Good: `pipe(a, flatMap(unless(Array.isArray, x => [x])))`
 
 ## 6. Comparisons & predicates
 
-- **No comparison operators (`rubico/no-strict-equality`):** `===`, `!==`, `<`, `<=`, `>` and `>=`.
+- **No comparison operators (`riocuru/no-strict-equality`):** `===`, `!==`, `<`, `<=`, `>` and `>=`.
   - Bad: `x => f(x) === b` / `x => f(x) !== b` → Good: `eq(f, b)` / `not(eq(f, b))`
   - Bad: `x => f(x) <= b` / `x => f(x) > b` → Good: `lte(f, b)` / `gt(f, b)`
-- **Never put functions on both sides of `eq`/`gt`/`gte`/`lt`/`lte` (`rubico/no-two-fn-comparison`):** in `rubico@2.x`, the right function receives `args[1]` (`undefined`), not the input. Resolve values first, then compare.
+- **Never put functions on both sides of `eq`/`gt`/`gte`/`lt`/`lte` (`riocuru/no-two-fn-comparison`):** in `rubico@2.x`, the right function receives `args[1]` (`undefined`), not the input. Resolve values first, then compare.
   - Bad: `eq(f, g)` → Good: `pipe(all([f, g]), ([a, b]) => eq(a, b))`
   - Bad: `lt(f, g)` → Good: `pipe(all([f, g]), ([a, b]) => lt(a, b))`
-- **Logical combinators (`rubico/no-logical-operators`):** use `and` / `or` (`??` is allowed for nullish defaults).
+- **Logical combinators (`riocuru/no-logical-operators`):** use `and` / `or` (`??` is allowed for nullish defaults).
   - Bad: `x => f(x) && g(x)` / `x => f(x) || g(x)` → Good: `and([f, g])` / `or([f, g])`
-- **Build the request before calling a method ([`rubico/no-inline-method-argument`](references/no-inline-method-argument.md)).** Pass an available request directly to `pipe`. If it depends on the previous result, build it in a separate stage. Pass standalone functions directly. For GruCloud clients, use the operation returned by the client factory, such as `client().modifyVpcAttribute`.
+- **Build the request before calling a method ([`riocuru/no-inline-method-argument`](references/no-inline-method-argument.md)).** Pass an available request directly to `pipe`. If it depends on the previous result, build it in a separate stage. Pass standalone functions directly. For GruCloud clients, use the operation returned by the client factory, such as `client().modifyVpcAttribute`.
   - Bad: `pipe(() => client.receiveMessage({ QueueUrl }), readBody)()` → Good: `pipe({ QueueUrl }, client().receiveMessage, readBody)`
-- **Negation (`rubico/no-inline-negation`):**
+- **Negation (`riocuru/no-inline-negation`):**
   - Bad: `(a) => !f(a)` / `() => !a` → Good: `not(f)` / `not(() => a)`
-- **Type and emptiness checks (`rubico/no-typeof`):**
+- **Type and emptiness checks (`riocuru/no-typeof`):**
   - Bad: `typeof a === "string"` → Good: `isString(a)` (also `isFunction`, `isObject`, `isEmpty`)
   - Bad: `(a) => typeof a !== "object"` → Good: `not(isObject)`. `isObject` rejects `null` and accepts functions; `isString` accepts boxed strings.
-- **Membership checks (`rubico/no-manual-includes`):** keep the container an array or `Set` (`isIn` matches substrings on strings).
+- **Membership checks (`riocuru/no-manual-includes`):** keep the container an array or `Set` (`isIn` matches substrings on strings).
   - Bad: `(x) => [a, b].includes(x)` → Good: `isIn([a, b])`
 
 ## 7. Control flow & effects
 
-- **No imperative control flow or `async`/`await` (`rubico/no-imperative-control-flow`):** no `if`, `switch`, `try/catch`, `for`, `while`, `do..while`, `throw`, `async`, `await`. Use `switchCase`, `tap.if`, `tryCatch`, `map`/`map.series`/`map.pool`, and returned or rejected promises.
+- **No imperative control flow or `async`/`await` (`riocuru/no-imperative-control-flow`):** no `if`, `switch`, `try/catch`, `for`, `while`, `do..while`, `throw`, `async`, `await`. Use `switchCase`, `tap.if`, `tryCatch`, `map`/`map.series`/`map.pool`, and returned or rejected promises.
   - Bad: `async x => g(await f(x))` → Good: `pipe(f, g)` when the caller accepts synchronous results too.
-- **End every `switchCase` with a default ([`rubico/no-switchcase-without-default`](references/no-switchcase-without-default.md)).** An even number of elements leaves no default, and `switchCase` returns `undefined` when no condition holds. Write the fallback: `() => undefined` when that is intended, `identity` to pass the value on, or `when(p, f)` for a single condition.
-- **No ternaries (`rubico/no-ternary`):**
+- **End every `switchCase` with a default ([`riocuru/no-switchcase-without-default`](references/no-switchcase-without-default.md)).** An even number of elements leaves no default, and `switchCase` returns `undefined` when no condition holds. Write the fallback: `() => undefined` when that is intended, `identity` to pass the value on, or `when(p, f)` for a single condition.
+- **No ternaries (`riocuru/no-ternary`):**
   - Bad: `f(a) ? a : b` → Good: `unless(f, () => b)`
-- **Change the value on one branch only ([`rubico/prefer-when-unless`](references/prefer-when-unless.md)).** Import `when` and `unless` from `rubico/x/when.js` and `rubico/x/unless.js`. Use `when(isString, callProp("trim"))` to transform matching values and `unless(Array.isArray, x => [x])` to transform the others. Only unary functions are flagged, since `switchCase` forwards every argument.
-- **Keep continuations in the pipeline ([`rubico/no-pipe-chain`](references/no-pipe-chain.md)).** Replace `.then()` and `.catch()` on any function or method call with pipeline stages and scoped `tryCatch`. Keep `.finally()` for cleanup when the result is a promise. Start with the request data and pass the client operation as the next stage.
+- **Change the value on one branch only ([`riocuru/prefer-when-unless`](references/prefer-when-unless.md)).** Import `when` and `unless` from `rubico/x/when.js` and `rubico/x/unless.js`. Use `when(isString, callProp("trim"))` to transform matching values and `unless(Array.isArray, x => [x])` to transform the others. Only unary functions are flagged, since `switchCase` forwards every argument.
+- **Keep continuations in the pipeline ([`riocuru/no-pipe-chain`](references/no-pipe-chain.md)).** Replace `.then()` and `.catch()` on any function or method call with pipeline stages and scoped `tryCatch`. Keep `.finally()` for cleanup when the result is a promise. Start with the request data and pass the client operation as the next stage.
   - Bad: `client.createVpc(input).then(show)` → Good: `pipe(input, client().createVpc, show)`
   - Bad: `pipe(a, f).then(g)` → Good: `pipe(a, f, g)`
   - Bad: `pipe(a, f).catch(g)` → Good: `pipe(a, tryCatch(f, g))`
   - `tryCatch(f, (a, b) => ...)` passes the caught error as `a` and the tryer's input as `b`.
-- **Wrap `console` side effects in `tap` (`rubico/no-bare-console-stage`):**
+- **Wrap `console` side effects in `tap` (`riocuru/no-bare-console-stage`):**
   - Bad: `pipe(a, (b) => console.log(b), f)` → Good: `pipe(a, tap((b) => console.log(b)), f)`
 
 ## 8. Imports & platform APIs
@@ -248,7 +248,7 @@ export default [...rubico.configs.recommended];
   - `import rubico from "rubico"; const { pipe, all, assign, switchCase, tryCatch, tap } = rubico;`
   - `import callProp from "rubico/x/callProp.js";`
 - Prefer native APIs (`new URL`, `URL.canParse`, `Object.fromEntries`, `Temporal`) and `callProp` string methods over regular expressions and `Date`.
-- **Return promises, never block ([`rubico/no-sync`](references/no-sync.md)).** A synchronous call such as `readFileSync` holds the event loop until it returns. Call the promise API, such as `readFile` from `node:fs/promises`, and return its promise from the stage: `pipe` waits for it.
+- **Return promises, never block ([`riocuru/no-sync`](references/no-sync.md)).** A synchronous call such as `readFileSync` holds the event loop until it returns. Call the promise API, such as `readFile` from `node:fs/promises`, and return its promise from the stage: `pipe` waits for it.
   - Bad: `readFileSync(path)` → Good: `readFile(path)`
 
 See [How to explain a rule](references/how-to-explain-a-rule.md) when writing or updating rule guides.

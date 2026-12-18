@@ -16,7 +16,7 @@ tester.run("prefer-size", plugin.rules["prefer-size"], {
   valid: [
     'map(items => items["size"])',
     "items => items.size",
-    'rubico.get(["size"])',
+    'riocuru.get(["size"])',
     'get("size")',
     "eq(size, 1)",
     "pipe([filter(isValid), size])",
@@ -50,9 +50,9 @@ tester.run("prefer-size", plugin.rules["prefer-size"], {
     { code: 'gte(get("length"), 30)', errors },
     { code: 'pipe([filter(isValid), get("length")])', errors },
     { code: 'get(["length"])', errors },
-    { code: 'rubico.get("length")', errors },
-    { code: 'import { get as read } from "rubico"; read("length")', errors },
-    { code: 'const { get: read } = require("rubico"); read("length")', errors },
+    { code: 'riocuru.get("length")', errors },
+    { code: 'import { get as read } from "riocuru"; read("length")', errors },
+    { code: 'const { get: read } = require("riocuru"); read("length")', errors },
     { code: "items => items.length", errors },
     { code: 'items => items["length"]', errors },
   ],
@@ -63,5 +63,5 @@ test("recommended rules prefer size for counts and pluck for other mapped fields
     () => new Linter(),
     callProp("verify", 'map(get("length")); map(get("size")); map(get("id")); map(size);', plugin.configs.recommended),
     pluck("ruleId"),
-    tap((ids) => assert.deepEqual(ids, ["rubico/prefer-size", "rubico/no-map-get", "rubico/no-map-get"])),
+    tap((ids) => assert.deepEqual(ids, ["riocuru/prefer-size", "riocuru/no-map-get", "riocuru/no-map-get"])),
   )());

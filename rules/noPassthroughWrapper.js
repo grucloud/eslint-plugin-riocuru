@@ -84,7 +84,7 @@ export default {
       (node) =>
         context.report({
           node,
-          message: "Use identity from rubico/x instead of (x) => x.",
+          message: "Use identity from riocuru instead of (x) => x.",
         }),
       and([isUnaryCallWrapper(context), not(keepAdapter(context))]),
       (node) =>

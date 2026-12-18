@@ -1,4 +1,4 @@
-# Configure a comparison predicate (`rubico/no-strict-equality`)
+# Configure a comparison predicate (`riocuru/no-strict-equality`)
 
 Use `eq` with a fixed value and a resolver. Use `not` to invert the predicate. Order comparisons work the same way: `lt` for `<`, `lte` for `<=`, `gt` for `>` and `gte` for `>=`.
 
@@ -86,6 +86,8 @@ pipe(block, and([() => prefixLength(network) <= prefixLength(block), sameNetwork
 pipe(block, and([lte(prefixLength(network), prefixLength), sameNetwork]));
 ```
 
-Keep one side a value: in `lte(f, g)` the right function does not get the input. See [`rubico/no-two-fn-comparison`](no-two-fn-comparison.md).
+Keep one side a value: in `lte(f, g)` the right function does not get the input. See [`riocuru/no-two-fn-comparison`](no-two-fn-comparison.md).
 
-A length compared with 0, such as `xs.length > 0`, is reported by [`rubico/prefer-is-empty`](prefer-is-empty.md) instead.
+A length compared with 0, such as `xs.length > 0`, is reported by [`riocuru/prefer-is-empty`](prefer-is-empty.md) instead.
+
+A comparison of two values returns a stage: `gt(count, 0)` is a function, which is truthy, so call it, `gt(count, 0)()`. The message says so.

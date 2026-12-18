@@ -63,9 +63,9 @@ const report = (context) => ({ node, predicate }) => context.report({
 export default {
   meta: {
     type: "suggestion",
-    docs: { description: "Prefer Rubico find for the first item that matches" },
+    docs: { description: "Prefer riocuru find for the first item that matches" },
     schema: [],
-    messages: { prefer: "Use find({{predicate}}) from rubico/x/find.js: it stops at the first match." },
+    messages: { prefer: "Use find({{predicate}}) from riocuru: it stops at the first match." },
   },
   create: (context) => ({
     CallExpression: tap.if(
