@@ -390,8 +390,12 @@ tester.run("rubico/no-manual-pick", plugin.rules["no-manual-pick"], {
   ],
 });
 
-const syncMessage = (name, stem) =>
-  `Avoid ${name}: a synchronous call blocks the event loop until it returns. Return the promise of ${stem} instead, such as from node:fs/promises.`;
+const blocks = (name) => `Avoid ${name}: a synchronous call blocks the event loop until it returns.`;
+const fsMessage = (name, stem) => `${blocks(name)} Return the promise of ${stem} from node:fs/promises instead.`;
+const existsMessage = `${blocks("existsSync")} Return the promise of access from node:fs/promises instead: it rejects when the path is missing.`;
+const callbackMessage = (name, stem) =>
+  `${blocks(name)} Return the promise of promisify(${stem}) instead, with promisify from node:util.`;
+const otherMessage = (name) => `${blocks(name)} Return the promise of an asynchronous version instead.`;
 
 tester.run("rubico/no-sync", plugin.rules["no-sync"], {
   valid: [
@@ -406,19 +410,27 @@ tester.run("rubico/no-sync", plugin.rules["no-sync"], {
   invalid: [
     {
       code: "readFileSync(path);",
-      errors: [{ message: syncMessage("readFileSync", "readFile") }],
+      errors: [{ message: fsMessage("readFileSync", "readFile") }],
     },
     {
       code: "fs.readdirSync(directory, { withFileTypes: true });",
-      errors: [{ message: syncMessage("readdirSync", "readdir") }],
+      errors: [{ message: fsMessage("readdirSync", "readdir") }],
     },
     {
       code: "fs?.existsSync(path);",
-      errors: [{ message: syncMessage("existsSync", "exists") }],
+      errors: [{ message: existsMessage }],
     },
     {
       code: "pipe(command, (command) => execSync(command));",
-      errors: [{ message: syncMessage("execSync", "exec") }],
+      errors: [{ message: callbackMessage("execSync", "exec") }],
+    },
+    {
+      code: 'generateKeyPairSync("ec", { namedCurve: "P-256" });',
+      errors: [{ message: callbackMessage("generateKeyPairSync", "generateKeyPair") }],
+    },
+    {
+      code: "spawnSync(command);",
+      errors: [{ message: otherMessage("spawnSync") }],
     },
   ],
 });

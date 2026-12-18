@@ -11,7 +11,7 @@
 | `(x) => x["a.b"]` | `get(["a.b"])` |
 | `({ a: { b } }) => b` | `get("a.b")` |
 | `(x) => f(x.a.b)` | `pipe(get("a.b"), f)` |
-| `(x) => o.f(x.a.b, y)` | `pipe(get("a.b"), (value) => o.f(value, y))` |
+| `(x) => o.f(x.a.b)` | `pipe(get("a.b"), (value) => o.f(value))` |
 | `pipe(get("a"), get("b.c"))` | `get("a.b.c")` |
 
 ## Why this rule exists
@@ -98,14 +98,15 @@ const directoryNonce = pipe(get("acme.directoryUrl"), getFreshNonce);
 
 The rule reports an arrow with one parameter, not async, whose body reads a chain of fields from it, by name or by string literal, optional or not. It also reports a destructured parameter with one property per level, without a default, whose bound name is the body. A key holding `.`, `[` or `]` gives an array path, `get(["a.b"])`.
 
-It also reports an arrow that calls a named function with one such chain, `(x) => f(x.a.b)`. `pipe(get("a.b"), f)` reads `f` when it is built, where the arrow reads it when called, so `f` must be defined before the arrow: a global, an import, a parameter, a function declaration, or a variable declared earlier. Any other call whose only use of the parameter is one such argument is reported too, a method or a call with other arguments: `(x) => o.f(x.a, y)` gives `pipe(get("a"), (value) => o.f(value, y))`. The stage after `get` keeps the call in an arrow, so a method keeps its object as `this`, and the callee is read when the stage runs, defined before or not. Its parameter is named `value`, or after the parameter when the call reads a `value` of its own.
+It also reports an arrow that calls a named function with one such chain, `(x) => f(x.a.b)`. `pipe(get("a.b"), f)` reads `f` when it is built, where the arrow reads it when called, so `f` must be defined before the arrow: a global, an import, a parameter, a function declaration, or a variable declared earlier. Any other call whose one argument is such a chain, and which uses the parameter nowhere else, is reported too, such as a method: `(x) => o.f(x.a)` gives `pipe(get("a"), (value) => o.f(value))`. The stage after `get` keeps the call in an arrow, so a method keeps its object as `this`, and the callee is read when the stage runs, defined before or not. Its parameter is named `value`, or after the parameter when the call reads a `value` of its own.
 
 It leaves alone:
 
 - `.length`, reported by `rubico/prefer-size`, and number indexes, reported by `rubico/prefer-first-last`;
 - `x.a ?? fallback`: `get("a", fallback)` replaces `undefined` only, while `??` also replaces `null`;
 - a method of the parameter, `x.a()`, which needs its object;
-- a call using the parameter more than once, `x.f(x.a)` or `f(x.a, x.b)`: after `get`, the next stage has the field, not the parameter;
+- a call with other arguments, `(x) => assert.equal(x.status, "valid")`: the stage after `get` would be a longer arrow, `(value) => assert.equal(value, "valid")`;
+- a call using the parameter more than once, `x.f(x.a)`: after `get`, the next stage has the field, not the parameter;
 - a spread argument, `f(...x.a)`, and `new F(x.a)`;
 - `f(x.a)` with `f` declared later or being declared, `const walk = (node) => walk(node.child)`: `(value) => walk(value)` would only pass its argument through;
 - adjacent `get` stages with a default, a variable path or an array path.

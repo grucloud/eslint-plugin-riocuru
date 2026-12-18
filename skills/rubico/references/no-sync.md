@@ -16,7 +16,14 @@ fSync(a);
 f(a);
 ```
 
-The rule reports a call `f(...)` or `a.f(...)` whose name is a stem followed by `Sync`, and names the stem to use: `readFileSync` → `readFile`.
+The rule reports a call `f(...)` or `a.f(...)` whose name is a stem followed by `Sync`, and says what to call instead:
+
+| Call | Instead |
+| --- | --- |
+| `readFileSync`, `readdirSync`, `statSync`… | `readFile`, `readdir`, `stat`… from `node:fs/promises` |
+| `existsSync` | `access` from `node:fs/promises`, which rejects when the path is missing |
+| `execSync`, `generateKeyPairSync`, `gzipSync`… | `promisify(exec)`, `promisify(generateKeyPair)`, `promisify(gzip)`…, with `promisify` from `node:util`: their asynchronous version takes a callback |
+| any other name | an asynchronous version |
 
 ## Why this rule exists
 
@@ -48,4 +55,4 @@ The rule goes by name. It does not know where a function comes from:
 - It does not report a constructor: `new DatabaseSync(path)` from `node:sqlite`, which has no asynchronous API.
 - It does not report a computed call such as `fs[name](path)`.
 
-Some synchronous calls have no asynchronous twin by that name: `execSync` has `exec`, which takes a callback, so wrap it with `promisify` from `node:util`. A short script that runs once and exits may block without harm: disable the rule for that file.
+Some synchronous calls have no promise version: `spawnSync` has `spawn`, which returns a child process to listen to. A short script that runs once and exits may block without harm: disable the rule for that file.

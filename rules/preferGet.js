@@ -1,6 +1,5 @@
 import rubico from "rubico";
 import callProp from "rubico/x/callProp.js";
-import find from "rubico/x/find.js";
 import first from "rubico/x/first.js";
 import identity from "rubico/x/identity.js";
 import isEmpty from "rubico/x/isEmpty.js";
@@ -94,29 +93,23 @@ const unchain = when(eq(get("type"), "ChainExpression"), get("expression"));
 // The call of the arrow, x?.a and o?.f(...) included
 const bodyCall = pipe(get("body"), unchain);
 
-// The argument reading fields from the parameter, as in f(x.a.b, y)
-const fieldArgument = (arrow) => pipe(arrow,
-  bodyCall,
-  get("arguments"),
-  find(pipe(unchain, chainKeys(arrow.params[0].name), readsFields)),
-);
-
-// A call whose only use of the parameter is one field argument: get reads it, and the call follows
-const fieldCall = (context) => and([
-  eq(get("params.0.type"), "Identifier"),
-  pipe(bodyCall, eq(get("type"), "CallExpression")),
-  pipe((arrow) => context.sourceCode.getDeclaredVariables(arrow), eq(get("0.references.length"), 1)),
-  fieldArgument,
-]);
+// The argument of the call, x.a.b in f(x.a.b)
+const fieldArgument = pipe(bodyCall, get("arguments.0"));
 
 const callKeys = (arrow) => pipe(arrow, fieldArgument, unchain, chainKeys(arrow.params[0].name));
 
+// A call with one argument, a field read from the parameter, which it uses nowhere else: get reads the
+// field, and the call follows. With other arguments, as in assert.equal(x.a, "b"), the call stays as is:
+// the stage after get would be a longer arrow.
+const fieldCall = (context) => and([
+  eq(get("params.0.type"), "Identifier"),
+  pipe(bodyCall, and([eq(get("type"), "CallExpression"), eq(get("arguments.length"), 1)])),
+  pipe((arrow) => context.sourceCode.getDeclaredVariables(arrow), eq(get("0.references.length"), 1)),
+  pipe(callKeys, readsFields),
+]);
+
 // f(x.a): pipe(get("a"), f), where (value) => f(value) would pass its argument through
-const isBareCall = pipe(bodyCall, and([
-  eq(get("callee.type"), "Identifier"),
-  eq(get("arguments.length"), 1),
-  not(get("optional")),
-]));
+const isBareCall = pipe(bodyCall, and([eq(get("callee.type"), "Identifier"), not(get("optional"))]));
 
 // pipe(get("a"), f) reads f at once, where the arrow reads it when called. f must be defined before the
 // arrow: a global, an import, a parameter, a hoisted function, or a variable declared earlier. A recursive
@@ -138,7 +131,7 @@ const valueName = (context) => (arrow) => pipe(arrow,
   switchCase([some(eq(get("identifier.name"), "value")), () => arrow.params[0].name, () => "value"]),
 );
 
-// The call with value in place of the field argument: o.f(value, y)
+// The call with value in place of the field argument: o.f(value)
 const callText = (context) => pipe(
   all([get("body"), fieldArgument, valueName(context)]),
   ([body, argument, name]) => [
