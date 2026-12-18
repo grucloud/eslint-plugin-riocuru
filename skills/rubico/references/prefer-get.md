@@ -83,7 +83,7 @@ const isForm = pipe(get("headers.content-type"), (contentType) => formType.test(
 
 ## Logging the message of an error
 
-A `console` call stays in its own `tap`, as `rubico/no-bare-console-stage` asks, after the `get` stage. A promise may reject with `null` or `undefined`: `get` reads `undefined` from them, where destructuring the parameter, `({ message }) =>`, throws.
+A `console` call stays in its own `tap`, as `rubico/no-bare-console-stage` asks, after the `get` stage.
 
 **Bad**
 
@@ -96,6 +96,15 @@ const fail = tap((error) => console.error(error.message));
 ```js
 const fail = tap(pipe(get("message"), tap(console.error)));
 ```
+
+`get` cannot crash the handler. A promise may reject with any value, `null` and `undefined` included, and a `tryCatch` handler receives that value as is. `error.message` and the destructured `({ message }) => console.error(message)` both throw a `TypeError` on `null` or `undefined`: the handler meant to report the failure fails itself, and its error replaces the original one. `get("message")` returns `undefined` for them, so the handler logs `undefined` and goes on:
+
+| Rejected with | `({ message }) => console.error(message)` | `pipe(get("message"), tap(console.error))` |
+| --- | --- | --- |
+| `new Error("boom")` | logs `boom` | logs `boom` |
+| `"boom"` | logs `undefined` | logs `undefined` |
+| `null` | throws `TypeError` | logs `undefined` |
+| `undefined` | throws `TypeError` | logs `undefined` |
 
 ## Nonce from the configured directory
 
