@@ -39,6 +39,7 @@ import noStrictEquality from "./rules/noStrictEquality.js";
 import noTemplatePrependAppend from "./rules/noTemplatePrependAppend.js";
 import noTernary from "./rules/noTernary.js";
 import noSwitchcaseWithoutDefault from "./rules/noSwitchcaseWithoutDefault.js";
+import noSync from "./rules/noSync.js";
 import noTwoFnComparison from "./rules/noTwoFnComparison.js";
 import noTypeof from "./rules/noTypeof.js";
 import preferFind from "./rules/preferFind.js";
@@ -94,6 +95,7 @@ export const rules = {
   "no-template-prepend-append": noTemplatePrependAppend,
   "no-ternary": noTernary,
   "no-switchcase-without-default": noSwitchcaseWithoutDefault,
+  "no-sync": noSync,
   "no-two-fn-comparison": noTwoFnComparison,
   "no-typeof": noTypeof,
   "prefer-find": preferFind,
@@ -163,6 +165,7 @@ export const configs = {
         "rubico/no-template-prepend-append": "error",
         "rubico/no-ternary": "error",
         "rubico/no-switchcase-without-default": "error",
+        "rubico/no-sync": "error",
         "rubico/no-two-fn-comparison": "error",
         "rubico/no-typeof": "error",
         "rubico/prefer-find": "error",

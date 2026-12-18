@@ -56,6 +56,7 @@ ln -s "$PWD/skills/rubico" ~/.claude/skills/rubico
 | `rubico/no-map-tap` | Prefer `forEach(run)` over `map(tap(run))` | `map(tap(run))` | `forEach(run)` |
 | `rubico/no-method-wrapper` | Prefer `callProp` for method wrappers, including comparisons with fixed values | `(reader) => reader.cancel()` | `callProp("cancel")` |
 | [`rubico/no-switchcase-without-default`](skills/rubico/references/no-switchcase-without-default.md) | End a `switchCase` array with a default, its last element | `switchCase([isAdmin, grant])` | `switchCase([isAdmin, grant, deny])` |
+| [`rubico/no-sync`](skills/rubico/references/no-sync.md) | Disallow calls to synchronous functions such as `readFileSync`: they block the event loop | `readFileSync(path)` | `readFile(path)` |
 | `rubico/no-ternary` | Disallow ternary expressions (`? :`) | `ok ? a : b` | `switchCase([ok, a, b])` |
 | `rubico/no-block-arrow` | Disallow block-bodied arrow functions (`=> { ... }`) | `(x) => { const y = f(x); return g(y); }` | `pipe(f, g)` |
 | `rubico/no-passthrough-wrapper` | Remove redundant forwarding arrows, built-ins such as `Array.from` included. Preserve receivers and argument adapters such as `map(x => parseInt(x))`. `() => f()` as the first stage of `pipe(...)()` is redundant too | `(text) => normalize(text)` | `normalize` |

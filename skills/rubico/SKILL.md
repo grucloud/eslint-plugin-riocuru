@@ -58,6 +58,7 @@ export default [...rubico.configs.recommended];
 | [`rubico/no-strict-equality`](references/no-strict-equality.md) | `x => f(x) === b` / `x => f(x) <= b` | `eq(f, b)` / `lte(f, b)` |
 | [`rubico/no-template-prepend-append`](references/no-template-prepend-append.md) | ``(b) => `a${b}` `` / ``(a) => `${a}b` `` | `prepend("a")` / `append("b")` |
 | [`rubico/no-switchcase-without-default`](references/no-switchcase-without-default.md) | `switchCase([p, f])` | `switchCase([p, f, () => undefined])` |
+| [`rubico/no-sync`](references/no-sync.md) | `fSync(a)` | `f(a)` |
 | [`rubico/no-ternary`](references/no-ternary.md) | `f(a) ? a : b` | `unless(f, () => b)` |
 | [`rubico/no-two-fn-comparison`](references/no-two-fn-comparison.md) | `eq(f, g)` | `pipe(all([f, g]), ([a, b]) => eq(a, b))` |
 | [`rubico/no-typeof`](references/no-typeof.md) | `typeof a === "string"` / `(a) => typeof a !== "object"` | `isString(a)` / `not(isObject)` |
@@ -247,5 +248,7 @@ export default [...rubico.configs.recommended];
   - `import rubico from "rubico"; const { pipe, all, assign, switchCase, tryCatch, tap } = rubico;`
   - `import callProp from "rubico/x/callProp.js";`
 - Prefer native APIs (`new URL`, `URL.canParse`, `Object.fromEntries`, `Temporal`) and `callProp` string methods over regular expressions and `Date`.
+- **Return promises, never block ([`rubico/no-sync`](references/no-sync.md)).** A synchronous call such as `readFileSync` holds the event loop until it returns. Call the promise API, such as `readFile` from `node:fs/promises`, and return its promise from the stage: `pipe` waits for it.
+  - Bad: `readFileSync(path)` → Good: `readFile(path)`
 
 See [How to explain a rule](references/how-to-explain-a-rule.md) when writing or updating rule guides.

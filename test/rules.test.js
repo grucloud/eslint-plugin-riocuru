@@ -390,6 +390,39 @@ tester.run("rubico/no-manual-pick", plugin.rules["no-manual-pick"], {
   ],
 });
 
+const syncMessage = (name, stem) =>
+  `Avoid ${name}: a synchronous call blocks the event loop until it returns. Return the promise of ${stem} instead, such as from node:fs/promises.`;
+
+tester.run("rubico/no-sync", plugin.rules["no-sync"], {
+  valid: [
+    "readFile(path);",
+    "fs.readFile(path);",
+    "new DatabaseSync(path);",
+    "fs[readFileSync](path);",
+    "factory()();",
+    "Sync();",
+    "class A { #readSync() {} run() { return this.#readSync(); } }",
+  ],
+  invalid: [
+    {
+      code: "readFileSync(path);",
+      errors: [{ message: syncMessage("readFileSync", "readFile") }],
+    },
+    {
+      code: "fs.readdirSync(directory, { withFileTypes: true });",
+      errors: [{ message: syncMessage("readdirSync", "readdir") }],
+    },
+    {
+      code: "fs?.existsSync(path);",
+      errors: [{ message: syncMessage("existsSync", "exists") }],
+    },
+    {
+      code: "pipe(command, (command) => execSync(command));",
+      errors: [{ message: syncMessage("execSync", "exec") }],
+    },
+  ],
+});
+
 tester.run("rubico/no-typeof", plugin.rules["no-typeof"], {
   valid: ["isString(x);", "isFunction(cb);", "pipe(x, not(isString));"],
   invalid: [
