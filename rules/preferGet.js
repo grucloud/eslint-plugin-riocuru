@@ -6,9 +6,9 @@ import isEmpty from "rubico/x/isEmpty.js";
 import isString from "rubico/x/isString.js";
 import last from "rubico/x/last.js";
 import when from "rubico/x/when.js";
-import { calls, isPipe, pipeStages } from "./bindings.js";
+import { calls, definition, isPipe, pipeStages } from "./bindings.js";
 
-const { all, and, eq, forEach, get, map, not, or, pipe, some, switchCase, tap } = rubico;
+const { all, and, eq, forEach, get, lt, map, not, or, pipe, some, switchCase, tap } = rubico;
 
 // A key read by name or by a string literal: a.b, a["b-c"]
 const memberKey = switchCase([
@@ -85,6 +85,38 @@ const arrowKeys = switchCase([
   ),
 ]);
 
+// f(x.a.b): a named function called with one field read from the parameter. A method call, x.f(x.a),
+// needs its receiver, and f(x.a, y) its other arguments.
+const fieldCall = and([
+  eq(get("params.0.type"), "Identifier"),
+  eq(get("body.type"), "CallExpression"),
+  not(get("body.optional")),
+  eq(get("body.callee.type"), "Identifier"),
+  (arrow) => not(eq(arrow.body.callee.name, arrow.params[0].name)),
+  eq(get("body.arguments.length"), 1),
+]);
+
+// pipe(get("a"), f) reads f at once, where the arrow reads it when called. The callee must be defined
+// before the arrow: a global, an import, a parameter, a hoisted function, or a variable declared earlier.
+// A recursive f, or one declared later, is not defined yet.
+const definedBefore = (context) => (arrow) => pipe(arrow,
+  get("body.callee"),
+  definition(context),
+  or([
+    not(Boolean),
+    not(eq(get("type"), "Variable")),
+    (declaration) => lt(declaration.node.range[1], arrow.range[0]),
+  ]),
+);
+
+const callKeys = (arrow) => pipe(arrow,
+  get("body.arguments.0"),
+  when(eq(get("type"), "ChainExpression"), get("expression")),
+  chainKeys(arrow.params[0].name),
+);
+
+const readsFields = and([Array.isArray, not(isEmpty), notLength]);
+
 // A path get reads: "a.b", or ["a", "b.c"] when a key holds a separator
 const pathText = switchCase([
   some(or([callProp("includes", "."), callProp("includes", "["), callProp("includes", "]")])),
@@ -99,7 +131,8 @@ const stringGet = (context) => and([
   pipe(get("arguments.0.value"), isString),
 ]);
 
-const report = (context) => ({ node, path, messageId }) => context.report({ node, messageId, data: { path } });
+const report = (context) => ({ node, path, messageId, callee }) =>
+  context.report({ node, messageId, data: { path, callee } });
 
 export default {
   meta: {
@@ -108,13 +141,25 @@ export default {
     schema: [],
     messages: {
       selector: "Use get({{path}}) instead of the selector arrow.",
+      call: "Use pipe(get({{path}}), {{callee}}) instead of the selector arrow.",
       merge: "Merge the adjacent get stages: get({{path}}).",
     },
   },
   create: (context) => ({
-    ArrowFunctionExpression: tap.if(
-      and([selectorKeys, pipe(arrowKeys, and([Array.isArray, not(isEmpty), notLength]))]),
-      (node) => report(context)({ node, path: pipe(node, arrowKeys, pathText), messageId: "selector" }),
+    ArrowFunctionExpression: pipe(
+      tap.if(
+        and([selectorKeys, pipe(arrowKeys, readsFields)]),
+        (node) => report(context)({ node, path: pipe(node, arrowKeys, pathText), messageId: "selector" }),
+      ),
+      tap.if(
+        and([selectorKeys, fieldCall, pipe(callKeys, readsFields), definedBefore(context)]),
+        (node) => report(context)({
+          node,
+          path: pipe(node, callKeys, pathText),
+          callee: node.body.callee.name,
+          messageId: "call",
+        }),
+      ),
     ),
     CallExpression: tap.if(isPipe(context), pipe(
       pipeStages,

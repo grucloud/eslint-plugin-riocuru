@@ -86,7 +86,7 @@ ln -s "$PWD/skills/rubico" ~/.claude/skills/rubico
 | [`rubico/prefer-find`](skills/rubico/references/prefer-find.md) | Take the first match with `find` | `pipe(filter(p), first)` / `xs.filter(p)[0]` | `find(p)` |
 | [`rubico/prefer-find-index`](skills/rubico/references/prefer-find-index.md) | Use Rubico `findIndex` for an index, and `some` for a `findIndex` compared with `-1` | `xs.findIndex(p) !== -1` | `pipe(xs, some(p))` |
 | [`rubico/prefer-first-last`](skills/rubico/references/prefer-first-last.md) | Select the first or last element with a named Rubico stage | `get(0)` / `callProp("at", -1)` | `first` / `last` |
-| [`rubico/prefer-get`](skills/rubico/references/prefer-get.md) | Read a field with `get`, and merge adjacent `get` stages | `(x) => x.a.b` / `pipe(get("a"), get("b"))` | `get("a.b")` |
+| [`rubico/prefer-get`](skills/rubico/references/prefer-get.md) | Read a field with `get`, and merge adjacent `get` stages | `(x) => x.a.b` / `pipe(get("a"), get("b"))` / `(x) => f(x.a)` | `get("a.b")` / `pipe(get("a"), f)` |
 | [`rubico/prefer-is-empty`](skills/rubico/references/prefer-is-empty.md) | Test whether a collection is empty | `eq(size, 0)` / `gt(get("length"), 0)` / `xs.length === 0` / `!xs.length` | `isEmpty` / `not(isEmpty)` / `isEmpty(xs)` |
 | [`rubico/prefer-keys-values`](skills/rubico/references/prefer-keys-values.md) | Read keys and values with Rubico | `Object.keys(o)` / `map(Object.values)` | `keys(o)` / `map(values)` |
 | [`rubico/prefer-set`](skills/rubico/references/prefer-set.md) | Update one field with `set`: a nested update, or a literal | `assign({ order: pipe(get("order"), assign({ status: () => s })) })` | `set("order.status", () => s)` |

@@ -7,6 +7,7 @@ RuleTester.describe = describe;
 RuleTester.it = it;
 
 const selector = (path) => ({ messageId: "selector", data: { path } });
+const call = (path, callee) => ({ messageId: "call", data: { path, callee } });
 const merge = (path) => ({ messageId: "merge", data: { path } });
 const tester = new RuleTester({ languageOptions: { ecmaVersion: "latest", sourceType: "module" } });
 tester.run(name, plugin.rules[name], {
@@ -35,6 +36,16 @@ tester.run(name, plugin.rules[name], {
     'pipe(get("a"), f, get("b"))',
     'import { get } from "lodash"; pipe(get("a"), get("b"))',
     'other.pipe(get("a"), get("b"))',
+    "(x) => Boolean(x)",
+    "(x) => Boolean(x.length)",
+    "(x) => Boolean(x[key])",
+    "(x) => f(x.a, 1)",
+    "(x) => f?.(x.a)",
+    "(x) => o.f(x.a)",
+    "(f) => f(f.a)",
+    "(x) => f(y.a)",
+    "const walk = (node) => walk(node.child)",
+    "const early = (x) => later(x.a); const later = (a) => a;",
   ],
   invalid: [
     { code: "(x) => x.a", errors: [selector('"a"')] },
@@ -46,6 +57,13 @@ tester.run(name, plugin.rules[name], {
     { code: "({ a }) => a", errors: [selector('"a"')] },
     { code: '({ "a": b }) => b', errors: [selector('"a"')] },
     { code: "({ a: { b: { c } } }) => c", errors: [selector('"a.b.c"')] },
+    { code: '(req) => Boolean(req.headers["x-amz-target"])', errors: [call('"headers.x-amz-target"', "Boolean")] },
+    { code: "(x) => f(x?.a.b)", errors: [call('"a.b"', "f")] },
+    { code: '(x) => f(x["a.b"])', errors: [call('["a.b"]', "f")] },
+    { code: "const before = (a) => a; const after = (x) => before(x.a);", errors: [call('"a"', "before")] },
+    { code: "function hoisted(a) { return a } const p = (x) => hoisted(x.a);", errors: [call('"a"', "hoisted")] },
+    { code: 'import { parse } from "m"; const p = (x) => parse(x.body);', errors: [call('"body"', "parse")] },
+    { code: "(f) => (x) => f(x.a)", errors: [call('"a"', "f")] },
     { code: 'pipe(get("a"), get("b"))', errors: [merge('"a.b"')] },
     { code: 'pipe([f, get("a"), get("b.c")])', errors: [merge('"a.b.c"')] },
     { code: 'pipe(data, get("a"), get("b"), get("c"))', errors: [merge('"a.b"'), merge('"b.c"')] },
