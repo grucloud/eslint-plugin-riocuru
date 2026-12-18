@@ -27,7 +27,7 @@ const usedAsCallback = (context) =>
   and([
     eq(get("parent.type"), "VariableDeclarator"),
     pipe(
-      (node) => context.sourceCode.getDeclaredVariables(node.parent),
+      pipe(get("parent"), (parent) => context.sourceCode.getDeclaredVariables(parent)),
       some(pipe(get("references"), some(passedAsArgument))),
     ),
   ]);

@@ -18,7 +18,7 @@ const simpleKey = and([
     eq(get("key.type"), "Identifier"),
     and([
       eq(get("key.type"), "Literal"),
-      (prop) => /^[\w$-]+$/.test(prop.key.value),
+      pipe(get("key.value"), (key) => /^[\w$-]+$/.test(key)),
     ]),
   ]),
 ]);

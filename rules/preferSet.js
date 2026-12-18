@@ -90,7 +90,7 @@ const isNested = (context) => pipe(
 
 const worthIt = or([pipe(get("path"), callProp("includes", ".")), pipe(get("value.body"), literal)]);
 const valueText = (context) => switchCase([
-  pipe(get("body"), literal), (value) => context.sourceCode.getText(value.body),
+  pipe(get("body"), literal), pipe(get("body"), (body) => context.sourceCode.getText(body)),
   (value) => context.sourceCode.getText(value),
 ]);
 

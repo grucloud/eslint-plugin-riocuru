@@ -124,7 +124,7 @@ test("projection drops the message body while an update preserves the queue URL"
     all({ ReceiptHandle: get("ReceiptHandle"), QueueUrl: "local" }),
     tap((request) => assert.deepEqual(request, { ReceiptHandle: "receipt", QueueUrl: "local" })),
     assign({ MessageBody: "hello" }),
-    tap((request) => assert.equal(request.QueueUrl, "local")),
+    tap(pipe(get("QueueUrl"), (queueUrl) => assert.equal(queueUrl, "local"))),
   ));
 
 test("all keeps a selected key for absent and nullish values", () =>

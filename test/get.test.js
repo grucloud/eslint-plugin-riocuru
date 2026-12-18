@@ -8,6 +8,7 @@ RuleTester.it = it;
 
 const selector = (path) => ({ messageId: "selector", data: { path } });
 const call = (path, callee) => ({ messageId: "call", data: { path, callee } });
+const wrap = (path, call, name = "value") => ({ messageId: "wrap", data: { path, name, call } });
 const merge = (path) => ({ messageId: "merge", data: { path } });
 const tester = new RuleTester({ languageOptions: { ecmaVersion: "latest", sourceType: "module" } });
 tester.run(name, plugin.rules[name], {
@@ -39,9 +40,10 @@ tester.run(name, plugin.rules[name], {
     "(x) => Boolean(x)",
     "(x) => Boolean(x.length)",
     "(x) => Boolean(x[key])",
-    "(x) => f(x.a, 1)",
-    "(x) => f?.(x.a)",
-    "(x) => o.f(x.a)",
+    "(x) => x.f(x.a)",
+    "(x) => f(x.a, x.b)",
+    "(x) => f(...x.a)",
+    "(x) => new F(x.a)",
     "(f) => f(f.a)",
     "(x) => f(y.a)",
     "const walk = (node) => walk(node.child)",
@@ -64,6 +66,21 @@ tester.run(name, plugin.rules[name], {
     { code: "function hoisted(a) { return a } const p = (x) => hoisted(x.a);", errors: [call('"a"', "hoisted")] },
     { code: 'import { parse } from "m"; const p = (x) => parse(x.body);', errors: [call('"body"', "parse")] },
     { code: "(f) => (x) => f(x.a)", errors: [call('"a"', "f")] },
+    {
+      code: 'const formType = /^a/i; const isForm = (req) => formType.test(req.headers["content-type"]);',
+      errors: [wrap('"headers.content-type"', "formType.test(value)")],
+    },
+    { code: "(x) => console.log(x?.a)", errors: [wrap('"a"', "console.log(value)")] },
+    { code: "(x) => o[f](x.a)", errors: [wrap('"a"', "o[f](value)")] },
+    { code: "(x) => o?.f(x.a)", errors: [wrap('"a"', "o?.f(value)")] },
+    { code: "(x) => o.p.f(x.a)", errors: [wrap('"a"', "o.p.f(value)")] },
+    { code: "(x) => this.f(x.a)", errors: [wrap('"a"', "this.f(value)")] },
+    { code: "(x) => o.f(x.a, 1)", errors: [wrap('"a"', "o.f(value, 1)")] },
+    { code: "(x) => f(1, x.a.b)", errors: [wrap('"a.b"', "f(1, value)")] },
+    { code: "(x) => f?.(x.a)", errors: [wrap('"a"', "f?.(value)")] },
+    { code: "(x) => f(x.a, value)", errors: [wrap('"a"', "f(x, value)", "x")] },
+    { code: "const p = (x) => later.f(x.a); const later = { f: (a) => a };", errors: [wrap('"a"', "later.f(value)")] },
+    { code: "const walk = (node) => walk(node.child, 1)", errors: [wrap('"child"', "walk(value, 1)")] },
     { code: 'pipe(get("a"), get("b"))', errors: [merge('"a.b"')] },
     { code: 'pipe([f, get("a"), get("b.c")])', errors: [merge('"a.b.c"')] },
     { code: 'pipe(data, get("a"), get("b"), get("c"))', errors: [merge('"a.b"'), merge('"b.c"')] },

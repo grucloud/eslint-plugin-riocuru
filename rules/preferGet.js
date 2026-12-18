@@ -1,5 +1,6 @@
 import rubico from "rubico";
 import callProp from "rubico/x/callProp.js";
+import find from "rubico/x/find.js";
 import first from "rubico/x/first.js";
 import identity from "rubico/x/identity.js";
 import isEmpty from "rubico/x/isEmpty.js";
@@ -21,7 +22,8 @@ const memberKey = switchCase([
 const chainKeys = (name) => switchCase([
   and([eq(get("type"), "Identifier"), eq(get("name"), name)]), () => [],
   eq(get("type"), "MemberExpression"), pipe(
-    all([(member) => chainKeys(name)(member.object), memberKey]),
+    // chainKeys(name) recurses: it runs when the stage does
+    all([pipe(get("object"), (object) => chainKeys(name)(object)), memberKey]),
     switchCase([
       and([first, pipe(last, isString)]), ([keys, key]) => [...keys, key],
       () => undefined,
@@ -85,20 +87,40 @@ const arrowKeys = switchCase([
   ),
 ]);
 
-// f(x.a.b): a named function called with one field read from the parameter. A method call, x.f(x.a),
-// needs its receiver, and f(x.a, y) its other arguments.
-const fieldCall = and([
+const readsFields = and([Array.isArray, not(isEmpty), notLength]);
+
+const unchain = when(eq(get("type"), "ChainExpression"), get("expression"));
+
+// The call of the arrow, x?.a and o?.f(...) included
+const bodyCall = pipe(get("body"), unchain);
+
+// The argument reading fields from the parameter, as in f(x.a.b, y)
+const fieldArgument = (arrow) => pipe(arrow,
+  bodyCall,
+  get("arguments"),
+  find(pipe(unchain, chainKeys(arrow.params[0].name), readsFields)),
+);
+
+// A call whose only use of the parameter is one field argument: get reads it, and the call follows
+const fieldCall = (context) => and([
   eq(get("params.0.type"), "Identifier"),
-  eq(get("body.type"), "CallExpression"),
-  not(get("body.optional")),
-  eq(get("body.callee.type"), "Identifier"),
-  (arrow) => not(eq(arrow.body.callee.name, arrow.params[0].name)),
-  eq(get("body.arguments.length"), 1),
+  pipe(bodyCall, eq(get("type"), "CallExpression")),
+  pipe((arrow) => context.sourceCode.getDeclaredVariables(arrow), eq(get("0.references.length"), 1)),
+  fieldArgument,
 ]);
 
-// pipe(get("a"), f) reads f at once, where the arrow reads it when called. The callee must be defined
-// before the arrow: a global, an import, a parameter, a hoisted function, or a variable declared earlier.
-// A recursive f, or one declared later, is not defined yet.
+const callKeys = (arrow) => pipe(arrow, fieldArgument, unchain, chainKeys(arrow.params[0].name));
+
+// f(x.a): pipe(get("a"), f), where (value) => f(value) would pass its argument through
+const isBareCall = pipe(bodyCall, and([
+  eq(get("callee.type"), "Identifier"),
+  eq(get("arguments.length"), 1),
+  not(get("optional")),
+]));
+
+// pipe(get("a"), f) reads f at once, where the arrow reads it when called. f must be defined before the
+// arrow: a global, an import, a parameter, a hoisted function, or a variable declared earlier. A recursive
+// f, or one declared later, is not defined yet.
 const definedBefore = (context) => (arrow) => pipe(arrow,
   get("body.callee"),
   definition(context),
@@ -109,13 +131,23 @@ const definedBefore = (context) => (arrow) => pipe(arrow,
   ]),
 );
 
-const callKeys = (arrow) => pipe(arrow,
-  get("body.arguments.0"),
-  when(eq(get("type"), "ChainExpression"), get("expression")),
-  chainKeys(arrow.params[0].name),
+// The parameter of the stage after get: value, unless the call reads a value of its own
+const valueName = (context) => (arrow) => pipe(arrow,
+  (node) => context.sourceCode.getScope(node),
+  get("through"),
+  switchCase([some(eq(get("identifier.name"), "value")), () => arrow.params[0].name, () => "value"]),
 );
 
-const readsFields = and([Array.isArray, not(isEmpty), notLength]);
+// The call with value in place of the field argument: o.f(value, y)
+const callText = (context) => pipe(
+  all([get("body"), fieldArgument, valueName(context)]),
+  ([body, argument, name]) => [
+    context.sourceCode.text.slice(body.range[0], argument.range[0]),
+    name,
+    context.sourceCode.text.slice(argument.range[1], body.range[1]),
+  ],
+  callProp("join", ""),
+);
 
 // A path get reads: "a.b", or ["a", "b.c"] when a key holds a separator
 const pathText = switchCase([
@@ -131,8 +163,8 @@ const stringGet = (context) => and([
   pipe(get("arguments.0.value"), isString),
 ]);
 
-const report = (context) => ({ node, path, messageId, callee }) =>
-  context.report({ node, messageId, data: { path, callee } });
+const report = (context) => ({ node, path, messageId, callee, name, call }) =>
+  context.report({ node, messageId, data: { path, callee, name, call } });
 
 export default {
   meta: {
@@ -142,6 +174,7 @@ export default {
     messages: {
       selector: "Use get({{path}}) instead of the selector arrow.",
       call: "Use pipe(get({{path}}), {{callee}}) instead of the selector arrow.",
+      wrap: "Use pipe(get({{path}}), ({{name}}) => {{call}}) instead of the selector arrow.",
       merge: "Merge the adjacent get stages: get({{path}}).",
     },
   },
@@ -152,13 +185,25 @@ export default {
         (node) => report(context)({ node, path: pipe(node, arrowKeys, pathText), messageId: "selector" }),
       ),
       tap.if(
-        and([selectorKeys, fieldCall, pipe(callKeys, readsFields), definedBefore(context)]),
-        (node) => report(context)({
-          node,
-          path: pipe(node, callKeys, pathText),
-          callee: node.body.callee.name,
-          messageId: "call",
-        }),
+        and([selectorKeys, fieldCall(context)]),
+        switchCase([
+          and([isBareCall, definedBefore(context)]),
+          (node) => report(context)({
+            node,
+            path: pipe(node, callKeys, pathText),
+            callee: node.body.callee.name,
+            messageId: "call",
+          }),
+          not(isBareCall),
+          (node) => report(context)({
+            node,
+            path: pipe(node, callKeys, pathText),
+            name: valueName(context)(node),
+            call: callText(context)(node),
+            messageId: "wrap",
+          }),
+          () => undefined,
+        ]),
       ),
     ),
     CallExpression: tap.if(isPipe(context), pipe(

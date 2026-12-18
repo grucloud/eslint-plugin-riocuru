@@ -83,7 +83,7 @@ const identifierName = (context) => (id) =>
         eq(get("node.id.type"), "ObjectPattern"),
         pipe(get("node.init"), isRubicoObject(context)),
       ]),
-      (def) => def.node.id.properties.find((p) => eq(p.value?.name, id.name))?.key.name,
+      (def) => def.node.id.properties.find(eq(get("value.name"), id.name))?.key.name,
       () => undefined,
     ]),
   );
