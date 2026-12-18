@@ -12,6 +12,7 @@
 | `({ a: { b } }) => b` | `get("a.b")` |
 | `(x) => f(x.a.b)` | `pipe(get("a.b"), f)` |
 | `(x) => o.f(x.a.b)` | `pipe(get("a.b"), (value) => o.f(value))` |
+| `(x) => console.log(x.a.b)` | `pipe(get("a.b"), tap(console.log))` |
 | `pipe(get("a"), get("b.c"))` | `get("a.b.c")` |
 
 ## Why this rule exists
@@ -80,6 +81,22 @@ const isForm = (req) => formType.test(req.headers["content-type"]);
 const isForm = pipe(get("headers.content-type"), (contentType) => formType.test(contentType));
 ```
 
+## Logging the message of an error
+
+A `console` call stays in its own `tap`, as `rubico/no-bare-console-stage` asks, after the `get` stage. A promise may reject with `null` or `undefined`: `get` reads `undefined` from them, where destructuring the parameter, `({ message }) =>`, throws.
+
+**Bad**
+
+```js
+const fail = tap((error) => console.error(error.message));
+```
+
+**Good**
+
+```js
+const fail = tap(pipe(get("message"), tap(console.error)));
+```
+
 ## Nonce from the configured directory
 
 **Bad**
@@ -99,6 +116,8 @@ const directoryNonce = pipe(get("acme.directoryUrl"), getFreshNonce);
 The rule reports an arrow with one parameter, not async, whose body reads a chain of fields from it, by name or by string literal, optional or not. It also reports a destructured parameter with one property per level, without a default, whose bound name is the body. A key holding `.`, `[` or `]` gives an array path, `get(["a.b"])`.
 
 It also reports an arrow that calls a named function with one such chain, `(x) => f(x.a.b)`. `pipe(get("a.b"), f)` reads `f` when it is built, where the arrow reads it when called, so `f` must be defined before the arrow: a global, an import, a parameter, a function declaration, or a variable declared earlier. Any other call whose one argument is such a chain, and which uses the parameter nowhere else, is reported too, such as a method: `(x) => o.f(x.a)` gives `pipe(get("a"), (value) => o.f(value))`. The stage after `get` keeps the call in an arrow, so a method keeps its object as `this`, and the callee is read when the stage runs, defined before or not. Its parameter is named `value`, or after the parameter when the call reads a `value` of its own.
+
+A `console` call is the exception: `(x) => console.log(x.a.b)` gives `pipe(get("a.b"), tap(console.log))`, the `console` call in its own `tap` as `rubico/no-bare-console-stage` asks. Node binds the `console` methods, so they are passed alone.
 
 It leaves alone:
 

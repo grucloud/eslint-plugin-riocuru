@@ -131,9 +131,9 @@ const valueName = (context) => (arrow) => pipe(arrow,
   switchCase([some(eq(get("identifier.name"), "value")), () => arrow.params[0].name, () => "value"]),
 );
 
-// The call with value in place of the field argument: o.f(value)
-const callText = (context) => pipe(
-  all([get("body"), fieldArgument, valueName(context)]),
+// The call with name in place of the field argument: o.f(value)
+const callText = ({ context, name }) => pipe(
+  all([get("body"), fieldArgument, () => name]),
   ([body, argument, name]) => [
     context.sourceCode.text.slice(body.range[0], argument.range[0]),
     name,
@@ -141,6 +141,14 @@ const callText = (context) => pipe(
   ],
   callProp("join", ""),
 );
+
+// console.error(x.message): rubico/no-bare-console-stage wants a console call in its own tap, and Node binds
+// the console methods: pipe(get("message"), tap(console.error))
+const isConsoleCall = pipe(bodyCall, get("callee"), and([
+  eq(get("type"), "MemberExpression"),
+  eq(get("object.type"), "Identifier"),
+  eq(get("object.name"), "console"),
+]));
 
 // A path get reads: "a.b", or ["a", "b.c"] when a key holds a separator
 const pathText = switchCase([
@@ -168,6 +176,7 @@ export default {
       selector: "Use get({{path}}) instead of the selector arrow.",
       call: "Use pipe(get({{path}}), {{callee}}) instead of the selector arrow.",
       wrap: "Use pipe(get({{path}}), ({{name}}) => {{call}}) instead of the selector arrow.",
+      console: "Use pipe(get({{path}}), tap({{callee}})) instead of the selector arrow.",
       merge: "Merge the adjacent get stages: get({{path}}).",
     },
   },
@@ -187,14 +196,21 @@ export default {
             callee: node.body.callee.name,
             messageId: "call",
           }),
-          not(isBareCall),
+          isConsoleCall,
           (node) => report(context)({
             node,
             path: pipe(node, callKeys, pathText),
-            name: valueName(context)(node),
-            call: callText(context)(node),
-            messageId: "wrap",
+            callee: context.sourceCode.getText(bodyCall(node).callee),
+            messageId: "console",
           }),
+          not(isBareCall),
+          (node) => pipe(node, valueName(context), (name) => report(context)({
+            node,
+            path: pipe(node, callKeys, pathText),
+            name,
+            call: callText({ context, name })(node),
+            messageId: "wrap",
+          })),
           () => undefined,
         ]),
       ),

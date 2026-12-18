@@ -9,6 +9,7 @@ RuleTester.it = it;
 const selector = (path) => ({ messageId: "selector", data: { path } });
 const call = (path, callee) => ({ messageId: "call", data: { path, callee } });
 const wrap = (path, call, name = "value") => ({ messageId: "wrap", data: { path, name, call } });
+const logs = (path, callee) => ({ messageId: "console", data: { path, callee } });
 const merge = (path) => ({ messageId: "merge", data: { path } });
 const tester = new RuleTester({ languageOptions: { ecmaVersion: "latest", sourceType: "module" } });
 tester.run(name, plugin.rules[name], {
@@ -43,6 +44,7 @@ tester.run(name, plugin.rules[name], {
     "(x) => x.f(x.a)",
     "(x) => f(x.a, x.b)",
     "(x) => o.f(x.a, 1)",
+    "(x) => console.log(x.a, 1)",
     "(x) => f(1, x.a.b)",
     '(x) => assert.equal(x.status, "valid")',
     "const walk = (node) => walk(node.child, 1)",
@@ -75,7 +77,10 @@ tester.run(name, plugin.rules[name], {
       code: 'const formType = /^a/i; const isForm = (req) => formType.test(req.headers["content-type"]);',
       errors: [wrap('"headers.content-type"', "formType.test(value)")],
     },
-    { code: "(x) => console.log(x?.a)", errors: [wrap('"a"', "console.log(value)")] },
+    { code: "(x) => console.log(x?.a)", errors: [logs('"a"', "console.log")] },
+    { code: "(error) => console.error(error.message)", errors: [logs('"message"', "console.error")] },
+    { code: '(req) => console.log(req.headers["content-type"])', errors: [logs('"headers.content-type"', "console.log")] },
+    { code: "(x) => logger.log(x.a)", errors: [wrap('"a"', "logger.log(value)")] },
     { code: "(x) => o[f](x.a)", errors: [wrap('"a"', "o[f](value)")] },
     { code: "(x) => o?.f(x.a)", errors: [wrap('"a"', "o?.f(value)")] },
     { code: "(x) => o.p.f(x.a)", errors: [wrap('"a"', "o.p.f(value)")] },
