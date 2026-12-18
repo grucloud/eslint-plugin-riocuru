@@ -1,6 +1,6 @@
 {
   "name": "@grucloud/eslint-plugin-rubico",
-  "version": "0.20.0",
+  "version": "0.21.0",
   "description": "ESLint rules for writing data-first JavaScript with Rubico pipelines",
   "license": "MIT",
   "author": "Frederic Heem",
