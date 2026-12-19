@@ -131,7 +131,7 @@ A `console` call is the exception: `(x) => console.log(x.a.b)` gives `pipe(get("
 It leaves alone:
 
 - `.length`, reported by `riocuru/prefer-size`, and number indexes, reported by `riocuru/prefer-first-last`;
-- `x.a ?? fallback`: `get("a", fallback)` replaces `undefined` only, while `??` also replaces `null`;
+- `x.a ?? fallback`;
 - a method of the parameter, `x.a()`, which needs its object;
 - a call with other arguments, `(x) => assert.equal(x.status, "valid")`: the stage after `get` would be a longer arrow, `(value) => assert.equal(value, "valid")`;
 - a call using the parameter more than once, `x.f(x.a)`: after `get`, the next stage has the field, not the parameter;
