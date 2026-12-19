@@ -10,6 +10,7 @@ In Rubico 2.24.0, pass each stage as a separate argument. The first argument det
 | `pipe(data, [f, g])` | `pipe(data, f, g)` |
 | `pipe(rows, [map(f)])` | `pipe(rows, map(f))` |
 | `pipe([1, 2], [map(f)])` | `pipe([1, 2], map(f))` |
+| `and([f, g])` / `or([f, g])` | `and(f, g)` / `or(f, g)` |
 
 ## Why this rule exists
 
@@ -50,6 +51,18 @@ pipe(body, JSON.stringify, tap(logPayload), end(res));
 ```
 
 A breakpoint in `logPayload` lets you inspect the serialized body before the response ends.
+
+### Combine tests with `and` and `or`
+
+```js
+// Bad: riocuru's and throws "Expected variadic tests" when the stage is built
+filter(and([isPaid, isLate]));
+
+// Good
+filter(and(isPaid, isLate));
+```
+
+Like the stages of `pipe` and the cases of `switchCase`, the tests of `and` and `or` are separate arguments.
 
 ## Scope and migration
 

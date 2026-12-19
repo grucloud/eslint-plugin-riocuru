@@ -11,10 +11,10 @@ export default {
   },
   create: (context) => ({
     'LogicalExpression[operator="&&"]': reportLogical(context)(
-      "Avoid inline &&; compose predicates with riocuru and([...]).",
+      "Avoid inline &&; compose predicates with riocuru and(...).",
     ),
     'LogicalExpression[operator="||"]': reportLogical(context)(
-      "Avoid inline ||; compose predicates with riocuru or([...]) (or use ?? for nullish defaults).",
+      "Avoid inline ||; compose predicates with riocuru or(...) (or use ?? for nullish defaults).",
     ),
   }),
 };

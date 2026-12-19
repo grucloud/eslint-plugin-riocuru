@@ -35,7 +35,7 @@ const checkConsecutivePair = (context) => (stage, index, elements) =>
       isPair(context)("map", "map"),
       reportNext(context)("map(f), map(g) stages into map(pipe(f, g))."),
       isPair(context)("filter", "filter"),
-      reportNext(context)("filter(f), filter(g) stages into filter(and([f, g]))."),
+      reportNext(context)("filter(f), filter(g) stages into filter(and(f, g))."),
       isPair(context)("map", "some"),
       reportNext(context)("map(f), some(g) stages into some(pipe(f, g))."),
       isPair(context)("map", "every"),

@@ -309,12 +309,12 @@ tester.run("riocuru/no-logical-operators", plugin.rules["no-logical-operators"],
   invalid: [
     {
       code: "const ok = a && b;",
-      errors: [{ message: "Avoid inline &&; compose predicates with riocuru and([...])." }],
+      errors: [{ message: "Avoid inline &&; compose predicates with riocuru and(...)." }],
     },
     {
       code: "const either = a || b;",
       errors: [
-        { message: "Avoid inline ||; compose predicates with riocuru or([...]) (or use ?? for nullish defaults)." },
+        { message: "Avoid inline ||; compose predicates with riocuru or(...) (or use ?? for nullish defaults)." },
       ],
     },
   ],
@@ -1182,7 +1182,7 @@ tester.run(
       "pipe(xs, [filter(f), tap(log), filter(g)]);",
       "pipe(xs, [map(f), tap(log), some(g)]);",
       "pipe(xs, [map.series(f), map(g)]);",
-      "pipe([filter(and([f, g]))]);",
+      "pipe(filter(and(f, g)));",
       "pipe(xs, [map(f), , map(g)]);",
       "other(xs, [map(f), map(g)]);",
       // A method that writes, a global regex keeping its lastIndex, a method of an unknown object
@@ -1202,7 +1202,7 @@ tester.run(
       {
         code: "pipe([filter(f), filter(g)]);",
         errors: [
-          { message: "Only for pure unary callbacks independent of traversal order, combine consecutive filter(f), filter(g) stages into filter(and([f, g]))." },
+          { message: "Only for pure unary callbacks independent of traversal order, combine consecutive filter(f), filter(g) stages into filter(and(f, g))." },
         ],
       },
       {

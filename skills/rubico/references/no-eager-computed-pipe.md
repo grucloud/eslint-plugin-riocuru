@@ -159,7 +159,7 @@ const matchesKeys = (node) =>
 // Good
 const matchesKeys = pipe(
   get("body.properties"),
-  and([Array.isArray, every(isIdentProp)]),
+  and(Array.isArray, every(isIdentProp)),
 );
 ```
 

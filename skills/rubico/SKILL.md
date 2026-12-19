@@ -24,7 +24,7 @@ export default [...riocuru.configs.recommended];
 | [`riocuru/no-nested-curried-call`](references/no-nested-curried-call.md) | `f(a)(g(x))` | `pipe(x, g, f(a))` |
 | [`riocuru/no-compose-data`](references/no-compose-data.md) | `compose(map(f), filter(p))` | `pipe(filter(p), map(f))` |
 | [`riocuru/no-computed-callprop-argument`](references/no-computed-callprop-argument.md) | `pipe(obj, callProp("send", f(a)))` | `pipe(a, f, send(obj))` |
-| [`riocuru/no-consecutive-collection-stages`](references/no-consecutive-collection-stages.md) | `[map(f), map(g)]` / `[filter(f), filter(g)]` | `map(pipe(f, g))` / `filter(and([f, g]))` |
+| [`riocuru/no-consecutive-collection-stages`](references/no-consecutive-collection-stages.md) | `[map(f), map(g)]` / `[filter(f), filter(g)]` | `map(pipe(f, g))` / `filter(and(f, g))` |
 | [`riocuru/no-data-last-combinator`](references/no-data-last-combinator.md) | `switchCase([f, g, h])(a)` | `pipe(a, switchCase([f, g, h]))` |
 | [`riocuru/no-destructure-call`](references/no-destructure-call.md) | `({ a }) => f(a)` / `({ a }) => f(a.b)` | `pipe(get("a"), f)` / `pipe(get("a.b"), f)` |
 | [`riocuru/no-destructure-pipe-wrapper`](references/no-destructure-pipe-wrapper.md) | `({ a }) => pipe(a, f)` | `pipe(get("a"), f)` |
@@ -38,7 +38,7 @@ export default [...riocuru.configs.recommended];
 | [`riocuru/no-imperative-control-flow`](references/no-imperative-control-flow.md) | `async x => g(await f(x))` | `pipe(f, g)` |
 | [`riocuru/no-inline-method-argument`](references/no-inline-method-argument.md) | `pipe(id => JSON.stringify({ id }))` | `pipe(id => ({ id }), JSON.stringify)` |
 | [`riocuru/no-inline-negation`](references/no-inline-negation.md) | `() => !a` | `not(() => a)` |
-| [`riocuru/no-logical-operators`](references/no-logical-operators.md) | `x => f(x) && g(x)` / `x => f(x) \|\| g(x)` | `and([f, g])` / `or([f, g])` |
+| [`riocuru/no-logical-operators`](references/no-logical-operators.md) | `x => f(x) && g(x)` / `x => f(x) \|\| g(x)` | `and(f, g)` / `or(f, g)` |
 | [`riocuru/no-manual-includes`](references/no-manual-includes.md) | `(x) => [a, b].includes(x)` | `isIn([a, b])` |
 | [`riocuru/no-manual-omit`](references/no-manual-omit.md) | `({ id, ...row }) => row` | `omit(["id"])` |
 | [`riocuru/no-manual-pick`](references/no-manual-pick.md) | `({ ReceiptHandle }) => ({ QueueUrl, ReceiptHandle })` | `all({ ReceiptHandle: get("ReceiptHandle"), QueueUrl })` |
@@ -70,7 +70,7 @@ export default [...riocuru.configs.recommended];
 | [`riocuru/prefer-keys-values`](references/prefer-keys-values.md) | `Object.keys(o)` / `map(Object.values)` | `keys(o)` / `map(values)` |
 | [`riocuru/prefer-set`](references/prefer-set.md) | `assign({ a: pipe(get("a"), assign({ b: () => c })) })` / `assign({ b: () => "x" })` | `set("a.b", () => c)` / `set("b", "x")` |
 | [`riocuru/prefer-size`](references/prefer-size.md) | `eq(get("length"), 1)`, `items => items.length` | `eq(size, 1)`, `size` |
-| [`riocuru/prefer-variadic-pipe`](references/prefer-variadic-pipe.md) | `pipe([f, g])` / `pipe(data, [f, g])` | `pipe(f, g)` / `pipe(data, f, g)` |
+| [`riocuru/prefer-variadic-pipe`](references/prefer-variadic-pipe.md) | `pipe([f, g])` / `pipe(data, [f, g])` / `and([f, g])` | `pipe(f, g)` / `pipe(data, f, g)` / `and(f, g)` |
 | [`riocuru/prefer-when-unless`](references/prefer-when-unless.md) | `switchCase([f, g, identity])` / `switchCase([f, identity, g])` | `when(f, g)` / `unless(f, g)` |
 
 ## 1. DATA FIRST
@@ -186,7 +186,7 @@ export default [...riocuru.configs.recommended];
   - Bad: `callProp("map", f)` → Good: `map(f)`
 - **Fuse safe adjacent collection stages (`riocuru/no-consecutive-collection-stages`):** combine only pure unary callbacks. Keep separate stages when callbacks use the index or collection, or when execution order matters. Leave stages separated by `tap(...)` or `[map(f), filter(g)]` untouched (`map` + `filter` returns `f(x)`, while `filter(pipe(f, g))` returns `x`).
   - Bad: `[map(f), map(g)]` → Good: `[map(pipe(f, g))]`
-  - Bad: `[filter(f), filter(g)]` → Good: `[filter(and([f, g]))]`
+  - Bad: `[filter(f), filter(g)]` → Good: `[filter(and(f, g))]`
   - Bad: `[map(f), some(g)]` → Good: `[some(pipe(f, g))]`
   - Bad: `[map(f), every(g)]` → Good: `[every(pipe(f, g))]`
 - **First match ([`riocuru/prefer-find`](references/prefer-find.md)).** Import `find` from `rubico/x/find.js`. Use `find(p)`, not `filter(p)` then `first`, `xs.filter(p)[0]` or `callProp("find", p)`. Rubico `find` passes the item only: keep `filter` when the predicate reads the index.
@@ -215,7 +215,7 @@ export default [...riocuru.configs.recommended];
   - Bad: `eq(f, g)` → Good: `pipe(all([f, g]), ([a, b]) => eq(a, b))`
   - Bad: `lt(f, g)` → Good: `pipe(all([f, g]), ([a, b]) => lt(a, b))`
 - **Logical combinators (`riocuru/no-logical-operators`):** use `and` / `or` (`??` is allowed for nullish defaults).
-  - Bad: `x => f(x) && g(x)` / `x => f(x) || g(x)` → Good: `and([f, g])` / `or([f, g])`
+  - Bad: `x => f(x) && g(x)` / `x => f(x) || g(x)` → Good: `and(f, g)` / `or(f, g)`
 - **Build the request before calling a method ([`riocuru/no-inline-method-argument`](references/no-inline-method-argument.md)).** Pass an available request directly to `pipe`. If it depends on the previous result, build it in a separate stage. Pass standalone functions directly. For GruCloud clients, use the operation returned by the client factory, such as `client().modifyVpcAttribute`.
   - Bad: `pipe(() => client.receiveMessage({ QueueUrl }), readBody)()` → Good: `pipe({ QueueUrl }, client().receiveMessage, readBody)`
 - **Negation (`riocuru/no-inline-negation`):**

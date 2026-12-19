@@ -13,12 +13,12 @@ Use `and` and `or` when combining tests on the same input.
 **Good**
 
 ```js
-and([A, B]);
+and(A, B);
 ```
 
 ## Why this rule exists
 
-Repeating the argument in every call obscures which predicates participate. `and([isActive, isVerified])` names each test once and handles promise results. JavaScript logical operators can also select values. Use a separate value-selection expression when the caller needs an operand.
+Repeating the argument in every call obscures which predicates participate. `and(isActive, isVerified)` names each test once and handles promise results. JavaScript logical operators can also select values. Use a separate value-selection expression when the caller needs an operand.
 
 ## Real-world examples
 
@@ -31,7 +31,7 @@ Repeating the argument in every call obscures which predicates participate. `and
 **Good**
 
 ```js
-and([isActive, isVerified]);
+and(isActive, isVerified);
 ```
 
 **Bad**
@@ -43,5 +43,5 @@ and([isActive, isVerified]);
 **Good**
 
 ```js
-or([isOwner, isAdmin]);
+or(isOwner, isAdmin);
 ```

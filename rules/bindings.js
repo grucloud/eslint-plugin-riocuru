@@ -153,9 +153,9 @@ const startsWithPath = (context) => pipe(
   ]),
 );
 
-// Several arguments configure these stages: the stages of compose, the cases of switchCase, and the
-// cleanup of tryCatch(attempt, recover, finalize)
-const variadicStages = isIn(["compose", "switchCase", "tryCatch"]);
+// Several arguments configure these stages: the stages of compose, the tests of and and or, the cases
+// of switchCase, and the cleanup of tryCatch(attempt, recover, finalize)
+const variadicStages = isIn(["and", "compose", "or", "switchCase", "tryCatch"]);
 
 export const isEager = (context) => (name) =>
   and([

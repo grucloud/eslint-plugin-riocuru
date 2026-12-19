@@ -30,6 +30,12 @@ tester.run("prefer-variadic-pipe", plugin.rules["prefer-variadic-pipe"], {
     "pipe()",
     "import { pipe } from 'other'; pipe([f, g])",
     "function f(pipe) { return pipe(data, [g]) }",
+    "and(f, g)",
+    "or(f, g)",
+    "and(...tests)",
+    "and(tests)",
+    "and([f, g], h)",
+    "import { and } from 'other'; and([f, g])",
   ],
   invalid: [
     { code: "pipe([f, g])", errors },
@@ -40,6 +46,11 @@ tester.run("prefer-variadic-pipe", plugin.rules["prefer-variadic-pipe"], {
     { code: "import { pipe as flow } from 'riocuru'; flow(data, [f])", errors },
     { code: "riocuru.pipe([f, g])", errors },
     { code: "const {pipe: flow} = require('riocuru'); flow([f, g])", errors },
+    { code: "and([f, g])", errors: [{ messageId: "tests", data: { name: "and" } }] },
+    { code: "or([f, g])", errors: [{ messageId: "tests", data: { name: "or" } }] },
+    { code: "and([])", errors: [{ messageId: "tests", data: { name: "and" } }] },
+    { code: "riocuru.or([f])", errors: [{ messageId: "tests", data: { name: "or" } }] },
+    { code: "import { and as both } from 'riocuru'; both([f, g])", errors: [{ messageId: "tests", data: { name: "both" } }] },
   ],
 });
 
@@ -73,6 +84,8 @@ check("pipe(x, [console.log, f])", ["riocuru/prefer-variadic-pipe", "riocuru/no-
 check("pipe([1, 2], map(f))", []);
 check("pipe(f, tap(log), g)", []);
 check("pipe([f, g])", ["riocuru/prefer-variadic-pipe"]);
+check("pipe(xs, filter(and(f, g)))", []);
+check("pipe(xs, filter(and([f, g])))", ["riocuru/prefer-variadic-pipe"]);
 check("pipe(Math.PI, round)", ["riocuru/no-eager-computed-pipe"]);
 check("pipe(JSON.stringify, [send])", ["riocuru/no-eager-function-pipe"]);
 check("pipe(Math.round, String)", []);

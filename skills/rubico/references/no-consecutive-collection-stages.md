@@ -67,7 +67,7 @@ pipe(filter(isPaid), filter(isLate));
 **Good**
 
 ```js
-filter(and([isPaid, isLate]));
+filter(and(isPaid, isLate));
 ```
 
 **Bad**
@@ -101,11 +101,11 @@ pipe(
   params,
   keys,
   filter(
-    and([
+    and(
       callProp("startsWith", prefix + "."),
       callProp("endsWith", suffix),
       (key) => /^\d+$/.test(key.slice(prefix.length + 1, key.length - suffix.length)),
-    ]),
+    ),
   ),
 );
 ```

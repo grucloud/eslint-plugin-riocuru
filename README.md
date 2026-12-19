@@ -48,7 +48,7 @@ ln -s "$PWD/skills/rubico" ~/.claude/skills/rubico
 | `riocuru/no-imperative-control-flow` | Disallow `if`, `switch`, `try/catch`, `for`, `while`, `throw`, `async`, and `await` | `if (ok) return x;` / `try { ... } catch (e) {}` | `switchCase` / `tap.if` / `tryCatch` / returned promises |
 | [`riocuru/no-inline-method-argument`](skills/rubico/references/no-inline-method-argument.md) | Separate object or array construction from a captured method call | `pipe(id => JSON.stringify({ id }))` | `pipe(id => ({ id }), JSON.stringify)` |
 | `riocuru/no-inline-negation` | Disallow inline negation arrows (`=> !...`) | `() => !allowedOrigin` | `not(() => allowedOrigin)` |
-| `riocuru/no-logical-operators` | Disallow inline `&&` and `||` (allows `??` defaults) | `a && b` / `a \|\| b` | `and([a, b])` / `or([a, b])` |
+| `riocuru/no-logical-operators` | Disallow inline `&&` and `||` (allows `??` defaults) | `a && b` / `a \|\| b` | `and(a, b)` / `or(a, b)` |
 | [`riocuru/no-manual-omit`](skills/rubico/references/no-manual-omit.md) | Use `omit` when returning the remaining fields unchanged | `({ id, ...row }) => row` | `omit(["id"])` |
 | [`riocuru/no-manual-pick`](skills/rubico/references/no-manual-pick.md) | Select unchanged fields and add one fixed value | `({ ReceiptHandle }) => ({ QueueUrl, ReceiptHandle })` | `all({ ReceiptHandle: get("ReceiptHandle"), QueueUrl })` |
 | [`riocuru/no-manual-spread-assign`](skills/rubico/references/no-manual-spread-assign.md) | Update a record while retaining its other fields | `x => ({ ...x, status: "sent" })` | `assign({ status: "sent" })` |
@@ -78,7 +78,7 @@ ln -s "$PWD/skills/rubico" ~/.claude/skills/rubico
 | [`riocuru/no-nested-curried-call`](skills/rubico/references/no-nested-curried-call.md) | Pipe a value into a configured function instead of nesting the call | `respond(res, 500)(errorXml(error))` | `pipe(error, errorXml, respond(res, 500))` |
 | [`riocuru/no-compose-data`](skills/rubico/references/no-compose-data.md) | Keep compose for stacking wrappers; data and data stages go through pipe | `compose(x, f, g)` / `compose(map(f), filter(p))` | `pipe(x, g, f)` / `pipe(filter(p), map(f))` |
 | [`riocuru/no-computed-callprop-argument`](skills/rubico/references/no-computed-callprop-argument.md) | Resolve calls before configuring `callProp`, including nested calls in options and arrays. Simple arithmetic is allowed | `pipe(res, callProp("end", encode(body)))` | `pipe(body, encode, end(res))` |
-| `riocuru/no-consecutive-collection-stages` | Combine adjacent pure, order-independent unary `map`/`filter`/`some`/`every` stages into single-pass pipelines | `[map(f), map(g)]` / `[filter(f), filter(g)]` | `map(pipe(f, g))` / `filter(and([f, g]))` |
+| `riocuru/no-consecutive-collection-stages` | Combine adjacent pure, order-independent unary `map`/`filter`/`some`/`every` stages into single-pass pipelines | `[map(f), map(g)]` / `[filter(f), filter(g)]` | `map(pipe(f, g))` / `filter(and(f, g))` |
 | [`riocuru/no-empty-defaults-deep`](skills/rubico/references/no-empty-defaults-deep.md) | Drop `defaultsDeep` with empty defaults, which only copies the object | `pipe([() => props, defaultsDeep({})])()` | `props` |
 | `riocuru/no-filter-not` | Prefer `filterOut(f)` over `filter(not(f))` | `filter(not(isEmpty))` | `filterOut(isEmpty)` |
 | `riocuru/no-method-chain` | Prefer `pipe(..., callProp("method", ...))` over chained transform methods | `f(a).split("/").join("-")` / `[a, b].join(".")` | `pipe(f, callProp("split", "/"), callProp("join", "-"))` |
@@ -91,7 +91,7 @@ ln -s "$PWD/skills/rubico" ~/.claude/skills/rubico
 | [`riocuru/prefer-keys-values`](skills/rubico/references/prefer-keys-values.md) | Read keys and values with Rubico | `Object.keys(o)` / `map(Object.values)` | `keys(o)` / `map(values)` |
 | [`riocuru/prefer-set`](skills/rubico/references/prefer-set.md) | Update one field with `set`: a nested update, or a literal | `assign({ order: pipe(get("order"), assign({ status: () => s })) })` | `set("order.status", () => s)` |
 | [`riocuru/prefer-size`](skills/rubico/references/prefer-size.md) | Use Rubico `size` to count a collection | `eq(get("length"), 1)` / `items => items.length` | `eq(size, 1)` / `size` |
-| [`riocuru/prefer-variadic-pipe`](skills/rubico/references/prefer-variadic-pipe.md) | Pass stages as separate arguments | `pipe([f, g])` / `pipe(data, [f, g])` | `pipe(f, g)` / `pipe(data, f, g)` |
+| [`riocuru/prefer-variadic-pipe`](skills/rubico/references/prefer-variadic-pipe.md) | Pass stages, and the tests of `and` and `or`, as separate arguments | `pipe([f, g])` / `and([f, g])` | `pipe(f, g)` / `and(f, g)` |
 | [`riocuru/prefer-when-unless`](skills/rubico/references/prefer-when-unless.md) | Transform a value on one branch and pass it through on the other | `switchCase([isString, trim, identity])` | `when(isString, trim)` |
 
 ## riocuru
@@ -104,7 +104,7 @@ The rules check code written with [riocuru](https://github.com/grucloud/riocuru)
 
 ## Calling conventions
 
-riocuru takes variadic stages only: `pipe(f, g)`, not `pipe([f, g])`. `riocuru/prefer-variadic-pipe` reports a stage array.
+riocuru takes variadic stages only: `pipe(f, g)`, not `pipe([f, g])`, and `and(f, g)`, not `and([f, g])`. `riocuru/prefer-variadic-pipe` reports a stage array and an array of tests.
 
 Use `pipe(rows, map(f))` to run a stage. Both `map(f)` and `pipe(map(f))` define reusable stages. The eager-call rule distinguishes configuration such as `get("port", 80)`, `map.pool(4, f)` and `tryCatch(read, recover, finalize)` from calls with data. Where overloads are ambiguous, linting uses the visible argument shapes. For example, `get(record, path)` may need manual review.
 

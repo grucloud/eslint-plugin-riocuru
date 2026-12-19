@@ -77,13 +77,13 @@ not(eq(get("state"), "failed"));
 **Bad**
 
 ```js
-pipe(block, and([() => prefixLength(network) <= prefixLength(block), sameNetwork]));
+pipe(block, and(() => prefixLength(network) <= prefixLength(block), sameNetwork));
 ```
 
 **Good**
 
 ```js
-pipe(block, and([lte(prefixLength(network), prefixLength), sameNetwork]));
+pipe(block, and(lte(prefixLength(network), prefixLength), sameNetwork));
 ```
 
 Keep one side a value: in `lte(f, g)` the right function does not get the input. See [`riocuru/no-two-fn-comparison`](no-two-fn-comparison.md).
