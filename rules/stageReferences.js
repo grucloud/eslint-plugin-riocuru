@@ -1,14 +1,11 @@
-import rubico from "rubico";
-import identity from "rubico/x/identity.js";
-
-const { and, eq, get, gte, lte, pipe, some, switchCase } = rubico;
+import { and, eq, get, gte, identity, lte, pipe, some, switchCase } from "riocuru";
 
 // Whether a variable among variables is referenced in a range of the source
 export const hasRefInRange = ([start, end]) =>
   some(
     pipe(
       get("references"),
-      some(and([gte(get("identifier.range.0"), start), lte(get("identifier.range.1"), end)])),
+      some(and(gte(get("identifier.range.0"), start), lte(get("identifier.range.1"), end))),
     ),
   );
 
@@ -25,13 +22,13 @@ export const hasStageReference = (context) => (node) =>
 const findEnclosingDeclarator = (node) =>
   pipe(node,
     get("parent"),
-    switchCase([
+    switchCase(
       eq(get("type"), "VariableDeclarator"),
       identity,
       eq(get("type"), "ArrowFunctionExpression"),
       findEnclosingDeclarator,
       () => undefined,
-    ]),
+    ),
   );
 
 // Whether the stages of the pipe an arrow function returns call the function itself, by the name of its
@@ -39,12 +36,12 @@ const findEnclosingDeclarator = (node) =>
 export const isSelfRecursive = (context) => (node) =>
   pipe(node,
     findEnclosingDeclarator,
-    switchCase([
+    switchCase(
       Boolean,
       pipe(
         (decl) => context.sourceCode.getDeclaredVariables(decl),
         hasRefInRange([node.body.arguments[1].range[0], node.body.range[1]]),
       ),
       () => false,
-    ]),
+    ),
   );

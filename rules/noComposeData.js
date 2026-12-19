@@ -1,35 +1,31 @@
-import rubico from "rubico";
-import isIn from "rubico/x/isIn.js";
-import last from "rubico/x/last.js";
+import { and, eq, get, gt, isIn, last, or, pipe, some, switchCase, tap } from "riocuru";
 import { calls, combinatorName, stageArray } from "./bindings.js";
-import { RUBICO_COMBINATORS } from "./rubicoCombinators.js";
-
-const { and, eq, get, gt, or, pipe, some, switchCase, tap } = rubico;
+import { COMBINATORS } from "./combinators.js";
 
 // A value that is never a function: compose runs on it, or calls it.
 const isData = pipe(get("type"), isIn(["Literal", "TemplateLiteral", "ObjectExpression", "ArrayExpression", "NewExpression"]));
 
-const isRubicoStage = (context) =>
-  and([eq(get("type"), "CallExpression"), pipe(get("callee"), combinatorName(context), isIn(RUBICO_COMBINATORS))]);
+const isCombinatorStage = (context) =>
+  and(eq(get("type"), "CallExpression"), pipe(get("callee"), combinatorName(context), isIn(COMBINATORS)));
 
 // compose(x, f, g) and compose(x, [f, g]) run now, on x.
-const runsOnData = and([
+const runsOnData = and(
   gt(get("arguments.length"), 1),
-  or([pipe(get("arguments.0"), isData), stageArray]),
-]);
+  or(pipe(get("arguments.0"), isData), stageArray),
+);
 
 // compose(f, g, x) takes x for a function: it returns a function and never runs on x.
-const endsWithData = and([gt(get("arguments.length"), 1), pipe(get("arguments"), last, isData)]);
+const endsWithData = and(gt(get("arguments.length"), 1), pipe(get("arguments"), last, isData));
 
 // compose(map(f), filter(p)) or compose([map(f), filter(p)]): a data pipeline read backwards.
 const composesStages = (context) =>
   pipe(
-    switchCase([stageArray, pipe(stageArray, get("elements")), get("arguments")]),
-    some(isRubicoStage(context)),
+    switchCase(stageArray, pipe(stageArray, get("elements")), get("arguments")),
+    some(isCombinatorStage(context)),
   );
 
 const messageIdOf = (context) =>
-  switchCase([
+  switchCase(
     runsOnData,
     () => "data",
     endsWithData,
@@ -37,7 +33,7 @@ const messageIdOf = (context) =>
     composesStages(context),
     () => "stages",
     () => undefined,
-  ]);
+  );
 
 export default {
   meta: {

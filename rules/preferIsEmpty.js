@@ -1,17 +1,12 @@
-import rubico from "rubico";
-import identity from "rubico/x/identity.js";
-import isString from "rubico/x/isString.js";
-import when from "rubico/x/when.js";
+import { and, eq, get, identity, isString, or, pipe, switchCase, tap, when } from "riocuru";
 import { calls, combinatorName } from "./bindings.js";
 import { comparesZero, countSelector, lengthComparison, lengthGet, lengthNegation } from "./countSelectors.js";
 
-const { and, eq, get, or, pipe, switchCase, tap } = rubico;
-
-const count = (context) => or([
+const count = (context) => or(
   pipe(combinatorName(context), eq(identity, "size")),
   lengthGet(context),
-  and([eq(get("type"), "ArrowFunctionExpression"), countSelector]),
-]);
+  and(eq(get("type"), "ArrowFunctionExpression"), countSelector),
+);
 
 const reportKind = ({ context, kindOf }) => (node) =>
   pipe(node, kindOf, when(isString, (messageId) => context.report({ node, messageId })));
@@ -28,12 +23,12 @@ export default {
   },
   create: (context) => ({
     "CallExpression[arguments.length=2]": tap.if(
-      and([comparesZero(context), pipe(get("arguments.0"), count(context))]),
-      switchCase([
+      and(comparesZero(context), pipe(get("arguments.0"), count(context))),
+      switchCase(
         calls(context)("eq"),
         (node) => context.report({ node, messageId: "empty" }),
         (node) => context.report({ node, messageId: "nonempty" }),
-      ]),
+      ),
     ),
     BinaryExpression: reportKind({ context, kindOf: lengthComparison }),
     'UnaryExpression[operator="!"]': reportKind({ context, kindOf: lengthNegation }),

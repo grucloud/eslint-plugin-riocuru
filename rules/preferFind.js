@@ -1,39 +1,36 @@
-import rubico from "rubico";
-import callProp from "rubico/x/callProp.js";
+import { and, callProp, eq, forEach, get, map, not, or, pipe, switchCase, tap } from "riocuru";
 import { calls, combinatorName, isPipe, pipeStages } from "./bindings.js";
 
-const { and, eq, forEach, get, map, not, or, pipe, switchCase, tap } = rubico;
-
-const rubicoFilter = (context) => and([
+const filterStage = (context) => and(
   eq(get("type"), "CallExpression"),
   calls(context)("filter"),
   eq(get("arguments.length"), 1),
-]);
+);
 const isFirst = (context) => eq(combinatorName(context), "first");
 
-const findCallProp = (context) => and([
+const findCallProp = (context) => and(
   calls(context)("callProp"),
   eq(get("arguments.length"), 2),
   eq(get("arguments.0.value"), "find"),
-]);
+);
 
 // xs.filter(p): the native method
-const nativeFilter = (context) => and([
+const nativeFilter = (context) => and(
   eq(get("type"), "CallExpression"),
   eq(get("callee.type"), "MemberExpression"),
   not(get("callee.computed")),
   eq(get("callee.property.name"), "filter"),
   eq(get("arguments.length"), 1),
-]);
+);
 // xs.filter(p)[0] or xs.filter(p).at(0)
-const firstOfNativeFilter = (context) => or([
-  and([
+const firstOfNativeFilter = (context) => or(
+  and(
     eq(get("type"), "MemberExpression"),
     get("computed"),
     eq(get("property.value"), 0),
     pipe(get("object"), nativeFilter(context)),
-  ]),
-  and([
+  ),
+  and(
     eq(get("type"), "CallExpression"),
     eq(get("callee.type"), "MemberExpression"),
     not(get("callee.computed")),
@@ -41,13 +38,13 @@ const firstOfNativeFilter = (context) => or([
     eq(get("arguments.length"), 1),
     eq(get("arguments.0.value"), 0),
     pipe(get("callee.object"), nativeFilter(context)),
-  ]),
-]);
+  ),
+);
 
-const nativePredicate = switchCase([
+const nativePredicate = switchCase(
   eq(get("type"), "MemberExpression"), get("object.arguments.0"),
   get("callee.object.arguments.0"),
-]);
+);
 
 const report = (context) => ({ node, predicate }) => context.report({
   node,
@@ -78,7 +75,7 @@ export default {
       pipeStages,
       (stages) => pipe(stages, callProp("slice", 1), map((stage, index) => [pipe(stages, callProp("at", index)), stage])),
       forEach(tap.if(
-        ([previous, stage]) => pipe(previous, and([rubicoFilter(context), () => isFirst(context)(stage)])),
+        ([previous, stage]) => pipe(previous, and(filterStage(context), () => isFirst(context)(stage))),
         ([previous]) => report(context)({ node: previous, predicate: previous.arguments[0] }),
       )),
     )),

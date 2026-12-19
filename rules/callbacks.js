@@ -1,54 +1,48 @@
-import identity from "rubico/x/identity.js";
-import rubico from "rubico";
-import callProp from "rubico/x/callProp.js";
-import isIn from "rubico/x/isIn.js";
-import isString from "rubico/x/isString.js";
+import { and, callProp, eq, every, get, gt, identity, isIn, isString, not, or, pipe, some, switchCase } from "riocuru";
 import { declaredValue, definition, isPipe } from "./bindings.js";
-
-const { and, eq, every, get, gt, not, or, pipe, some, switchCase } = rubico;
 
 // Collection callbacks receive more than the item. A rest parameter and
 // `arguments` can observe these arguments even without a second formal.
-const usesExtraArgs = or([
+const usesExtraArgs = or(
   gt(get("params.length"), 1),
   eq(get("params.0.type"), "RestElement"),
   eq(get("type"), "FunctionExpression"),
   eq(get("type"), "FunctionDeclaration"),
-]);
+);
 
-const sensitiveBuiltin = or([eq(get("name"), "parseInt"), eq(get("property.name"), "parseInt")]);
+const sensitiveBuiltin = or(eq(get("name"), "parseInt"), eq(get("property.name"), "parseInt"));
 
-const passedAsArgument = and([
+const passedAsArgument = and(
   eq(get("identifier.parent.type"), "CallExpression"),
   (ref) => pipe(ref, not(eq(get("identifier.parent.callee"), ref.identifier))),
-]);
+);
 
 const usedAsCallback = (context) =>
-  and([
+  and(
     eq(get("parent.type"), "VariableDeclarator"),
     pipe(
       pipe(get("parent"), (parent) => context.sourceCode.getDeclaredVariables(parent)),
       some(pipe(get("references"), some(passedAsArgument))),
     ),
-  ]);
+  );
 
 const resolveCallback = (context) =>
-  switchCase([eq(get("type"), "Identifier"), declaredValue(context), identity]);
+  switchCase(eq(get("type"), "Identifier"), declaredValue(context), identity);
 
 // A stage after the first argument of pipe(...) gets one value: the previous stage's result.
 const laterPipeStage = (context) => (node) =>
-  pipe(node, get("parent"), and([isPipe(context), not(eq(get("arguments.0"), node))]));
+  pipe(node, get("parent"), and(isPipe(context), not(eq(get("arguments.0"), node))));
 
 // Keep opaque callbacks passed to other functions. Their caller may supply
 // an index, an error or additional resolver arguments.
 export const keepAdapter = (context) =>
-  or([
+  or(
     pipe(get("body.callee"), sensitiveBuiltin),
     pipe(get("body.callee"), declaredValue(context), usesExtraArgs),
-    and([eq(get("parent.type"), "CallExpression"), not(laterPipeStage(context))]),
+    and(eq(get("parent.type"), "CallExpression"), not(laterPipeStage(context))),
     eq(get("parent.type"), "NewExpression"),
     usedAsCallback(context),
-  ]);
+  );
 
 // String methods that only read their receiver and arguments
 const stringMethods = isIn([
@@ -60,64 +54,64 @@ const stringMethods = isIn([
 // regex.test, on simple values, read only.
 const simpleBody = (node) =>
   pipe(node,
-    or([
+    or(
       pipe(get("type"), isIn(["Identifier", "Literal"])),
       readingCall,
-      and([
+      and(
         eq(get("type"), "MemberExpression"),
         not(get("computed")),
         pipe(get("object"), simpleBody),
-      ]),
-      and([
+      ),
+      and(
         eq(get("type"), "BinaryExpression"),
         pipe(get("left"), simpleBody),
         pipe(get("right"), simpleBody),
-      ]),
-    ]),
+      ),
+    ),
   );
 
 // A regex literal without the g or y flag: its test keeps no lastIndex between calls
-const statelessRegex = pipe(get("regex.flags"), and([isString, not(or([callProp("includes", "g"), callProp("includes", "y")]))]));
+const statelessRegex = pipe(get("regex.flags"), and(isString, not(or(callProp("includes", "g"), callProp("includes", "y")))));
 
-const readingCall = and([
+const readingCall = and(
   eq(get("type"), "CallExpression"),
   eq(get("callee.type"), "MemberExpression"),
   not(get("callee.computed")),
-  or([
-    and([pipe(get("callee.property.name"), stringMethods), pipe(get("callee.object"), simpleBody)]),
-    and([eq(get("callee.property.name"), "test"), pipe(get("callee.object"), statelessRegex)]),
-  ]),
+  or(
+    and(pipe(get("callee.property.name"), stringMethods), pipe(get("callee.object"), simpleBody)),
+    and(eq(get("callee.property.name"), "test"), pipe(get("callee.object"), statelessRegex)),
+  ),
   pipe(get("arguments"), every(simpleBody)),
-]);
+);
 
 export const canCombine = (context) =>
-  and([
+  and(
     not(sensitiveBuiltin),
     not(
-      and([
+      and(
         eq(get("type"), "Identifier"),
         pipe(definition(context), eq(get("type"), "ImportBinding")),
-      ]),
+      ),
     ),
     pipe(
       resolveCallback(context),
-      or([
+      or(
         not(Boolean),
-        and([
+        and(
           eq(get("type"), "ArrowFunctionExpression"),
           not(get("async")),
           not(usesExtraArgs),
           pipe(get("body"), simpleBody),
-        ]),
-        and([
+        ),
+        and(
           eq(get("type"), "CallExpression"),
           pipe(get("callee.name"), isIn(["get", "eq", "lt", "lte", "gt", "gte"])),
-        ]),
-        and([
+        ),
+        and(
           eq(get("type"), "CallExpression"),
           eq(get("callee.name"), "callProp"),
           pipe(get("arguments.0.value"), stringMethods),
-        ]),
-      ]),
+        ),
+      ),
     ),
-  ]);
+  );

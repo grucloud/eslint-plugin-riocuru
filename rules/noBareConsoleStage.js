@@ -1,29 +1,27 @@
 import { definition, isPipe, pipeStages } from "./bindings.js";
-import rubico from "rubico";
-
-const { and, eq, forEach, get, not, or, pipe, tap } = rubico;
+import { and, eq, forEach, get, not, or, pipe, tap } from "riocuru";
 
 const consoleMethod = (node) => node.body?.callee ?? node;
 
 const isBareConsole = (context) =>
-  and([
+  and(
     Boolean,
-    or([
+    or(
       eq(get("type"), "MemberExpression"),
-      and([eq(get("type"), "ArrowFunctionExpression"), eq(get("body.type"), "CallExpression")]),
-    ]),
+      and(eq(get("type"), "ArrowFunctionExpression"), eq(get("body.type"), "CallExpression")),
+    ),
     pipe(
       consoleMethod,
-      and([
+      and(
         eq(get("type"), "MemberExpression"),
         not(get("computed")),
         eq(get("object.type"), "Identifier"),
         eq(get("object.name"), "console"),
         not(pipe(get("object"), definition(context))),
         eq(get("property.type"), "Identifier"),
-      ]),
+      ),
     ),
-  ]);
+  );
 
 export default {
   meta: {

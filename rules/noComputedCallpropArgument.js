@@ -1,8 +1,5 @@
-import rubico from "rubico";
-import isIn from "rubico/x/isIn.js";
+import { and, eq, forEach, get, isIn, not, or, pipe, some, switchCase, tap } from "riocuru";
 import { calls } from "./bindings.js";
-
-const { and, eq, forEach, get, not, or, pipe, some, switchCase, tap } = rubico;
 
 // A callback is a value. Its body runs later, so never descend into it.
 const isValue = isIn([
@@ -16,40 +13,40 @@ const isValue = isIn([
 
 export const isComputedArgument = (node) =>
   pipe(node,
-    switchCase([
+    switchCase(
       not(Boolean),
       () => false, // Array holes.
       pipe(get("type"), isValue),
       () => false,
       eq(get("type"), "TemplateLiteral"),
       not(eq(get("expressions.length"), 0)),
-      and([eq(get("type"), "UnaryExpression"), pipe(get("operator"), isIn(["+", "-"]))]),
+      and(eq(get("type"), "UnaryExpression"), pipe(get("operator"), isIn(["+", "-"]))),
       pipe(get("argument"), isComputedArgument),
-      and([
+      and(
         eq(get("type"), "BinaryExpression"),
         pipe(get("operator"), isIn(["+", "-", "*", "/", "%", "**"])),
-      ]),
-      or([pipe(get("left"), isComputedArgument), pipe(get("right"), isComputedArgument)]),
+      ),
+      or(pipe(get("left"), isComputedArgument), pipe(get("right"), isComputedArgument)),
       eq(get("type"), "ObjectExpression"),
       pipe(get("properties"), some(isComputedArgument)),
       eq(get("type"), "ArrayExpression"),
       pipe(get("elements"), some(isComputedArgument)),
       eq(get("type"), "Property"),
-      or([
-        and([get("computed"), pipe(get("key"), isComputedArgument)]),
+      or(
+        and(get("computed"), pipe(get("key"), isComputedArgument)),
         pipe(get("value"), isComputedArgument),
-      ]),
+      ),
       eq(get("type"), "SpreadElement"),
       pipe(get("argument"), isComputedArgument),
       eq(get("type"), "ChainExpression"),
       pipe(get("expression"), isComputedArgument),
       eq(get("type"), "MemberExpression"),
-      or([
+      or(
         pipe(get("object"), isComputedArgument),
-        and([get("computed"), pipe(get("property"), isComputedArgument)]),
-      ]),
+        and(get("computed"), pipe(get("property"), isComputedArgument)),
+      ),
       () => true,
-    ]),
+    ),
   );
 
 export default {

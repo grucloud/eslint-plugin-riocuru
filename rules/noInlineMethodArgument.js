@@ -1,9 +1,6 @@
-import rubico from "rubico";
-import isIn from "rubico/x/isIn.js";
+import { and, eq, forEach, get, isIn, not, pipe, switchCase, tap } from "riocuru";
 import { calls, isPipe, pipeStages } from "./bindings.js";
 import { hasRefInRange } from "./stageReferences.js";
-
-const { and, eq, forEach, get, not, pipe, switchCase, tap } = rubico;
 
 // A method on the stage input cannot be bound when the pipeline is built.
 const parameterReceiver = (context) => (arrow) =>
@@ -12,7 +9,7 @@ const parameterReceiver = (context) => (arrow) =>
     hasRefInRange(arrow.body.callee.object.range),
   );
 
-const inlineRequest = (context) => and([
+const inlineRequest = (context) => and(
   eq(get("type"), "ArrowFunctionExpression"),
   not(get("async")),
   eq(get("body.type"), "CallExpression"),
@@ -24,7 +21,7 @@ const inlineRequest = (context) => and([
   eq(get("body.arguments.length"), 1),
   pipe(get("body.arguments.0.type"), isIn(["ObjectExpression", "ArrayExpression"])),
   not(parameterReceiver(context)),
-]);
+);
 
 const inspect = (context) => tap.if(
   inlineRequest(context),
@@ -35,11 +32,11 @@ const inspect = (context) => tap.if(
   }),
 );
 
-const checkStage = (context) => switchCase([
-  and([eq(get("type"), "CallExpression"), calls(context)("tap"), eq(get("arguments.length"), 1)]),
+const checkStage = (context) => switchCase(
+  and(eq(get("type"), "CallExpression"), calls(context)("tap"), eq(get("arguments.length"), 1)),
   pipe(get("arguments.0"), inspect(context)),
   inspect(context),
-]);
+);
 
 export default {
   meta: {

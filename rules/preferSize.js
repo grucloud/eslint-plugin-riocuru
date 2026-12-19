@@ -1,7 +1,5 @@
-import rubico from "rubico";
+import { and, get, not, pipe, tap } from "riocuru";
 import { comparesZero, countSelector, lengthGet } from "./countSelectors.js";
-
-const { and, get, not, pipe, tap } = rubico;
 
 const outsideComparison = (context) => pipe(get("parent"), not(comparesZero(context)));
 
@@ -16,9 +14,9 @@ export default {
   },
   create: (context) => ({
     "CallExpression[arguments.length=1]": tap.if(
-      and([lengthGet(context), outsideComparison(context)]),
+      and(lengthGet(context), outsideComparison(context)),
       report(context),
     ),
-    ArrowFunctionExpression: tap.if(and([countSelector, outsideComparison(context)]), report(context)),
+    ArrowFunctionExpression: tap.if(and(countSelector, outsideComparison(context)), report(context)),
   }),
 };

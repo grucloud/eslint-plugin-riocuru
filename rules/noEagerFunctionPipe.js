@@ -1,7 +1,5 @@
-import rubico from "rubico";
+import { and, eq, get, pipe, tap } from "riocuru";
 import { isPipeFunction, isPipe } from "./bindings.js";
-
-const { and, eq, get, pipe, tap } = rubico;
 
 export default {
   meta: {
@@ -14,12 +12,12 @@ export default {
   },
   create: (context) => ({
     CallExpression: tap.if(
-      and([
+      and(
         isPipe(context),
         eq(get("arguments.length"), 2),
         eq(get("arguments.1.type"), "ArrayExpression"),
         pipe(get("arguments.0"), isPipeFunction(context)),
-      ]),
+      ),
       (node) =>
         context.report({
           node: node.arguments[0],

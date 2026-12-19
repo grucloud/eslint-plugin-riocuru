@@ -1,21 +1,14 @@
-import pluck from "rubico/x/pluck.js";
-import identity from "rubico/x/identity.js";
-import rubico from "rubico";
-import callProp from "rubico/x/callProp.js";
-import first from "rubico/x/first.js";
-import filterOut from "rubico/x/filterOut.js";
+import { all, and, callProp, eq, every, filter, filterOut, first, forEach, get, gt, identity, map, not, or, pipe, pluck, some, switchCase, tap } from "riocuru";
 import { keyName, plainKey, plainField, distinctKeys, uniqueNames } from "./objectFields.js";
 import { hasRefInRange } from "./stageReferences.js";
 import { calls, isFunctionArg, isPipe, pipeStages } from "./bindings.js";
 
-const { all, and, eq, every, filter, forEach, get, gt, map, not, or, pipe, some, switchCase, tap } = rubico;
-
-const isIdentProp = and([
+const isIdentProp = and(
   eq(get("type"), "Property"),
   not(get("computed")),
   eq(get("key.type"), "Identifier"),
   eq(get("value.type"), "Identifier"),
-]);
+);
 
 const matchesSamePairs = (node) =>
   pipe(node,
@@ -24,93 +17,93 @@ const matchesSamePairs = (node) =>
       pipe(node,
         get("params.0.properties"),
         some(
-          and([
+          and(
             eq(get("key.name"), bodyProp.key.name),
             eq(get("value.name"), bodyProp.value.name),
-          ]),
+          ),
         ),
       ),
     ),
   );
 
-const keyedProperty = and([plainField, not(get("shorthand"))]);
+const keyedProperty = and(plainField, not(get("shorthand")));
 const keysOf = pipe(map(pipe(get("key"), keyName, JSON.stringify)), callProp("join", ", "));
 
 // (x) => ({ a: x.a }): the value reads its own key from the parameter
-const readsOwnKey = (name) => and([
+const readsOwnKey = (name) => and(
   keyedProperty,
-  (property) => pipe(property, get("value"), and([
+  (property) => pipe(property, get("value"), and(
     eq(get("type"), "MemberExpression"),
     not(get("computed")),
     not(get("optional")),
     eq(get("object.type"), "Identifier"),
     eq(get("object.name"), name),
     eq(get("property.name"), keyName(property.key)),
-  ])),
-]);
-const memberObject = and([
+  )),
+);
+const memberObject = and(
   not(get("async")),
   eq(get("params.length"), 1),
   eq(get("body.type"), "ObjectExpression"),
   gt(get("body.properties.length"), 0),
   (node) => pipe(node, get("body.properties"), every(readsOwnKey(node.params[0].name))),
-]);
+);
 
 // all({ a: get("a") }): the value gets its own key, without a default
-const getsOwnKey = (context) => and([
+const getsOwnKey = (context) => and(
   keyedProperty,
-  (property) => pipe(property, get("value"), and([
+  (property) => pipe(property, get("value"), and(
     eq(get("type"), "CallExpression"),
     calls(context)("get"),
     eq(get("arguments.length"), 1),
     eq(get("arguments.0.value"), keyName(property.key)),
-  ])),
-]);
-const allOfGets = (context) => and([
+  )),
+);
+const allOfGets = (context) => and(
   calls(context)("all"),
   eq(get("arguments.length"), 1),
   eq(get("arguments.0.type"), "ObjectExpression"),
   gt(get("arguments.0.properties.length"), 0),
   pipe(get("arguments.0.properties"), every(getsOwnKey(context))),
-]);
+);
 
 // Split an output into unchanged source fields and one independent addition.
-const sameField = (param) => switchCase([
-  () => eq(param.type, "Identifier"), readsOwnKey(param.name),
-  (property) => pipe(param, get("properties"), some(and([
+const sameField = (param) => switchCase(
+  eq(param.type, "Identifier"), readsOwnKey(param.name),
+  (property) => pipe(param, get("properties"), some(and(
     eq(get("key.name"), property.key.name),
     eq(get("value.name"), property.value.name),
-  ]))),
-]);
+  ))),
+);
 
-const fixedValue = (context) => or([
-  and([eq(get("type"), "Literal"), not(get("regex"))]),
-  and([eq(get("type"), "Identifier"), not(isFunctionArg(context))]),
-]);
+const fixedValue = (context) => or(
+  and(eq(get("type"), "Literal"), not(get("regex"))),
+  and(eq(get("type"), "Identifier"), not(isFunctionArg(context))),
+);
 
-const independent = (context, node) => and([
+const independent = (context, node) => and(
   fixedValue(context),
   (value) => pipe(node,
     (arrow) => context.sourceCode.getDeclaredVariables(arrow),
     not(hasRefInRange(value.range)),
   ),
-]);
+);
 
 const projection = (matches) => all({
   kept: filter(matches),
   added: filterOut(matches),
 });
 
-const fieldName = switchCase([
+const fieldName = switchCase(
   (key) => /^[a-zA-Z_$][\w$]*$/.test(key), identity,
   JSON.stringify,
-]);
+);
 
 const getterText = (key) => `${fieldName(key)}: get(${JSON.stringify(key)})`;
-const additionText = (key, value) => pipe(value, switchCase([
+const additionText = (key, value) => pipe(value, switchCase(
   eq(identity, key), () => key,
   () => `${fieldName(key)}: ${value}`,
-]));
+));
 
 const reportAll = (context) => (node, keys, key, value) =>
   context.report({
@@ -126,40 +119,40 @@ const checkProjection = (context) => (node) => pipe(node,
   get("body.properties"),
   projection(sameField(node.params[0])),
   tap.if(
-    and([
+    and(
       eq(get("added.length"), 1),
       pipe(get("added"), first, get("value"), independent(context, node)),
-    ]),
+    ),
     ({ kept, added: [field] }) => reportAll(context)(
       node, pipe(kept, map(pipe(get("key"), keyName))), keyName(field.key), field.value,
     ),
   ),
 );
 
-const projectionCandidate = and([
+const projectionCandidate = and(
   not(get("async")),
   eq(get("params.length"), 1),
-  or([
+  or(
     eq(get("params.0.type"), "Identifier"),
-    and([
+    and(
       eq(get("params.0.type"), "ObjectPattern"),
       pipe(get("params.0.properties"), every(isIdentProp)),
       (node) => pipe(node, eq(get("body.properties.length"), node.params[0].properties.length + 1)),
-    ]),
-  ]),
+    ),
+  ),
   pipe(get("body.properties"), every(plainField)),
   pipe(get("body.properties"), distinctKeys),
-]);
+);
 
 // A resolver may depend on the projected record. Only combine a fixed
 // addition to a disjoint set of top-level keys.
-const pathKey = and([
+const pathKey = and(
   eq(get("type"), "Literal"),
   pipe(get("value"), plainKey),
   not(eq(get("value"), "__proto__")),
-]);
+);
 
-const selectsKeys = (context) => and([
+const selectsKeys = (context) => and(
   eq(get("type"), "CallExpression"),
   calls(context)("pick"),
   eq(get("arguments.length"), 1),
@@ -167,22 +160,22 @@ const selectsKeys = (context) => and([
   gt(get("arguments.0.elements.length"), 0),
   pipe(get("arguments.0.elements"), every(pathKey)),
   pipe(get("arguments.0.elements"), pluck("value"), uniqueNames),
-]);
+);
 
-const addsKey = (context) => and([
+const addsKey = (context) => and(
   eq(get("type"), "CallExpression"),
   calls(context)("set"),
   eq(get("arguments.length"), 2),
   pipe(get("arguments.0"), pathKey),
   pipe(get("arguments.1"), fixedValue(context)),
-]);
+);
 
 const checkPair = (context) => (stage, index, stages) => pipe(stage,
   tap.if(selectsKeys(context), pipe(
     get("arguments.0.elements"),
     pluck("value"),
     (keys) => pipe(stages, get([index + 1]), tap.if(
-      and([addsKey(context), not((update) => keys.includes(update.arguments[0].value))]),
+      and(addsKey(context), not((update) => keys.includes(update.arguments[0].value))),
       (update) => reportAll(context)(update, keys, update.arguments[0].value, update.arguments[1]),
     )),
   )),
@@ -204,7 +197,7 @@ export default {
     'ArrowFunctionExpression[body.type="ObjectExpression"][body.properties.length>1]':
       tap.if(projectionCandidate, checkProjection(context)),
     ArrowFunctionExpression: tap.if(
-      and([
+      and(
         not(get("async")),
         eq(get("params.length"), 1),
         eq(get("params.0.type"), "ObjectPattern"),
@@ -214,7 +207,7 @@ export default {
         pipe(get("params.0.properties"), every(isIdentProp)),
         pipe(get("body.properties"), every(isIdentProp)),
         matchesSamePairs,
-      ]),
+      ),
       (node) =>
         context.report({
           node,

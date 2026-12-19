@@ -1,7 +1,5 @@
-import rubico from "rubico";
+import { not, tap } from "riocuru";
 import { lengthComparison } from "./countSelectors.js";
-
-const { not, tap } = rubico;
 
 // A comparison is a stage even with two values: gt(a, b) returns a function, which is truthy, and
 // gt(a, b)() compares. A length compared with 0 belongs to prefer-is-empty.

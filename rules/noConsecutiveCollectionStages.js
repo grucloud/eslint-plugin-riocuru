@@ -1,23 +1,20 @@
 import { canCombine } from "./callbacks.js";
 import { calls, isPipe, pipeStages } from "./bindings.js";
-import rubico from "rubico";
-import identity from "rubico/x/identity.js";
-
-const { all, and, eq, forEach, get, pipe, switchCase, tap } = rubico;
+import { all, and, eq, forEach, get, identity, pipe, switchCase, tap } from "riocuru";
 
 const isUnaryStage = (context) => (name) =>
-  and([
+  and(
     eq(get("type"), "CallExpression"),
     calls(context)(name),
     eq(get("arguments.length"), 1),
     pipe(get("arguments.0"), canCombine(context)),
-  ]);
+  );
 
 const isPair = (context) => (first, second) =>
-  and([
+  and(
     pipe(get("prev"), isUnaryStage(context)(first)),
     pipe(get("next"), isUnaryStage(context)(second)),
-  ]);
+  );
 
 const reportNext =
   (context) =>
@@ -31,7 +28,7 @@ const reportNext =
 const checkConsecutivePair = (context) => (stage, index, elements) =>
   pipe(stage,
     all({ prev: identity, next: () => elements[index + 1] }),
-    switchCase([
+    switchCase(
       isPair(context)("map", "map"),
       reportNext(context)("map(f), map(g) stages into map(pipe(f, g))."),
       isPair(context)("filter", "filter"),
@@ -41,7 +38,7 @@ const checkConsecutivePair = (context) => (stage, index, elements) =>
       isPair(context)("map", "every"),
       reportNext(context)("map(f), every(g) stages into every(pipe(f, g))."),
       identity,
-    ]),
+    ),
   );
 
 export default {

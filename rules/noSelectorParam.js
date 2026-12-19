@@ -1,7 +1,5 @@
 import { isPipe } from "./bindings.js";
-import rubico from "rubico";
-
-const { and, eq, get, gt, pipe, tap } = rubico;
+import { and, eq, get, gt, pipe, tap } from "riocuru";
 
 export default {
   meta: {
@@ -14,7 +12,7 @@ export default {
   },
   create: (context) => ({
     ArrowFunctionExpression: tap.if(
-      and([
+      and(
         eq(get("params.length"), 1),
         eq(get("params.0.type"), "Identifier"),
         eq(get("body.type"), "CallExpression"),
@@ -24,7 +22,7 @@ export default {
         gt(get("body.arguments.0.elements.length"), 1),
         eq(get("body.arguments.0.elements.0.type"), "Identifier"),
         (node) => pipe(node, eq(get("body.arguments.0.elements.0.name"), node.params[0].name)),
-      ]),
+      ),
       (node) =>
         context.report({
           node,

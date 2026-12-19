@@ -1,8 +1,5 @@
 import { calls } from "./bindings.js";
-import rubico from "rubico";
-
-const { and, eq, get, pipe, tap } = rubico;
-
+import { and, eq, get, pipe, tap } from "riocuru";
 
 const reportFlatten = (context) => (node) =>
   context.report({
@@ -23,7 +20,7 @@ export default {
   create: (context) => ({
     // import { flatten } from "riocuru"
     ImportSpecifier: tap.if(
-      and([eq(get("imported.name"), "flatten"), eq(get("parent.source.value"), "riocuru")]),
+      and(eq(get("imported.name"), "flatten"), eq(get("parent.source.value"), "riocuru")),
       pipe(get("parent"), reportFlatten(context)),
     ),
     CallExpression: tap.if(calls(context)("flatten"), reportFlatten(context)),

@@ -21,7 +21,7 @@
     "eslint",
     "eslintplugin",
     "eslint-plugin",
-    "rubico",
+    "riocuru",
     "functional",
     "pipelines"
   ],
@@ -47,7 +47,7 @@
     "eslint": ">=8.0.0"
   },
   "dependencies": {
-    "rubico": "2.24.0"
+    "riocuru": "0.2.0"
   },
   "devDependencies": {
     "eslint": "^9.0.0"

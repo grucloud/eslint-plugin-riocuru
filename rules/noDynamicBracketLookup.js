@@ -1,6 +1,4 @@
-import rubico from "rubico";
-
-const { and, eq, get, or, pipe, tap } = rubico;
+import { and, eq, get, or, pipe, tap } from "riocuru";
 
 export default {
   meta: {
@@ -12,20 +10,20 @@ export default {
   },
   create: (context) => ({
     ArrowFunctionExpression: tap.if(
-      and([
+      and(
         eq(get("params.length"), 1),
         eq(get("params.0.type"), "Identifier"),
         eq(get("body.type"), "MemberExpression"),
         get("body.computed"),
         eq(get("body.property.type"), "Identifier"),
-        or([
+        or(
           (node) => pipe(node, eq(get("body.property.name"), node.params[0].name)),
-          and([
+          and(
             eq(get("body.object.type"), "Identifier"),
             (node) => pipe(node, eq(get("body.object.name"), node.params[0].name)),
-          ]),
-        ]),
-      ]),
+          ),
+        ),
+      ),
       (node) =>
         context.report({
           node,

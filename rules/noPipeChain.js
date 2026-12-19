@@ -1,22 +1,19 @@
-import rubico from "rubico";
-import isIn from "rubico/x/isIn.js";
-
-const { and, eq, get, not, or, pipe, switchCase, tap } = rubico;
+import { and, eq, get, isIn, not, or, pipe, switchCase, tap } from "riocuru";
 
 // Parentheses around an optional call introduce a ChainExpression.
-const callResult = or([
+const callResult = or(
   eq(get("type"), "CallExpression"),
-  and([eq(get("type"), "ChainExpression"), eq(get("expression.type"), "CallExpression")]),
-]);
+  and(eq(get("type"), "ChainExpression"), eq(get("expression.type"), "CallExpression")),
+);
 
 const method = pipe(
   get("callee"),
-  switchCase([
+  switchCase(
     not(get("computed")), get("property.name"),
     eq(get("property.type"), "Literal"), get("property.value"),
     eq(get("property.expressions.length"), 0), get("property.quasis.0.value.cooked"),
     () => undefined,
-  ]),
+  ),
 );
 
 export default {
@@ -31,10 +28,10 @@ export default {
   },
   create: (context) => ({
     'CallExpression[callee.type="MemberExpression"]': tap.if(
-      and([
+      and(
         pipe(get("callee.object"), callResult),
         pipe(method, isIn(["then", "catch"])),
-      ]),
+      ),
       (node) => context.report({ node: node.callee.property, messageId: method(node) }),
     ),
   }),

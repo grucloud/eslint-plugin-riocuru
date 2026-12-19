@@ -1,12 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it, test } from "node:test";
 import { Linter, RuleTester } from "eslint";
-import rubico from "rubico";
-import callProp from "rubico/x/callProp.js";
-import pluck from "rubico/x/pluck.js";
+import { all, assign, callProp, get, map, pipe, pluck, tap } from "riocuru";
 import plugin from "../index.js";
-
-const { all, assign, get, pipe, tap } = rubico;
 
 RuleTester.describe = describe;
 RuleTester.it = it;
@@ -130,9 +126,9 @@ test("projection drops the message body while an update preserves the queue URL"
 test("all keeps a selected key for absent and nullish values", () =>
   pipe(
     [{}, { A: null }, { A: undefined }, { A: false }, { A: 0 }],
-    rubico.map(all({ A: get("A"), B: 1 })),
+    map(all({ A: get("A"), B: 1 })),
     tap((rows) => assert.deepEqual(rows, [
-      { A: undefined, B: 1 }, { A: undefined, B: 1 }, { A: undefined, B: 1 },
+      { A: undefined, B: 1 }, { A: null, B: 1 }, { A: undefined, B: 1 },
       { A: false, B: 1 }, { A: 0, B: 1 },
     ])),
   ));

@@ -1,37 +1,34 @@
-import rubico from "rubico";
-import callProp from "rubico/x/callProp.js";
-
-const { and, eq, get, not, pipe, switchCase, tap } = rubico;
+import { and, callProp, eq, get, not, pipe, switchCase, tap } from "riocuru";
 
 const extractTailPath = (bindingName) => (arg) =>
   pipe(arg,
-    switchCase([
-      and([eq(get("type"), "Identifier"), eq(get("name"), bindingName)]),
+    switchCase(
+      and(eq(get("type"), "Identifier"), eq(get("name"), bindingName)),
       () => [],
-      and([
+      and(
         eq(get("type"), "MemberExpression"),
         not(get("computed")),
         eq(get("property.type"), "Identifier"),
-      ]),
+      ),
       (member) =>
         pipe(member,
           get("object"),
           extractTailPath(bindingName),
-          switchCase([Boolean, (tail) => [...tail, member.property.name], () => undefined]),
+          switchCase(Boolean, (tail) => [...tail, member.property.name], () => undefined),
         ),
       () => undefined,
-    ]),
+    ),
   );
 
 const getDestructuredCallPath = (node) =>
   pipe(node,
     get("body.arguments.0"),
     extractTailPath(node.params[0].properties[0].value.name),
-    switchCase([
+    switchCase(
       Boolean,
       pipe((tail) => [node.params[0].properties[0].key.name, ...tail], callProp("join", ".")),
       () => undefined,
-    ]),
+    ),
   );
 
 export default {
@@ -45,7 +42,7 @@ export default {
   },
   create: (context) => ({
     ArrowFunctionExpression: tap.if(
-      and([
+      and(
         eq(get("params.length"), 1),
         eq(get("params.0.type"), "ObjectPattern"),
         eq(get("params.0.properties.length"), 1),
@@ -57,7 +54,7 @@ export default {
         eq(get("body.callee.type"), "Identifier"),
         eq(get("body.arguments.length"), 1),
         getDestructuredCallPath,
-      ]),
+      ),
       (node) =>
         context.report({
           node,

@@ -1,19 +1,17 @@
-import rubico from "rubico";
-
-const { and, eq, get, not, pipe, tap } = rubico;
+import { and, eq, get, not, pipe, tap } from "riocuru";
 
 export default {
   meta: {
     type: "suggestion",
     docs: {
       description:
-        "Use isIn([...]) from rubico/x/isIn.js instead of (x) => [...].includes(x)",
+        "Use isIn([...]) instead of (x) => [...].includes(x)",
     },
     schema: [],
   },
   create: (context) => ({
     ArrowFunctionExpression: tap.if(
-      and([
+      and(
         eq(get("params.length"), 1),
         eq(get("params.0.type"), "Identifier"),
         eq(get("body.type"), "CallExpression"),
@@ -25,7 +23,7 @@ export default {
         eq(get("body.arguments.length"), 1),
         eq(get("body.arguments.0.type"), "Identifier"),
         (node) => pipe(node, eq(get("body.arguments.0.name"), node.params[0].name)),
-      ]),
+      ),
       (node) =>
         context.report({
           node,

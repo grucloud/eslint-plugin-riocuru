@@ -1,43 +1,38 @@
 import { edgeAt } from "./preferFirstLast.js";
-import rubico from "rubico";
-import identity from "rubico/x/identity.js";
-import callProp from "rubico/x/callProp.js";
-import isIn from "rubico/x/isIn.js";
+import { and, callProp, eq, get, identity, isIn, map, not, or, pipe, some, switchCase, tap } from "riocuru";
 import { combinatorName, comparisons, declaredValue } from "./bindings.js";
 import { isComputedArgument } from "./noComputedCallpropArgument.js";
 import { hasRefInRange } from "./stageReferences.js";
 
-const { and, eq, get, map, not, or, pipe, some, switchCase, tap } = rubico;
-
 // A function in the other slot would become a second resolver.
-const literal = or([
+const literal = or(
   eq(get("type"), "Literal"),
-  and([eq(get("type"), "TemplateLiteral"), eq(get("expressions.length"), 0)]),
-  and([
+  and(eq(get("type"), "TemplateLiteral"), eq(get("expressions.length"), 0)),
+  and(
     eq(get("type"), "UnaryExpression"),
     pipe(get("operator"), isIn(["+", "-"])),
     eq(get("argument.type"), "Literal"),
-  ]),
-]);
+  ),
+);
 
 const fixedValue = (context) =>
-  or([literal, and([eq(get("type"), "Identifier"), pipe(declaredValue(context), literal)])]);
+  or(literal, and(eq(get("type"), "Identifier"), pipe(declaredValue(context), literal)));
 
 const methodCall = (context) =>
-  switchCase([
-    and([
+  switchCase(
+    and(
       eq(get("arguments.length"), 2),
       pipe(get("callee"), combinatorName(context), comparisons),
-    ]),
-    switchCase([
+    ),
+    switchCase(
       pipe(get("arguments.1"), fixedValue(context)),
       get("arguments.0"),
       pipe(get("arguments.0"), fixedValue(context)),
       get("arguments.1"),
       () => undefined,
-    ]),
+    ),
     identity,
-  ]);
+  );
 
 // Extracting a method must not detach an argument from its receiver.
 const usesReceiver = (context, arrow) => (call) =>
@@ -48,7 +43,7 @@ const usesReceiver = (context, arrow) => (call) =>
   );
 
 const eligible = (context, arrow) =>
-  and([
+  and(
     eq(get("type"), "CallExpression"),
     not(edgeAt),
     eq(get("callee.type"), "MemberExpression"),
@@ -57,7 +52,7 @@ const eligible = (context, arrow) =>
     eq(get("callee.object.name"), arrow.params[0].name),
     not(usesReceiver(context, arrow)),
     pipe(get("arguments"), not(some(isComputedArgument))),
-  ]);
+  );
 
 const report = (context, node) => (call) =>
   context.report({
@@ -86,11 +81,11 @@ const reportComparison = (context, node) => (call) =>
       operands: pipe(
         node,
         get("body.arguments"),
-        map(switchCase([
+        map(switchCase(
           eq(identity, call),
           methodText(context),
           (arg) => context.sourceCode.getText(arg),
-        ])),
+        )),
         callProp("join", ", "),
       ),
     },
@@ -106,21 +101,21 @@ export default {
   },
   create: (context) => ({
     ArrowFunctionExpression: tap.if(
-      and([
+      and(
         not(get("async")),
         eq(get("params.length"), 1),
         eq(get("params.0.type"), "Identifier"),
         eq(get("body.type"), "CallExpression"),
-      ]),
+      ),
       (node) => pipe(
         node,
         get("body"),
         methodCall(context),
-        tap.if(eligible(context, node), switchCase([
-          (call) => eq(call, node.body),
+        tap.if(eligible(context, node), switchCase(
+          eq(identity, node.body),
           report(context, node),
           reportComparison(context, node),
-        ])),
+        )),
       ),
     ),
   }),

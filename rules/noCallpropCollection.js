@@ -1,23 +1,20 @@
 import { calls } from "./bindings.js";
-import rubico from "rubico";
-import isIn from "rubico/x/isIn.js";
-
-const { and, eq, get, gt, pipe, switchCase, tap } = rubico;
+import { and, eq, get, gt, isIn, pipe, switchCase, tap } from "riocuru";
 
 // The riocuru combinator passes the same arguments as the native method.
 const sameCallback = isIn(["map", "filter", "forEach", "reduce", "some", "every"]);
 
 // An arrow returning an array literal: riocuru flatMap splits a string result into characters, the native method does not.
-const returnsArray = and([
+const returnsArray = and(
   eq(get("type"), "ArrowFunctionExpression"),
   eq(get("body.type"), "ArrayExpression"),
-]);
+);
 
-const fitsCallback = (context) => switchCase([
+const fitsCallback = (context) => switchCase(
   pipe(get("arguments.0.value"), sameCallback), () => true,
   eq(get("arguments.0.value"), "flatMap"), pipe(get("arguments.1"), returnsArray),
   () => false,
-]);
+);
 
 export default {
   meta: {
@@ -30,12 +27,12 @@ export default {
   },
   create: (context) => ({
     CallExpression: tap.if(
-      and([
+      and(
         calls(context)("callProp"),
         gt(get("arguments.length"), 0),
         eq(get("arguments.0.type"), "Literal"),
         fitsCallback(context),
-      ]),
+      ),
       (node) =>
         context.report({
           node,

@@ -1,7 +1,5 @@
-import rubico from "rubico";
+import { get, not, pipe, tap } from "riocuru";
 import { definition } from "./bindings.js";
-
-const { get, not, pipe, tap } = rubico;
 
 // Object.keys and Object.values, called or passed as a stage, while Object is the global.
 const globalObject = (context) => pipe(get("object"), not(definition(context)));

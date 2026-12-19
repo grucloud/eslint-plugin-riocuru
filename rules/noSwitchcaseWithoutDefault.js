@@ -1,17 +1,13 @@
-import rubico from "rubico";
-import identity from "rubico/x/identity.js";
-import size from "rubico/x/size.js";
+import { and, eq, get, identity, not, pipe, size, some, tap } from "riocuru";
 import { calls } from "./bindings.js";
-
-const { and, eq, get, not, pipe, some, tap } = rubico;
 
 // An even number of cases leaves no default: switchCase returns undefined when no condition holds.
 // A spread element hides the length.
-const evenConditions = and([
+const evenConditions = and(
   Array.isArray,
   not(some(eq(get("type"), "SpreadElement"))),
   pipe(size, (length) => length % 2, eq(identity, 0)),
-]);
+);
 
 export default {
   meta: {
@@ -25,7 +21,7 @@ export default {
   },
   create: (context) => ({
     CallExpression: tap.if(
-      and([calls(context)("switchCase"), pipe(get("arguments"), evenConditions)]),
+      and(calls(context)("switchCase"), pipe(get("arguments"), evenConditions)),
       (node) => context.report({ node, messageId: "missing" }),
     ),
   }),

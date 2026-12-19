@@ -1,8 +1,6 @@
 import { isEagerPipe } from "./bindings.js";
-import rubico from "rubico";
+import { and, eq, get, not, pipe, tap } from "riocuru";
 import { hasStageReference, isSelfRecursive } from "./stageReferences.js";
-
-const { and, eq, get, not, pipe, tap } = rubico;
 
 const hasMatchingPipeFirstArg = (node) =>
   pipe(node, eq(get("body.arguments.0.name"), node.params[0].properties[0].value.name));
@@ -18,7 +16,7 @@ export default {
   },
   create: (context) => ({
     ArrowFunctionExpression: tap.if(
-      and([
+      and(
         eq(get("params.length"), 1),
         eq(get("params.0.type"), "ObjectPattern"),
         eq(get("params.0.properties.length"), 1),
@@ -32,7 +30,7 @@ export default {
         // A later stage reading the field from the scope keeps it: the pipe transforms it, the stage reuses it
         not(hasStageReference(context)),
         not(isSelfRecursive(context)),
-      ]),
+      ),
       (node) =>
         context.report({
           node,

@@ -1,23 +1,20 @@
-import rubico from "rubico";
-import isIn from "rubico/x/isIn.js";
+import { and, eq, get, isIn, lte, not, pipe, tap } from "riocuru";
 import { combinatorName } from "./bindings.js";
-import { RUBICO_COMBINATORS } from "./rubicoCombinators.js";
+import { COMBINATORS } from "./combinators.js";
 
-const { and, eq, get, lte, not, pipe, tap } = rubico;
-
-// f(a)(g(x)): a configured function called on the result of another call, read inside out. Rubico
+// f(a)(g(x)): a configured function called on the result of another call, read inside out. riocuru
 // combinators, switchCase(...)(x), are no-data-last-combinator's.
 const isNestedCurriedCall = (context) =>
-  and([
+  and(
     eq(get("callee.type"), "CallExpression"),
     eq(get("callee.callee.type"), "Identifier"),
-    not(pipe(get("callee.callee"), combinatorName(context), isIn(RUBICO_COMBINATORS))),
+    not(pipe(get("callee.callee"), combinatorName(context), isIn(COMBINATORS))),
     eq(get("arguments.length"), 1),
     eq(get("arguments.0.type"), "CallExpression"),
     eq(get("arguments.0.callee.type"), "Identifier"),
     pipe(get("arguments.0.arguments.length"), lte(Number, 1)),
     not(eq(get("arguments.0.arguments.0.type"), "SpreadElement")),
-  ]);
+  );
 
 export default {
   meta: {

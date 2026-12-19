@@ -1,28 +1,22 @@
-import rubico from "rubico";
-import identity from "rubico/x/identity.js";
-import isIn from "rubico/x/isIn.js";
-import isString from "rubico/x/isString.js";
-import when from "rubico/x/when.js";
-
-const { all, and, eq, get, not, pipe, switchCase } = rubico;
+import { all, and, eq, get, identity, isIn, isString, not, pipe, switchCase, when } from "riocuru";
 
 // readFileSync, execSync: a name with a stem before the Sync suffix
 const SYNC = /^(.+)Sync$/;
 
 // The name a call reaches: f(...) or a.f(...). A computed a[f](...) or a call of a call has none.
-const calleeName = switchCase([
+const calleeName = switchCase(
   eq(get("callee.type"), "Identifier"),
   get("callee.name"),
-  and([
+  and(
     eq(get("callee.type"), "MemberExpression"),
     not(get("callee.computed")),
     eq(get("callee.property.type"), "Identifier"),
-  ]),
+  ),
   get("callee.property.name"),
   () => undefined,
-]);
+);
 
-const isSync = and([isString, (name) => SYNC.test(name)]);
+const isSync = and(isString, (name) => SYNC.test(name));
 
 // The functions of node:fs whose promise version node:fs/promises exports by the same name
 const FS_PROMISES = [
@@ -47,12 +41,12 @@ const advices = {
   other: `${BLOCKS} Return the promise of an asynchronous version instead.`,
 };
 
-const adviceOf = switchCase([
+const adviceOf = switchCase(
   eq(identity, "exists"), () => advices.exists,
   isIn(FS_PROMISES), () => advices.fs,
   isIn(CALLBACKS), () => advices.callback,
   () => advices.other,
-]);
+);
 
 const syncReport = ({ node, name }) => pipe(name,
   (name) => SYNC.exec(name)[1],

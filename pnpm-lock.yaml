@@ -185,9 +185,9 @@ importers:
 
   .:
     dependencies:
-      rubico:
-        specifier: 2.24.0
-        version: 2.24.0
+      riocuru:
+        specifier: 0.2.0
+        version: 0.2.0
     devDependencies:
       eslint:
         specifier: ^9.0.0
@@ -497,8 +497,9 @@ packages:
     resolution: {integrity: sha512-pb/MYmXstAkysRFx8piNI1tGFNQIFA3vkE3Gq4EuA1dF6gHp/+vgZqsCGJapvy8N3Q+4o7FwvquPJcnZ7RYy4g==}
     engines: {node: '>=4'}
 
-  rubico@2.24.0:
-    resolution: {integrity: sha512-/fkOPXjJqzU3yOy3daBYAZfoTLCIoqlPmFM4KHMLkdaQ/n2c32f5/+h6RATlcajazj4BNavw6WzxsLXLYKrp4g==}
+  riocuru@0.2.0:
+    resolution: {integrity: sha512-qeUNxwPjBQHr/Vh0LSTcFGfsdmiikZZyukfcLoOHWXlSuYLOlUhKd2dNoO+BpgAMt3V0Cw/nIRcHFV/xNiFabg==}
+    engines: {node: '>=22'}
 
   shebang-command@2.0.0:
     resolution: {integrity: sha512-kHxr2zZpYtdmrN1qDjrrX/Z1rR1kG8Dx+gkpK1G4eXmvXswmcE1hTWBWYUzlraYw1/yZp6YuDY77YtvbN0dmDA==}
@@ -838,7 +839,7 @@ snapshots:
 
   resolve-from@4.0.0: {}
 
-  rubico@2.24.0: {}
+  riocuru@0.2.0: {}
 
   shebang-command@2.0.0:
     dependencies:

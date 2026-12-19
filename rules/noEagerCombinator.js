@@ -1,10 +1,8 @@
-import rubico from "rubico";
-import isIn from "rubico/x/isIn.js";
+import { and, get, isIn, pipe, tap } from "riocuru";
 import { combinatorName, isEager } from "./bindings.js";
-import { RUBICO_COMBINATORS } from "./rubicoCombinators.js";
+import { COMBINATORS } from "./combinators.js";
 
-const { and, get, pipe, tap } = rubico;
-const known = isIn(RUBICO_COMBINATORS);
+const known = isIn(COMBINATORS);
 
 export default {
   meta: {
@@ -17,7 +15,7 @@ export default {
       pipe(node,
         get("callee"),
         combinatorName(context),
-        tap.if(and([known, (name) => pipe(node, isEager(context)(name))]), (name) =>
+        tap.if(and(known, (name) => pipe(node, isEager(context)(name))), (name) =>
           context.report({
             node,
             message:

@@ -1,5 +1,5 @@
-// The names of the Rubico combinators and rubico/x helpers the rules recognize, and the ones riocuru adds
-export const RUBICO_COMBINATORS = [
+// The names of the riocuru combinators and helpers the rules recognize
+export const COMBINATORS = [
   "all",
   "all.series",
   "and",

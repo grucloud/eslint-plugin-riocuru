@@ -1,34 +1,32 @@
-import rubico from "rubico";
+import { and, eq, every, get, gt, not, or, pipe, tap } from "riocuru";
 import { calls, isPipeFunction, isPipe, stageArray } from "./bindings.js";
 
-const { and, eq, every, get, gt, not, or, pipe, tap } = rubico;
-
-const explicitStages = and([
+const explicitStages = and(
   gt(get("elements.length"), 0),
-  pipe(get("elements"), every(and([Boolean, not(eq(get("type"), "SpreadElement"))]))),
-]);
+  pipe(get("elements"), every(and(Boolean, not(eq(get("type"), "SpreadElement"))))),
+);
 
 const isPipeArray = (context) =>
-  and([
+  and(
     isPipe(context),
     pipe(stageArray, explicitStages),
-    or([
+    or(
       eq(get("arguments.length"), 1),
-      and([
+      and(
         eq(get("arguments.length"), 2),
         not(eq(get("arguments.0.type"), "SpreadElement")),
         not(pipe(get("arguments.0"), isPipeFunction(context))),
-      ]),
-    ]),
-  ]);
+      ),
+    ),
+  );
 
 // riocuru's and and or take their tests as arguments: an array throws when the stage is built
 const isTestArray = (context) =>
-  and([
-    or([calls(context)("and"), calls(context)("or")]),
+  and(
+    or(calls(context)("and"), calls(context)("or")),
     eq(get("arguments.length"), 1),
     eq(get("arguments.0.type"), "ArrayExpression"),
-  ]);
+  );
 
 const testsReport = (node) => ({
   node: node.arguments[0],
@@ -51,11 +49,11 @@ export default {
     },
   },
   create: (context) => ({
-    CallExpression: pipe([
+    CallExpression: pipe(
       tap.if(isPipeArray(context), (node) =>
         context.report({ node: stageArray(node), messageId: "variadic" }),
       ),
-      tap.if(isTestArray(context), pipe([testsReport, (report) => context.report(report)])),
-    ]),
+      tap.if(isTestArray(context), pipe(testsReport, (report) => context.report(report))),
+    ),
   }),
 };

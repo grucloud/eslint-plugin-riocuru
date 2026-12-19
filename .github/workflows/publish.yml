@@ -43,7 +43,7 @@ jobs:
       - name: Syntax check
         run: pnpm run check
 
-      - name: Lint with Rubico plugin
+      - name: Lint with the plugin
         run: pnpm run lint
 
       - name: Test with coverage

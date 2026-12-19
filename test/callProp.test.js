@@ -1,11 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it, test } from "node:test";
 import { Linter, RuleTester } from "eslint";
-import rubico from "rubico";
-import callProp from "rubico/x/callProp.js";
+import { callProp, map, pipe, tap } from "riocuru";
 import plugin from "../index.js";
 
-const { map, pipe, tap } = rubico;
 const name = "no-computed-callprop-argument";
 RuleTester.describe = describe;
 RuleTester.it = it;

@@ -5,7 +5,7 @@ import plugin from "../index.js";
 RuleTester.describe = describe;
 RuleTester.it = it;
 
-// riocuru has the API of Rubico, exported by name from "riocuru": the rules recognize its imports, read its
+// riocuru exports its helpers by name from "riocuru": the rules recognize its imports, read its
 // variadic switchCase and name it in their messages
 const riocuru = (names) => `import { ${names} } from "riocuru";\n`;
 const tester = new RuleTester({ languageOptions: { ecmaVersion: "latest", sourceType: "module" } });

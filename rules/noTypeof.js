@@ -1,8 +1,4 @@
-import rubico from "rubico";
-import isIn from "rubico/x/isIn.js";
-import when from "rubico/x/when.js";
-
-const { and, eq, get, pipe, switchCase } = rubico;
+import { and, eq, get, isIn, pipe, switchCase, when } from "riocuru";
 
 const PREDICATES = new Map([
   ["string", "isString"],
@@ -14,19 +10,19 @@ const GENERIC = "Avoid typeof; use type predicates from riocuru (isString, isFun
 
 const hasPredicate = (value) => PREDICATES.has(value);
 
-// The type string compared with typeof, on either side of ==, ===, != or !==, when Rubico has its predicate.
+// The type string compared with typeof, on either side of ==, ===, != or !==, when riocuru has its predicate.
 const comparedType = (node) =>
   pipe(
     node,
-    switchCase([eq(get("parent.left"), node), get("parent.right"), get("parent.left")]),
-    switchCase([and([eq(get("type"), "Literal"), pipe(get("value"), hasPredicate)]), get("value"), () => undefined]),
+    switchCase(eq(get("parent.left"), node), get("parent.right"), get("parent.left")),
+    switchCase(and(eq(get("type"), "Literal"), pipe(get("value"), hasPredicate)), get("value"), () => undefined),
   );
 
-const isTypeComparison = and([
+const isTypeComparison = and(
   eq(get("parent.type"), "BinaryExpression"),
   pipe(get("parent.operator"), isIn(["==", "===", "!=", "!=="])),
   comparedType,
-]);
+);
 
 const negates = pipe(get("parent.operator"), isIn(["!=", "!=="]));
 
@@ -54,7 +50,7 @@ export default {
   },
   create: (context) => ({
     'UnaryExpression[operator="typeof"]': pipe(
-      switchCase([isTypeComparison, typeReport, (node) => ({ node, message: GENERIC })]),
+      switchCase(isTypeComparison, typeReport, (node) => ({ node, message: GENERIC })),
       (descriptor) => context.report(descriptor),
     ),
   }),

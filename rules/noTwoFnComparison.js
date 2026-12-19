@@ -1,8 +1,5 @@
 import { combinatorName, isFunctionArg } from "./bindings.js";
-import rubico from "rubico";
-import isIn from "rubico/x/isIn.js";
-
-const { and, eq, get, pipe, tap } = rubico;
+import { and, eq, get, isIn, pipe, tap } from "riocuru";
 
 const isComparison = isIn(["eq", "gt", "gte", "lt", "lte"]);
 
@@ -17,12 +14,12 @@ export default {
   },
   create: (context) => ({
     CallExpression: tap.if(
-      and([
+      and(
         pipe(get("callee"), combinatorName(context), isComparison),
         eq(get("arguments.length"), 2),
         pipe(get("arguments.0"), isFunctionArg(context)),
         pipe(get("arguments.1"), isFunctionArg(context)),
-      ]),
+      ),
       (node) =>
         context.report({
           node,

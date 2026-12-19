@@ -1,17 +1,13 @@
-import rubico from "rubico";
-import isIn from "rubico/x/isIn.js";
-import identity from "rubico/x/identity.js";
-import { RUBICO_COMBINATORS } from "./rubicoCombinators.js";
+import { eq, get, identity, isIn, pipe, switchCase, tap } from "riocuru";
+import { COMBINATORS } from "./combinators.js";
 import { combinatorName } from "./bindings.js";
 
-const { eq, get, pipe, switchCase, tap } = rubico;
-
-const diagnostic = switchCase([
+const diagnostic = switchCase(
   eq(identity, "pipe"),
   () => "Use pipe(data, f, g) instead of pipe(f, g)(data).",
   () =>
     "Avoid data-last call {{name}}(...)(data); feed data into pipe(data, {{name}}(...)) first.",
-]);
+);
 
 export default {
   meta: {
@@ -24,7 +20,7 @@ export default {
       pipe(node,
         get("callee.callee"),
         combinatorName(context),
-        tap.if(isIn(RUBICO_COMBINATORS), (name) =>
+        tap.if(isIn(COMBINATORS), (name) =>
           context.report({ node, message: diagnostic(name), data: { name } }),
         ),
       ),
