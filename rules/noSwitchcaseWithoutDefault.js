@@ -16,7 +16,7 @@ export default {
     schema: [],
     messages: {
       missing:
-        "switchCase has no default: it returns undefined when no condition holds. End it with a default, such as identity or () => undefined.",
+        "switchCase has no default: it returns undefined when no condition holds. End it with a default, such as identity or undefined.",
     },
   },
   create: (context) => ({

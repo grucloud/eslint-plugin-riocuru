@@ -63,4 +63,4 @@ append(`/${prefix}`);
 ## When to keep the template
 
 - The parameter is in the middle, `` (x) => `a${x}b` ``, or used twice, `` (x) => `${x}/${x}` ``.
-- The value is not always a string or an array. A template converts any value, `` `${undefined}.js` `` is `"undefined.js"`, while `append(".js")` throws on `undefined`. Check the type first, `switchCase(isString, append(".js"), () => undefined)`.
+- The value is not always a string or an array. A template converts any value, `` `${undefined}.js` `` is `"undefined.js"`, while `append(".js")` throws on `undefined`. Check the type first, `switchCase(isString, append(".js"), undefined)`.

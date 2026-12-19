@@ -8,7 +8,7 @@ The arguments of `switchCase` alternate conditions and branches, and the last on
 | --- | --- |
 | `switchCase(p, f)` | `switchCase(p, f, g)` |
 | `switchCase(p, f)` when the value passes on | `when(p, f)` |
-| `switchCase(p, f, q, g)` | `switchCase(p, f, q, g, () => undefined)` |
+| `switchCase(p, f, q, g)` | `switchCase(p, f, q, g, undefined)` |
 
 ## Why this rule exists
 

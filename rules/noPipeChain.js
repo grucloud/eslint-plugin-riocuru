@@ -12,7 +12,7 @@ const method = pipe(
     not(get("computed")), get("property.name"),
     eq(get("property.type"), "Literal"), get("property.value"),
     eq(get("property.expressions.length"), 0), get("property.quasis.0.value.cooked"),
-    () => undefined,
+    undefined,
   ),
 );
 

@@ -5,7 +5,7 @@ import { calls, definition, isPipe, pipeStages } from "./bindings.js";
 const memberKey = switchCase(
   not(get("computed")), get("property.name"),
   pipe(get("property.value"), isString), get("property.value"),
-  () => undefined,
+  undefined,
 );
 
 // The keys of a chain of reads from the parameter: x.a.b gives ["a", "b"]
@@ -16,16 +16,16 @@ const chainKeys = (name) => switchCase(
     all([pipe(get("object"), (object) => chainKeys(name)(object)), memberKey]),
     switchCase(
       and(first, pipe(last, isString)), ([keys, key]) => [...keys, key],
-      () => undefined,
+      undefined,
     ),
   ),
-  () => undefined,
+  undefined,
 );
 
 const keyName = switchCase(
   eq(get("type"), "Identifier"), get("name"),
   pipe(get("value"), isString), get("value"),
-  () => undefined,
+  undefined,
 );
 
 // The keys of a destructured parameter down to the name it binds: ({ a: { b } }) gives ["a", "b"] and b
@@ -45,10 +45,10 @@ const patternPath = switchCase(
     all([pipe(get("key"), keyName), (property) => patternPath(property.value)]),
     switchCase(
       last, ([key, inner]) => ({ keys: [key, ...inner.keys], leaf: inner.leaf }),
-      () => undefined,
+      undefined,
     ),
   ),
-  () => undefined,
+  undefined,
 );
 
 // prefer-size reports .length, and prefer-first-last the indexes.
@@ -72,7 +72,7 @@ const arrowKeys = switchCase(
     switchCase(
       and(Boolean, pipe(get("leaf"), (leaf) => pipe(arrow, and(eq(get("body.type"), "Identifier"), eq(get("body.name"), leaf))))),
       get("keys"),
-      () => undefined,
+      undefined,
     ),
   ),
 );
@@ -119,7 +119,7 @@ const definedBefore = (context) => (arrow) => pipe(arrow,
 const valueName = (context) => (arrow) => pipe(arrow,
   (node) => context.sourceCode.getScope(node),
   get("through"),
-  switchCase(some(eq(get("identifier.name"), "value")), () => arrow.params[0].name, () => "value"),
+  switchCase(some(eq(get("identifier.name"), "value")), () => arrow.params[0].name, "value"),
 );
 
 // The call with name in place of the field argument: o.f(value)
@@ -202,7 +202,7 @@ export default {
             call: callText({ context, name })(node),
             messageId: "wrap",
           })),
-          () => undefined,
+          undefined,
         ),
       ),
     ),

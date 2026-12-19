@@ -57,7 +57,7 @@ const matches = (context) => and(
 const messageIdOf = (context) => pipe(
   all([pipe(first, negated(context)), pipe(get(1), isIdentity(context))]),
   ([inverted, skip]) => eq(inverted, skip)(),
-  switchCase(identity, () => "when", () => "unless"),
+  switchCase(identity, "when", "unless"),
 );
 const transformOf = (context) => switchCase(pipe(get(1), isIdentity(context)), get(2), get(1));
 // The source on one line, cut after 40 characters: a branch can span many lines.

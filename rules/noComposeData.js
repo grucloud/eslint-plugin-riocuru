@@ -27,12 +27,12 @@ const composesStages = (context) =>
 const messageIdOf = (context) =>
   switchCase(
     runsOnData,
-    () => "data",
+    "data",
     endsWithData,
-    () => "dataLast",
+    "dataLast",
     composesStages(context),
-    () => "stages",
-    () => undefined,
+    "stages",
+    undefined,
   );
 
 export default {

@@ -5,7 +5,7 @@ const findVariable = (name) => (scope) =>
   pipe(scope,
     switchCase(
       not(Boolean),
-      () => undefined,
+      undefined,
       (s) => s.set.get(name),
       (s) => s.set.get(name),
       pipe(get("upper"), findVariable(name)),
@@ -52,15 +52,15 @@ const identifierName = (context) => (id) =>
       not(Boolean),
       () => id.name,
       fromRiocuru,
-      switchCase(get("node.imported.name"), get("node.imported.name"), () => "riocuru"),
+      switchCase(get("node.imported.name"), get("node.imported.name"), "riocuru"),
       and(eq(get("node.id.type"), "Identifier"), pipe(get("node.init"), isRequire)),
-      () => "riocuru",
+      "riocuru",
       and(
         eq(get("node.id.type"), "ObjectPattern"),
         pipe(get("node.init"), isRiocuruObject(context)),
       ),
       (def) => def.node.id.properties.find(eq(get("value.name"), id.name))?.key.name,
-      () => undefined,
+      undefined,
     ),
   );
 
@@ -78,10 +78,10 @@ export const combinatorName = (context) =>
           () => node.property.name,
           isString,
           append(`.${node.property.name}`),
-          () => undefined,
+          undefined,
         ),
       ),
-    () => undefined,
+    undefined,
   );
 
 export const calls = (context) => (name) =>
@@ -111,7 +111,7 @@ export const declaredValue = (context) =>
       get("node"),
       and(eq(get("node.id.type"), "Identifier"), eq(get("parent.kind"), "const")),
       get("node.init"),
-      () => undefined,
+      undefined,
     ),
   );
 
@@ -152,7 +152,7 @@ export const isEager = (context) => (name) =>
     gt(get("arguments.length"), 1),
     switchCase(
       () => variadicStages(name),
-      () => false,
+      false,
       eq(name, "get"),
       or(
         gt(get("arguments.length"), 2),
@@ -179,8 +179,8 @@ export const isEager = (context) => (name) =>
       () => threeArgs(name),
       gt(get("arguments.length"), 2),
       () => configurationOnly(name),
-      () => false,
-      () => true,
+      false,
+      true,
     ),
   );
 
@@ -214,7 +214,7 @@ const isStageCall = (context) => (node) =>
         () => isComposition(context)(node),
         // Every comparison and all return a stage, values only included
         or(comparisons, isIn(["all", "all.series"])),
-        () => true,
+        true,
         (name) => pipe(node, not(isEager(context)(name))),
       ),
     ),

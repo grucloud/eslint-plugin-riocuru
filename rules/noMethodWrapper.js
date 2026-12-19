@@ -29,7 +29,7 @@ const methodCall = (context) =>
       get("arguments.0"),
       pipe(get("arguments.0"), fixedValue(context)),
       get("arguments.1"),
-      () => undefined,
+      undefined,
     ),
     identity,
   );

@@ -14,9 +14,9 @@ const extractTailPath = (bindingName) => (arg) =>
         pipe(member,
           get("object"),
           extractTailPath(bindingName),
-          switchCase(Boolean, (tail) => [...tail, member.property.name], () => undefined),
+          switchCase(Boolean, (tail) => [...tail, member.property.name], undefined),
         ),
-      () => undefined,
+      undefined,
     ),
   );
 
@@ -27,7 +27,7 @@ const getDestructuredCallPath = (node) =>
     switchCase(
       Boolean,
       pipe((tail) => [node.params[0].properties[0].key.name, ...tail], callProp("join", ".")),
-      () => undefined,
+      undefined,
     ),
   );
 

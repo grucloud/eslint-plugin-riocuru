@@ -15,7 +15,7 @@ const comparedType = (node) =>
   pipe(
     node,
     switchCase(eq(get("parent.left"), node), get("parent.right"), get("parent.left")),
-    switchCase(and(eq(get("type"), "Literal"), pipe(get("value"), hasPredicate)), get("value"), () => undefined),
+    switchCase(and(eq(get("type"), "Literal"), pipe(get("value"), hasPredicate)), get("value"), undefined),
   );
 
 const isTypeComparison = and(

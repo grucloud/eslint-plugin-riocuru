@@ -21,13 +21,13 @@ const hasComputedValue = (context) => (node) =>
   pipe(node,
     switchCase(
       not(Boolean),
-      () => false,
+      false,
       and(eq(get("type"), "CallExpression"), isFunctionArg(context)),
-      () => false,
+      false,
       pipe(get("type"), isComputedExprType),
-      () => true,
+      true,
       and(eq(get("type"), "TemplateLiteral"), gt(get("expressions.length"), 0)),
-      () => true,
+      true,
       eq(get("type"), "ObjectExpression"),
       pipe(
         get("properties"),
@@ -41,7 +41,7 @@ const hasComputedValue = (context) => (node) =>
       ),
       eq(get("type"), "ArrayExpression"),
       pipe(get("elements"), some(hasComputedValue(context))),
-      () => false,
+      false,
     ),
   );
 

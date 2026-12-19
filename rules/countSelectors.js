@@ -66,7 +66,7 @@ const comparisonKey = switchCase(
   (node) => `${node.operator}${node.right.value}`,
   and(pipe(get("right"), isLengthRead), pipe(get("left"), isCountLiteral)),
   (node) => `${FLIPPED.get(node.operator) ?? node.operator}${node.left.value}`,
-  () => undefined,
+  undefined,
 );
 
 // "empty", "nonempty" or undefined for a BinaryExpression.
@@ -77,8 +77,8 @@ const isNot = and(eq(get("type"), "UnaryExpression"), eq(get("operator"), "!"));
 // "empty", "nonempty" or undefined for a UnaryExpression; !!xs.length reports once, on the outer !.
 export const lengthNegation = switchCase(
   and(isNot, pipe(get("argument"), isLengthRead), pipe(get("parent"), not(isNot))),
-  () => "empty",
+  "empty",
   and(isNot, pipe(get("argument"), isNot), pipe(get("argument.argument"), isLengthRead)),
-  () => "nonempty",
-  () => undefined,
+  "nonempty",
+  undefined,
 );

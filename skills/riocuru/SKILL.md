@@ -57,7 +57,7 @@ export default [...riocuru.configs.recommended];
 | [`riocuru/no-spread-accumulator`](references/no-spread-accumulator.md) | `reduce((acc, x) => [...acc, f(x)], [])` | `map(f)` |
 | [`riocuru/no-strict-equality`](references/no-strict-equality.md) | `x => f(x) === b` / `x => f(x) <= b` | `eq(f, b)` / `lte(f, b)` |
 | [`riocuru/no-template-prepend-append`](references/no-template-prepend-append.md) | ``(b) => `a${b}` `` / ``(a) => `${a}b` `` | `prepend("a")` / `append("b")` |
-| [`riocuru/no-switchcase-without-default`](references/no-switchcase-without-default.md) | `switchCase(p, f)` | `switchCase(p, f, () => undefined)` |
+| [`riocuru/no-switchcase-without-default`](references/no-switchcase-without-default.md) | `switchCase(p, f)` | `switchCase(p, f, undefined)` |
 | [`riocuru/no-sync`](references/no-sync.md) | `fSync(a)` | `f(a)` |
 | [`riocuru/no-ternary`](references/no-ternary.md) | `f(a) ? a : b` | `unless(f, () => b)` |
 | [`riocuru/no-two-fn-comparison`](references/no-two-fn-comparison.md) | `eq(f, g)` | `pipe(all([f, g]), ([a, b]) => eq(a, b)())` |
@@ -70,6 +70,7 @@ export default [...riocuru.configs.recommended];
 | [`riocuru/prefer-keys-values`](references/prefer-keys-values.md) | `Object.keys(o)` / `map(Object.values)` | `keys(o)` / `map(values)` |
 | [`riocuru/prefer-set`](references/prefer-set.md) | `assign({ a: pipe(get("a"), assign({ b: () => c })) })` / `assign({ b: () => "x" })` | `set("a.b", () => c)` / `set("b", "x")` |
 | [`riocuru/prefer-size`](references/prefer-size.md) | `eq(get("length"), 1)`, `items => items.length` | `eq(size, 1)`, `size` |
+| [`riocuru/prefer-switchcase-constant`](references/prefer-switchcase-constant.md) | `switchCase(f, () => "a", () => "b")` | `switchCase(f, "a", "b")` |
 | [`riocuru/prefer-variadic-pipe`](references/prefer-variadic-pipe.md) | `pipe([f, g])` / `pipe(data, [f, g])` / `and([f, g])` | `pipe(f, g)` / `pipe(data, f, g)` / `and(f, g)` |
 | [`riocuru/prefer-when-unless`](references/prefer-when-unless.md) | `switchCase(f, g, identity)` / `switchCase(f, identity, g)` | `when(f, g)` / `unless(f, g)` |
 
@@ -231,7 +232,8 @@ export default [...riocuru.configs.recommended];
 
 - **No imperative control flow or `async`/`await` (`riocuru/no-imperative-control-flow`):** no `if`, `switch`, `try/catch`, `for`, `while`, `do..while`, `throw`, `async`, `await`. Use `switchCase`, `tap.if`, `tryCatch`, `map`/`map.series`/`map.pool`, and returned or rejected promises.
   - Bad: `async x => g(await f(x))` → Good: `pipe(f, g)` when the caller accepts synchronous results too.
-- **End every `switchCase` with a default ([`riocuru/no-switchcase-without-default`](references/no-switchcase-without-default.md)).** riocuru throws "Expected predicate/handler pairs and a fallback" when the stage is built without one. Write the fallback: `() => undefined` when that is intended, `identity` to pass the value on, or `when(p, f)` for a single condition.
+- **End every `switchCase` with a default ([`riocuru/no-switchcase-without-default`](references/no-switchcase-without-default.md)).** riocuru throws "Expected predicate/handler pairs and a fallback" when the stage is built without one. Write the fallback: `undefined` when that is intended, `identity` to pass the value on, or `when(p, f)` for a single condition.
+- **Constant branches as values ([`riocuru/prefer-switchcase-constant`](references/prefer-switchcase-constant.md)).** `switchCase` returns a branch that is not a function as it is: write `switchCase(isUp, "UP", "DOWN")`, not `() => "UP"`. Keep the arrow for an array or an object, a new one at each call, and in `when`, `unless` and `tryCatch`, which call their handler.
 - **No ternaries (`riocuru/no-ternary`):**
   - Bad: `f(a) ? a : b` → Good: `unless(f, () => b)`
 - **Change the value on one branch only ([`riocuru/prefer-when-unless`](references/prefer-when-unless.md)).** Use `when(isString, callProp("trim"))` to transform matching values and `unless(Array.isArray, x => [x])` to transform the others. Only unary functions are flagged, since `switchCase` forwards every argument.

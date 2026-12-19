@@ -11,9 +11,9 @@ const returnsArray = and(
 );
 
 const fitsCallback = (context) => switchCase(
-  pipe(get("arguments.0.value"), sameCallback), () => true,
+  pipe(get("arguments.0.value"), sameCallback), true,
   eq(get("arguments.0.value"), "flatMap"), pipe(get("arguments.1"), returnsArray),
-  () => false,
+  false,
 );
 
 export default {

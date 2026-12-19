@@ -50,6 +50,7 @@ import preferIsEmpty from "./rules/preferIsEmpty.js";
 import preferKeysValues from "./rules/preferKeysValues.js";
 import preferSet from "./rules/preferSet.js";
 import preferSize from "./rules/preferSize.js";
+import preferSwitchcaseConstant from "./rules/preferSwitchcaseConstant.js";
 import preferVariadicPipe from "./rules/preferVariadicPipe.js";
 import preferWhenUnless from "./rules/preferWhenUnless.js";
 
@@ -106,6 +107,7 @@ export const rules = {
   "prefer-keys-values": preferKeysValues,
   "prefer-set": preferSet,
   "prefer-size": preferSize,
+  "prefer-switchcase-constant": preferSwitchcaseConstant,
   "prefer-variadic-pipe": preferVariadicPipe,
   "prefer-when-unless": preferWhenUnless,
 };
@@ -176,6 +178,7 @@ export const configs = {
         "riocuru/prefer-keys-values": "error",
         "riocuru/prefer-set": "error",
         "riocuru/prefer-size": "error",
+        "riocuru/prefer-switchcase-constant": "error",
         "riocuru/prefer-variadic-pipe": "error",
         "riocuru/prefer-when-unless": "error",
       },

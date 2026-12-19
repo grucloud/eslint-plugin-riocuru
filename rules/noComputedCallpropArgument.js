@@ -15,9 +15,9 @@ export const isComputedArgument = (node) =>
   pipe(node,
     switchCase(
       not(Boolean),
-      () => false, // Array holes.
+      false, // Array holes.
       pipe(get("type"), isValue),
-      () => false,
+      false,
       eq(get("type"), "TemplateLiteral"),
       not(eq(get("expressions.length"), 0)),
       and(eq(get("type"), "UnaryExpression"), pipe(get("operator"), isIn(["+", "-"]))),
@@ -45,7 +45,7 @@ export const isComputedArgument = (node) =>
         pipe(get("object"), isComputedArgument),
         and(get("computed"), pipe(get("property"), isComputedArgument)),
       ),
-      () => true,
+      true,
     ),
   );
 

@@ -56,7 +56,7 @@ const report = (context) => ({ node, messageId, predicate }) => context.report({
   messageId,
   data: { predicate: context.sourceCode.getText(predicate) },
 });
-const existence = ({ found, missing }) => switchCase(found, () => "some", missing, () => "notSome", () => undefined);
+const existence = ({ found, missing }) => switchCase(found, "some", missing, "notSome", undefined);
 
 export default {
   meta: {

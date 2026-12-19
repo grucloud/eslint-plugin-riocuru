@@ -52,10 +52,10 @@ const spreadReduce = (context) => and(
 
 const formOf = switchCase(
   (node) => pipe(node, get("arguments.0.body"), appends(node.arguments[0].params[0].name)),
-  pipe(get("arguments.1"), switchCase(emptyArray, () => "array", () => undefined)),
+  pipe(get("arguments.1"), switchCase(emptyArray, "array", undefined)),
   (node) => pipe(node, get("arguments.0.body"), setsKey(node.arguments[0].params[0].name)),
-  pipe(get("arguments.1"), switchCase(emptyObject, () => "object", () => undefined)),
-  () => undefined,
+  pipe(get("arguments.1"), switchCase(emptyObject, "object", undefined)),
+  undefined,
 );
 
 export default {

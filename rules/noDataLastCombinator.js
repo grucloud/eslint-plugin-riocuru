@@ -4,9 +4,8 @@ import { combinatorName } from "./bindings.js";
 
 const diagnostic = switchCase(
   eq(identity, "pipe"),
-  () => "Use pipe(data, f, g) instead of pipe(f, g)(data).",
-  () =>
-    "Avoid data-last call {{name}}(...)(data); feed data into pipe(data, {{name}}(...)) first.",
+  "Use pipe(data, f, g) instead of pipe(f, g)(data).",
+  "Avoid data-last call {{name}}(...)(data); feed data into pipe(data, {{name}}(...)) first.",
 );
 
 export default {

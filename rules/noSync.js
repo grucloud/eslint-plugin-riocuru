@@ -13,7 +13,7 @@ const calleeName = switchCase(
     eq(get("callee.property.type"), "Identifier"),
   ),
   get("callee.property.name"),
-  () => undefined,
+  undefined,
 );
 
 const isSync = and(isString, (name) => SYNC.test(name));

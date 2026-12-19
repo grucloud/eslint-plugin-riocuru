@@ -3,7 +3,7 @@ import { and, callProp, eq, get, identity, isString, map, not, pipe, size, switc
 export const keyName = switchCase(
   eq(get("type"), "Identifier"), get("name"),
   pipe(get("value"), isString), get("value"),
-  () => undefined,
+  undefined,
 );
 // pick and set read a key holding . or [ as a nested path.
 export const plainKey = and(isString, Boolean, not(callProp("includes", ".")), not(callProp("includes", "[")), not(callProp("includes", "]")));

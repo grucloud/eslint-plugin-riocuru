@@ -5,7 +5,7 @@ import { calls, isPipe, pipeStages } from "./bindings.js";
 const keyName = switchCase(
   eq(get("type"), "Identifier"), get("name"),
   pipe(get("value"), isString), get("value"),
-  () => undefined,
+  undefined,
 );
 const plainKey = and(isString, not(callProp("includes", ".")), not(callProp("includes", "[")));
 
@@ -63,7 +63,7 @@ const updateOf = (context) => (node) => pipe(node,
       updateOf(context),
       when(Boolean, assign({ path: pipe(get("path"), prepend(`${keyOf(node)}.`)) })),
     ),
-    () => undefined,
+    undefined,
   ),
 );
 

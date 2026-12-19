@@ -27,7 +27,7 @@ const findEnclosingDeclarator = (node) =>
       identity,
       eq(get("type"), "ArrowFunctionExpression"),
       findEnclosingDeclarator,
-      () => undefined,
+      undefined,
     ),
   );
 
@@ -42,6 +42,6 @@ export const isSelfRecursive = (context) => (node) =>
         (decl) => context.sourceCode.getDeclaredVariables(decl),
         hasRefInRange([node.body.arguments[1].range[0], node.body.range[1]]),
       ),
-      () => false,
+      false,
     ),
   );
