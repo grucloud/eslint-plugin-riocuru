@@ -53,12 +53,14 @@ export default [...riocuru.configs.recommended];
 | [`riocuru/no-pipe-chain`](references/no-pipe-chain.md) | `f(a).then(g)` / `f(a).catch(g)` | `pipe(a, f, g)` / `pipe(a, tryCatch(f, g))` |
 | [`riocuru/no-redundant-pipe-forward`](references/no-redundant-pipe-forward.md) | `(a) => pipe(a, f, g)` | `pipe(f, g)` |
 | [`riocuru/no-selector-param`](references/no-selector-param.md) | `(f) => pipe(f, g)` | `pipe(get("a"), g)` |
+| [`riocuru/no-simple-transform`](references/no-simple-transform.md) | `transform(Transducer.map(f), [])` | `map(f)` / `flatMap(f)` |
 | [`riocuru/no-spread-accumulator`](references/no-spread-accumulator.md) | `reduce((acc, x) => [...acc, f(x)], [])` | `map(f)` |
 | [`riocuru/no-strict-equality`](references/no-strict-equality.md) | `x => f(x) === b` / `x => f(x) <= b` | `eq(f, b)` / `lte(f, b)` |
 | [`riocuru/no-template-prepend-append`](references/no-template-prepend-append.md) | ``(b) => `a${b}` `` / ``(a) => `${a}b` `` | `prepend("a")` / `append("b")` |
 | [`riocuru/no-switchcase-without-default`](references/no-switchcase-without-default.md) | `switchCase(p, f)` | `switchCase(p, f, undefined)` |
 | [`riocuru/no-sync`](references/no-sync.md) | `fSync(a)` | `f(a)` |
 | [`riocuru/no-ternary`](references/no-ternary.md) | `f(a) ? a : b` | `unless(f, () => b)` |
+| [`riocuru/no-transducer-pipe`](references/no-transducer-pipe.md) | `pipe(Transducer.map(f), Transducer.filter(p))` | `compose(Transducer.map(f), Transducer.filter(p))` |
 | [`riocuru/no-two-fn-comparison`](references/no-two-fn-comparison.md) | `eq(f, g)` | `pipe(all([f, g]), ([a, b]) => eq(a, b)())` |
 | [`riocuru/no-typeof`](references/no-typeof.md) | `typeof a === "string"` / `(a) => typeof a !== "object"` | `isString(a)` / `not(isObject)` |
 | [`riocuru/prefer-find`](references/prefer-find.md) | `pipe(filter(p), first)` / `xs.filter(p)[0]` | `find(p)` |
@@ -204,6 +206,9 @@ export default [...riocuru.configs.recommended];
 - **Inverse filter (`riocuru/no-filter-not`):**
   - Bad: `filter(not(f))` → Good: `filterOut(f)`
 - **Flatten one level (`flatten`, `flatMap`):** like `Array.prototype.flat`, they spread array items only and keep a string, an object or a set whole. To gather the arrays under a field, write `flatMap(get("resources"))`.
+- **When to use `transform` ([`riocuru/no-simple-transform`](references/no-simple-transform.md)).** `transform(transducer, initial)` sends one item at a time through every step, then adds it to a copy of `initial`, which sets the result: an array, a string, a set, a typed array, an object, or a sink with `write` such as a stream. Chain the steps with `compose(Transducer.filter(p), Transducer.map(f))`, never `pipe` ([`riocuru/no-transducer-pipe`](references/no-transducer-pipe.md)): a transducer wraps the reducer, so in `compose` the first one sees each item first, and in `pipe` the last one does. An array item adds its items to an array, a set or a typed array, like `concat`.
+  - Use it when the results go somewhere other than a new array, `transform(Transducer.map(toLine), process.stdout)`, when the source is large or endless, such as an async generator, so that no array is built between the steps, or when each item must go through every step before the next one starts, with `Transducer.tryCatch` to drop the items that fail.
+  - Otherwise, use the plain combinators: `map(f)`, not `transform(Transducer.map(f), [])`; `filter(p)`, not `transform(Transducer.filter(p), [])`; `pipe(values, flatten)`, not `transform(Transducer.passthrough, [])` on an object.
 
 ## 6. Comparisons & predicates
 

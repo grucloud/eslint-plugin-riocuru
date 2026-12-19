@@ -33,12 +33,14 @@ import noPassthroughWrapper from "./rules/noPassthroughWrapper.js";
 import noPipeChain from "./rules/noPipeChain.js";
 import noRedundantPipeForward from "./rules/noRedundantPipeForward.js";
 import noSelectorParam from "./rules/noSelectorParam.js";
+import noSimpleTransform from "./rules/noSimpleTransform.js";
 import noSpreadAccumulator from "./rules/noSpreadAccumulator.js";
 import noStrictEquality from "./rules/noStrictEquality.js";
 import noTemplatePrependAppend from "./rules/noTemplatePrependAppend.js";
 import noTernary from "./rules/noTernary.js";
 import noSwitchcaseWithoutDefault from "./rules/noSwitchcaseWithoutDefault.js";
 import noSync from "./rules/noSync.js";
+import noTransducerPipe from "./rules/noTransducerPipe.js";
 import noTwoFnComparison from "./rules/noTwoFnComparison.js";
 import noTypeof from "./rules/noTypeof.js";
 import preferFind from "./rules/preferFind.js";
@@ -89,12 +91,14 @@ export const rules = {
   "no-pipe-chain": noPipeChain,
   "no-redundant-pipe-forward": noRedundantPipeForward,
   "no-selector-param": noSelectorParam,
+  "no-simple-transform": noSimpleTransform,
   "no-spread-accumulator": noSpreadAccumulator,
   "no-strict-equality": noStrictEquality,
   "no-template-prepend-append": noTemplatePrependAppend,
   "no-ternary": noTernary,
   "no-switchcase-without-default": noSwitchcaseWithoutDefault,
   "no-sync": noSync,
+  "no-transducer-pipe": noTransducerPipe,
   "no-two-fn-comparison": noTwoFnComparison,
   "no-typeof": noTypeof,
   "prefer-find": preferFind,
@@ -159,12 +163,14 @@ export const configs = {
         "riocuru/no-pipe-chain": "error",
         "riocuru/no-redundant-pipe-forward": "error",
         "riocuru/no-selector-param": "error",
+        "riocuru/no-simple-transform": "error",
         "riocuru/no-spread-accumulator": "error",
         "riocuru/no-strict-equality": "error",
         "riocuru/no-template-prepend-append": "error",
         "riocuru/no-ternary": "error",
         "riocuru/no-switchcase-without-default": "error",
         "riocuru/no-sync": "error",
+        "riocuru/no-transducer-pipe": "error",
         "riocuru/no-two-fn-comparison": "error",
         "riocuru/no-typeof": "error",
         "riocuru/prefer-find": "error",

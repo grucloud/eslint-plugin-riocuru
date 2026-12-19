@@ -69,7 +69,9 @@ ln -s "$PWD/skills/riocuru" ~/.claude/skills/riocuru
 | [`riocuru/no-pipe-chain`](skills/riocuru/references/no-pipe-chain.md) | Disallow `.then()` and `.catch()` on call results. Allow `.finally()` for cleanup | `pipe(data, run).catch(onError)` | `pipe(data, tryCatch(run, onError))` |
 | `riocuru/no-callprop-collection` | Prefer riocuru collection combinators over `callProp(...)` | `callProp("map", fn)` | `map(fn)` |
 | `riocuru/no-selector-param` | Disallow selector parameter as first stage of `pipe(...)` | `(idOf) => pipe([idOf, getRow])` | `pipe(get("id"), getRow)` |
+| [`riocuru/no-simple-transform`](skills/riocuru/references/no-simple-transform.md) | Use `map`, `filter`, `flatMap` or `flatten` for a `transform` into an empty array with one transducer | `transform(Transducer.filter(isOdd), [])` | `filter(isOdd)` |
 | [`riocuru/no-spread-accumulator`](skills/riocuru/references/no-spread-accumulator.md) | Disallow reduce rebuilding a spread accumulator | `reduce((acc, x) => [...acc, f(x)], [])` / `reduce((acc, x) => ({ ...acc, [x.k]: x.v }), {})` | `map(f)` / `pipe(map((x) => [x.k, x.v]), Object.fromEntries)` |
+| [`riocuru/no-transducer-pipe`](skills/riocuru/references/no-transducer-pipe.md) | Chain transducers with `compose`: in `pipe` they run right to left | `pipe(Transducer.map(f), Transducer.filter(p))` | `compose(Transducer.map(f), Transducer.filter(p))` |
 | `riocuru/no-two-fn-comparison` | Disallow functions on both sides of `eq`/`gt`/`gte`/`lt`/`lte` | `eq(get("a"), get("b"))` | Read values first, then compare |
 | `riocuru/no-nested-call-arrow` | Disallow `(x) => outer(inner(x))` nested call arrows | `(x) => outer(inner(x))` | `pipe(inner, outer)` |
 | `riocuru/no-mutable-binding` | Disallow mutable `let` and `var` declarations | `let count = 0` | Flow values through `pipe`, `assign`, or `all` |
