@@ -24,6 +24,10 @@ tester.run("riocuru/no-eager-computed-pipe", plugin.rules["no-eager-computed-pip
     "all([pipe(left({ a }), size), pipe(right({ a }), size)]);",
     "pipe(load, pipe(nameOf({ lives }), callProp('trim')));",
     "riocuru.map(pipe(format({ unit }), append('!')));",
+    // A const factory returning the pipe, whose every call is in a stage position
+    "const transformName = ({ config }) => pipe(config.transformResourceName({ a }), trim); pipe(load, transformName({ config }));",
+    "const transformName = ({ config }) => pipe(config.transformResourceName({ a }), trim); switchCase(isEmpty, '', transformName({ config }));",
+    "const nameOf = (x) => pipe(make(x), trim); map(nameOf(1)); find(nameOf(2));",
     "pipe([createServer, get('port')])();",
     "pipe(rawEnv, [all({ port: pipe([get('PORT', 80), Number]) })]);",
     "pipe(Promise.resolve(domains), [map(normalize)]);",
@@ -44,6 +48,14 @@ tester.run("riocuru/no-eager-computed-pipe", plugin.rules["no-eager-computed-pip
     { code: "defaultsDeep({ isUp: pipe(client.getById, isUp) });", errors: 1 },
     { code: "pipe(pipe(namesOf({ lives }), uniq), save);", errors: 2 },
     { code: "other({ names: pipe(namesOf({ lives }), uniq) });", errors: 1 },
+    // A factory with a call outside a stage position, exported, never called, used as a value, or a let
+    { code: "const nameOf = (x) => pipe(make(x), trim); map(nameOf(1)); const n = nameOf(2);", errors: 1 },
+    { code: "export const nameOf = (x) => pipe(make(x), trim); map(nameOf(1));", errors: 1 },
+    { code: "const nameOf = (x) => pipe(make(x), trim);", errors: 1 },
+    { code: "const nameOf = (x) => pipe(make(x), trim); map(nameOf);", errors: 1 },
+    { code: "let nameOf = (x) => pipe(make(x), trim); map(nameOf(1));", errors: 1 },
+    { code: "const nameOf = (x) => { return pipe(make(x), trim); }; map(nameOf(1));", errors: 1 },
+    { code: "wrap((x) => pipe(make(x), trim));", errors: 1 },
     {
       code: "pipe(undefined, [createServer]);",
       errors: [{ message: "Use pipe(...)() instead of pipe(undefined, [...])." }],

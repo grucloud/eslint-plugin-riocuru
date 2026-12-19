@@ -1,4 +1,4 @@
-import { and, callProp, eq, filter, get, gt, identity, isIn, not, or, pipe, size, some, switchCase, tap } from "riocuru";
+import { and, callProp, eq, every, filter, first, get, gt, identity, isEmpty, isIn, not, or, pipe, size, some, switchCase, tap } from "riocuru";
 import { combinatorName, definition, isEagerPipe, isPipe, variableOf, isFunctionArg } from "./bindings.js";
 
 const isComputedExprType = isIn([
@@ -125,6 +125,29 @@ const inStagePosition = (context) => (node) =>
         eq(get("type"), "ArrayExpression"),
         pipe(get("parent"), and(eq(get("type"), "CallExpression"), calleeIs(context)(buildsFields))),
       ),
+      () => returnedStage(context)(node),
+    ),
+  );
+
+// The body of const f = (...) => pipe(...): a stage when f is only called, and each call is in a stage position.
+// An exported f, or one used another way, has callers the rule cannot see.
+const isCallOf = (ref) => pipe(ref, get("identifier.parent.callee"), eq(identity, ref.identifier));
+const callsInStagePosition = (context) =>
+  and(
+    not(isEmpty),
+    every(and(isCallOf, pipe(get("identifier.parent"), (call) => inStagePosition(context)(call)))),
+  );
+const returnedStage = (context) => (node) =>
+  pipe(node,
+    get("parent"),
+    and(
+      eq(get("type"), "ArrowFunctionExpression"),
+      eq(get("body"), node),
+      eq(get("parent.type"), "VariableDeclarator"),
+      eq(get("parent.parent.kind"), "const"),
+      not(eq(get("parent.parent.parent.type"), "ExportNamedDeclaration")),
+      pipe(get("parent"), (declarator) => context.sourceCode.getDeclaredVariables(declarator), first, get("references"),
+        filter(callProp("isRead")), callsInStagePosition(context)),
     ),
   );
 

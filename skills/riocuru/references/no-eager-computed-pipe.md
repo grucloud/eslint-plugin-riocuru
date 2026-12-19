@@ -214,3 +214,16 @@ pipe(providerGru.planQuery({ providers }), defaultsDeep({ start }))();
 ```
 
 Elsewhere, such as `const names = pipe(namesOf({ lives }), uniq)` or a field of `defaultsDeep`, nothing shows that the `pipe` returns a function, and the rule still reports a computed first argument.
+
+A `const` function whose body is the `pipe` returns it, and the rule follows its calls: when the function is only called, and every call is in one of these positions, the `pipe` it returns is a stage too.
+
+```js
+// Good: transformName is only called as a later stage of pipe or a branch of switchCase
+const transformName = ({ providerConfig, resource }) =>
+  pipe(providerConfig.transformResourceName({ resource }), prepend("name: "));
+
+pipe(() => resourceName, transformName({ providerConfig, resource }));
+switchCase(isEmpty, "", transformName({ providerConfig, resource }));
+```
+
+An exported function, or one with a call elsewhere, such as `const name = transformName({ providerConfig, resource })`, has callers the rule does not follow, and is still reported.
