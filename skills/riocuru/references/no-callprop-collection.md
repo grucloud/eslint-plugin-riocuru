@@ -60,9 +60,6 @@ some(isOverdue);
 
 ## Limits
 
-The riocuru combinator and the native method differ for some callbacks, and the rule reports only where they agree:
-
-- `map`, `filter`, `forEach`, `reduce`, `some` and `every` pass the same arguments as the native methods, the item, the index and the array: always reported;
-- `flatMap` splits a string result into characters, where the native method keeps it whole: reported when the callback is an arrow returning an array literal, such as ``(path) => [path, `${path}/callback`]``.
+`map`, `filter`, `forEach`, `reduce`, `some`, `every` and `flatMap` pass the same arguments as the native methods, the item, the index and the array. `flatMap` flattens one level, like the native method: a string result stays whole.
 
 Without an initial value, riocuru `reduce` returns `undefined` for an empty array, where the native method throws.

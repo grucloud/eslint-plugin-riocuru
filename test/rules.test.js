@@ -711,34 +711,6 @@ tester.run("riocuru/no-method-wrapper", plugin.rules["no-method-wrapper"], {
   ],
 });
 
-tester.run("riocuru/no-flatten", plugin.rules["no-flatten"], {
-  valid: [
-    'import * as flatMap from "riocuru";',
-    'flatMap((name) => ["--filter", name]);',
-    "obj.flatten(x);",
-  ],
-  invalid: [
-    {
-      code: 'import { flatten } from "riocuru";',
-      errors: [
-        {
-          message:
-            "Avoid riocuru flatten (it splits strings into characters); use flatMap with array spreads instead.",
-        },
-      ],
-    },
-    {
-      code: "flatten(items);",
-      errors: [
-        {
-          message:
-            "Avoid riocuru flatten (it splits strings into characters); use flatMap with array spreads instead.",
-        },
-      ],
-    },
-  ],
-});
-
 tester.run("riocuru/no-destructure-call", plugin.rules["no-destructure-call"], {
   valid: [
     'pipe([get("x"), fn]);',
@@ -981,10 +953,6 @@ tester.run("riocuru/no-callprop-collection", plugin.rules["no-callprop-collectio
     'callProp("join", ",");',
     "callProp(methodName, fn);",
     'obj.callProp("map", fn);',
-    'callProp("flatMap", toLines);',
-    'callProp("flatMap", (line) => line.text);',
-    'callProp("flatMap", (path) => { return [path]; });',
-    'callProp("flatMap", function (path) { return [path]; });',
   ],
   invalid: [
     {
@@ -1017,6 +985,14 @@ tester.run("riocuru/no-callprop-collection", plugin.rules["no-callprop-collectio
     },
     {
       code: 'callProp("flatMap", (path) => [path, `${path}/callback`]);',
+      errors: [{ message: 'Use riocuru flatMap(...) instead of callProp("flatMap", ...).' }],
+    },
+    {
+      code: 'callProp("flatMap", toLines);',
+      errors: [{ message: 'Use riocuru flatMap(...) instead of callProp("flatMap", ...).' }],
+    },
+    {
+      code: 'callProp("flatMap", (line) => line.text);',
       errors: [{ message: 'Use riocuru flatMap(...) instead of callProp("flatMap", ...).' }],
     },
     {

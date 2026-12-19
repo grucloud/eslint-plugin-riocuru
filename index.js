@@ -14,7 +14,6 @@ import noEagerComputedPipe from "./rules/noEagerComputedPipe.js";
 import noEagerFunctionPipe from "./rules/noEagerFunctionPipe.js";
 import noEmptyDefaultsDeep from "./rules/noEmptyDefaultsDeep.js";
 import noFilterNot from "./rules/noFilterNot.js";
-import noFlatten from "./rules/noFlatten.js";
 import noImperativeControlFlow from "./rules/noImperativeControlFlow.js";
 import noInlineMethodArgument from "./rules/noInlineMethodArgument.js";
 import noInlineNegation from "./rules/noInlineNegation.js";
@@ -71,7 +70,6 @@ export const rules = {
   "no-eager-function-pipe": noEagerFunctionPipe,
   "no-empty-defaults-deep": noEmptyDefaultsDeep,
   "no-filter-not": noFilterNot,
-  "no-flatten": noFlatten,
   "no-imperative-control-flow": noImperativeControlFlow,
   "no-inline-method-argument": noInlineMethodArgument,
   "no-inline-negation": noInlineNegation,
@@ -142,7 +140,6 @@ export const configs = {
         "riocuru/no-eager-function-pipe": "error",
         "riocuru/no-empty-defaults-deep": "error",
         "riocuru/no-filter-not": "error",
-        "riocuru/no-flatten": "error",
         "riocuru/no-imperative-control-flow": "error",
         "riocuru/no-inline-method-argument": "error",
         "riocuru/no-inline-negation": "error",

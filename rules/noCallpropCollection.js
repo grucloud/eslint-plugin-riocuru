@@ -1,20 +1,8 @@
 import { calls } from "./bindings.js";
-import { and, eq, get, gt, isIn, pipe, switchCase, tap } from "riocuru";
+import { and, eq, get, gt, isIn, pipe, tap } from "riocuru";
 
-// The riocuru combinator passes the same arguments as the native method.
-const sameCallback = isIn(["map", "filter", "forEach", "reduce", "some", "every"]);
-
-// An arrow returning an array literal: riocuru flatMap splits a string result into characters, the native method does not.
-const returnsArray = and(
-  eq(get("type"), "ArrowFunctionExpression"),
-  eq(get("body.type"), "ArrayExpression"),
-);
-
-const fitsCallback = (context) => switchCase(
-  pipe(get("arguments.0.value"), sameCallback), true,
-  eq(get("arguments.0.value"), "flatMap"), pipe(get("arguments.1"), returnsArray),
-  false,
-);
+// The riocuru combinator passes the same arguments as the native method, and flatMap flattens one level the same way.
+const sameCallback = pipe(get("arguments.0.value"), isIn(["map", "filter", "forEach", "reduce", "some", "every", "flatMap"]));
 
 export default {
   meta: {
@@ -31,7 +19,7 @@ export default {
         calls(context)("callProp"),
         gt(get("arguments.length"), 0),
         eq(get("arguments.0.type"), "Literal"),
-        fitsCallback(context),
+        sameCallback,
       ),
       (node) =>
         context.report({

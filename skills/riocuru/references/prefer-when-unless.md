@@ -38,13 +38,13 @@ const clean = map(when(isString, callProp("trim")));
 **Bad**
 
 ```js
-const recipients = flatMap(switchCase(Array.isArray, identity, (address) => [address]));
+const recipients = switchCase(Array.isArray, identity, (address) => [address]);
 ```
 
 **Good**
 
 ```js
-const recipients = flatMap(unless(Array.isArray, (address) => [address]));
+const recipients = unless(Array.isArray, (address) => [address]);
 ```
 
 ## Default a missing name

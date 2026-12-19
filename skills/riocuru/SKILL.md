@@ -34,7 +34,6 @@ export default [...riocuru.configs.recommended];
 | [`riocuru/no-eager-function-pipe`](references/no-eager-function-pipe.md) | `pipe(f, [g])` | `pipe(f, g)()` / `g(f)` |
 | [`riocuru/no-empty-defaults-deep`](references/no-empty-defaults-deep.md) | `pipe(f, defaultsDeep({}), g)` | `pipe(f, g)` |
 | [`riocuru/no-filter-not`](references/no-filter-not.md) | `filter(not(f))` | `filterOut(f)` |
-| [`riocuru/no-flatten`](references/no-flatten.md) | `flatten(a)` | `pipe(a, flatMap(unless(Array.isArray, x => [x])))` |
 | [`riocuru/no-imperative-control-flow`](references/no-imperative-control-flow.md) | `async x => g(await f(x))` | `pipe(f, g)` |
 | [`riocuru/no-inline-method-argument`](references/no-inline-method-argument.md) | `pipe(id => JSON.stringify({ id }))` | `pipe(id => ({ id }), JSON.stringify)` |
 | [`riocuru/no-inline-negation`](references/no-inline-negation.md) | `() => !a` | `not(() => a)` |
@@ -183,7 +182,7 @@ export default [...riocuru.configs.recommended];
   - Bad: `map(get("a"))` → Good: `pluck("a")`
 - **Side effects per item (`riocuru/no-map-tap`):**
   - Bad: `map(tap(f))` → Good: `forEach(f)`
-- **Use the collection combinators (`riocuru/no-callprop-collection`):** use `map`, `filter`, `every`, `some`, `forEach`, `flatMap`, `reduce` directly instead of `callProp(...)`. `flatMap` splits a string result into characters: keep `callProp` for a `flatMap` callback that may return a string.
+- **Use the collection combinators (`riocuru/no-callprop-collection`):** use `map`, `filter`, `every`, `some`, `forEach`, `flatMap`, `reduce` directly instead of `callProp(...)`.
   - Bad: `callProp("map", f)` → Good: `map(f)`
 - **Fuse safe adjacent collection stages (`riocuru/no-consecutive-collection-stages`):** combine only pure unary callbacks. Keep separate stages when callbacks use the index or collection, or when execution order matters. Leave stages separated by `tap(...)` or `[map(f), filter(g)]` untouched (`map` + `filter` returns `f(x)`, while `filter(pipe(f, g))` returns `x`).
   - Bad: `[map(f), map(g)]` → Good: `[map(pipe(f, g))]`
@@ -204,8 +203,7 @@ export default [...riocuru.configs.recommended];
   - Bad: `reduce((acc, x) => ({ ...acc, [x.k]: x.v }), {})` → Good: `pipe(map((x) => [x.k, x.v]), Object.fromEntries)`
 - **Inverse filter (`riocuru/no-filter-not`):**
   - Bad: `filter(not(f))` → Good: `filterOut(f)`
-- **Avoid `flatten` (`riocuru/no-flatten`):** `flatten` splits strings into single characters.
-  - Bad: `flatten(a)` → Good: `pipe(a, flatMap(unless(Array.isArray, x => [x])))`
+- **Flatten one level (`flatten`, `flatMap`):** like `Array.prototype.flat`, they spread array items only and keep a string, an object or a set whole. To gather the arrays under a field, write `flatMap(get("resources"))`.
 
 ## 6. Comparisons & predicates
 
