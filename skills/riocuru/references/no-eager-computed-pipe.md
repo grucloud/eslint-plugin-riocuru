@@ -200,3 +200,17 @@ A configured stage such as `get("newAccount")` or `map(Number)` builds a functio
 // Good: a table of cases, each with the endpoint to read
 pipe([[get("newAccount"), signAccount, 400], [get("newOrder"), signOrder, 400]], map(checkProblem));
 ```
+
+## Pipes in a stage position
+
+A `pipe` passed where riocuru expects a function must return one, so it composes, and its first argument is a stage, even when a call computes it: `findName({ lives, config })` below is a factory that returns a stage. The rule skips a `pipe` that is called, `pipe(...)()`, passed to a combinator that takes functions, such as `find`, `map`, `filter`, `switchCase`, `when` or `tap`, a later stage of another `pipe`, or a field of `all`, `all.series` or `assign`:
+
+```js
+// Good: find takes a function, so this pipe composes findName({ lives, config }) with the comparison
+find(pipe(findName({ lives, config }), eq(identity, name)));
+
+// Good: called, so it composes
+pipe(providerGru.planQuery({ providers }), defaultsDeep({ start }))();
+```
+
+Elsewhere, such as `const names = pipe(namesOf({ lives }), uniq)` or a field of `defaultsDeep`, nothing shows that the `pipe` returns a function, and the rule still reports a computed first argument.

@@ -1,5 +1,5 @@
 import { and, callProp, eq, filter, get, gt, identity, isIn, not, or, pipe, size, some, switchCase, tap } from "riocuru";
-import { definition, isEagerPipe, variableOf, isFunctionArg } from "./bindings.js";
+import { combinatorName, definition, isEagerPipe, isPipe, variableOf, isFunctionArg } from "./bindings.js";
 
 const isComputedExprType = isIn([
   "CallExpression",
@@ -100,6 +100,34 @@ const isTemporary = (context) =>
       ),
   );
 
+// A pipe that must return a function composes: its first argument is a stage, whatever computes it. It is called,
+// pipe(...)(), passed to a riocuru combinator that takes functions, a later stage of pipe, or a field of all or assign.
+const takesStages = isIn([
+  "map", "map.series", "map.pool", "map.entries", "forEach", "forEach.series", "filter", "filterOut", "flatMap",
+  "reduce", "some", "every", "find", "findIndex", "groupBy", "maxBy", "switchCase", "when", "unless", "tap", "tap.if",
+  "tryCatch", "and", "or", "not", "compose", "transform",
+]);
+const buildsFields = isIn(["all", "all.series", "assign"]);
+const calleeIs = (context) => (names) => pipe(get("callee"), combinatorName(context), names);
+const inStagePosition = (context) => (node) =>
+  pipe(node,
+    get("parent"),
+    or(
+      and(eq(get("type"), "CallExpression"), eq(get("callee"), node)),
+      and(eq(get("type"), "CallExpression"), calleeIs(context)(takesStages)),
+      and(eq(get("type"), "CallExpression"), isPipe(context), not(eq(get("arguments.0"), node))),
+      and(
+        eq(get("type"), "Property"),
+        eq(get("value"), node),
+        pipe(get("parent.parent"), and(eq(get("type"), "CallExpression"), calleeIs(context)(buildsFields))),
+      ),
+      and(
+        eq(get("type"), "ArrayExpression"),
+        pipe(get("parent"), and(eq(get("type"), "CallExpression"), calleeIs(context)(buildsFields))),
+      ),
+    ),
+  );
+
 const reportWith = (context) => (message) => (node) => context.report({ node, message });
 
 export default {
@@ -115,6 +143,7 @@ export default {
     CallExpression: tap.if(
       and(
         isEagerPipe(context),
+        not(inStagePosition(context)),
         // Imported factories may return a stage. A literal stage array disambiguates data.
         not(and(
           not(eq(get("arguments.1.type"), "ArrayExpression")),

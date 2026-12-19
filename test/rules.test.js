@@ -13,6 +13,17 @@ const tester = new RuleTester({
 
 tester.run("riocuru/no-eager-computed-pipe", plugin.rules["no-eager-computed-pipe"], {
   valid: [
+    // A pipe in a stage position returns a function: its first argument is a stage, here from a factory
+    "find(pipe(findName({ lives, config }), isString));",
+    "filterOut(pipe(findLiveById({ lives }), Boolean));",
+    "switchCase(isString, pipe(provider.lives.getByType({ type }), first), identity);",
+    "pipe(load, when(isReady, pipe(transform.make({ a }), save)));",
+    "pipe(planQuery({ providers }), defaultsDeep({ start }))();",
+    "all({ lives: pipe(listLives({ providers }), get('results')) });",
+    "assign({ names: pipe(namesOf({ lives }), uniq) });",
+    "all([pipe(left({ a }), size), pipe(right({ a }), size)]);",
+    "pipe(load, pipe(nameOf({ lives }), callProp('trim')));",
+    "riocuru.map(pipe(format({ unit }), append('!')));",
     "pipe([createServer, get('port')])();",
     "pipe(rawEnv, [all({ port: pipe([get('PORT', 80), Number]) })]);",
     "pipe(Promise.resolve(domains), [map(normalize)]);",
@@ -27,6 +38,12 @@ tester.run("riocuru/no-eager-computed-pipe", plugin.rules["no-eager-computed-pip
     "notPipe(fetch(url), [identity]);",
   ],
   invalid: [
+    // Nothing shows that these pipes return a function
+    { code: "const names = pipe(namesOf({ lives }), uniq);", errors: 1 },
+    { code: "wrap(pipe(namesOf({ lives }), uniq));", errors: 1 },
+    { code: "defaultsDeep({ isUp: pipe(client.getById, isUp) });", errors: 1 },
+    { code: "pipe(pipe(namesOf({ lives }), uniq), save);", errors: 2 },
+    { code: "other({ names: pipe(namesOf({ lives }), uniq) });", errors: 1 },
     {
       code: "pipe(undefined, [createServer]);",
       errors: [{ message: "Use pipe(...)() instead of pipe(undefined, [...])." }],
