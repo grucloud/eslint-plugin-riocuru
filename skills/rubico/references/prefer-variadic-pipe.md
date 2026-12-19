@@ -1,6 +1,6 @@
 # Pass stages directly to `pipe` (`riocuru/prefer-variadic-pipe`)
 
-In Rubico 2.24.0, pass each stage as a separate argument. The first argument determines whether Rubico composes functions or runs the pipeline immediately.
+Pass each stage as a separate argument. riocuru throws "Expected variadic stages" on an array of stages, and "Expected variadic tests" on an array passed to `and` or `or`. The first argument determines whether `pipe` composes functions or runs the pipeline immediately.
 
 ## Formal patterns
 
@@ -13,6 +13,8 @@ In Rubico 2.24.0, pass each stage as a separate argument. The first argument det
 | `and([f, g])` / `or([f, g])` | `and(f, g)` / `or(f, g)` |
 
 ## Why this rule exists
+
+The bracketed form comes from rubico, where `pipe([f, g])` and `pipe(data, [f, g])` both work. In riocuru it fails when the stage is built, so the rule reports it before the code runs.
 
 Removing the outer stage array makes it easier to see which brackets belong to a property path, a list of predicates or the input data. Each transformation remains a separate argument. A reusable pipeline and an immediate call can share the same sequence of stages.
 
@@ -69,4 +71,4 @@ Like the stages of `pipe` and the cases of `switchCase`, the tests of `and` and 
 - The rule reports a nonempty literal array of stages with zero or one preceding input. It skips named lists, sparse arrays, spreads and calls with multiple inputs. Keep `pipe(a, b, [combine, format])` when `combine` receives both inputs.
 - If `f` is a function, `pipe(f, g)` defines a composition. To run `f()` and pass its result to `g`, use `pipe(f, g)()`. To pass the function itself to `g`, use `g(f)`. Known function inputs with a bracketed stage list are handled by [`riocuru/no-eager-function-pipe`](no-eager-function-pipe.md).
 - The rule provides a diagnostic without an automatic fix. Check that the first argument has the intended runtime type and that the first stage is callable.
-- The other pipeline rules accept both syntaxes. Disable `riocuru/prefer-variadic-pipe` to keep literal stage arrays.
+- The other pipeline rules accept both syntaxes, so code migrated from rubico gets their reports before its arrays are removed.

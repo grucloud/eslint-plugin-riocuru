@@ -20,7 +20,7 @@ compare(callProp("A", B), value);
 compare(value, callProp("A", B));
 ```
 
-Here `compare` stands for Rubico’s `eq`, `gt`, `gte`, `lt` or `lte`. The method arguments and the comparison value must be independent of `x`.
+Here `compare` stands for riocuru’s `eq`, `gt`, `gte`, `lt` or `lte`. The method arguments and the comparison value must be independent of `x`.
 
 ## Why this rule exists
 
@@ -42,7 +42,7 @@ callProp("slice", 1);
 
 ## Comparisons
 
-A Rubico comparison can call one function with the current input. Passing the method as that function removes the forwarding arrow and keeps the comparison visible in the pipeline.
+A riocuru comparison can call one function with the current input. Passing the method as that function removes the forwarding arrow and keeps the comparison visible in the pipeline.
 
 ### Route an AWS Query request by version
 
@@ -58,7 +58,7 @@ const isSts = (params) => eq(params.get("Version"), "2011-06-15");
 const isSts = eq(callProp("get", "Version"), "2011-06-15");
 ```
 
-`params` is a `URLSearchParams` instance. Its `.get()` method reads a query parameter. Rubico’s `get("Version")` would look for a JavaScript property on the instance.
+`params` is a `URLSearchParams` instance. Its `.get()` method reads a query parameter. riocuru’s `get("Version")` would look for a JavaScript property on the instance.
 
 ### Keep the comparison direction
 

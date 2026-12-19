@@ -18,7 +18,7 @@ function route(x) {
 **Good**
 
 ```js
-const route = switchCase([test, f, g]);
+const route = switchCase(test, f, g);
 ```
 
 ### Handle errors with `tryCatch`
@@ -84,14 +84,14 @@ A function that loads, branches and handles errors forces readers to track sever
 Place a tap only in the cache-hit branch. If the breakpoint never fires, check the predicate before investigating the cache reader.
 
 ```js
-switchCase([
+switchCase(
   isCached,
   pipe(
     tap((req) => console.log("Cache hit", req.method)),
     readCache,
   ),
   fetchPage,
-]);
+);
 ```
 
 ## Real-world examples
@@ -110,7 +110,7 @@ function route(req) {
 **Good**
 
 ```js
-const route = switchCase([isCached, readCache, fetchPage]);
+const route = switchCase(isCached, readCache, fetchPage);
 ```
 
 ### Recover from a parsing error

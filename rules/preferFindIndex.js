@@ -2,7 +2,6 @@ import rubico from "rubico";
 import callProp from "rubico/x/callProp.js";
 import isIn from "rubico/x/isIn.js";
 import { calls, combinatorName, isPipe, pipeStages } from "./bindings.js";
-import { unary } from "./unary.js";
 
 const { and, eq, forEach, get, map, not, or, pipe, switchCase, tap } = rubico;
 
@@ -15,14 +14,12 @@ const rubicoFindIndex = (context) => and([
   eq(get("arguments.length"), 1),
 ]);
 
-// The native method passes the index and the array to its predicate, Rubico some the item only.
 const nativeFindIndex = (context) => and([
   eq(get("type"), "CallExpression"),
   eq(get("callee.type"), "MemberExpression"),
   not(get("callee.computed")),
   eq(get("callee.property.name"), "findIndex"),
   eq(get("arguments.length"), 1),
-  pipe(get("arguments.0"), unary(context)),
 ]);
 
 // gte(identity, 0): a stage comparing the index with a bound
@@ -82,7 +79,6 @@ export default {
         calls(context)("callProp"),
         eq(get("arguments.length"), 2),
         eq(get("arguments.0.value"), "findIndex"),
-        pipe(get("arguments.1"), unary(context)),
       ]),
       (node) => report(context)({ node, messageId: "prefer", predicate: node.arguments[1] }),
     ),

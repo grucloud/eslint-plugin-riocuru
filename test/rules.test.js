@@ -984,8 +984,6 @@ tester.run("riocuru/no-callprop-collection", plugin.rules["no-callprop-collectio
     'callProp("join", ",");',
     "callProp(methodName, fn);",
     'obj.callProp("map", fn);',
-    'callProp("some", (user, index) => index > 1);',
-    'callProp("every", (user, index, users) => users.length > index);',
     'callProp("flatMap", toLines);',
     'callProp("flatMap", (line) => line.text);',
     'callProp("flatMap", (path) => { return [path]; });',
@@ -1002,6 +1000,14 @@ tester.run("riocuru/no-callprop-collection", plugin.rules["no-callprop-collectio
     },
     {
       code: 'callProp("every", isValid);',
+      errors: [{ message: 'Use riocuru every(...) instead of callProp("every", ...).' }],
+    },
+    {
+      code: 'callProp("some", (user, index) => index > 1);',
+      errors: [{ message: 'Use riocuru some(...) instead of callProp("some", ...).' }],
+    },
+    {
+      code: 'callProp("every", (user, index, users) => users.length > index);',
       errors: [{ message: 'Use riocuru every(...) instead of callProp("every", ...).' }],
     },
     {

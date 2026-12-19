@@ -3,7 +3,7 @@
 `find(predicate)` returns the first item for which the predicate holds, or `undefined`. It stops at that item, where `filter` tests every item, then builds an array that is mostly dropped.
 
 ```js
-import find from "rubico/x/find.js";
+import { find } from "riocuru";
 ```
 
 ## Formal patterns
@@ -48,7 +48,7 @@ const accountOf = (key) => find(eq(get("key"), key));
 
 ## Limits
 
-`filter` and the native `.find` pass the index and the array to the predicate, while Rubico `find` passes the item only. The rule reports only when the predicate reads one argument: an arrow with at most one parameter, a Rubico stage such as `get("admin")`, a helper such as `isString`, or a name the file does not declare.
+`find` passes the predicate the item, its index and the array, as `filter` does, so the rule reports any predicate.
 
 It leaves alone:
 

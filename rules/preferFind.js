@@ -1,16 +1,13 @@
 import rubico from "rubico";
 import callProp from "rubico/x/callProp.js";
 import { calls, combinatorName, isPipe, pipeStages } from "./bindings.js";
-import { unary } from "./unary.js";
 
 const { and, eq, forEach, get, map, not, or, pipe, switchCase, tap } = rubico;
 
-// filter passes the index and the array to its predicate, and find the item only: the predicate must read one argument.
 const rubicoFilter = (context) => and([
   eq(get("type"), "CallExpression"),
   calls(context)("filter"),
   eq(get("arguments.length"), 1),
-  pipe(get("arguments.0"), unary(context)),
 ]);
 const isFirst = (context) => eq(combinatorName(context), "first");
 
@@ -18,7 +15,6 @@ const findCallProp = (context) => and([
   calls(context)("callProp"),
   eq(get("arguments.length"), 2),
   eq(get("arguments.0.value"), "find"),
-  pipe(get("arguments.1"), unary(context)),
 ]);
 
 // xs.filter(p): the native method
@@ -28,7 +24,6 @@ const nativeFilter = (context) => and([
   not(get("callee.computed")),
   eq(get("callee.property.name"), "filter"),
   eq(get("arguments.length"), 1),
-  pipe(get("arguments.0"), unary(context)),
 ]);
 // xs.filter(p)[0] or xs.filter(p).at(0)
 const firstOfNativeFilter = (context) => or([

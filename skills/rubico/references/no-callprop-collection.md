@@ -1,6 +1,6 @@
 # Use collection combinators directly (`riocuru/no-callprop-collection`)
 
-Choose the Rubico operation that describes what happens to the collection, such as `map` or `filter`.
+Choose the riocuru operation that describes what happens to the collection, such as `map` or `filter`.
 
 ## Formal patterns
 
@@ -18,7 +18,7 @@ map(f);
 
 ## Why this rule exists
 
-Native array `map` returns an array of promises when the callback is asynchronous. Rubico `map` resolves the results before the next stage runs. Calling `map(loadProfile)` directly also removes the method name string and the dispatch through `callProp`.
+Native array `map` returns an array of promises when the callback is asynchronous. riocuru `map` resolves the results before the next stage runs. Calling `map(loadProfile)` directly also removes the method name string and the dispatch through `callProp`.
 
 ## Real-world examples
 
@@ -60,10 +60,9 @@ some(isOverdue);
 
 ## Limits
 
-The Rubico combinator and the native method differ for some callbacks, and the rule reports only where they agree:
+The riocuru combinator and the native method differ for some callbacks, and the rule reports only where they agree:
 
-- `map`, `filter`, `forEach` and `reduce` pass the same arguments as the native methods: always reported;
-- `some` and `every` pass the item only, where the native methods also pass the index and the array: reported when the callback reads one argument;
+- `map`, `filter`, `forEach`, `reduce`, `some` and `every` pass the same arguments as the native methods, the item, the index and the array: always reported;
 - `flatMap` splits a string result into characters, where the native method keeps it whole: reported when the callback is an arrow returning an array literal, such as ``(path) => [path, `${path}/callback`]``.
 
-Without an initial value, Rubico `reduce` returns `undefined` for an empty array, where the native method throws.
+Without an initial value, riocuru `reduce` returns `undefined` for an empty array, where the native method throws.

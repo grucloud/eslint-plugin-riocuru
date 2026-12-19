@@ -3,18 +3,17 @@
 Use `when` or `unless` when one branch of a `switchCase` returns its input unchanged.
 
 ```js
-import when from "rubico/x/when.js";
-import unless from "rubico/x/unless.js";
+import { unless, when } from "riocuru";
 ```
 
 ## Formal patterns
 
 | Bad | Good |
 | --- | --- |
-| `switchCase([p, f, identity])` | `when(p, f)` |
-| `switchCase([p, identity, f])` | `unless(p, f)` |
-| `switchCase([not(p), identity, f])` | `when(p, f)` |
-| `switchCase([not(p), f, identity])` | `unless(p, f)` |
+| `switchCase(p, f, identity)` | `when(p, f)` |
+| `switchCase(p, identity, f)` | `unless(p, f)` |
+| `switchCase(not(p), identity, f)` | `when(p, f)` |
+| `switchCase(not(p), f, identity)` | `unless(p, f)` |
 
 ## Why this rule exists
 
@@ -25,7 +24,7 @@ The `identity` branch only says "leave the value alone". `when` and `unless` mak
 **Bad**
 
 ```js
-const clean = map(switchCase([isString, callProp("trim"), identity]));
+const clean = map(switchCase(isString, callProp("trim"), identity));
 ```
 
 **Good**
@@ -39,7 +38,7 @@ const clean = map(when(isString, callProp("trim")));
 **Bad**
 
 ```js
-const recipients = flatMap(switchCase([Array.isArray, identity, (address) => [address]]));
+const recipients = flatMap(switchCase(Array.isArray, identity, (address) => [address]));
 ```
 
 **Good**
@@ -53,7 +52,7 @@ const recipients = flatMap(unless(Array.isArray, (address) => [address]));
 **Bad**
 
 ```js
-const displayName = switchCase([not(isEmpty), identity, () => "Guest"]);
+const displayName = switchCase(not(isEmpty), identity, () => "Guest");
 ```
 
 **Good**
@@ -73,7 +72,7 @@ const displayName = when(isEmpty, () => "Guest");
 Elsewhere, in a `map`, `reduce` or `tryCatch` callback or a stage stored in a constant, it reports only when the predicate and both branches are visibly unary:
 
 - an arrow function with at most one parameter, and no rest parameter;
-- Rubico stages that read the value only, such as `get`, `pick`, `omit`, `callProp`, `map` or `isIn`, and the helpers `identity`, `isEmpty`, `isString`, `size`, `first`, `last`, `Array.isArray`, `Boolean`, `String`, `Number`, `isNaN`, `isFinite`, `parseFloat`, `encodeURIComponent` and `decodeURIComponent`;
+- Stages that read the value only, such as `get`, `pick`, `omit`, `callProp`, `map` or `isIn`, and the helpers `identity`, `isEmpty`, `isString`, `size`, `first`, `last`, `Array.isArray`, `Boolean`, `String`, `Number`, `isNaN`, `isFinite`, `parseFloat`, `encodeURIComponent` and `decodeURIComponent`;
 - a local constant bound to one of those, or a name no scope declares, as in a standalone example, except `fetch`, `structuredClone` and the timers, which read a second argument;
 - a call to a local curried factory that returns a one-parameter arrow, such as `fetchNonce(cfg)` with `const fetchNonce = (cfg) => () => fetchHead(cfg)`.
 

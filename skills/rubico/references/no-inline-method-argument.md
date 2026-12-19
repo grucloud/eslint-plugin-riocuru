@@ -112,7 +112,7 @@ The inner pipeline waits for the purge. The outer pipeline passes the original U
 
 ## Scope
 
-The rule checks synchronous expression-bodied arrow stages and direct `tap` callbacks in variadic and bracketed Rubico pipelines. The receiver must be a captured identifier and the method must take one inline object or array. The rule skips dynamic and optional calls, multiple arguments, console logging and standalone callbacks. For a method on the stage input itself, see [`riocuru/no-method-wrapper`](no-method-wrapper.md).
+The rule checks synchronous expression-bodied arrow stages and direct `tap` callbacks in variadic and bracketed pipelines. The receiver must be a captured identifier and the method must take one inline object or array. The rule skips dynamic and optional calls, multiple arguments, console logging and standalone callbacks. For a method on the stage input itself, see [`riocuru/no-method-wrapper`](no-method-wrapper.md).
 
 There is no automatic fix. `client()` runs when the pipeline is built. If the client changes between requests, resolve it inside the stage with `request => client().send(request)`.
 

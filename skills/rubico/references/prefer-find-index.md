@@ -3,7 +3,7 @@
 `findIndex(predicate)` returns the index of the first item for which the predicate holds, or `-1`. Comparing that index with `-1` only asks whether an item matches, which `some` answers.
 
 ```js
-import findIndex from "rubico/x/findIndex.js";
+import { findIndex } from "riocuru";
 ```
 
 ## Formal patterns
@@ -45,8 +45,8 @@ const regionIndex = pipe(findIndex(eq(get("RegionName"), currentRegion)), when(e
 
 The rule reports a comparison right after `findIndex`: `gte(identity, 0)`, `gt(identity, -1)` and `not(eq(identity, -1))` for a match, `eq(identity, -1)` and `lt(identity, 0)` for none. It also reports the native `!==`, `!=`, `>` and `>=` against `-1` or `0`, and their opposites, with the call on the left.
 
-The native `findIndex` passes the index and the array to the predicate, while Rubico `findIndex` and `some` pass the item only. The rule reports `callProp("findIndex", p)` and a native comparison only when the predicate reads one argument.
+`findIndex` and `some` pass the predicate the item, its index and the array, as the native `findIndex` does, so the rule reports any predicate.
 
-On a plain object, `findIndex` returns `-1`, while `some` searches its values.
+On a plain object, `findIndex` returns the key of the first matching value, or `-1`.
 
 The rule reports suggestions without automatically changing code or imports.

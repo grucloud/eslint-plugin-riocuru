@@ -1,9 +1,9 @@
 # Count collection elements with `size` (`riocuru/prefer-size`)
 
-Use the Rubico selector when the result represents the number of elements in a collection.
+Use `size` when the result represents the number of elements in a collection.
 
 ```js
-import size from "rubico/x/size.js";
+import { size } from "riocuru";
 ```
 
 For `eq` and `gt` with a count selector followed by literal `0`, [`riocuru/prefer-is-empty`](prefer-is-empty.md) reports the whole predicate. This rule skips the selector to avoid a second diagnostic.
@@ -71,7 +71,7 @@ const guestCounts = map(size);
 
 ## Scope and exceptions
 
-The rule only flags direct `length` selectors. It recognizes single-key Rubico getters, including `get(["length"])`, and synchronous unary arrow selectors such as `items => items["length"]`. It skips nested paths, explicit defaults, dynamic keys, optional access, and ordinary reads such as `items.length` inside a larger expression.
+The rule only flags direct `length` selectors. It recognizes single-key getters, including `get(["length"])`, and synchronous unary arrow selectors such as `items => items["length"]`. It skips nested paths, explicit defaults, dynamic keys, optional access, and ordinary reads such as `items.length` inside a larger expression.
 
 The rule allows `get("size")` and `item => item.size`. For example, `get("size")` reads the label `"XL"` from `{ size: "XL" }`, whereas `size` returns the key count, `1`.
 

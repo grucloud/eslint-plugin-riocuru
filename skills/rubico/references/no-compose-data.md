@@ -11,7 +11,7 @@
 | `compose(f, g, x)` | `pipe(x, g, f)` |
 | `compose(map(f), filter(p))` | `pipe(filter(p), map(f))` |
 
-Allowed: `compose(admin, withBody)`, `compose([withLogging, withAuth])`, `compose(...wrappers)`.
+Allowed: `compose(admin, withBody)`, `compose(...wrappers)`.
 
 ## Why this rule exists
 
@@ -57,4 +57,4 @@ const errorText = pipe(pluck("message"), callProp("join", "\n"));
 
 ## Limits
 
-The rule sees data only when it is written as data: a literal, a template, an object, an array or a `new` expression. `compose(x, f)` with `x` a variable is left alone, as the rule cannot tell a value from a wrapper. A stage is a call of a Rubico combinator, such as `map(f)` or `get("a")`; a stage held in a variable, or an inline arrow, is left alone.
+The rule sees data only when it is written as data: a literal, a template, an object, an array or a `new` expression. `compose(x, f)` with `x` a variable is left alone, as the rule cannot tell a value from a wrapper. A stage is a call of a riocuru combinator, such as `map(f)` or `get("a")`; a stage held in a variable, or an inline arrow, is left alone.

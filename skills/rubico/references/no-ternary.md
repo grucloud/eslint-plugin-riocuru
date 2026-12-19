@@ -13,7 +13,7 @@ Use `switchCase` with a predicate and two stages for the possible outcomes.
 **Good**
 
 ```js
-switchCase([A, B, C]);
+switchCase(A, B, C);
 ```
 
 ## Why this rule exists
@@ -31,7 +31,7 @@ A ternary often repeats the same argument in the condition and both branches. Pa
 **Good**
 
 ```js
-switchCase([isCached, readCache, loadPage]);
+switchCase(isCached, readCache, loadPage);
 ```
 
 **Bad**

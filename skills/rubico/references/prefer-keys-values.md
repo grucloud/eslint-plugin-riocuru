@@ -1,10 +1,9 @@
-# Read keys and values with Rubico (`riocuru/prefer-keys-values`)
+# Read keys and values with riocuru (`riocuru/prefer-keys-values`)
 
-Use `keys` and `values` from `rubico/x` instead of `Object.keys` and `Object.values`, as a call or as a stage.
+Use `keys` and `values` instead of `Object.keys` and `Object.values`, as a call or as a stage.
 
 ```js
-import keys from "rubico/x/keys.js";
-import values from "rubico/x/values.js";
+import { keys, values } from "riocuru";
 ```
 
 ## Formal patterns
@@ -83,4 +82,4 @@ const cells = map(values);
 
 For a plain object holding data the results are the same. Check code that reads the keys of an array as strings, or an object with a `keys` or `values` field holding a function. The values of an array are the same either way.
 
-The rule leaves alone `Object.entries`, which Rubico has no helper for, and a local variable named `Object`.
+The rule leaves alone `Object.entries`, which riocuru has no helper for, and a local variable named `Object`.

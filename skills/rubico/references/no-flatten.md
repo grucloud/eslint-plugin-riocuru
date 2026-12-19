@@ -15,11 +15,11 @@ flatten(A);
 ```js
 pipe(A,
   flatMap(
-    switchCase([
+    switchCase(
       Array.isArray,
       (values) => [...values],
       (value) => [value],
-    ])
+    )
   ),
 );
 ```

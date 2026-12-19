@@ -20,7 +20,7 @@ pipe(all([get("a"), get("b")]), ([a, b]) => eq(a, b));
 
 ### 1. Make the comparison inputs explicit
 
-In Rubico 2.24.0 the second resolver can receive `undefined` on a unary call. Resolving both fields together avoids that ambiguity. The extra stage makes the order visible, which matters for comparisons such as `lt` and `gte`.
+The second resolver receives the second argument, `undefined` on a unary call. Resolving both fields together avoids that ambiguity. The extra stage makes the order visible, which matters for comparisons such as `lt` and `gte`.
 
 ### 2. Check the operand order
 

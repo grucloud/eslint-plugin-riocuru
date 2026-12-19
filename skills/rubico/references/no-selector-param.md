@@ -7,7 +7,7 @@ Give the consumer the selected value. Let each caller choose how to obtain it.
 **Bad**
 
 ```js
-const A = (select) => pipe([select, B]);
+const A = (select) => pipe(select, B);
 const h = A(get("C"));
 ```
 
@@ -26,7 +26,7 @@ A loader that accepts a selector has to build a pipeline before it can do its jo
 **Bad**
 
 ```js
-const lookup = (select) => pipe([select, loadUser]);
+const lookup = (select) => pipe(select, loadUser);
 const loadRequestUser = lookup(get("userId"));
 ```
 
@@ -38,4 +38,4 @@ const loadRequestUser = pipe(get("userId"), loadUser);
 
 ## Variadic calls
 
-The array in `select => pipe([select, loadUser])` identifies `select` as a stage. In `x => pipe(x, loadUser)`, the parameter could also be data. The plugin leaves that case to [`riocuru/no-redundant-pipe-forward`](no-redundant-pipe-forward.md) to avoid duplicate reports.
+The array in `select => pipe(select, loadUser)` identifies `select` as a stage. In `x => pipe(x, loadUser)`, the parameter could also be data. The plugin leaves that case to [`riocuru/no-redundant-pipe-forward`](no-redundant-pipe-forward.md) to avoid duplicate reports.

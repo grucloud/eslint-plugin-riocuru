@@ -3,10 +3,7 @@
 Use `isEmpty` when a collection must contain zero elements and `not(isEmpty)` when it must contain at least one.
 
 ```js
-import rubico from "rubico";
-import isEmpty from "rubico/x/isEmpty.js";
-
-const { get, not, pipe } = rubico;
+import { get, isEmpty, not, pipe } from "riocuru";
 ```
 
 ## Formal patterns

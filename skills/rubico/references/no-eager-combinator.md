@@ -98,6 +98,6 @@ omit(property, "id", "createdAt");
 pipe(property, omit("id", "createdAt"));
 ```
 
-Rubico 2.24.0 treats a string first argument as the first path. Both `omit("id", "createdAt")` and `omit(["id", "createdAt"])` define reusable stages. The rule recognizes string literals, template literals and simple `const` bindings initialized with either. If the first key is only known at runtime, use `omit([firstKey, secondKey])` to make the configuration unambiguous.
+riocuru treats each string argument as a path. Both `omit("id", "createdAt")` and `omit(["id", "createdAt"])` define reusable stages. The rule recognizes string literals, template literals and simple `const` bindings initialized with either. If the first key is only known at runtime, use `omit([firstKey, secondKey])` to make the configuration unambiguous.
 
 Only `pipe` takes data: `switchCase(p, f, g)` with its cases and `tryCatch(attempt, recover, finalize)` with its cleanup are configured stages, not eager calls.

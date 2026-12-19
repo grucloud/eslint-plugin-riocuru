@@ -13,7 +13,7 @@ Use `pipe` for the next operation and `tryCatch` for recovery. This applies to c
 
 ## Why this rule exists
 
-Rubico passes the resolved value to the next stage whether a function returns a plain value or a promise. Keeping the steps together makes it easy to inspect an intermediate result by inserting `tap` or placing a breakpoint in its callback. A separate promise chain assumes the previous operation always returns a thenable.
+`pipe` passes the resolved value to the next stage whether a function returns a plain value or a promise. Keeping the steps together makes it easy to inspect an intermediate result by inserting `tap` or placing a breakpoint in its callback. A separate promise chain assumes the previous operation always returns a thenable.
 
 ## Create a VPC and inspect its ID
 
@@ -50,7 +50,7 @@ readText(path).then(parseCSV).catch(useDefaults);
 pipe(path, tryCatch(pipe(readText, parseCSV), useDefaults));
 ```
 
-This handles both reading and parsing failures. If only the read should recover, use `pipe(path, tryCatch(readText, defaultCSV), parseCSV)` instead. Rubico also catches synchronous exceptions and passes the original inputs after the error. Review handlers that depend on argument count or promise timing.
+This handles both reading and parsing failures. If only the read should recover, use `pipe(path, tryCatch(readText, defaultCSV), parseCSV)` instead. `tryCatch` also catches synchronous exceptions and passes the original inputs after the error. Review handlers that depend on argument count or promise timing.
 
 ## Cleanup and scope
 

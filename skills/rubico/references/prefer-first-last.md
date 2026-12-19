@@ -3,8 +3,7 @@
 Use the named selector when the intent is to take the first or last element of a sequence.
 
 ```js
-import first from "rubico/x/first.js";
-import last from "rubico/x/last.js";
+import { first, last } from "riocuru";
 ```
 
 ## Formal patterns
@@ -39,7 +38,7 @@ const seedOwner = pipe(get("authConfig.admins"), first);
 
 ## Module name from an import path
 
-For `rubico/x/first.js`, select the filename, then the part before its extension.
+For `riocuru/lib/first.js`, select the filename, then the part before its extension.
 
 **Bad**
 
@@ -73,7 +72,6 @@ The rule also recognizes `get("0")`, `get([0])`, and direct calls to `.at(0)` an
 
 - Keep `get(0, fallback)` when a missing element needs a default.
 - Keep `get(-1)` when the key is literally `-1`. It does not index from the end.
-- Review nullable data. In Rubico 2.24, `get(0)([null])` returns `undefined`, while `first([null])` returns `null`.
 - Both selectors return `undefined` for nullish input. Direct indexing may throw, and a custom `.at()` method may implement different behavior.
 
 It leaves `xs.filter(p).at(0)` to [`riocuru/prefer-find`](prefer-find.md), which suggests `find(p)`.

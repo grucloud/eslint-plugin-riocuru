@@ -7,7 +7,7 @@ export default {
   meta: {
     type: "suggestion",
     docs: {
-      description: "Prefer forEach(run) from rubico/x/forEach.js over map(tap(run))",
+      description: "Prefer forEach(run) over map(tap(run))",
     },
     schema: [],
   },

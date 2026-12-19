@@ -15,7 +15,7 @@ The rule names the predicate for a comparison with `"string"`, `"function"` or `
 
 ## Why this rule exists
 
-A named predicate removes the parameter, comparison and repeated type string from each callback. Verify the accepted domain first. Rubico `isString` also accepts boxed strings, while the primitive `typeof` check excludes them.
+A named predicate removes the parameter, comparison and repeated type string from each callback. Verify the accepted domain first. riocuru `isString` also accepts boxed strings, while the primitive `typeof` check excludes them.
 
 ## Real-world examples
 
@@ -65,4 +65,4 @@ The predicates do not match `typeof` exactly. Check the values your code receive
 | `isObject` | rejects `null`, which `typeof` calls `"object"`, and accepts a function |
 | `isFunction` | none |
 
-Rubico has no predicate for `"number"`, `"boolean"`, `"undefined"`, `"bigint"` or `"symbol"`: name the check in one helper and keep `typeof` there.
+riocuru has no predicate for `"number"`, `"boolean"`, `"undefined"`, `"bigint"` or `"symbol"`: name the check in one helper and keep `typeof` there.

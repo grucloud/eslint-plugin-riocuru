@@ -55,7 +55,7 @@ ln -s "$PWD/skills/rubico" ~/.claude/skills/rubico
 | `riocuru/no-map-get` | Prefer `pluck(path)` over `map(get(path))` | `map(get("name"))` | `pluck("name")` |
 | `riocuru/no-map-tap` | Prefer `forEach(run)` over `map(tap(run))` | `map(tap(run))` | `forEach(run)` |
 | `riocuru/no-method-wrapper` | Prefer `callProp` for method wrappers, including comparisons with fixed values | `(reader) => reader.cancel()` | `callProp("cancel")` |
-| [`riocuru/no-switchcase-without-default`](skills/rubico/references/no-switchcase-without-default.md) | End a `switchCase` array with a default, its last element | `switchCase([isAdmin, grant])` | `switchCase([isAdmin, grant, deny])` |
+| [`riocuru/no-switchcase-without-default`](skills/rubico/references/no-switchcase-without-default.md) | End a `switchCase` with a default, its last argument | `switchCase(isAdmin, grant)` | `switchCase(isAdmin, grant, deny)` |
 | [`riocuru/no-sync`](skills/rubico/references/no-sync.md) | Disallow calls to synchronous functions such as `readFileSync`: they block the event loop | `readFileSync(path)` | `readFile(path)` |
 | `riocuru/no-ternary` | Disallow ternary expressions (`? :`) | `ok ? a : b` | `switchCase([ok, a, b])` |
 | `riocuru/no-block-arrow` | Disallow block-bodied arrow functions (`=> { ... }`) | `(x) => { const y = f(x); return g(y); }` | `pipe(f, g)` |

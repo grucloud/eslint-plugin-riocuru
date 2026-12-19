@@ -6,9 +6,11 @@ A configured combinator is also a function. Given `const render = map(renderCard
 
 ## Formal patterns
 
-In Rubico, `pipe` is polymorphic on its first argument:
+`pipe` is polymorphic on its first argument:
 - When the first argument is **non-function data** `a`, `pipe(a, f, g)` **executes** immediately (`g(f(a))`).
-- When the first argument is a **function** `f`, `pipe(f, [g])` **composes** instead of running — silently returning a new function without calling `f` or `g`.
+- When the first argument is a **function** `f`, `pipe(f, g)` **composes**: it returns a new function without calling `f` or `g`.
+
+`pipe(f, [g])` comes from rubico code, where it composes silently. riocuru throws "Expected variadic stages" on it. Decide which of the two intents it had:
 
 | Intent | Bad | Good |
 | --- | --- | --- |
@@ -21,7 +23,7 @@ In Rubico, `pipe` is polymorphic on its first argument:
 
 ### 1. Decide whether to call the function or pass it along
 
-`pipe(f, [g])` returns a function immediately. Neither stage runs at that point. In Rubico 2.24.0, calling the returned function can also fail because the stage array is treated as a callable.
+In rubico, `pipe(f, [g])` returns a function, and neither stage runs. riocuru rejects the array, so the call fails before anything runs. Removing the brackets alone gives `pipe(f, g)`, which still only composes.
 
 If `f` produces the input, put it first in the stage list. Use `pipe(f, g)` to define the pipeline and `pipe(f, g)()` to run it immediately.
 
@@ -57,7 +59,7 @@ buildServer(handleRequest);
 ### 1. Zero-argument server / test setup
 
 ```js
-// Bad: the server never starts
+// Bad: throws "Expected variadic stages"; in rubico, the server never starts
 pipe(createAcmeServer, [
   testOrder,
   closeServer,
@@ -75,7 +77,7 @@ pipe(
 ### 2. Lazy token / nonce fetcher at start of a request
 
 ```js
-// Bad: getFreshNonce is a function — pipe composes instead of fetching
+// Bad: getFreshNonce is a function; in rubico, pipe composes instead of fetching
 const sendSigned = (payload) =>
   pipe(getFreshNonce, [
     (nonce) => signJws({ payload, nonce }),
@@ -97,7 +99,7 @@ const sendSigned = (payload) =>
 When you genuinely want to transform/pass a *function* value `handleRequest` through stages (never calling `handleRequest()` upfront):
 
 ```js
-// Bad: withCors never receives the handler
+// Bad: in rubico, withCors never receives the handler
 pipe(handleRequest, [withCors, createHttpServer]);
 
 // Good: name the pipeline clearly, then call it with handleRequest

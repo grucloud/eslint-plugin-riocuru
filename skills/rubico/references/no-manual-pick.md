@@ -71,12 +71,12 @@ The delete request needs only the receipt handle and queue URL. `all` lists both
 
 The rule recognizes both destructured and direct property reads. It also checks adjacent `pick` and `set` stages in bracketed and variadic pipelines. The selection must contain distinct, top-level fields. The addition must be a different field with a literal or independent identifier as its value. Overwrites, nested paths, computed updates and intervening stages are excluded. For a full input spread, see [`no-manual-spread-assign`](no-manual-spread-assign.md).
 
-Review nullish values before changing the expression. For `{ A: null }`, Rubico 2.24.0 produces these results.
+Review nullish values before changing the expression. For `{ A: null }`, riocuru produces these results.
 
 | Expression | Result |
 | --- | --- |
 | `x => ({ A: x.A, B: 1 })` | `{ A: null, B: 1 }` |
-| `pipe(pick(["A"]), set("B", 1))` | `{ B: 1 }` |
-| `all({ A: get("A"), B: 1 })` | `{ A: undefined, B: 1 }` |
+| `pipe(pick(["A"]), set("B", 1))` | `{ A: null, B: 1 }` |
+| `all({ A: get("A"), B: 1 })` | `{ A: null, B: 1 }` |
 
-For an absent field, `all` still includes the key with value `undefined`. If explicit `null` must survive, keep the direct read. Rubico calls functions in `all` as resolvers, so use a zero-argument resolver to store a function as data. The rule skips known function values and has no automatic fix.
+For an absent field, `all` still includes the key with value `undefined`, where `pick` leaves it out. riocuru calls functions in `all` as resolvers, so use a zero-argument resolver to store a function as data. The rule skips known function values and has no automatic fix.

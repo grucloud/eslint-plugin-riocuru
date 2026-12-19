@@ -66,4 +66,4 @@ The resolver generates a fresh receipt for every message. Calling `randomUUID()`
 
 For whole-input spreads, the first property must spread the arrow parameter. At least one ordinary field must follow. A trailing spread, as in `x => ({ status: "sent", ...x })`, allows the input to overwrite the new value, so the rule skips it. It also skips copies without updates, multiple spreads, computed keys, duplicate fields and accessors.
 
-Use this pattern for plain records. Rubico calls function values as resolvers and awaits promises. Review evaluation order and wrap functions intended as data. Use [`pick` for a pure selection and `all` for a selection with an added value](no-manual-pick.md).
+Use this pattern for plain records. riocuru calls function values as resolvers and awaits promises. Review evaluation order and wrap functions intended as data. Use [`pick` for a pure selection and `all` for a selection with an added value](no-manual-pick.md).

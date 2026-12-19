@@ -10,13 +10,11 @@ const error = (predicate) => ({ messageId: "prefer", data: { predicate } });
 const tester = new RuleTester({ languageOptions: { ecmaVersion: "latest", sourceType: "module" } });
 tester.run(name, plugin.rules[name], {
   valid: [
-    'callProp("find", (user, index) => index > 1)',
     'callProp("find")',
     'callProp("findIndex", isAdmin)',
     'callProp("find", isAdmin, thisArg)',
     "pipe(users, filter(isAdmin), last)",
     "pipe(users, filter(isAdmin), map(f), first)",
-    "pipe(users, filter((user, index) => index > 1), first)",
     "pipe(users, filter(isAdmin, extra), first)",
     "pipe(users, filterOut(isAdmin), first)",
     "pipe(users, first)",
@@ -24,7 +22,6 @@ tester.run(name, plugin.rules[name], {
     "users.filter(isAdmin)[1]",
     "users.filter(isAdmin)[index]",
     "users.filter(isAdmin).at(-1)",
-    "users.filter((user, index) => index > 1)[0]",
     "users.filter(isAdmin, extra)[0]",
     "users.map(isAdmin)[0]",
     "users[filter](isAdmin)[0]",
@@ -32,6 +29,9 @@ tester.run(name, plugin.rules[name], {
     "users.filter(isAdmin)[at](0)",
   ],
   invalid: [
+    { code: 'callProp("find", (user, index) => index > 1)', errors: [error("(user, index) => index > 1")] },
+    { code: "pipe(users, filter((user, index) => index > 1), first)", errors: [error("(user, index) => index > 1")] },
+    { code: "users.filter((user, index) => index > 1)[0]", errors: [error("(user, index) => index > 1")] },
     { code: 'pipe(users, callProp("find", isAdmin))', errors: [error("isAdmin")] },
     { code: 'callProp("find", (user) => user.admin)', errors: [error("(user) => user.admin")] },
     { code: "pipe(users, filter(isAdmin), first)", errors: [error("isAdmin")] },

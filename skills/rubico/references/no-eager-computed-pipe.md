@@ -194,7 +194,7 @@ In `pipe(get("id"), loadUser)` the getter is a stage. In `pipe(user.id, loadUser
 
 ## Stages in data
 
-A Rubico stage such as `get("newAccount")` or `map(Number)` builds a function and computes nothing. In array or object data, the rule treats it as a value, like an arrow function:
+A configured stage such as `get("newAccount")` or `map(Number)` builds a function and computes nothing. In array or object data, the rule treats it as a value, like an arrow function:
 
 ```js
 // Good: a table of cases, each with the endpoint to read

@@ -20,7 +20,7 @@ pipe(a, f, send(obj));
 
 ## Why this rule exists
 
-JavaScript evaluates `f(a)` while building the stage list. If it returns a promise, the method can receive that promise as its argument. Moving `f` into the pipeline gives Rubico a chance to await its result. You can also inspect the resolved value before the method runs.
+JavaScript evaluates `f(a)` while building the stage list. If it returns a promise, the method can receive that promise as its argument. Moving `f` into the pipeline gives `pipe` a chance to await its result. You can also inspect the resolved value before the method runs.
 
 A named stage keeps the method bound to its receiver and avoids opening a second pipeline for one call. Use [`callProp`](no-method-wrapper.md) when the receiver itself flows through the pipeline.
 
@@ -33,7 +33,7 @@ A named stage keeps the method bound to its receiver and avoids opening a second
 ```js
 pipe(res,
   tap(callProp("end", pipe(body,
-    switchCase([eq(identity, null), () => "", JSON.stringify]),
+    switchCase(eq(identity, null), () => "", JSON.stringify),
   ))),
 );
 ```
@@ -44,7 +44,7 @@ pipe(res,
 const end = (res) => (body) => res.end(body);
 
 pipe(body,
-  switchCase([eq(identity, null), () => "", JSON.stringify]),
+  switchCase(eq(identity, null), () => "", JSON.stringify),
   end(res),
 );
 ```
