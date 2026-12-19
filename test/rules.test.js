@@ -237,6 +237,14 @@ tester.run("riocuru/no-passthrough-wrapper", plugin.rules["no-passthrough-wrappe
     "pipe(() => randomBytes(9, done), hex)();",
     "pipe(() => randomBytes(9), hex)(seed);",
     "pipe(id, () => randomBytes(9), hex)();",
+    // switchCase, when and unless forward every argument they get: kept unless the call gets one value
+    "switchCase(isString, (value) => JSON.stringify(value), identity);",
+    "const print = switchCase(isString, (value) => JSON.stringify(value), identity);",
+    "pipe(load, map(switchCase(isString, (value) => JSON.stringify(value), identity)));",
+    "pipe(switchCase(isString, (value) => JSON.stringify(value), identity), save);",
+    "wrap(switchCase(isString, (value) => JSON.stringify(value), identity));",
+    "pipe(load, other(isString, (value) => JSON.stringify(value)));",
+    "pipe(load, switchCase(isString, pipe((value, index) => JSON.stringify(value), save), identity));",
   ],
   invalid: [
     {
@@ -270,6 +278,18 @@ tester.run("riocuru/no-passthrough-wrapper", plugin.rules["no-passthrough-wrappe
     { code: "pipe([() => readFile('a.json'), JSON.parse])();", errors: 1 },
     { code: "pipe(() => load(`plain`), parse)();", errors: 1 },
     { code: "pipe(() => createServer(1), listen)();", errors: 1 },
+    // A later pipe stage gets one value, and passes it on to the tests and branches of switchCase, when and unless
+    {
+      code: "pipe(load, switchCase(isString, (value) => JSON.stringify(value), identity));",
+      errors: [{ message: "Pass JSON.stringify directly instead of (value) => JSON.stringify(value)." }],
+    },
+    { code: "pipe(load, when(isString, (text) => trimText(text)));", errors: 1 },
+    { code: "pipe(value, unless(isEmpty, (value) => format(value)));", errors: 1 },
+    {
+      code: "pipe(() => value, switchCase(isString, pipe(switchCase(isEmpty, identity, (value) => JSON.stringify(value))), identity))();",
+      errors: 1,
+    },
+    { code: "pipe(load, riocuru.switchCase((value) => isReady(value), save, identity));", errors: 1 },
   ],
 });
 

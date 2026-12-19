@@ -38,6 +38,25 @@ pipe(params, callProp("keys"), Array.from);
 
 A stage after the first argument of `pipe` gets one value, so the wrapper adds nothing there. As a callback of another function, `map((keys) => Array.from(keys))` stays: `map` also passes the index, which `Array.from` would take as its mapping function.
 
+`switchCase`, `when` and `unless` pass the arguments they get to each test and branch, and a composed `pipe` passes them to its first stage. When the call is itself a later `pipe` stage, or nested in one of these that is, each wrapper inside gets one value too, and the rule reports it:
+
+**Bad**
+
+```js
+const printValue = pipe(
+  () => value,
+  switchCase(includes("\n"), toTemplate, (text) => JSON.stringify(text)),
+);
+```
+
+**Good**
+
+```js
+const printValue = pipe(() => value, switchCase(includes("\n"), toTemplate, JSON.stringify));
+```
+
+A `switchCase` stored in a variable, `const print = switchCase(isString, (text) => JSON.stringify(text), identity)`, or passed to `map`, keeps its wrappers: its caller may pass more than one argument, and `JSON.stringify` would take a second one as its replacer.
+
 ### Preserve argument adapters
 
 Array mappers receive the item, index and array. With `["10", "11", "12"]`, `map(parseInt)` produces `[10, NaN, 1]` because `parseInt` treats the index as its radix. Keep `map((text) => parseInt(text))` to pass only the text. This gives `[10, 11, 12]`.

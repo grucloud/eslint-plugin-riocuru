@@ -1,5 +1,5 @@
 import { and, callProp, eq, every, get, gt, identity, isIn, isString, not, or, pipe, some, switchCase } from "riocuru";
-import { declaredValue, definition, isPipe } from "./bindings.js";
+import { combinatorName, declaredValue, definition, isEagerPipe, isPipe } from "./bindings.js";
 
 // Collection callbacks receive more than the item. A rest parameter and
 // `arguments` can observe these arguments even without a second formal.
@@ -33,13 +33,27 @@ const resolveCallback = (context) =>
 const laterPipeStage = (context) => (node) =>
   pipe(node, get("parent"), and(isPipe(context), not(eq(get("arguments.0"), node))));
 
+// switchCase, when and unless pass their own arguments to each test and branch, and a composed pipe passes them to its
+// first stage: these get one value when the call itself does.
+const forwardsArguments = isIn(["switchCase", "when", "unless"]);
+const forwardedStage = (context) => (node) =>
+  pipe(node, get("parent"), and(
+    eq(get("type"), "CallExpression"),
+    or(
+      pipe(get("callee"), combinatorName(context), forwardsArguments),
+      and(isPipe(context), eq(get("arguments.0"), node), not(isEagerPipe(context))),
+    ),
+    (call) => singleValue(context)(call),
+  ));
+const singleValue = (context) => or(laterPipeStage(context), forwardedStage(context));
+
 // Keep opaque callbacks passed to other functions. Their caller may supply
 // an index, an error or additional resolver arguments.
 export const keepAdapter = (context) =>
   or(
     pipe(get("body.callee"), sensitiveBuiltin),
     pipe(get("body.callee"), declaredValue(context), usesExtraArgs),
-    and(eq(get("parent.type"), "CallExpression"), not(laterPipeStage(context))),
+    and(eq(get("parent.type"), "CallExpression"), not(singleValue(context))),
     eq(get("parent.type"), "NewExpression"),
     usedAsCallback(context),
   );
