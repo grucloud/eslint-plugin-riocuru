@@ -1,5 +1,5 @@
 ---
-name: rubico
+name: riocuru
 description: Write or review JavaScript built with riocuru pipelines (pipe, all, assign, switchCase, tryCatch, map, filter, get, when). Use for any code that imports riocuru, in any repo.
 ---
 
