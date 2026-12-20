@@ -1,5 +1,6 @@
 import noBareConsoleStage from "./rules/noBareConsoleStage.js";
 import noBlockArrow from "./rules/noBlockArrow.js";
+import noFunctionDeclaration from "./rules/noFunctionDeclaration.js";
 import noCallpropCollection from "./rules/noCallpropCollection.js";
 import noComposeData from "./rules/noComposeData.js";
 import noNestedCurriedCall from "./rules/noNestedCurriedCall.js";
@@ -59,6 +60,7 @@ import preferWhenUnless from "./rules/preferWhenUnless.js";
 export const rules = {
   "no-bare-console-stage": noBareConsoleStage,
   "no-block-arrow": noBlockArrow,
+  "no-function-declaration": noFunctionDeclaration,
   "no-callprop-collection": noCallpropCollection,
   "no-compose-data": noComposeData,
   "no-nested-curried-call": noNestedCurriedCall,
@@ -132,6 +134,7 @@ export const configs = {
       rules: {
         "riocuru/no-bare-console-stage": "error",
         "riocuru/no-block-arrow": "error",
+        "riocuru/no-function-declaration": "error",
         "riocuru/no-callprop-collection": "error",
         "riocuru/no-compose-data": "error",
         "riocuru/no-nested-curried-call": "error",

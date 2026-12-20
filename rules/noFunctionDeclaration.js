@@ -1,0 +1,13 @@
+export default {
+  meta: {
+    type: "suggestion",
+    docs: { description: "Prefer expression-bodied arrows and pipelines to function declarations" },
+    schema: [],
+    messages: {
+      declaration: "Replace the function declaration with a const arrow or a riocuru pipeline.",
+    },
+  },
+  create: (context) => ({
+    FunctionDeclaration: (node) => context.report({ node, messageId: "declaration" }),
+  }),
+};
