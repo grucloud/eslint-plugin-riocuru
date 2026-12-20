@@ -8,10 +8,21 @@ RuleTester.describe = describe;
 RuleTester.it = it;
 
 const name = "prefer-all";
+const agentKey = "key => ({ key, algorithm: pipe(key, createSshReader, readSshText) })";
 const keyPair = "privateKey => ({ privateKey, publicKey: createPublicKey(privateKey) })";
 
 new RuleTester().run(name, plugin.rules[name], {
   valid: [
+    "all({ key: identity, algorithm: pipe(createSshReader, readSshText) })",
+    "x => ({ x, y: pipe(x) })",
+    "x => ({ x, y: pipe(f, g) })",
+    "x => ({ x, y: pipe(other, f, g) })",
+    "x => ({ x, y: pipe(x, f, v => combine(v, x)) })",
+    "({ id, name }) => ({ id, label: pipe(name, format(id)) })",
+    "x => ({ x, y: pipe(x, [f, x]) })",
+    "x => ({ x, y: pipe?.(x, f) })",
+    "import { pipe } from 'other'; x => ({ x, y: pipe(x, f) })",
+    "const make = pipe => x => ({ x, y: pipe(x, f) })",
     "(peer) => ({ wire, peer, local: 0 })",
     "x => ({ x, active: true })",
     "(two) => ({ root, one, two })",
@@ -40,6 +51,15 @@ new RuleTester().run(name, plugin.rules[name], {
   ],
   invalid: pipe([
     keyPair,
+    agentKey,
+    "x => ({ x, y: pipe(x, f) })",
+    "x => ({ id: x.id, label: pipe(x.name, trim, upper) })",
+    "x => ({ x, y: pipe(x, [f, g]) })",
+    "x => ({ a: pipe(x, f, g), b: pipe(x, h, i) })",
+    "({ key: bytes }) => ({ bytes, algorithm: pipe(bytes, read, decode) })",
+    "import { pipe as flow } from 'riocuru'; x => ({ x, y: flow(x, f, g) })",
+    "x => ({ x, y: riocuru.pipe(x, f, g) })",
+    "x => ({ x, y: pipe(x, f, x => g(x)) })",
     "x => ({ first: read(x), second: read(x) })",
     "x => ({ id: x.id, label: x.user.name })",
     "x => ({ id: x.id, ready: true, code: 0 })",
@@ -52,6 +72,7 @@ const reports = pipe((code) => new Linter().verify(code, plugin.configs.recommen
 
 test("recommended reports each projection once", () => {
   assert.deepEqual(reports("(peer) => ({ wire, peer, local: 0 })"), []);
+  assert.deepEqual(reports(agentKey), ["riocuru/prefer-all"]);
   assert.deepEqual(reports(keyPair), ["riocuru/prefer-all"]);
   assert.deepEqual(reports("x => ({ id: x.id, name: x.name })"), ["riocuru/no-manual-pick"]);
   assert.deepEqual(reports("x => ({ id: x.id, active: true })"), ["riocuru/no-manual-pick"]);

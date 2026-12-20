@@ -19,6 +19,42 @@ const keyPair = (privateKey) => ({
 const keyPair = all({ privateKey: identity, publicKey: createPublicKey });
 ```
 
+## Turn an eager pipeline into a lazy field resolver
+
+```js
+// Bad
+const agentIdentity = (key) => ({
+  key,
+  algorithm: pipe(key, createSshReader, readSshText),
+});
+
+// Good
+const agentIdentity = all({
+  key: identity,
+  algorithm: pipe(createSshReader, readSshText),
+});
+```
+
+Each resolver receives the key. `identity` preserves the original bytes. The lazy pipeline creates a reader for that key and reads its algorithm. A breakpoint in `readSshText` isolates the parsing step.
+
+When the eager pipeline starts from a property, select that property first. For a single transformation on the entire input, pass the function directly.
+
+```js
+// Bad
+const describeFile = (file) => ({
+  checksum: pipe(file, digest),
+  label: pipe(file.name, trim, uppercase),
+});
+
+// Good
+const describeFile = all({
+  checksum: digest,
+  label: pipe(get("name"), trim, uppercase),
+});
+```
+
+The rule recognizes both variadic and array pipelines. It skips lazy compositions, unrelated inputs and pipelines whose later stages reference the original parameter. For example, removing the outer arrow from `x => ({ x, label: pipe(x, format, text => prefix(x, text)) })` would leave `x` undefined inside the last stage.
+
 ## Select, transform and add a constant
 
 ```js
@@ -54,7 +90,7 @@ When a derived field requires `all`, wrap any callback that must remain a value 
 
 ## Scope
 
-The rule checks synchronous, single-parameter expression arrows returning at least two distinct static fields. It recognizes direct input references, flat destructuring, property paths, unary function calls on the input or its fields, and accompanying constants. It skips spreads, computed keys and method calls.
+The rule checks synchronous, single-parameter expression arrows returning at least two distinct static fields. It recognizes direct input references, flat destructuring, property paths, unary calls and eager Riocuru pipelines on the input or its fields, and accompanying constants. It skips spreads, computed keys and method calls.
 
 Use [`prefer-obj-of`](prefer-obj-of.md) for a single input field. [`no-manual-pick`](no-manual-pick.md) handles unchanged selections and selections with one additional constant.
 
