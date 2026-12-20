@@ -68,7 +68,7 @@ const allOfGets = (context) => and(
 );
 
 // Split an output into unchanged source fields and one independent addition.
-const sameField = (param) => switchCase(
+export const sameField = (param) => switchCase(
   eq(param.type, "Identifier"), readsOwnKey(param.name),
   (property) => pipe(param, get("properties"), some(and(
     eq(get("key.name"), property.key.name),
@@ -76,7 +76,7 @@ const sameField = (param) => switchCase(
   ))),
 );
 
-const fixedValue = (context) => or(
+export const fixedValue = (context) => or(
   and(eq(get("type"), "Literal"), not(get("regex"))),
   and(eq(get("type"), "Identifier"), not(isFunctionArg(context))),
 );

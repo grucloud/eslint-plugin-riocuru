@@ -24,7 +24,10 @@ const inlineRequest = (context) => and(
     ),
   ),
   eq(get("body.arguments.length"), 1),
-  pipe(get("body.arguments.0.type"), isIn(["ObjectExpression", "ArrayExpression"])),
+  pipe(get("body.arguments.0"), or(
+    pipe(get("type"), isIn(["ObjectExpression", "ArrayExpression", "TemplateLiteral"])),
+    and(eq(get("type"), "Literal"), not(get("regex")), not(get("bigint"))),
+  )),
   not(parameterCallee(context)),
 );
 
@@ -46,7 +49,7 @@ const checkStage = (context) => switchCase(
 export default {
   meta: {
     type: "suggestion",
-    docs: { description: "Separate inline object and array arguments from function and method calls in pipe stages" },
+    docs: { description: "Separate inline objects, arrays and literal arguments from function and method calls in pipe stages" },
     schema: [],
     messages: {
       separate: "Build the argument first, then call {{callee}} in a separate stage.",

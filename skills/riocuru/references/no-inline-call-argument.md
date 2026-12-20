@@ -1,6 +1,6 @@
 # Build the request before invoking a function or method (`riocuru/no-inline-call-argument`)
 
-When a pipeline stage constructs an object or array for a standalone function or a method on a captured receiver, separate the two operations. Pass the request directly to `pipe` when it is already available.
+When a pipeline stage supplies an inline object, array or literal for a standalone function or a method on a captured receiver, separate the two operations. Pass the request directly to `pipe` when it is already available.
 
 ## Formal patterns
 
@@ -13,6 +13,30 @@ When a pipeline stage constructs an object or array for a standalone function or
 ## Why this rule exists
 
 An inline call combines request construction and execution in one arrow. Separating them lets a debugger inspect the exact request before the side effect. The function can then handle requests built in different ways without a wrapper.
+
+## Load a configuration file on demand
+
+```js
+// Bad
+const connection = pipe(() => limaFile("debian/ssh.config"), parseConfig);
+
+// Good
+const connection = pipe(() => "debian/ssh.config", limaFile, parseConfig);
+```
+
+Keeping the first stage lazy defers the file read until `connection()` runs. The path can be inspected before the read.
+
+## Preserve the input during a side effect
+
+```js
+// Bad
+pipe(tap(({ name }) => ssh(`systemctl is-active ${name}.service`)), inspect);
+
+// Good
+pipe(tap(pipe(({ name }) => `systemctl is-active ${name}.service`, ssh)), inspect);
+```
+
+The inner pipeline constructs the command and waits for SSH. The outer pipeline passes the original object to `inspect`.
 
 ## Parse command-line options
 
@@ -170,7 +194,7 @@ Pass the options to the outer pipeline. Wrapping the inner pipeline in `tryCatch
 
 ## Scope
 
-The rule checks synchronous expression-bodied arrow stages and direct `tap` callbacks in variadic and bracketed pipelines. The call must take exactly one inline object or array. The callee can be a standalone identifier or a method on a captured identifier. A function supplied by the stage input, as in `pipe(send => send({ id }))`, must stay inside the stage because it is unavailable when the pipeline is built. The rule skips dynamic and optional calls, multiple arguments, console logging and standalone callbacks. For a method on the stage input itself, see [`riocuru/no-method-wrapper`](no-method-wrapper.md).
+The rule checks synchronous expression-bodied arrow stages and direct `tap` callbacks in variadic and bracketed pipelines. The call must take exactly one inline object, array, string, number, boolean, `null` or template literal. Both static and interpolated templates qualify. Regular expressions and BigInt literals are excluded. The callee can be a standalone identifier or a method on a captured identifier. A function supplied by the stage input, as in `pipe(send => send({ id }))`, must stay inside the stage because it is unavailable when the pipeline is built. The rule skips dynamic and optional calls, multiple arguments, console logging and standalone callbacks. For a method on the stage input itself, see [`riocuru/no-method-wrapper`](no-method-wrapper.md).
 
 There is no automatic fix. `client()` runs when the pipeline is built. If the client changes between requests, resolve it inside the stage with `request => client().send(request)`.
 

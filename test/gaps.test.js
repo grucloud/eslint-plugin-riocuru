@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it, test } from "node:test";
 import { Linter, RuleTester } from "eslint";
-import { callProp, map, pipe, tap } from "riocuru";
+import { all, identity, callProp, map, pipe, tap } from "riocuru";
 import plugin from "../index.js";
 
 RuleTester.describe = describe;
@@ -11,7 +11,7 @@ const tester = new RuleTester({ languageOptions: { ecmaVersion: "latest", source
 const check = ({ name, valid, invalid }) =>
   tester.run(name, plugin.rules[name], {
     valid,
-    invalid: pipe(invalid, map((code) => ({ code, errors: 1 }))),
+    invalid: pipe(invalid, map(all({ code: identity, errors: 1 }))),
   });
 
 check({
