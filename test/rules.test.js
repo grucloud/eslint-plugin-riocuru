@@ -583,6 +583,9 @@ tester.run("riocuru/no-ternary", plugin.rules["no-ternary"], {
 
 tester.run("riocuru/no-strict-equality", plugin.rules["no-strict-equality"], {
   valid: [
+    "assert(index >= 0);",
+    'assert(index > 0, `${ip} below ${cidr}`);',
+    "assert.ok(left === right);",
     "const ok = eq(get('status'), 'valid');",
     "const changed = not(eq(identity, undefined));",
     "const covers = lte(prefixLength(network), prefixLength);",
@@ -592,6 +595,14 @@ tester.run("riocuru/no-strict-equality", plugin.rules["no-strict-equality"], {
     "(xs) => xs.length > 0;",
   ],
   invalid: [
+    {
+      code: "check(index >= 0);",
+      errors: [{ message: "Avoid inline >=; compare with riocuru gte(left, right), a stage: with two values, call it, gte(left, right)()." }],
+    },
+    {
+      code: "assert(isValid(index >= 0));",
+      errors: [{ message: "Avoid inline >=; compare with riocuru gte(left, right), a stage: with two values, call it, gte(left, right)()." }],
+    },
     {
       code: "const ok = status === 'valid';",
       errors: [{ message: "Avoid inline ===; compare with riocuru eq(left, right), a stage: with two values, call it, eq(left, right)()." }],

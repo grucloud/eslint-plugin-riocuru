@@ -59,7 +59,7 @@ ln -s "$PWD/skills/riocuru" ~/.claude/skills/riocuru
 | `riocuru/no-ternary` | Disallow ternary expressions (`? :`) | `ok ? a : b` | `switchCase([ok, a, b])` |
 | `riocuru/no-block-arrow` | Disallow block-bodied arrow functions (`=> { ... }`), except a block of expression statements | `(x) => { const y = f(x); return g(y); }` | `pipe(f, g)` |
 | `riocuru/no-passthrough-wrapper` | Remove redundant forwarding arrows, built-ins such as `Array.from` included. Preserve receivers and argument adapters such as `map(x => parseInt(x))`. `() => f()` as the first stage of `pipe(...)()` is redundant too | `(text) => normalize(text)` | `normalize` |
-| `riocuru/no-strict-equality` | Disallow inline `===`, `!==`, `<`, `<=`, `>` and `>=` | `x === "valid"` / `x.count <= 10` | `eq(identity, "valid")` / `lte(get("count"), 10)` |
+| `riocuru/no-strict-equality` | Disallow inline `===`, `!==`, `<`, `<=`, `>` and `>=` (allowed directly in `assert(...)`) | `x === "valid"` / `x.count <= 10` | `eq(identity, "valid")` / `lte(get("count"), 10)` |
 | `riocuru/no-destructure-pipe-wrapper` | Disallow `({ x }) => pipe(x, ...)` wrappers, unless a stage reads `x` from the scope | `({ res }) => pipe(res, send)` | `pipe(get("res"), send)` |
 | `riocuru/no-destructure-call` | Disallow `({ x }) => fn(x)` and `({ x }) => fn(x.y)` wrappers | `({ onRenew: notify }) => checkAndRenew(notify)` | `pipe(get("onRenew"), checkAndRenew)` |
 | `riocuru/no-dynamic-bracket-lookup` | Disallow `(key) => obj[key]` and `(obj) => obj[key]` dynamic bracket lookups | `(env) => process.env[env]` | `pipe(process.env, get([env]))` |

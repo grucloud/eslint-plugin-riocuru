@@ -214,7 +214,7 @@ export default [...riocuru.configs.recommended];
 
 ## 6. Comparisons & predicates
 
-- **No comparison operators (`riocuru/no-strict-equality`):** `===`, `!==`, `<`, `<=`, `>` and `>=`.
+- **No comparison operators (`riocuru/no-strict-equality`):** `===`, `!==`, `<`, `<=`, `>` and `>=`. A comparison passed directly to `assert(...)` stays: `assert(index >= 0)`.
   - Bad: `x => f(x) === b` / `x => f(x) !== b` → Good: `eq(f, b)` / `not(eq(f, b))`
   - Bad: `x => f(x) <= b` / `x => f(x) > b` → Good: `lte(f, b)` / `gt(f, b)`
 - **Never put functions on both sides of `eq`/`gt`/`gte`/`lt`/`lte` (`riocuru/no-two-fn-comparison`):** the right function receives the second argument, `undefined` in a pipeline, not the input. Resolve the values first, then compare them: a comparison of two values is a stage, called with `()`.

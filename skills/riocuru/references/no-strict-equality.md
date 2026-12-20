@@ -32,6 +32,8 @@ lte(f, A);
 
 A predicate such as `eq(get("status"), 204)` can be shared by a filter and a branch. Use `identity` to compare the entire input. When both operands depend on the record, resolve them together before comparing.
 
+A comparison passed directly to `assert(...)` or `assert.ok(...)` is allowed: `assert(index >= 0)` states an invariant, and there is no predicate to compose.
+
 ## Real-world examples
 
 **Bad**
