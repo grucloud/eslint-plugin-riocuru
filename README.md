@@ -58,6 +58,7 @@ ln -s "$PWD/skills/riocuru" ~/.claude/skills/riocuru
 | [`riocuru/no-sync`](skills/riocuru/references/no-sync.md) | Disallow calls to synchronous functions such as `readFileSync`: they block the event loop | `readFileSync(path)` | `readFile(path)` |
 | `riocuru/no-ternary` | Disallow ternary expressions (`? :`) | `ok ? a : b` | `switchCase([ok, a, b])` |
 | `riocuru/no-block-arrow` | Disallow block-bodied arrow functions (`=> { ... }`), except a block of expression statements | `(x) => { const y = f(x); return g(y); }` | `pipe(f, g)` |
+| `riocuru/no-class` | Use functions, pipelines or factories instead of classes | `class Encoder { encode(x) { return g(f(x)); } }` | `const encode = pipe(f, g);` |
 | `riocuru/no-function-declaration` | Prefer const arrows and pipelines to function declarations | `function h(x) { return g(f(x)); }` | `const h = pipe(f, g);` |
 | `riocuru/no-passthrough-wrapper` | Remove redundant forwarding arrows, built-ins such as `Array.from` included. Preserve receivers and argument adapters such as `map(x => parseInt(x))`. `() => f()` as the first stage of `pipe(...)()` is redundant too | `(text) => normalize(text)` | `normalize` |
 | `riocuru/no-strict-equality` | Disallow inline `===`, `!==`, `<`, `<=`, `>` and `>=` (allowed directly in `assert(...)`) | `x === "valid"` / `x.count <= 10` | `eq(identity, "valid")` / `lte(get("count"), 10)` |

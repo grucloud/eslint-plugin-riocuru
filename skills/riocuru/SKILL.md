@@ -20,6 +20,7 @@ export default [...riocuru.configs.recommended];
 | --- | --- | --- |
 | [`riocuru/no-bare-console-stage`](references/no-bare-console-stage.md) | `pipe(a, (b) => console.log(b), f)` | `pipe(a, tap((b) => console.log(b)), f)` |
 | [`riocuru/no-block-arrow`](references/no-block-arrow.md) | `(a) => { const b = f(a); return g(b); }` | `pipe(f, g)` |
+| [`riocuru/no-class`](references/no-class.md) | `class Encoder { encode(x) { return g(f(x)); } }` | `const encode = pipe(f, g);` |
 | [`riocuru/no-function-declaration`](references/no-function-declaration.md) | `function h(x) { return g(f(x)); }` | `const h = pipe(f, g);` |
 | [`riocuru/no-callprop-collection`](references/no-callprop-collection.md) | `callProp("map", f)` | `map(f)` |
 | [`riocuru/no-nested-curried-call`](references/no-nested-curried-call.md) | `f(a)(g(x))` | `pipe(x, g, f(a))` |
@@ -137,6 +138,7 @@ export default [...riocuru.configs.recommended];
   - Bad: `const f = (g) => pipe(g, h); const run = f(get("a"));` → Good: `const run = pipe(get("a"), h);`
 - **Function wrappers take an options object:** pass a wrapped handler inside the options object rather than data-last currying `f(a)(g)`.
   - Bad: `f(a)(g)` → Good: `f({ a, handler: g })` (or `f(g)` when nothing else is configured)
+- **Classes ([`riocuru/no-class`](references/no-class.md)).** Use functions and pipelines for transformations. When operations share configuration, return a plain object of functions from a factory. Avoid class declarations and class expressions.
 - **Function declarations ([`riocuru/no-function-declaration`](references/no-function-declaration.md)).** Define transformations as named `const` pipelines or expression-bodied arrows. Move initialization above its first use. Preserve receiver binding for methods.
 - **Single-expression arrows (`riocuru/no-block-arrow`):** Use expression bodies for every arrow. A block of expression statements run for their effects, such as `tap(() => { assert(a); logger.debug(a); })`, is allowed. For factories, [extract shared setup](references/no-block-arrow.md#database-factories) into a stage that runs once per resource.
   - Bad: `(a) => { const b = f(a); return g(b); }` → Good: `pipe(f, g)`
