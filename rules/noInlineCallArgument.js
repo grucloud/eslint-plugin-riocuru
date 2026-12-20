@@ -1,6 +1,6 @@
 import { isNestedCallArrow } from "./noNestedCallArrow.js";
 import { visitBranches } from "./branches.js";
-import { and, eq, forEach, get, isIn, not, or, pipe, tap } from "riocuru";
+import { and, eq, forEach, get, isIn, isString, not, or, pipe, tap } from "riocuru";
 import { isPipe, pipeStages, stageCallback } from "./bindings.js";
 import { hasRefInRange } from "./stageReferences.js";
 
@@ -41,6 +41,15 @@ const inlineRequest = (context) => and(
   not(parameterCallee(context)),
 );
 
+// A constant error message needs no intermediate stage in a conditional branch.
+const failureBranch = and(
+  eq(get("type"), "ArrowFunctionExpression"),
+  eq(get("params.length"), 0),
+  eq(get("body.callee.name"), "fail"),
+  eq(get("body.arguments.0.type"), "Literal"),
+  pipe(get("body.arguments.0.value"), isString),
+);
+
 const inspect = (context) => tap.if(
   inlineRequest(context),
   ({ body }) => context.report({
@@ -63,7 +72,7 @@ export default {
     'ObjectExpression > Property[kind="init"][method=false]': pipe(get("value"), inspect(context)),
     CallExpression: pipe(
       tap.if(isPipe(context), pipe(pipeStages, forEach(pipe(stageCallback(context), inspect(context))))),
-      visitBranches(context)(() => pipe(stageCallback(context), inspect(context))),
+      visitBranches(context)(() => tap.if(not(failureBranch), pipe(stageCallback(context), inspect(context)))),
     ),
   }),
 };

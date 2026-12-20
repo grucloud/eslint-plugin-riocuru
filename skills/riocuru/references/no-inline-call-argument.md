@@ -271,6 +271,10 @@ pipe(
 
 Pass the options to the outer pipeline. Wrapping the inner pipeline in `tryCatch` lets `handleError` catch errors from both `parseArgs` and `main`.
 
+## Constant error messages
+
+Keep a direct failure branch such as `switchCase(ok, proceed, () => fail("Unexpected authentication response"))`. The arrow already defers the failure until the branch runs. A computed message such as `fail(reason())` still has a separate operation to inspect.
+
 ## Scope
 
 The rule checks synchronous expression-bodied arrow stages and direct `tap` callbacks in variadic and bracketed pipelines. It also checks result branches and the fallback of `switchCase`, the action in `when` and `unless`, and direct `tap` callbacks in those positions. Predicates are excluded. Calls with spread arguments are skipped when the branch positions are uncertain. The call must take exactly one nested call, inline object, array, string, number, boolean, `null` or template literal. Both static and interpolated templates qualify. Regular expressions and BigInt literals are excluded. The callee can be a standalone identifier or a method on a captured identifier. A function supplied by the stage input, as in `pipe(send => send({ id }))`, must stay inside the stage because it is unavailable when the pipeline is built. The rule skips dynamic and optional calls, multiple arguments, console logging and standalone callbacks outside the checked positions. For a method on the stage input itself, see [`riocuru/no-method-wrapper`](no-method-wrapper.md).

@@ -11,6 +11,9 @@ const errors = [{ messageId: "separate" }];
 
 tester.run("no-inline-call-argument", plugin.rules["no-inline-call-argument"], {
   valid: [
+    "switchCase(p, ok, () => fail('Unexpected authentication response'))",
+    "when(p, () => fail('Missing key'))",
+    "unless(p, () => fail('Connection closed'))",
     "when(Boolean, pipe(() => 82, encodeByte, wire.send))",
     "pipe(x => f(g(x)))", // no-nested-call-arrow owns the simple unary case.
     "pipe(x => assert.doesNotReject(client.send(x)))",
@@ -125,8 +128,8 @@ tester.run("no-inline-call-argument", plugin.rules["no-inline-call-argument"], {
       errors: [{ messageId: "separate", type: "ObjectExpression", data: { callee: "loginKey" } }],
       output: null,
     },
-    { code: "switchCase(p, x => send({x}), q, x => batch([x]), () => fail('missing'))", errors: [...errors, ...errors, ...errors] },
-    { code: "switchCase(p, ok, () => fail('missing'))", errors },
+    { code: "switchCase(p, x => send({x}), q, x => batch([x]), () => log('missing'))", errors: [...errors, ...errors, ...errors] },
+    { code: "switchCase(p, ok, () => log('missing'))", errors },
     { code: "pipe(switchCase(p, x => client.send({x}), false))", errors },
     { code: "when(ok, x => save({x}))", errors },
     { code: "unless(ok, () => client.send(false))", errors },
