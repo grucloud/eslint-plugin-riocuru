@@ -18,8 +18,11 @@ export const isComputedArgument = (node) =>
       false, // Array holes.
       pipe(get("type"), isValue),
       false,
+      // A template or a RegExp built from values: computed only when a part holds a call.
       eq(get("type"), "TemplateLiteral"),
-      not(eq(get("expressions.length"), 0)),
+      pipe(get("expressions"), some(isComputedArgument)),
+      and(eq(get("type"), "NewExpression"), eq(get("callee.type"), "Identifier"), eq(get("callee.name"), "RegExp")),
+      pipe(get("arguments"), some(isComputedArgument)),
       and(eq(get("type"), "UnaryExpression"), pipe(get("operator"), isIn(["+", "-"]))),
       pipe(get("argument"), isComputedArgument),
       and(

@@ -75,8 +75,10 @@ pipe(
 
 ## What counts as an argument
 
-The rule checks the method name and each argument, including nested objects, arrays, keys and spreads. Resolve calls, constructors, interpolated strings and conditional expressions first.
+The rule checks the method name and each argument, including nested objects, arrays, keys and spreads. Resolve calls, constructors and conditional expressions first, including calls inside interpolated strings.
 
 Simple arithmetic on available values can stay inline. Both `callProp("at", offset + 1)` and `callProp("slice", 0, -FINALIZE_SUFFIX.length)` are valid. In `callProp("at", offset + next())`, the call to `next()` still belongs in a preceding stage.
+
+A template or a `RegExp` built from values can stay inline: the stage builds it once, and no call can return a promise. Both ``callProp("replace", `efs://${config.region}.`, "")`` and ``callProp("match", new RegExp(`^${path}$`, "ig"))`` are valid. In ``callProp("match", new RegExp(`^${plural(type)}$`))``, the call to `plural` still belongs in a preceding stage.
 
 Literals, identifiers, ordinary property references and callbacks are valid. For example, `callProp("once", "close", () => release())` defers the call until the event fires.

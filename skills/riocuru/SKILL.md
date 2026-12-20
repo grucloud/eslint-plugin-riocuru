@@ -24,6 +24,7 @@ export default [...riocuru.configs.recommended];
 | [`riocuru/no-nested-curried-call`](references/no-nested-curried-call.md) | `f(a)(g(x))` | `pipe(x, g, f(a))` |
 | [`riocuru/no-compose-data`](references/no-compose-data.md) | `compose(map(f), filter(p))` | `pipe(filter(p), map(f))` |
 | [`riocuru/no-computed-callprop-argument`](references/no-computed-callprop-argument.md) | `pipe(obj, callProp("send", f(a)))` | `pipe(a, f, send(obj))` |
+| [`riocuru/no-computed-method-argument`](references/no-computed-method-argument.md) | `(r) => r.send(f(a))` | `pipe(all({ r: identity, b: () => f(a) }), ({ r, b }) => r.send(b))` |
 | [`riocuru/no-consecutive-collection-stages`](references/no-consecutive-collection-stages.md) | `[map(f), map(g)]` / `[filter(f), filter(g)]` | `map(pipe(f, g))` / `filter(and(f, g))` |
 | [`riocuru/no-data-last-combinator`](references/no-data-last-combinator.md) | `switchCase(f, g, h)(a)` | `pipe(a, switchCase(f, g, h))` |
 | [`riocuru/no-destructure-call`](references/no-destructure-call.md) | `({ a }) => f(a)` / `({ a }) => f(a.b)` | `pipe(get("a"), f)` / `pipe(get("a.b"), f)` |
@@ -166,7 +167,7 @@ export default [...riocuru.configs.recommended];
   - Bad: `(a) => a.f(b)` → Good: `callProp("f", b)`
   - In `eq`, `gt`, `gte`, `lt` and `lte`, use `callProp` on the same side as the original method call when the other operand is a fixed value. See the [comparison examples](references/no-method-wrapper.md#comparisons).
   - Bad: `p => eq(p.get("DryRun"), "true")` → Good: `eq(callProp("get", "DryRun"), "true")`
-- **Resolve method arguments first ([`riocuru/no-computed-callprop-argument`](references/no-computed-callprop-argument.md)).** Keep simple arithmetic such as `offset + 1` and `-suffix.length` inline. Move calls into preceding stages, including calls nested in arithmetic, options or arrays. When the pipeline supplies a method argument, capture the receiver in a named stage such as `const end = (res) => (body) => res.end(body)`.
+- **Resolve method arguments first ([`riocuru/no-computed-callprop-argument`](references/no-computed-callprop-argument.md)).** Keep simple arithmetic such as `offset + 1` and `-suffix.length` inline, and templates or `RegExp`s built from values such as `` `efs://${config.region}.` ``. Move calls into preceding stages, including calls nested in arithmetic, options or arrays. When the pipeline supplies a method argument, capture the receiver in a named stage such as `const end = (res) => (body) => res.end(body)`. When the pipeline supplies the receiver instead, compute the argument in a stage too, gathered with `all`, rather than inside `(client) => client.deleteBlob(getBlobName(name))`: there it cannot be tapped ([`riocuru/no-computed-method-argument`](references/no-computed-method-argument.md)).
   - Bad: `pipe(res, callProp("end", serialize(body)))` → Good: `pipe(body, serialize, end(res))`
 - **Chained transform methods (`riocuru/no-method-chain`):** replace chained string/array transform methods (`split`, `join`, `slice`, `trim`, `toLowerCase`, `toUpperCase`, `replace`, `replaceAll`, `startsWith`, `endsWith`, `at`, `reverse`, `sort`) on calls or array literals with `pipe(..., callProp(...))`.
   - Bad: `f(a).split("/").join("-")` / `[a, b].join(".")` → Good: `pipe(a, f, callProp("split", "/"), callProp("join", "-"))` / `pipe(() => [a, b], callProp("join", "."))()`

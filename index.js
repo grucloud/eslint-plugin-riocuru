@@ -4,6 +4,7 @@ import noCallpropCollection from "./rules/noCallpropCollection.js";
 import noComposeData from "./rules/noComposeData.js";
 import noNestedCurriedCall from "./rules/noNestedCurriedCall.js";
 import noComputedCallpropArgument from "./rules/noComputedCallpropArgument.js";
+import noComputedMethodArgument from "./rules/noComputedMethodArgument.js";
 import noConsecutiveCollectionStages from "./rules/noConsecutiveCollectionStages.js";
 import noDataLastCombinator from "./rules/noDataLastCombinator.js";
 import noDestructureCall from "./rules/noDestructureCall.js";
@@ -62,6 +63,7 @@ export const rules = {
   "no-compose-data": noComposeData,
   "no-nested-curried-call": noNestedCurriedCall,
   "no-computed-callprop-argument": noComputedCallpropArgument,
+  "no-computed-method-argument": noComputedMethodArgument,
   "no-consecutive-collection-stages": noConsecutiveCollectionStages,
   "no-data-last-combinator": noDataLastCombinator,
   "no-destructure-call": noDestructureCall,
@@ -134,6 +136,7 @@ export const configs = {
         "riocuru/no-compose-data": "error",
         "riocuru/no-nested-curried-call": "error",
         "riocuru/no-computed-callprop-argument": "error",
+        "riocuru/no-computed-method-argument": "error",
         "riocuru/no-consecutive-collection-stages": "error",
         "riocuru/no-data-last-combinator": "error",
         "riocuru/no-destructure-call": "error",
