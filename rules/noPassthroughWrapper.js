@@ -79,11 +79,13 @@ export default {
   create: (context) => ({
     'ArrowFunctionExpression[body.type!="BlockStatement"]': switchCase(
       isIdentityWrapper,
-      (node) =>
-        context.report({
+      pipe(
+        (node) => ({
           node,
           message: "Use identity from riocuru instead of (x) => x.",
         }),
+        reportTo(context),
+      ),
       and(isUnaryCallWrapper(context), not(keepAdapter(context))),
       (node) =>
         pipe(node,
@@ -96,11 +98,13 @@ export default {
           reportTo(context),
         ),
       isNullaryFirstStage(context),
-      (node) =>
-        context.report({
+      pipe(
+        (node) => ({
           node,
           message: `Pass ${node.body.callee.name} directly instead of () => ${node.body.callee.name}(): pipe(...)() runs its first stage without a value.`,
         }),
+        reportTo(context),
+      ),
       isConstantFirstStage(context),
       (node) =>
         pipe(node,

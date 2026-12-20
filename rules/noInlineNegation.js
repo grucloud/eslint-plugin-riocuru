@@ -1,3 +1,5 @@
+import { reportWith } from "./report.js";
+
 export default {
   meta: {
     type: "suggestion",
@@ -7,10 +9,8 @@ export default {
     schema: [],
   },
   create: (context) => ({
-    'ArrowFunctionExpression[body.type="UnaryExpression"][body.operator="!"]': (node) =>
-      context.report({
-        node,
-        message: "Avoid inline negation arrow (=> !...); wrap the predicate with riocuru not(...).",
-      }),
+    'ArrowFunctionExpression[body.type="UnaryExpression"][body.operator="!"]': reportWith(context)({
+      message: "Avoid inline negation arrow (=> !...); wrap the predicate with riocuru not(...).",
+    }),
   }),
 };

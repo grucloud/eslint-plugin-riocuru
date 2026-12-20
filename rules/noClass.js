@@ -1,3 +1,5 @@
+import { reportWith } from "./report.js";
+
 export default {
   meta: {
     type: "suggestion",
@@ -8,6 +10,8 @@ export default {
     },
   },
   create: (context) => ({
-    "ClassDeclaration, ClassExpression": (node) => context.report({ node, messageId: "noClass" }),
+    "ClassDeclaration, ClassExpression": reportWith(context)({
+      messageId: "noClass",
+    }),
   }),
 };

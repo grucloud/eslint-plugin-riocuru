@@ -1,3 +1,5 @@
+import { reportWith } from "./report.js";
+
 export default {
   meta: {
     type: "suggestion",
@@ -8,6 +10,8 @@ export default {
     },
   },
   create: (context) => ({
-    FunctionDeclaration: (node) => context.report({ node, messageId: "declaration" }),
+    FunctionDeclaration: reportWith(context)({
+      messageId: "declaration",
+    }),
   }),
 };

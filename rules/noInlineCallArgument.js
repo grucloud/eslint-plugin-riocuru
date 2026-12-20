@@ -1,3 +1,4 @@
+import { visitBranches } from "./branches.js";
 import { and, eq, forEach, get, isIn, not, or, pipe, tap } from "riocuru";
 import { isPipe, pipeStages, stageCallback } from "./bindings.js";
 import { hasRefInRange } from "./stageReferences.js";
@@ -43,16 +44,17 @@ const inspect = (context) => tap.if(
 export default {
   meta: {
     type: "suggestion",
-    docs: { description: "Separate inline objects, arrays and literal arguments from function and method calls in pipe stages" },
+    docs: { description: "Separate inline objects, arrays and literal arguments from function and method calls in pipeline stages, conditional branches and object callbacks" },
     schema: [],
     messages: {
       separate: "Build the argument first, then call {{callee}} in a separate stage.",
     },
   },
   create: (context) => ({
-    CallExpression: tap.if(
-      isPipe(context),
-      pipe(pipeStages, forEach(pipe(stageCallback(context), inspect(context)))),
+    'ObjectExpression > Property[kind="init"][method=false]': pipe(get("value"), inspect(context)),
+    CallExpression: pipe(
+      tap.if(isPipe(context), pipe(pipeStages, forEach(pipe(stageCallback(context), inspect(context))))),
+      visitBranches(context)(() => pipe(stageCallback(context), inspect(context))),
     ),
   }),
 };

@@ -1,3 +1,4 @@
+import { reportTo } from "./report.js";
 import { and, eq, get, identity, isString, or, pipe, switchCase, tap, when } from "riocuru";
 import { calls, combinatorName } from "./bindings.js";
 import { comparesZero, countSelector, lengthComparison, lengthGet, lengthNegation } from "./countSelectors.js";
@@ -9,7 +10,7 @@ const count = (context) => or(
 );
 
 const reportKind = ({ context, kindOf }) => (node) =>
-  pipe(node, kindOf, when(isString, (messageId) => context.report({ node, messageId })));
+  pipe(node, kindOf, when(isString, pipe((messageId) => ({ node, messageId }), reportTo(context))));
 
 export default {
   meta: {
@@ -26,8 +27,8 @@ export default {
       and(comparesZero(context), pipe(get("arguments.0"), count(context))),
       switchCase(
         calls(context)("eq"),
-        (node) => context.report({ node, messageId: "empty" }),
-        (node) => context.report({ node, messageId: "nonempty" }),
+        pipe((node) => ({ node, messageId: "empty" }), reportTo(context)),
+        pipe((node) => ({ node, messageId: "nonempty" }), reportTo(context)),
       ),
     ),
     BinaryExpression: reportKind({ context, kindOf: lengthComparison }),

@@ -1,3 +1,5 @@
+import { reportWith } from "./report.js";
+
 export default {
   meta: {
     type: "suggestion",
@@ -7,10 +9,8 @@ export default {
     schema: [],
   },
   create: (context) => ({
-    ConditionalExpression: (node) =>
-      context.report({
-        node,
-        message: "Avoid ternary (? :); branch with riocuru switchCase(...).",
-      }),
+    ConditionalExpression: reportWith(context)({
+      message: "Avoid ternary (? :); branch with riocuru switchCase(...).",
+    }),
   }),
 };

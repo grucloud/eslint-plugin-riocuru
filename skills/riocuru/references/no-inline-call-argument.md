@@ -9,10 +9,69 @@ When a pipeline stage supplies an inline object, array or literal for a standalo
 | `pipe(() => JSON.stringify({ id }), f)()` | `pipe({ id }, JSON.stringify, f)` |
 | `pipe(id => JSON.stringify({ id }), f)` | `pipe(id => ({ id }), JSON.stringify, f)` |
 | `pipe(x => JSON.stringify([x]))` | `pipe(x => [x], JSON.stringify)` |
+| `switchCase(p, x => f({ x }), g)` | `switchCase(p, pipe(x => ({ x }), f), g)` |
+| `switchCase(p, f, () => g("x"))` | `switchCase(p, f, pipe(() => "x", g))` |
+| `when(p, x => f([x]))` | `when(p, pipe(x => [x], f))` |
+| `unless(p, () => f(0))` | `unless(p, pipe(() => 0, f))` |
+| `{ run: x => f({ x }) }` | `{ run: pipe(x => ({ x }), f) }` |
+| `{ a: { b: () => f(4) } }` | `{ a: { b: pipe(() => 4, f) } }` |
 
 ## Why this rule exists
 
 An inline call combines request construction and execution in one arrow. Separating them lets a debugger inspect the exact request before the side effect. The function can then handle requests built in different ways without a wrapper.
+
+## Build the login request only when an identity exists
+
+**Bad**
+
+```js
+switchCase(
+  () => Boolean(options.identity),
+  () => loginKey({ key: encodePublicKey(options.identity.publicKey), sign }),
+  false,
+);
+```
+
+**Good**
+
+```js
+switchCase(
+  () => Boolean(options.identity),
+  pipe(
+    () => ({ key: encodePublicKey(options.identity.publicKey), sign }),
+    loginKey,
+  ),
+  false,
+);
+```
+
+The first stage builds the request only if the predicate succeeds. An eager `pipe({ key: ... }, loginKey)` would access `options.identity.publicKey` while constructing the conditional, even when the identity is absent. The same lazy pattern applies to the fallback and to the action in `when` or `unless`.
+
+## Prepare a signing request inside a nested callback
+
+**Bad**
+
+```js
+const options = {
+  identity: {
+    sign: (data) => signature({ key: privateKey, data }),
+  },
+};
+```
+
+**Good**
+
+```js
+const options = {
+  identity: {
+    sign: pipe((data) => ({ key: privateKey, data }), signature),
+  },
+};
+```
+
+The callback builds a fresh request each time it receives data. The signing function remains a separate stage, so the request builder can be tested independently. Avoid logging private keys.
+
+The rule checks arrow functions assigned directly to object properties at any nesting depth, including objects supplied to other functions. It skips method definitions and callbacks such as `client => client.send({ id })` where the callback supplies the receiver.
 
 ## Load a configuration file on demand
 
@@ -194,7 +253,7 @@ Pass the options to the outer pipeline. Wrapping the inner pipeline in `tryCatch
 
 ## Scope
 
-The rule checks synchronous expression-bodied arrow stages and direct `tap` callbacks in variadic and bracketed pipelines. The call must take exactly one inline object, array, string, number, boolean, `null` or template literal. Both static and interpolated templates qualify. Regular expressions and BigInt literals are excluded. The callee can be a standalone identifier or a method on a captured identifier. A function supplied by the stage input, as in `pipe(send => send({ id }))`, must stay inside the stage because it is unavailable when the pipeline is built. The rule skips dynamic and optional calls, multiple arguments, console logging and standalone callbacks. For a method on the stage input itself, see [`riocuru/no-method-wrapper`](no-method-wrapper.md).
+The rule checks synchronous expression-bodied arrow stages and direct `tap` callbacks in variadic and bracketed pipelines. It also checks result branches and the fallback of `switchCase`, the action in `when` and `unless`, and direct `tap` callbacks in those positions. Predicates are excluded. Calls with spread arguments are skipped when the branch positions are uncertain. The call must take exactly one inline object, array, string, number, boolean, `null` or template literal. Both static and interpolated templates qualify. Regular expressions and BigInt literals are excluded. The callee can be a standalone identifier or a method on a captured identifier. A function supplied by the stage input, as in `pipe(send => send({ id }))`, must stay inside the stage because it is unavailable when the pipeline is built. The rule skips dynamic and optional calls, multiple arguments, console logging and standalone callbacks outside the checked positions. For a method on the stage input itself, see [`riocuru/no-method-wrapper`](no-method-wrapper.md).
 
 There is no automatic fix. `client()` runs when the pipeline is built. If the client changes between requests, resolve it inside the stage with `request => client().send(request)`.
 
