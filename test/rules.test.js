@@ -945,6 +945,29 @@ tester.run("riocuru/no-dynamic-bracket-lookup", plugin.rules["no-dynamic-bracket
 
 tester.run("riocuru/no-template-prepend-append", plugin.rules["no-template-prepend-append"], {
   valid: [
+    "x => x + 1",
+    "x => 1 + x",
+    "x => x + offset",
+    "x => x + 1 + 'px'",
+    "x => x + offset + 'px'",
+    "x => 1n + x",
+    "x => x - '1'",
+    "x => x + ''",
+    "x => '' + x",
+    "x => 'a' + x + 'b'",
+    "x => x + '/' + x",
+    "x => 'name: ' + x.name",
+    "x => getPrefix() + '/' + x",
+    "x => x + '/' + suffix()",
+    "x => x + '/' + i++",
+    "x => x + ('/' + (value = y))",
+    "x => tag`prefix` + x",
+    "const n = 1; x => x + n",
+    "let prefix = '/'; x => prefix + x",
+    "(x, y) => x + '/' + y",
+    "({ x }) => x + '.js'",
+    "const prefix = '/'; (prefix) => prefix + count",
+
     'prepend("  ");',
     'append(".js");',
     "(x) => `a${x}b`;",
@@ -964,6 +987,24 @@ tester.run("riocuru/no-template-prepend-append", plugin.rules["no-template-prepe
     "(id) => `${tag`a`}/${id}`;",
   ],
   invalid: [
+    {
+      code: 'digest => "SHA256:" + digest',
+      errors: [{ message: "Use prepend(...) from riocuru for the string prefix before digest." }],
+    },
+    {
+      code: "dir => dir + '/agent'",
+      errors: [{ message: "Use append(...) from riocuru for the string suffix after dir." }],
+    },
+    { code: "pipe(read, x => 'prefix:' + x)", errors: 1 },
+    { code: "x => base + '/' + x", errors: 1 },
+    { code: "x => x + '/' + suffix", errors: 1 },
+    { code: "x => x + ('/' + suffix)", errors: 1 },
+    { code: "x => ('base/' + dir) + x", errors: 1 },
+    { code: "x => `${base}/` + x", errors: 1 },
+    { code: "x => x + `/${suffix}`", errors: 1 },
+    { code: "const prefix = '/'; x => prefix + x", errors: 1 },
+    { code: "const ext = '.js'; x => x + ext", errors: 1 },
+
     {
       code: "(name) => `  ${name}`;",
       errors: [

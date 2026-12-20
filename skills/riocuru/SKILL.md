@@ -59,7 +59,7 @@ export default [...riocuru.configs.recommended];
 | [`riocuru/no-simple-transform`](references/no-simple-transform.md) | `transform(Transducer.map(f), [])` | `map(f)` / `flatMap(f)` |
 | [`riocuru/no-spread-accumulator`](references/no-spread-accumulator.md) | `reduce((acc, x) => [...acc, f(x)], [])` | `map(f)` |
 | [`riocuru/no-strict-equality`](references/no-strict-equality.md) | `x => f(x) === b` / `x => f(x) <= b` | `eq(f, b)` / `lte(f, b)` |
-| [`riocuru/no-template-prepend-append`](references/no-template-prepend-append.md) | ``(b) => `a${b}` `` / ``(a) => `${a}b` `` | `prepend("a")` / `append("b")` |
+| [`riocuru/no-template-prepend-append`](references/no-template-prepend-append.md) | `(b) => "a" + b` / ``(a) => `${a}b` `` | `prepend("a")` / `append("b")` |
 | [`riocuru/no-switchcase-without-default`](references/no-switchcase-without-default.md) | `switchCase(p, f)` | `switchCase(p, f, undefined)` |
 | [`riocuru/no-sync`](references/no-sync.md) | `fSync(a)` | `f(a)` |
 | [`riocuru/no-ternary`](references/no-ternary.md) | `f(a) ? a : b` | `unless(f, () => b)` |
@@ -181,6 +181,7 @@ export default [...riocuru.configs.recommended];
 - **Prefix and suffix strings (`riocuru/no-template-prepend-append`):**
   - Bad: ``(b) => `a${b}` `` → Good: `prepend("a")`
   - Bad: ``(a) => `${a}b` `` → Good: `append("b")`
+  - For string concatenation, replace `digest => "SHA256:" + digest` with `prepend("SHA256:")` and `dir => dir + "/agent"` with `append("/agent")`. Preserve arithmetic such as `n => n + 1`.
   - A fixed part computed at each call stays in a template: `prepend` would compute it once, when the stage is built. Gather the values first: `` pipe(all({ accountId: () => config.accountId(), id: identity }), ({ accountId, id }) => `${accountId}:${id}`) ``. See [the guide](references/no-template-prepend-append.md#a-part-computed-at-each-call).
 - **Plain objects from entry iterables:** convert `URLSearchParams`, `Headers`, `FormData`, or `Map` with `Object.fromEntries` at the start of `pipe` before `get` or `assign`.
 

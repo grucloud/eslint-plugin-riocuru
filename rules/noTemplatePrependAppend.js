@@ -1,6 +1,8 @@
-import { and, eq, filter, first, flatMap, get, gt, identity, isIn, last, not, or, pipe, some, switchCase, tap, unless } from "riocuru";
+import { and, eq, filter, first, flatMap, get, gt, identity, isIn, isString, last, not, or, pipe, some, switchCase, tap, unless } from "riocuru";
 
-const evaluatedAtCall = isIn(["CallExpression", "NewExpression", "AwaitExpression", "TaggedTemplateExpression"]);
+import { declaredValue } from "./bindings.js";
+
+const evaluatedAtCall = isIn(["CallExpression", "NewExpression", "AwaitExpression", "TaggedTemplateExpression", "UpdateExpression", "AssignmentExpression"]);
 
 // The child nodes of a node, from the parser's visitor keys
 const childNodes = (visitorKeys) => (node) =>
@@ -28,12 +30,48 @@ const reportWith = (context) => (message) => (node) =>
     data: { param: node.params[0].name },
   });
 
+const plus = and(eq(get("type"), "BinaryExpression"), eq(get("operator"), "+"));
+
+const stringLiteral = or(
+  and(eq(get("type"), "Literal"), pipe(get("value"), isString), not(eq(get("value"), ""))),
+  and(eq(get("type"), "TemplateLiteral"), not(eq(get("quasis.0.value.raw"), ""))),
+  and(eq(get("type"), "TemplateLiteral"), gt(get("expressions.length"), 0)),
+);
+
+const stringPart = (context) =>
+  or(
+    stringLiteral,
+    and(eq(get("type"), "Identifier"), pipe(declaredValue(context), stringLiteral)),
+    and(plus, or(
+      pipe(get("left"), (left) => stringPart(context)(left)),
+      pipe(get("right"), (right) => stringPart(context)(right)),
+    )),
+  );
+
+const parameter = (name) => and(eq(get("type"), "Identifier"), eq(get("name"), name));
+
+// + associates left to right. In x + 1 + "px" the first addition may be numeric.
+const startsWithParameter = (context, name) =>
+  and(plus, or(
+    and(pipe(get("left"), parameter(name)), pipe(get("right"), stringPart(context))),
+    pipe(get("left"), (left) => startsWithParameter(context, name)(left)),
+  ));
+
+const checkAddition = (context) => (node) =>
+  pipe(node, switchCase(
+    and(pipe(get("body.right"), parameter(node.params[0].name)), pipe(get("body.left"), stringPart(context))),
+    reportWith(context)("Use prepend(...) from riocuru for the string prefix before {{param}}."),
+    pipe(get("body"), startsWithParameter(context, node.params[0].name)),
+    reportWith(context)("Use append(...) from riocuru for the string suffix after {{param}}."),
+    identity,
+  ));
+
 export default {
   meta: {
     type: "suggestion",
     docs: {
       description:
-        "Prefer prepend(...) and append(...) over prefix/suffix template literal arrows",
+        "Prefer prepend(...) and append(...) for string prefixes and suffixes in template literals and concatenations",
     },
     schema: [],
   },
@@ -42,18 +80,22 @@ export default {
       and(
         eq(get("params.length"), 1),
         eq(get("params.0.type"), "Identifier"),
-        eq(get("body.type"), "TemplateLiteral"),
-        gt(get("body.quasis.length"), 1),
-        // The parameter is in the template once: other values are captured ones, such as `${x}/${prefix}`
+        or(pipe(get("body"), plus), and(
+          eq(get("body.type"), "TemplateLiteral"),
+          gt(get("body.quasis.length"), 1),
+        )),
+        // Only one reference may belong to the input.
         pipe(
           (node) => context.sourceCode.getDeclaredVariables(node),
           first,
           get("references.length"),
           eq(identity, 1),
         ),
-        not(pipe(get("body.expressions"), some(hasCall(context.sourceCode.visitorKeys)))),
+        not(pipe(get("body"), hasCall(context.sourceCode.visitorKeys))),
       ),
       switchCase(
+        pipe(get("body"), plus),
+        checkAddition(context),
         and(
           isParamAt(last),
           pipe(get("body.quasis"), last, eq(get("value.raw"), "")),
