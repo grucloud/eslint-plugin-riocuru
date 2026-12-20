@@ -1,4 +1,21 @@
-import { and, eq, first, get, gt, identity, last, or, pipe, switchCase, tap } from "riocuru";
+import { and, eq, filter, first, flatMap, get, gt, identity, isIn, last, not, or, pipe, some, switchCase, tap, unless } from "riocuru";
+
+const evaluatedAtCall = isIn(["CallExpression", "NewExpression", "AwaitExpression", "TaggedTemplateExpression"]);
+
+// The child nodes of a node, from the parser's visitor keys
+const childNodes = (visitorKeys) => (node) =>
+  pipe(visitorKeys,
+    get([node.type], []),
+    flatMap((key) => pipe(node, get([key]), unless(Array.isArray, (child) => [child]))),
+    filter(get("type")),
+  );
+
+// Whether a node holds an expression computed at each call: prepend(...) would compute it once, when the stage is built.
+const hasCall = (visitorKeys) =>
+  or(
+    pipe(get("type"), evaluatedAtCall),
+    pipe(childNodes(visitorKeys), some((child) => hasCall(visitorKeys)(child))),
+  );
 
 // Whether the expression at an edge of the template, first or last, is the parameter
 const isParamAt = (edge) => (node) =>
@@ -34,6 +51,7 @@ export default {
           get("references.length"),
           eq(identity, 1),
         ),
+        not(pipe(get("body.expressions"), some(hasCall(context.sourceCode.visitorKeys)))),
       ),
       switchCase(
         and(

@@ -925,6 +925,11 @@ tester.run("riocuru/no-template-prepend-append", plugin.rules["no-template-prepe
     "(x) => `${f(x)}/${y}`;",
     "(x) => `${y}${x}/`;",
     "(x) => `/${x}${y}`;",
+    // A part computed at each call: prepend would compute it once, when the stage is built
+    "(id) => `arn:${config.accountId()}:${id}`;",
+    "(id) => `${id}::${new Date().toISOString()}`;",
+    "async (id) => `${await read()}/${id}`;",
+    "(id) => `${tag`a`}/${id}`;",
   ],
   invalid: [
     {

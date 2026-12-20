@@ -176,6 +176,7 @@ export default [...riocuru.configs.recommended];
 - **Prefix and suffix strings (`riocuru/no-template-prepend-append`):**
   - Bad: ``(b) => `a${b}` `` → Good: `prepend("a")`
   - Bad: ``(a) => `${a}b` `` → Good: `append("b")`
+  - A fixed part computed at each call stays in a template: `prepend` would compute it once, when the stage is built. Gather the values first: `` pipe(all({ accountId: () => config.accountId(), id: identity }), ({ accountId, id }) => `${accountId}:${id}`) ``. See [the guide](references/no-template-prepend-append.md#a-part-computed-at-each-call).
 - **Plain objects from entry iterables:** convert `URLSearchParams`, `Headers`, `FormData`, or `Map` with `Object.fromEntries` at the start of `pipe` before `get` or `assign`.
 
 ## 5. Collections
