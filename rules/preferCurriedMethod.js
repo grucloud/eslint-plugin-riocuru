@@ -1,15 +1,6 @@
-import { and, eq, every, filter, forEach, get, identity, isIn, not, or, pipe, size, tap } from "riocuru";
+import { and, eq, forEach, get, isIn, not, pipe, tap } from "riocuru";
 import { definition, isPipe, pipeStages, stageCallback } from "./bindings.js";
-
-const identifier = eq(get("type"), "Identifier");
-
-const forwardsInput = (name) => pipe(
-  get("arguments"),
-  and(
-    every(or(identifier, eq(get("type"), "Literal"))),
-    pipe(filter(and(identifier, eq(get("name"), name))), size, eq(identity, 1)),
-  ),
-);
+import { identifier, forwardsInput } from "./forwardedInput.js";
 
 const globalReceiver = (context) => and(
   pipe(get("name"), isIn(["console", "JSON", "Math", "Object", "Array", "Number", "Buffer", "Promise"])),

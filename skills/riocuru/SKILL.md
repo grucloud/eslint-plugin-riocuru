@@ -68,6 +68,8 @@ export default [...riocuru.configs.recommended];
 | [`riocuru/no-two-fn-comparison`](references/no-two-fn-comparison.md) | `eq(f, g)` | `pipe(all([f, g]), ([a, b]) => eq(a, b)())` |
 | [`riocuru/no-typeof`](references/no-typeof.md) | `typeof a === "string"` / `(a) => typeof a !== "object"` | `isString(a)` / `not(isObject)` |
 | [`riocuru/prefer-all`](references/prefer-all.md) | `x => ({ x, hash: digest(x) })` | `all({ x: identity, hash: digest })` |
+| [`riocuru/prefer-all-arguments`](references/prefer-all-arguments.md) | `x => f(x, g(x))` | `pipe(all({ x: identity, y: g }), f)` with `f({ x, y })` |
+| [`riocuru/prefer-curried-function`](references/prefer-curried-function.md) | `pipe(x => f(x, y))` | `pipe(f(y))` after currying `f` |
 | [`riocuru/prefer-curried-method`](references/prefer-curried-method.md) | `pipe(start, n => bytes.readUInt32BE(n))` | `pipe(start, readUInt32BE(bytes))` |
 | [`riocuru/prefer-apply-to`](references/prefer-apply-to.md) | `handler => handler(x)` | `applyTo(x)` |
 | [`riocuru/prefer-constant-branch`](references/prefer-constant-branch.md) | `switchCase(f, () => "a", () => "b")` / `unless(Boolean, () => "")` | `switchCase(f, "a", "b")` / `unless(Boolean, "")` |
@@ -173,6 +175,7 @@ export default [...riocuru.configs.recommended];
   - Bad: `(a) => f(a)` → Good: `f`
   - Bad: `pipe(a, (b) => Array.from(b))` → Good: `pipe(a, Array.from)`, for the functions of `JSON`, `Math`, `Object`, `Array`, `Number`, `String` and `Buffer`
 - **Method calls on the piped value (`riocuru/no-method-wrapper`):**
+- **Configure fixed arguments first ([`riocuru/prefer-curried-function`](references/prefer-curried-function.md)).** Replace `path => readFile(path, "utf8")` in a pipeline with `readWithEncoding("utf8")`, where `const readWithEncoding = encoding => path => readFile(path, encoding)`.
 - **Capture the receiver ([`riocuru/prefer-curried-method`](references/prefer-curried-method.md)).** When the pipeline supplies a method argument, capture the receiver and fixed arguments first. Define `const writeHead = (res, code) => headers => res.writeHead(code, headers)` and pass `writeHead(res, 200)` as the stage.
   - Bad: `(a) => a.f(b)` → Good: `callProp("f", b)`
   - In `eq`, `gt`, `gte`, `lt` and `lte`, use `callProp` on the same side as the original method call when the other operand is a fixed value. See the [comparison examples](references/no-method-wrapper.md#comparisons).
@@ -251,6 +254,7 @@ export default [...riocuru.configs.recommended];
 - **End every `switchCase` with a default ([`riocuru/no-switchcase-without-default`](references/no-switchcase-without-default.md)).** riocuru throws "Expected predicate/handler pairs and a fallback" when the stage is built without one. Write the fallback: `undefined` when that is intended, `identity` to pass the value on, or `when(p, f)` for a single condition.
 - **Wrap a single value ([`riocuru/prefer-obj-of`](references/prefer-obj-of.md)).** Use `objOf("x")` instead of `x => ({ x })` or `x => ({ id: x })`.
 - **Build independent fields from one input ([`riocuru/prefer-all`](references/prefer-all.md)).** Use `all` with `identity` for the original input, `get` for selected fields and named functions for transformations. Convert an eager field such as `algorithm: pipe(key, createSshReader, readSshText)` to the lazy resolver `algorithm: pipe(createSshReader, readSshText)` inside `all`.
+- **Derive arguments from one input ([`riocuru/prefer-all-arguments`](references/prefer-all-arguments.md)).** Use `all({ text: identity, length: size })` before `save({ text, length })`. Curry fixed configuration separately.
 - **Apply a value to a handler ([`riocuru/prefer-apply-to`](references/prefer-apply-to.md)).** Use `applyTo(x)` instead of `handler => handler(x)`.
 - **Constant branches as values ([`riocuru/prefer-constant-branch`](references/prefer-constant-branch.md)).** `switchCase`, `when`, and `unless` return a branch that is not a function as it is: write `switchCase(isUp, "UP", "DOWN")` and `unless(Boolean, "")`, not `() => "UP"` or `() => ""`. Keep the arrow for an array or an object, a new one at each call, and in `tryCatch`, which calls its handler.
 - **No ternaries (`riocuru/no-ternary`):**

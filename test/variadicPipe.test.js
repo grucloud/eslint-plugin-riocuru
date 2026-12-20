@@ -69,8 +69,10 @@ check({ code: "pipe(user.name, normalize)", expected: ["riocuru/no-eager-compute
 check({ code: "pipe(f(x), normalize)", expected: ["riocuru/no-eager-computed-pipe"] });
 check({ code: "x => pipe(x, f, g)", expected: ["riocuru/no-redundant-pipe-forward"] });
 check({ code: "({x}) => pipe(x, f, g)", expected: ["riocuru/no-destructure-pipe-wrapper"] });
-check({ code: "x => pipe(x, f, y => use(x, y))", expected: [] });
-check({ code: "({x}) => pipe(x, f, y => use(x, y))", expected: [] });
+check({ code: "x => pipe(x, f, y => use(x, y))", expected: ["riocuru/prefer-curried-function"] });
+check({ code: "({x}) => pipe(x, f, y => use(x, y))", expected: ["riocuru/prefer-curried-function"] });
+check({ code: "x => pipe(x, f, use(x))", expected: [] });
+check({ code: "({x}) => pipe(x, f, use(x))", expected: [] });
 check({ code: "const recur = x => pipe(x, f, recur)", expected: [] });
 check({ code: "pipe(get('items'), map(f))", expected: [] });
 check({ code: "pipe(JSON.stringify, send)", expected: [] });

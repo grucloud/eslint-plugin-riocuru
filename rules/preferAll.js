@@ -1,6 +1,5 @@
-import { and, eq, every, filterOut, get, gt, identity, isIn, pluck, not, or, pipe, size, some, switchCase, tap } from "riocuru";
-import { isEagerPipe, isPipe } from "./bindings.js";
-import { hasRefInRange } from "./stageReferences.js";
+import { and, eq, every, filterOut, get, gt, identity, pluck, not, or, pipe, size, some, switchCase, tap } from "riocuru";
+import { selector, transform } from "./derivedInput.js";
 import { sameField, fixedValue } from "./noManualPick.js";
 import { distinctKeys, plainField } from "./objectFields.js";
 
@@ -23,39 +22,6 @@ const candidate = and(
     and(
       eq(get("params.0.type"), "ObjectPattern"),
       pipe(get("params.0.properties"), every(and(plainField, pipe(get("value"), identifier)))),
-    ),
-  ),
-);
-
-const input = (names) => and(identifier, pipe(get("name"), isIn(names)));
-
-const selector = (names) => or(
-  input(names),
-  and(
-    eq(get("type"), "MemberExpression"),
-    not(get("computed")),
-    eq(get("property.type"), "Identifier"),
-    pipe(get("object"), (object) => selector(names)(object)),
-  ),
-);
-
-// A lazy resolver cannot close over bindings removed with the projection arrow.
-const independentStages = ({ context, arrow }) => (call) =>
-  pipe(arrow,
-    (node) => context.sourceCode.getDeclaredVariables(node),
-    not(hasRefInRange([call.arguments[1].range[0], call.range[1]])),
-  );
-
-const transform = ({ context, arrow, names }) => and(
-  eq(get("type"), "CallExpression"),
-  not(get("optional")),
-  pipe(get("arguments.0"), selector(names)),
-  or(
-    and(isEagerPipe(context), independentStages({ context, arrow })),
-    and(
-      eq(get("arguments.length"), 1),
-      not(isPipe(context)),
-      pipe(get("callee"), and(identifier, not(input(names)))),
     ),
   ),
 );
