@@ -16,7 +16,7 @@ import noEagerFunctionPipe from "./rules/noEagerFunctionPipe.js";
 import noEmptyDefaultsDeep from "./rules/noEmptyDefaultsDeep.js";
 import noFilterNot from "./rules/noFilterNot.js";
 import noImperativeControlFlow from "./rules/noImperativeControlFlow.js";
-import noInlineMethodArgument from "./rules/noInlineMethodArgument.js";
+import noInlineCallArgument from "./rules/noInlineCallArgument.js";
 import noInlineNegation from "./rules/noInlineNegation.js";
 import noLogicalOperators from "./rules/noLogicalOperators.js";
 import noManualIncludes from "./rules/noManualIncludes.js";
@@ -75,7 +75,7 @@ export const rules = {
   "no-empty-defaults-deep": noEmptyDefaultsDeep,
   "no-filter-not": noFilterNot,
   "no-imperative-control-flow": noImperativeControlFlow,
-  "no-inline-method-argument": noInlineMethodArgument,
+  "no-inline-call-argument": noInlineCallArgument,
   "no-inline-negation": noInlineNegation,
   "no-logical-operators": noLogicalOperators,
   "no-manual-includes": noManualIncludes,
@@ -148,7 +148,7 @@ export const configs = {
         "riocuru/no-empty-defaults-deep": "error",
         "riocuru/no-filter-not": "error",
         "riocuru/no-imperative-control-flow": "error",
-        "riocuru/no-inline-method-argument": "error",
+        "riocuru/no-inline-call-argument": "error",
         "riocuru/no-inline-negation": "error",
         "riocuru/no-logical-operators": "error",
         "riocuru/no-manual-includes": "error",

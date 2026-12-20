@@ -34,7 +34,7 @@ pipe(
 );
 ```
 
-Here `client()` exposes a standalone operation using the [GruCloud client factory pattern](no-inline-method-argument.md#build-a-vpc-request-with-a-grucloud-client). The logging stage preserves the ID for subsequent stages.
+Here `client()` exposes a standalone operation using the [GruCloud client factory pattern](no-inline-call-argument.md#build-a-vpc-request-with-a-grucloud-client). The logging stage preserves the ID for subsequent stages.
 
 ## Limit recovery to the work that can fail
 

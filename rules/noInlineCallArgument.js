@@ -1,26 +1,31 @@
-import { and, eq, forEach, get, isIn, not, pipe, switchCase, tap } from "riocuru";
+import { and, eq, forEach, get, isIn, not, or, pipe, switchCase, tap } from "riocuru";
 import { calls, isPipe, pipeStages } from "./bindings.js";
 import { hasRefInRange } from "./stageReferences.js";
 
-// A method on the stage input cannot be bound when the pipeline is built.
-const parameterReceiver = (context) => (arrow) =>
+// A callee supplied by the stage input is unavailable when building the pipeline.
+const parameterCallee = (context) => (arrow) =>
   pipe(arrow,
     (node) => context.sourceCode.getDeclaredVariables(node),
-    hasRefInRange(arrow.body.callee.object.range),
+    hasRefInRange(arrow.body.callee.range),
   );
 
 const inlineRequest = (context) => and(
   eq(get("type"), "ArrowFunctionExpression"),
   not(get("async")),
   eq(get("body.type"), "CallExpression"),
-  eq(get("body.callee.type"), "MemberExpression"),
-  not(get("body.callee.computed")),
-  eq(get("body.callee.property.type"), "Identifier"),
-  eq(get("body.callee.object.type"), "Identifier"),
-  not(eq(get("body.callee.object.name"), "console")),
+  or(
+    eq(get("body.callee.type"), "Identifier"),
+    and(
+      eq(get("body.callee.type"), "MemberExpression"),
+      not(get("body.callee.computed")),
+      eq(get("body.callee.property.type"), "Identifier"),
+      eq(get("body.callee.object.type"), "Identifier"),
+      not(eq(get("body.callee.object.name"), "console")),
+    ),
+  ),
   eq(get("body.arguments.length"), 1),
   pipe(get("body.arguments.0.type"), isIn(["ObjectExpression", "ArrayExpression"])),
-  not(parameterReceiver(context)),
+  not(parameterCallee(context)),
 );
 
 const inspect = (context) => tap.if(
@@ -28,7 +33,7 @@ const inspect = (context) => tap.if(
   ({ body }) => context.report({
     node: body.arguments[0],
     messageId: "separate",
-    data: { receiver: body.callee.object.name, method: body.callee.property.name },
+    data: { callee: context.sourceCode.getText(body.callee) },
   }),
 );
 
@@ -41,10 +46,10 @@ const checkStage = (context) => switchCase(
 export default {
   meta: {
     type: "suggestion",
-    docs: { description: "Separate inline object and array arguments from method calls in pipe stages" },
+    docs: { description: "Separate inline object and array arguments from function and method calls in pipe stages" },
     schema: [],
     messages: {
-      separate: "Build the argument first, then call {{receiver}}.{{method}} in a separate stage.",
+      separate: "Build the argument first, then call {{callee}} in a separate stage.",
     },
   },
   create: (context) => ({

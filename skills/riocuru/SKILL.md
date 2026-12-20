@@ -36,7 +36,7 @@ export default [...riocuru.configs.recommended];
 | [`riocuru/no-empty-defaults-deep`](references/no-empty-defaults-deep.md) | `pipe(f, defaultsDeep({}), g)` | `pipe(f, g)` |
 | [`riocuru/no-filter-not`](references/no-filter-not.md) | `filter(not(f))` | `filterOut(f)` |
 | [`riocuru/no-imperative-control-flow`](references/no-imperative-control-flow.md) | `async x => g(await f(x))` | `pipe(f, g)` |
-| [`riocuru/no-inline-method-argument`](references/no-inline-method-argument.md) | `pipe(id => JSON.stringify({ id }))` | `pipe(id => ({ id }), JSON.stringify)` |
+| [`riocuru/no-inline-call-argument`](references/no-inline-call-argument.md) | `pipe(() => parseArgs({ allowPositionals: true }), main)()`<br>`pipe(id => JSON.stringify({ id }))` | `pipe({ allowPositionals: true }, parseArgs, main)`<br>`pipe(id => ({ id }), JSON.stringify)` |
 | [`riocuru/no-inline-negation`](references/no-inline-negation.md) | `() => !a` | `not(() => a)` |
 | [`riocuru/no-logical-operators`](references/no-logical-operators.md) | `x => f(x) && g(x)` / `x => f(x) \|\| g(x)` | `and(f, g)` / `or(f, g)` |
 | [`riocuru/no-manual-includes`](references/no-manual-includes.md) | `(x) => [a, b].includes(x)` | `isIn([a, b])` |
@@ -223,7 +223,7 @@ export default [...riocuru.configs.recommended];
   - A single operand is the left one: `lt(10)` is `x => 10 < x`. Write `lt(identity, 10)` for `x => x < 10`.
 - **Logical combinators (`riocuru/no-logical-operators`):** use `and` / `or` (`??` is allowed for nullish defaults, and `...(a && { b })` for a conditional spread in an object literal).
   - Bad: `x => f(x) && g(x)` / `x => f(x) || g(x)` → Good: `and(f, g)` / `or(f, g)`
-- **Build the request before calling a method ([`riocuru/no-inline-method-argument`](references/no-inline-method-argument.md)).** Pass an available request directly to `pipe`. If it depends on the previous result, build it in a separate stage. Pass standalone functions directly. For GruCloud clients, use the operation returned by the client factory, such as `client().modifyVpcAttribute`.
+- **Build the request before calling a function or method ([`riocuru/no-inline-call-argument`](references/no-inline-call-argument.md)).** Pass an available request directly to `pipe`. If it depends on the previous result, build it in a separate stage. Pass standalone functions directly. For GruCloud clients, use the operation returned by the client factory, such as `client().modifyVpcAttribute`.
   - Bad: `pipe(() => client.receiveMessage({ QueueUrl }), readBody)()` → Good: `pipe({ QueueUrl }, client().receiveMessage, readBody)`
 - **Negation (`riocuru/no-inline-negation`):**
   - Bad: `(a) => !f(a)` / `() => !a` → Good: `not(f)` / `not(() => a)`

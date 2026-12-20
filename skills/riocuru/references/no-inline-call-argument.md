@@ -1,6 +1,6 @@
-# Build the request before invoking a method (`riocuru/no-inline-method-argument`)
+# Build the request before invoking a function or method (`riocuru/no-inline-call-argument`)
 
-When a pipeline stage constructs an object or array for a method on a captured receiver, separate the two operations. Pass the request directly to `pipe` when it is already available.
+When a pipeline stage constructs an object or array for a standalone function or a method on a captured receiver, separate the two operations. Pass the request directly to `pipe` when it is already available.
 
 ## Formal patterns
 
@@ -12,7 +12,43 @@ When a pipeline stage constructs an object or array for a method on a captured r
 
 ## Why this rule exists
 
-An inline call combines request construction and execution in one arrow. Separating them lets a debugger inspect the exact request before the side effect. It also makes the method reusable for requests constructed in different ways.
+An inline call combines request construction and execution in one arrow. Separating them lets a debugger inspect the exact request before the side effect. The function can then handle requests built in different ways without a wrapper.
+
+## Parse command-line options
+
+**Bad**
+
+```js
+pipe(() => parseArgs({ allowPositionals: true }), main)();
+```
+
+**Good**
+
+```js
+pipe({ allowPositionals: true }, parseArgs, main);
+```
+
+The options are already available when the CLI starts. Pass them directly to `pipe` so `parseArgs` and `main` each have their own stage.
+
+For a reusable pipeline that needs fresh options on every call, keep the factory as a separate stage.
+
+```js
+const parseAndRun = pipe(() => ({ allowPositionals: true }), parseArgs, main);
+```
+
+## Submit a batch
+
+**Bad**
+
+```js
+pipe(record, row => sendBatch([row]), readReceipt);
+```
+
+**Good**
+
+```js
+pipe(record, row => [row], sendBatch, readReceipt);
+```
 
 ## Build a VPC request with a GruCloud client
 
@@ -110,9 +146,31 @@ pipe(
 
 The inner pipeline waits for the purge. The outer pipeline passes the original URL to `verifyQueue`.
 
+## Handle parsing and execution errors
+
+**Bad**
+
+```js
+tryCatch(
+  pipe(() => parseArgs({ allowPositionals: true }), main),
+  handleError
+)();
+```
+
+**Good**
+
+```js
+pipe(
+  { allowPositionals: true },
+  tryCatch(pipe(parseArgs, main), handleError)
+);
+```
+
+Pass the options to the outer pipeline. Wrapping the inner pipeline in `tryCatch` lets `handleError` catch errors from both `parseArgs` and `main`.
+
 ## Scope
 
-The rule checks synchronous expression-bodied arrow stages and direct `tap` callbacks in variadic and bracketed pipelines. The receiver must be a captured identifier and the method must take one inline object or array. The rule skips dynamic and optional calls, multiple arguments, console logging and standalone callbacks. For a method on the stage input itself, see [`riocuru/no-method-wrapper`](no-method-wrapper.md).
+The rule checks synchronous expression-bodied arrow stages and direct `tap` callbacks in variadic and bracketed pipelines. The call must take exactly one inline object or array. The callee can be a standalone identifier or a method on a captured identifier. A function supplied by the stage input, as in `pipe(send => send({ id }))`, must stay inside the stage because it is unavailable when the pipeline is built. The rule skips dynamic and optional calls, multiple arguments, console logging and standalone callbacks. For a method on the stage input itself, see [`riocuru/no-method-wrapper`](no-method-wrapper.md).
 
 There is no automatic fix. `client()` runs when the pipeline is built. If the client changes between requests, resolve it inside the stage with `request => client().send(request)`.
 
