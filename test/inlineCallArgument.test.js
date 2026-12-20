@@ -11,6 +11,17 @@ const errors = [{ messageId: "separate" }];
 
 tester.run("no-inline-call-argument", plugin.rules["no-inline-call-argument"], {
   valid: [
+    "when(Boolean, pipe(() => 82, encodeByte, wire.send))",
+    "pipe(x => f(g(x)))", // no-nested-call-arrow owns the simple unary case.
+    "pipe(x => assert.doesNotReject(client.send(x)))",
+    "pipe(client => client.send(encode(42)))",
+    "pipe(send => send(encode(42)))",
+    "pipe(x => f(g(x), option))",
+    "pipe(x => f?.(g(x)))",
+    "pipe(x => f(g?.(x)))",
+    "pipe(async x => f(g(1)))",
+    "when(() => check(read(1)), action)",
+    "const callback = () => send(encode(82))",
     "const hooks = { sign: pipe(data => ({ key, data }), signature) }",
     "register({ hooks: { send: client => client.send({ id }) } })",
     "register({ run: ({ send }) => send({ id }) })",
@@ -84,6 +95,19 @@ tester.run("no-inline-call-argument", plugin.rules["no-inline-call-argument"], {
   ],
   invalid: [
     {
+      code: "when(Boolean, () => wire.send(encodeByte(82)))",
+      errors: [{ messageId: "separate", type: "CallExpression", data: { callee: "wire.send" } }],
+      output: null,
+    },
+    { code: "pipe(() => f(g(1)))", errors },
+    { code: "pipe(x => f(g(x.name)))", errors },
+    { code: "pipe(x => f(g(x, option)))", errors },
+    { code: "pipe([x => client.send(encode(x))])", errors },
+    { code: "pipe(tap(x => assert(items.includes(x))))", errors },
+    { code: "switchCase(p, ok, () => fail(reason()))", errors },
+    { code: "unless(p, x => client.send(encode(x)))", errors },
+    { code: "register({ nested: { run: x => handle(reader.read(x)) } })", errors },
+    {
       code: "const hooks = { sign: data => signature({ key, data }) }",
       errors: [{ messageId: "separate", type: "ObjectExpression", data: { callee: "signature" } }],
       output: null,
@@ -152,4 +176,12 @@ test("recommended config distinguishes an input method from a captured method", 
     callProp("verify", "pipe(x => x.send({id}), y => client.send({y}))", plugin.configs.recommended),
     pluck("ruleId"),
     tap((ids) => assert.deepEqual(ids, ["riocuru/no-method-wrapper", "riocuru/no-inline-call-argument"])),
+  )());
+
+test("recommended reports simple and captured nested calls once each", () =>
+  pipe(
+    () => new Linter(),
+    callProp("verify", "pipe(x => f(g(x)), when(Boolean, () => wire.send(encodeByte(82))))", plugin.configs.recommended),
+    pluck("ruleId"),
+    tap((ids) => assert.deepEqual(ids, ["riocuru/no-nested-call-arrow", "riocuru/no-inline-call-argument"])),
   )());

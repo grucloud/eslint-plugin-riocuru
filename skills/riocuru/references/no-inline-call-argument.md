@@ -15,10 +15,30 @@ When a pipeline stage supplies an inline object, array or literal for a standalo
 | `unless(p, () => f(0))` | `unless(p, pipe(() => 0, f))` |
 | `{ run: x => f({ x }) }` | `{ run: pipe(x => ({ x }), f) }` |
 | `{ a: { b: () => f(4) } }` | `{ a: { b: pipe(() => 4, f) } }` |
+| `when(p, () => f(g(1)))` | `when(p, pipe(() => 1, g, f))` |
+| `pipe(x => obj.f(g(x)))` | `pipe(g, obj.f)` if the method works detached |
 
 ## Why this rule exists
 
 An inline call combines request construction and execution in one arrow. Separating them lets a debugger inspect the exact request before the side effect. The function can then handle requests built in different ways without a wrapper.
+
+## Send an SSH reply only when requested
+
+**Bad**
+
+```js
+when(Boolean, () => wire.send(encodeByte(82)))
+```
+
+**Good**
+
+```js
+when(Boolean, pipe(() => 82, encodeByte, wire.send))
+```
+
+The lazy first stage supplies the message number only when the reply flag is set. Writing `pipe(82, encodeByte, wire.send)` would send immediately while constructing the conditional. Here `wire.send` captures its connection. For methods that require `this`, use a [curried helper](prefer-curried-method.md).
+
+If a stage itself may be absent, defer construction too. For example, use `() => pipe(reader, readSshText, changePassword)` in a branch guarded by the presence of `changePassword`. Riocuru validates stages when building the pipeline.
 
 ## Build the login request only when an identity exists
 
@@ -253,7 +273,9 @@ Pass the options to the outer pipeline. Wrapping the inner pipeline in `tryCatch
 
 ## Scope
 
-The rule checks synchronous expression-bodied arrow stages and direct `tap` callbacks in variadic and bracketed pipelines. It also checks result branches and the fallback of `switchCase`, the action in `when` and `unless`, and direct `tap` callbacks in those positions. Predicates are excluded. Calls with spread arguments are skipped when the branch positions are uncertain. The call must take exactly one inline object, array, string, number, boolean, `null` or template literal. Both static and interpolated templates qualify. Regular expressions and BigInt literals are excluded. The callee can be a standalone identifier or a method on a captured identifier. A function supplied by the stage input, as in `pipe(send => send({ id }))`, must stay inside the stage because it is unavailable when the pipeline is built. The rule skips dynamic and optional calls, multiple arguments, console logging and standalone callbacks outside the checked positions. For a method on the stage input itself, see [`riocuru/no-method-wrapper`](no-method-wrapper.md).
+The rule checks synchronous expression-bodied arrow stages and direct `tap` callbacks in variadic and bracketed pipelines. It also checks result branches and the fallback of `switchCase`, the action in `when` and `unless`, and direct `tap` callbacks in those positions. Predicates are excluded. Calls with spread arguments are skipped when the branch positions are uncertain. The call must take exactly one nested call, inline object, array, string, number, boolean, `null` or template literal. Both static and interpolated templates qualify. Regular expressions and BigInt literals are excluded. The callee can be a standalone identifier or a method on a captured identifier. A function supplied by the stage input, as in `pipe(send => send({ id }))`, must stay inside the stage because it is unavailable when the pipeline is built. The rule skips dynamic and optional calls, multiple arguments, console logging and standalone callbacks outside the checked positions. For a method on the stage input itself, see [`riocuru/no-method-wrapper`](no-method-wrapper.md).
+
+The simple form `x => f(g(x))` is covered by [`no-nested-call-arrow`](no-nested-call-arrow.md). A pipeline resolves an intermediate promise before passing its result on. Preserve the nested call when the outer function must receive the promise itself, as with `assert.rejects` and `assert.doesNotReject`, which the rule exempts.
 
 There is no automatic fix. `client()` runs when the pipeline is built. If the client changes between requests, resolve it inside the stage with `request => client().send(request)`.
 

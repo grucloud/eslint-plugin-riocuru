@@ -1,3 +1,4 @@
+import { isNestedCallArrow } from "./noNestedCallArrow.js";
 import { visitBranches } from "./branches.js";
 import { and, eq, forEach, get, isIn, not, or, pipe, tap } from "riocuru";
 import { isPipe, pipeStages, stageCallback } from "./bindings.js";
@@ -9,6 +10,12 @@ const parameterCallee = (context) => (arrow) =>
     (node) => context.sourceCode.getDeclaredVariables(node),
     hasRefInRange(arrow.body.callee.range),
   );
+
+// Promise assertions must receive the original promise before pipe can resolve it.
+const promiseAssertion = and(
+  eq(get("body.callee.object.name"), "assert"),
+  pipe(get("body.callee.property.name"), isIn(["rejects", "doesNotReject"])),
+);
 
 const inlineRequest = (context) => and(
   eq(get("type"), "ArrowFunctionExpression"),
@@ -26,9 +33,11 @@ const inlineRequest = (context) => and(
   ),
   eq(get("body.arguments.length"), 1),
   pipe(get("body.arguments.0"), or(
-    pipe(get("type"), isIn(["ObjectExpression", "ArrayExpression", "TemplateLiteral"])),
+    pipe(get("type"), isIn(["ObjectExpression", "ArrayExpression", "TemplateLiteral", "CallExpression"])),
     and(eq(get("type"), "Literal"), not(get("regex")), not(get("bigint"))),
   )),
+  not(isNestedCallArrow),
+  not(promiseAssertion),
   not(parameterCallee(context)),
 );
 
@@ -44,7 +53,7 @@ const inspect = (context) => tap.if(
 export default {
   meta: {
     type: "suggestion",
-    docs: { description: "Separate inline objects, arrays and literal arguments from function and method calls in pipeline stages, conditional branches and object callbacks" },
+    docs: { description: "Separate nested calls, inline objects, arrays and literal arguments from function and method calls in pipeline stages, conditional branches and object callbacks" },
     schema: [],
     messages: {
       separate: "Build the argument first, then call {{callee}} in a separate stage.",
