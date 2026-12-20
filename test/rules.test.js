@@ -477,9 +477,9 @@ tester.run("riocuru/no-manual-pick", plugin.rules["no-manual-pick"], {
 });
 
 const blocks = (name) => `Avoid ${name}: a synchronous call blocks the event loop until it returns.`;
-const fsMessage = (name, stem) => `${blocks(name)} Return the promise of ${stem} from node:fs/promises instead.`;
+const fsMessage = ({ name, stem }) => `${blocks(name)} Return the promise of ${stem} from node:fs/promises instead.`;
 const existsMessage = `${blocks("existsSync")} Return the promise of access from node:fs/promises instead: it rejects when the path is missing.`;
-const callbackMessage = (name, stem) =>
+const callbackMessage = ({ name, stem }) =>
   `${blocks(name)} Return the promise of promisify(${stem}) instead, with promisify from node:util.`;
 const otherMessage = (name) => `${blocks(name)} Return the promise of an asynchronous version instead.`;
 
@@ -496,11 +496,11 @@ tester.run("riocuru/no-sync", plugin.rules["no-sync"], {
   invalid: [
     {
       code: "readFileSync(path);",
-      errors: [{ message: fsMessage("readFileSync", "readFile") }],
+      errors: [{ message: fsMessage({ name: "readFileSync", stem: "readFile" }) }],
     },
     {
       code: "fs.readdirSync(directory, { withFileTypes: true });",
-      errors: [{ message: fsMessage("readdirSync", "readdir") }],
+      errors: [{ message: fsMessage({ name: "readdirSync", stem: "readdir" }) }],
     },
     {
       code: "fs?.existsSync(path);",
@@ -508,11 +508,11 @@ tester.run("riocuru/no-sync", plugin.rules["no-sync"], {
     },
     {
       code: "pipe(command, (command) => execSync(command));",
-      errors: [{ message: callbackMessage("execSync", "exec") }],
+      errors: [{ message: callbackMessage({ name: "execSync", stem: "exec" }) }],
     },
     {
       code: 'generateKeyPairSync("ec", { namedCurve: "P-256" });',
-      errors: [{ message: callbackMessage("generateKeyPairSync", "generateKeyPair") }],
+      errors: [{ message: callbackMessage({ name: "generateKeyPairSync", stem: "generateKeyPair" }) }],
     },
     {
       code: "spawnSync(command);",

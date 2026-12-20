@@ -6,7 +6,7 @@ const name = "prefer-set";
 RuleTester.describe = describe;
 RuleTester.it = it;
 
-const error = (path, value) => ({ messageId: "prefer", data: { path, value } });
+const error = ({ path, value }) => ({ messageId: "prefer", data: { path, value } });
 const tester = new RuleTester({ languageOptions: { ecmaVersion: "latest", sourceType: "module" } });
 tester.run(name, plugin.rules[name], {
   valid: [
@@ -34,23 +34,23 @@ tester.run(name, plugin.rules[name], {
     'import assign from "other"; assign({ status: () => "paid" })',
   ],
   invalid: [
-    { code: 'assign({ status: () => "paid" })', errors: [error("status", '"paid"')] },
-    { code: 'assign({ "status": () => 0 })', errors: [error("status", "0")] },
-    { code: "assign({ done: () => true })", errors: [error("done", "true")] },
-    { code: "assign({ owner: () => null })", errors: [error("owner", "null")] },
-    { code: "assign({ label: () => `none` })", errors: [error("label", "`none`")] },
+    { code: 'assign({ status: () => "paid" })', errors: [error({ path: "status", value: '"paid"' })] },
+    { code: 'assign({ "status": () => 0 })', errors: [error({ path: "status", value: "0" })] },
+    { code: "assign({ done: () => true })", errors: [error({ path: "done", value: "true" })] },
+    { code: "assign({ owner: () => null })", errors: [error({ path: "owner", value: "null" })] },
+    { code: "assign({ label: () => `none` })", errors: [error({ path: "label", value: "`none`" })] },
     {
       code: 'assign({ order: pipe(get("order"), assign({ status: () => status })) })',
-      errors: [error("order.status", "() => status")],
+      errors: [error({ path: "order.status", value: "() => status" })],
     },
     {
       code: 'assign({ order: pipe([get("order"), assign({ status: () => "valid" })]) })',
-      errors: [error("order.status", '"valid"')],
+      errors: [error({ path: "order.status", value: '"valid"' })],
     },
     {
       code: 'assign({ a: pipe(get("a"), assign({ b: pipe(get("b"), assign({ c: () => c })) })) })',
-      errors: [error("a.b.c", "() => c")],
+      errors: [error({ path: "a.b.c", value: "() => c" })],
     },
-    { code: 'riocuru.assign({ status: () => "paid" })', errors: [error("status", '"paid"')] },
+    { code: 'riocuru.assign({ status: () => "paid" })', errors: [error({ path: "status", value: '"paid"' })] },
   ],
 });

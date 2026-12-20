@@ -51,7 +51,7 @@ tester.run("prefer-variadic-pipe", plugin.rules["prefer-variadic-pipe"], {
   ],
 });
 
-const check = (code, expected) => test(code, () =>
+const check = ({ code, expected }) => test(code, () =>
   pipe(
     () => new Linter(),
     callProp("verify", code, plugin.configs.recommended),
@@ -59,34 +59,34 @@ const check = (code, expected) => test(code, () =>
     tap((ids) => assert.deepEqual(ids, expected)),
   )());
 
-check("pipe(rows, map(f), map(g))", ["riocuru/no-consecutive-collection-stages"]);
-check("pipe(map(f), map(g))", ["riocuru/no-consecutive-collection-stages"]);
-check("pipe(rows, console.log, f)", ["riocuru/no-bare-console-stage"]);
-check("pipe(console.log, f)", ["riocuru/no-bare-console-stage"]);
-check("pipe(user.name, normalize)", ["riocuru/no-eager-computed-pipe"]);
-check("pipe(f(x), normalize)", ["riocuru/no-eager-computed-pipe"]);
-check("x => pipe(x, f, g)", ["riocuru/no-redundant-pipe-forward"]);
-check("({x}) => pipe(x, f, g)", ["riocuru/no-destructure-pipe-wrapper"]);
-check("x => pipe(x, f, y => use(x, y))", []);
-check("({x}) => pipe(x, f, y => use(x, y))", []);
-check("const recur = x => pipe(x, f, recur)", []);
-check("pipe(get('items'), map(f))", []);
-check("pipe(JSON.stringify, send)", []);
-check("const end = res => body => res.end(body); pipe(end(res), done)", []);
-check("import { build } from './helpers.js'; pipe(build(cfg), done)", []);
-check("const make = cfg => pipe(get(cfg), String); pipe(make(key), done)", []);
-check("const make = cfg => pipe(make(cfg), done)", ["riocuru/no-eager-computed-pipe"]);
-check("const transform = pipe(map(f), g); pipe(transform, [h])", ["riocuru/no-eager-function-pipe"]);
-check("pipe(x, [console.log, f])", ["riocuru/prefer-variadic-pipe", "riocuru/no-bare-console-stage"]);
-check("pipe([1, 2], map(f))", []);
-check("pipe(f, tap(log), g)", []);
-check("pipe([f, g])", ["riocuru/prefer-variadic-pipe"]);
-check("pipe(xs, filter(and(f, g)))", []);
-check("pipe(xs, filter(and([f, g])))", ["riocuru/prefer-variadic-pipe"]);
-check("pipe(Math.PI, round)", ["riocuru/no-eager-computed-pipe"]);
-check("pipe(JSON.stringify, [send])", ["riocuru/no-eager-function-pipe"]);
-check("pipe(Math.round, String)", []);
-check("const Math = obj; pipe(Math.round, String)", ["riocuru/no-eager-computed-pipe"]);
-check("pipe(a, b, [add, console.log])", ["riocuru/no-bare-console-stage"]);
-check("import {pipe as flow} from 'riocuru'; flow(data, f, console.log)", ["riocuru/no-bare-console-stage"]);
-check("import {pipe} from 'other'; pipe(data, f, console.log)", []);
+check({ code: "pipe(rows, map(f), map(g))", expected: ["riocuru/no-consecutive-collection-stages"] });
+check({ code: "pipe(map(f), map(g))", expected: ["riocuru/no-consecutive-collection-stages"] });
+check({ code: "pipe(rows, console.log, f)", expected: ["riocuru/no-bare-console-stage"] });
+check({ code: "pipe(console.log, f)", expected: ["riocuru/no-bare-console-stage"] });
+check({ code: "pipe(user.name, normalize)", expected: ["riocuru/no-eager-computed-pipe"] });
+check({ code: "pipe(f(x), normalize)", expected: ["riocuru/no-eager-computed-pipe"] });
+check({ code: "x => pipe(x, f, g)", expected: ["riocuru/no-redundant-pipe-forward"] });
+check({ code: "({x}) => pipe(x, f, g)", expected: ["riocuru/no-destructure-pipe-wrapper"] });
+check({ code: "x => pipe(x, f, y => use(x, y))", expected: [] });
+check({ code: "({x}) => pipe(x, f, y => use(x, y))", expected: [] });
+check({ code: "const recur = x => pipe(x, f, recur)", expected: [] });
+check({ code: "pipe(get('items'), map(f))", expected: [] });
+check({ code: "pipe(JSON.stringify, send)", expected: [] });
+check({ code: "const end = res => body => res.end(body); pipe(end(res), done)", expected: [] });
+check({ code: "import { build } from './helpers.js'; pipe(build(cfg), done)", expected: [] });
+check({ code: "const make = cfg => pipe(get(cfg), String); pipe(make(key), done)", expected: [] });
+check({ code: "const make = cfg => pipe(make(cfg), done)", expected: ["riocuru/no-eager-computed-pipe"] });
+check({ code: "const transform = pipe(map(f), g); pipe(transform, [h])", expected: ["riocuru/no-eager-function-pipe"] });
+check({ code: "pipe(x, [console.log, f])", expected: ["riocuru/prefer-variadic-pipe", "riocuru/no-bare-console-stage"] });
+check({ code: "pipe([1, 2], map(f))", expected: [] });
+check({ code: "pipe(f, tap(log), g)", expected: [] });
+check({ code: "pipe([f, g])", expected: ["riocuru/prefer-variadic-pipe"] });
+check({ code: "pipe(xs, filter(and(f, g)))", expected: [] });
+check({ code: "pipe(xs, filter(and([f, g])))", expected: ["riocuru/prefer-variadic-pipe"] });
+check({ code: "pipe(Math.PI, round)", expected: ["riocuru/no-eager-computed-pipe"] });
+check({ code: "pipe(JSON.stringify, [send])", expected: ["riocuru/no-eager-function-pipe"] });
+check({ code: "pipe(Math.round, String)", expected: [] });
+check({ code: "const Math = obj; pipe(Math.round, String)", expected: ["riocuru/no-eager-computed-pipe"] });
+check({ code: "pipe(a, b, [add, console.log])", expected: ["riocuru/no-bare-console-stage"] });
+check({ code: "import {pipe as flow} from 'riocuru'; flow(data, f, console.log)", expected: ["riocuru/no-bare-console-stage"] });
+check({ code: "import {pipe} from 'other'; pipe(data, f, console.log)", expected: [] });

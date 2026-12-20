@@ -1,5 +1,5 @@
 import { keepAdapter } from "./callbacks.js";
-import { and, eq, get, identity, not, or, pipe, switchCase, unless } from "riocuru";
+import { and, eq, get, identity, not, or, pipe, switchCase } from "riocuru";
 import { isPipe, stageMember } from "./bindings.js";
 
 const isIdentityWrapper = and(
@@ -22,9 +22,10 @@ const isUnaryCallWrapper = (context) => and(
 
 // The call a node is the first argument of: none otherwise
 const callOfFirst = (node) =>
-  pipe(node, get("parent"), unless(
+  pipe(node, get("parent"), switchCase(
     and(eq(get("type"), "CallExpression"), eq(get("arguments.0"), node)),
-    () => undefined,
+    identity,
+    undefined,
   ));
 
 // The call a stage opens, as the first stage of pipe(stage, ...) or pipe([stage, ...])

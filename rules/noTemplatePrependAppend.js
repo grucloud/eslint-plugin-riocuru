@@ -51,17 +51,17 @@ const stringPart = (context) =>
 const parameter = (name) => and(eq(get("type"), "Identifier"), eq(get("name"), name));
 
 // + associates left to right. In x + 1 + "px" the first addition may be numeric.
-const startsWithParameter = (context, name) =>
+const startsWithParameter = ({ context, name }) =>
   and(plus, or(
     and(pipe(get("left"), parameter(name)), pipe(get("right"), stringPart(context))),
-    pipe(get("left"), (left) => startsWithParameter(context, name)(left)),
+    pipe(get("left"), (left) => startsWithParameter({ context, name })(left)),
   ));
 
 const checkAddition = (context) => (node) =>
   pipe(node, switchCase(
     and(pipe(get("body.right"), parameter(node.params[0].name)), pipe(get("body.left"), stringPart(context))),
     reportWith(context)("Use prepend(...) from riocuru for the string prefix before {{param}}."),
-    pipe(get("body"), startsWithParameter(context, node.params[0].name)),
+    pipe(get("body"), startsWithParameter({ context, name: node.params[0].name })),
     reportWith(context)("Use append(...) from riocuru for the string suffix after {{param}}."),
     identity,
   ));

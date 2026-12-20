@@ -76,6 +76,7 @@ ln -s "$PWD/skills/riocuru" ~/.claude/skills/riocuru
 | [`riocuru/no-transducer-pipe`](skills/riocuru/references/no-transducer-pipe.md) | Chain transducers with `compose`: in `pipe` they run right to left | `pipe(Transducer.map(f), Transducer.filter(p))` | `compose(Transducer.map(f), Transducer.filter(p))` |
 | `riocuru/no-two-fn-comparison` | Disallow functions on both sides of `eq`/`gt`/`gte`/`lt`/`lte` | `eq(get("a"), get("b"))` | Read values first, then compare |
 | `riocuru/no-nested-call-arrow` | Disallow `(x) => outer(inner(x))` nested call arrows | `(x) => outer(inner(x))` | `pipe(inner, outer)` |
+| [`riocuru/no-multiple-params`](skills/riocuru/references/no-multiple-params.md) | Take a single options object instead of multiple positional parameters (allows curried outer functions and callbacks) | `const readField = (bytes, cursor) => pipe(a, f)` | `const readField = ({ bytes, cursor }) => pipe(a, f)` |
 | `riocuru/no-mutable-binding` | Disallow mutable `let` and `var` declarations | `let count = 0` | Flow values through `pipe`, `assign`, or `all` |
 | `riocuru/no-bare-console-stage` | Disallow bare console methods and logging arrows inside `pipe(...)` stages | `pipe(data, (v) => console.log(v), next)` | `tap((v) => console.log(v))` |
 | [`riocuru/no-nested-curried-call`](skills/riocuru/references/no-nested-curried-call.md) | Pipe a value into a configured function instead of nesting the call | `respond(res, 500)(errorXml(error))` | `pipe(error, errorXml, respond(res, 500))` |
@@ -87,15 +88,17 @@ ln -s "$PWD/skills/riocuru" ~/.claude/skills/riocuru
 | `riocuru/no-filter-not` | Prefer `filterOut(f)` over `filter(not(f))` | `filter(not(isEmpty))` | `filterOut(isEmpty)` |
 | `riocuru/no-method-chain` | Prefer `pipe(..., callProp("method", ...))` over chained transform methods | `f(a).split("/").join("-")` / `[a, b].join(".")` | `pipe(f, callProp("split", "/"), callProp("join", "-"))` |
 | `riocuru/no-typeof` | Disallow `typeof` checks, naming the riocuru predicate for `"string"`, `"function"` and `"object"` | `typeof x === "string"` / `(x) => typeof x !== "object"` | `isString(x)` / `not(isObject)` |
+| [`riocuru/prefer-apply-to`](skills/riocuru/references/prefer-apply-to.md) | Pass a value to a received handler with `applyTo` | `handler => handler(x)` | `applyTo(x)` |
+| [`riocuru/prefer-constant-branch`](skills/riocuru/references/prefer-constant-branch.md) | Pass a constant branch of `switchCase`, `when`, or `unless` as the value itself (auto-fix) | `switchCase(isUp, () => "UP", () => "DOWN")` / `unless(Boolean, () => "")` | `switchCase(isUp, "UP", "DOWN")` / `unless(Boolean, "")` |
 | [`riocuru/prefer-find`](skills/riocuru/references/prefer-find.md) | Take the first match with `find` | `pipe(filter(p), first)` / `xs.filter(p)[0]` | `find(p)` |
 | [`riocuru/prefer-find-index`](skills/riocuru/references/prefer-find-index.md) | Use `findIndex` for an index, and `some` for a `findIndex` compared with `-1` | `xs.findIndex(p) !== -1` | `pipe(xs, some(p))` |
 | [`riocuru/prefer-first-last`](skills/riocuru/references/prefer-first-last.md) | Select the first or last element with a named stage | `get(0)` / `callProp("at", -1)` | `first` / `last` |
 | [`riocuru/prefer-get`](skills/riocuru/references/prefer-get.md) | Read a field with `get`, and merge adjacent `get` stages | `(x) => x.a.b` / `pipe(get("a"), get("b"))` / `(x) => f(x.a)` | `get("a.b")` / `pipe(get("a"), f)` |
 | [`riocuru/prefer-is-empty`](skills/riocuru/references/prefer-is-empty.md) | Test whether a collection is empty | `eq(size, 0)` / `gt(get("length"), 0)` / `xs.length === 0` / `!xs.length` | `isEmpty` / `not(isEmpty)` / `isEmpty(xs)` |
 | [`riocuru/prefer-keys-values`](skills/riocuru/references/prefer-keys-values.md) | Read keys and values with riocuru | `Object.keys(o)` / `map(Object.values)` | `keys(o)` / `map(values)` |
+| [`riocuru/prefer-obj-of`](skills/riocuru/references/prefer-obj-of.md) | Wrap a value in a single-key object with `objOf` | `x => ({ x })` | `objOf("x")` |
 | [`riocuru/prefer-set`](skills/riocuru/references/prefer-set.md) | Update one field with `set`: a nested update, or a literal | `assign({ order: pipe(get("order"), assign({ status: () => s })) })` | `set("order.status", () => s)` |
 | [`riocuru/prefer-size`](skills/riocuru/references/prefer-size.md) | Use `size` to count a collection | `eq(get("length"), 1)` / `items => items.length` | `eq(size, 1)` / `size` |
-| [`riocuru/prefer-switchcase-constant`](skills/riocuru/references/prefer-switchcase-constant.md) | Pass a constant branch of `switchCase` as the value itself (auto-fix) | `switchCase(isUp, () => "UP", () => "DOWN")` | `switchCase(isUp, "UP", "DOWN")` |
 | [`riocuru/prefer-variadic-pipe`](skills/riocuru/references/prefer-variadic-pipe.md) | Pass stages, and the tests of `and` and `or`, as separate arguments | `pipe([f, g])` / `and([f, g])` | `pipe(f, g)` / `and(f, g)` |
 | [`riocuru/prefer-when-unless`](skills/riocuru/references/prefer-when-unless.md) | Transform a value on one branch and pass it through on the other | `switchCase([isString, trim, identity])` | `when(isString, trim)` |
 

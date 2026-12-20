@@ -49,6 +49,7 @@ export default [...riocuru.configs.recommended];
 | [`riocuru/no-map-tap`](references/no-map-tap.md) | `map(tap(f))` | `forEach(f)` |
 | [`riocuru/no-method-chain`](references/no-method-chain.md) | `f(a).split("/").join("-")` / `[a, b].join(".")` | `pipe(a, f, callProp("split", "/"), callProp("join", "-"))` |
 | [`riocuru/no-method-wrapper`](references/no-method-wrapper.md) | `p => eq(p.get("Version"), "2011-06-15")` | `eq(callProp("get", "Version"), "2011-06-15")` |
+| [`riocuru/no-multiple-params`](references/no-multiple-params.md) | `const readField = (bytes, cursor) => pipe(a, f)` | `const readField = ({ bytes, cursor }) => pipe(a, f)` |
 | [`riocuru/no-mutable-binding`](references/no-mutable-binding.md) | `let a = f(x); a = g(a);` | `const a = pipe(x, f, g);` |
 | [`riocuru/no-nested-call-arrow`](references/no-nested-call-arrow.md) | `(a) => g(f(a))` | `pipe(f, g)` |
 | [`riocuru/no-object-assign-mutation`](references/no-object-assign-mutation.md) | `Object.assign(a, { b })` | `pipe(a, assign({ b: () => b }))` |
@@ -66,15 +67,17 @@ export default [...riocuru.configs.recommended];
 | [`riocuru/no-transducer-pipe`](references/no-transducer-pipe.md) | `pipe(Transducer.map(f), Transducer.filter(p))` | `compose(Transducer.map(f), Transducer.filter(p))` |
 | [`riocuru/no-two-fn-comparison`](references/no-two-fn-comparison.md) | `eq(f, g)` | `pipe(all([f, g]), ([a, b]) => eq(a, b)())` |
 | [`riocuru/no-typeof`](references/no-typeof.md) | `typeof a === "string"` / `(a) => typeof a !== "object"` | `isString(a)` / `not(isObject)` |
+| [`riocuru/prefer-apply-to`](references/prefer-apply-to.md) | `handler => handler(x)` | `applyTo(x)` |
+| [`riocuru/prefer-constant-branch`](references/prefer-constant-branch.md) | `switchCase(f, () => "a", () => "b")` / `unless(Boolean, () => "")` | `switchCase(f, "a", "b")` / `unless(Boolean, "")` |
 | [`riocuru/prefer-find`](references/prefer-find.md) | `pipe(filter(p), first)` / `xs.filter(p)[0]` | `find(p)` |
 | [`riocuru/prefer-find-index`](references/prefer-find-index.md) | `pipe(findIndex(p), gte(identity, 0))` / `callProp("findIndex", p)` | `some(p)` / `findIndex(p)` |
 | [`riocuru/prefer-first-last`](references/prefer-first-last.md) | `get(0)`, `callProp("at", -1)` | `first`, `last` |
 | [`riocuru/prefer-get`](references/prefer-get.md) | `(x) => x.a.b` / `pipe(get("a"), get("b"))` / `(x) => f(x.a)` | `get("a.b")` / `pipe(get("a"), f)` |
 | [`riocuru/prefer-is-empty`](references/prefer-is-empty.md) | `eq(size, 0)` / `gt(get("length"), 0)` / `xs.length === 0` / `!xs.length` | `isEmpty` / `not(isEmpty)` / `isEmpty(xs)` |
 | [`riocuru/prefer-keys-values`](references/prefer-keys-values.md) | `Object.keys(o)` / `map(Object.values)` | `keys(o)` / `map(values)` |
+| [`riocuru/prefer-obj-of`](references/prefer-obj-of.md) | `x => ({ x })` | `objOf("x")` |
 | [`riocuru/prefer-set`](references/prefer-set.md) | `assign({ a: pipe(get("a"), assign({ b: () => c })) })` / `assign({ b: () => "x" })` | `set("a.b", () => c)` / `set("b", "x")` |
 | [`riocuru/prefer-size`](references/prefer-size.md) | `eq(get("length"), 1)`, `items => items.length` | `eq(size, 1)`, `size` |
-| [`riocuru/prefer-switchcase-constant`](references/prefer-switchcase-constant.md) | `switchCase(f, () => "a", () => "b")` | `switchCase(f, "a", "b")` |
 | [`riocuru/prefer-variadic-pipe`](references/prefer-variadic-pipe.md) | `pipe([f, g])` / `pipe(data, [f, g])` / `and([f, g])` | `pipe(f, g)` / `pipe(data, f, g)` / `and(f, g)` |
 | [`riocuru/prefer-when-unless`](references/prefer-when-unless.md) | `switchCase(f, g, identity)` / `switchCase(f, identity, g)` | `when(f, g)` / `unless(f, g)` |
 
@@ -133,7 +136,7 @@ export default [...riocuru.configs.recommended];
   - `joinIn` (fixed file name vs. piped directory):
     - Bad: `const joinPath = (dir, file) => join(dir, file);` called as `assign({ path: ({ dir }) => joinPath(dir, "account.json") });`
     - Good: `const joinIn = (file) => (dir) => join(dir, file);` called as `assign({ path: pipe(get("dir"), joinIn("account.json")) });`
-- **Single parameter or options object:** prefer `(a) => ...` or `({ a, b }) => ...` over positional `(a, b) => ...`, and take dependencies as parameters rather than reading module globals.
+- **Single parameter or options object ([`riocuru/no-multiple-params`](references/no-multiple-params.md)):** prefer `(a) => ...` or `({ a, b }) => ...` over positional `(a, b) => ...`, and take dependencies as parameters rather than reading module globals. Curried outer functions such as `(a, b) => ({ c, d }) => pipe(...)` and positional callbacks passed to calls are allowed.
 - **No selector parameters (`riocuru/no-selector-param`):** take the value directly and let the caller compose `pipe(get("a"), g)`.
   - Bad: `const f = (g) => pipe(g, h); const run = f(get("a"));` → Good: `const run = pipe(get("a"), h);`
 - **Function wrappers take an options object:** pass a wrapped handler inside the options object rather than data-last currying `f(a)(g)`.
@@ -243,7 +246,9 @@ export default [...riocuru.configs.recommended];
 - **No imperative control flow or `async`/`await` (`riocuru/no-imperative-control-flow`):** no `if`, `switch`, `try/catch`, `for`, `while`, `do..while`, `throw`, `async`, `await`. Use `switchCase`, `tap.if`, `tryCatch`, `map`/`map.series`/`map.pool`, and returned or rejected promises.
   - Bad: `async x => g(await f(x))` → Good: `pipe(f, g)` when the caller accepts synchronous results too.
 - **End every `switchCase` with a default ([`riocuru/no-switchcase-without-default`](references/no-switchcase-without-default.md)).** riocuru throws "Expected predicate/handler pairs and a fallback" when the stage is built without one. Write the fallback: `undefined` when that is intended, `identity` to pass the value on, or `when(p, f)` for a single condition.
-- **Constant branches as values ([`riocuru/prefer-switchcase-constant`](references/prefer-switchcase-constant.md)).** `switchCase` returns a branch that is not a function as it is: write `switchCase(isUp, "UP", "DOWN")`, not `() => "UP"`. Keep the arrow for an array or an object, a new one at each call, and in `when`, `unless` and `tryCatch`, which call their handler.
+- **Wrap a single value ([`riocuru/prefer-obj-of`](references/prefer-obj-of.md)).** Use `objOf("x")` instead of `x => ({ x })` or `x => ({ id: x })`.
+- **Apply a value to a handler ([`riocuru/prefer-apply-to`](references/prefer-apply-to.md)).** Use `applyTo(x)` instead of `handler => handler(x)`.
+- **Constant branches as values ([`riocuru/prefer-constant-branch`](references/prefer-constant-branch.md)).** `switchCase`, `when`, and `unless` return a branch that is not a function as it is: write `switchCase(isUp, "UP", "DOWN")` and `unless(Boolean, "")`, not `() => "UP"` or `() => ""`. Keep the arrow for an array or an object, a new one at each call, and in `tryCatch`, which calls its handler.
 - **No ternaries (`riocuru/no-ternary`):**
   - Bad: `f(a) ? a : b` → Good: `unless(f, () => b)`
 - **Change the value on one branch only ([`riocuru/prefer-when-unless`](references/prefer-when-unless.md)).** Use `when(isString, callProp("trim"))` to transform matching values and `unless(Array.isArray, x => [x])` to transform the others. Only unary functions are flagged, since `switchCase` forwards every argument.

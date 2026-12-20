@@ -1,4 +1,4 @@
-import { and, append, eq, get, gt, identity, isFunction, isIn, isString, keys, last, lt, not, or, pipe, switchCase, unless } from "riocuru";
+import { and, append, eq, get, gt, identity, isFunction, isIn, isString, keys, last, lt, not, or, pipe, switchCase } from "riocuru";
 import { COMBINATORS } from "./combinators.js";
 
 const findVariable = (name) => (scope) =>
@@ -244,7 +244,7 @@ export const isFunctionArg = (context) =>
 
 // The first argument can be data or a stage. Stage visitors match only
 // functions and stage factories, so they can scan both without guessing.
-export const stageArray = pipe(get("arguments"), last, unless(eq(get("type"), "ArrayExpression"), () => undefined));
+export const stageArray = pipe(get("arguments"), last, switchCase(eq(get("type"), "ArrayExpression"), identity, undefined));
 
 export const pipeStages = switchCase(
   stageArray,

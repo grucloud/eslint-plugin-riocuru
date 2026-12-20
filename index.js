@@ -29,6 +29,7 @@ import noMapGet from "./rules/noMapGet.js";
 import noMapTap from "./rules/noMapTap.js";
 import noMethodChain from "./rules/noMethodChain.js";
 import noMethodWrapper from "./rules/noMethodWrapper.js";
+import noMultipleParams from "./rules/noMultipleParams.js";
 import noMutableBinding from "./rules/noMutableBinding.js";
 import noNestedCallArrow from "./rules/noNestedCallArrow.js";
 import noObjectAssignMutation from "./rules/noObjectAssignMutation.js";
@@ -46,15 +47,17 @@ import noSync from "./rules/noSync.js";
 import noTransducerPipe from "./rules/noTransducerPipe.js";
 import noTwoFnComparison from "./rules/noTwoFnComparison.js";
 import noTypeof from "./rules/noTypeof.js";
+import preferApplyTo from "./rules/preferApplyTo.js";
+import preferConstantBranch from "./rules/preferConstantBranch.js";
 import preferFind from "./rules/preferFind.js";
 import preferFindIndex from "./rules/preferFindIndex.js";
 import preferFirstLast from "./rules/preferFirstLast.js";
 import preferGet from "./rules/preferGet.js";
 import preferIsEmpty from "./rules/preferIsEmpty.js";
 import preferKeysValues from "./rules/preferKeysValues.js";
+import preferObjOf from "./rules/preferObjOf.js";
 import preferSet from "./rules/preferSet.js";
 import preferSize from "./rules/preferSize.js";
-import preferSwitchcaseConstant from "./rules/preferSwitchcaseConstant.js";
 import preferVariadicPipe from "./rules/preferVariadicPipe.js";
 import preferWhenUnless from "./rules/preferWhenUnless.js";
 
@@ -90,6 +93,7 @@ export const rules = {
   "no-map-tap": noMapTap,
   "no-method-chain": noMethodChain,
   "no-method-wrapper": noMethodWrapper,
+  "no-multiple-params": noMultipleParams,
   "no-mutable-binding": noMutableBinding,
   "no-nested-call-arrow": noNestedCallArrow,
   "no-object-assign-mutation": noObjectAssignMutation,
@@ -107,15 +111,17 @@ export const rules = {
   "no-transducer-pipe": noTransducerPipe,
   "no-two-fn-comparison": noTwoFnComparison,
   "no-typeof": noTypeof,
+  "prefer-apply-to": preferApplyTo,
+  "prefer-constant-branch": preferConstantBranch,
   "prefer-find": preferFind,
   "prefer-find-index": preferFindIndex,
   "prefer-first-last": preferFirstLast,
   "prefer-get": preferGet,
   "prefer-is-empty": preferIsEmpty,
   "prefer-keys-values": preferKeysValues,
+  "prefer-obj-of": preferObjOf,
   "prefer-set": preferSet,
   "prefer-size": preferSize,
-  "prefer-switchcase-constant": preferSwitchcaseConstant,
   "prefer-variadic-pipe": preferVariadicPipe,
   "prefer-when-unless": preferWhenUnless,
 };
@@ -165,6 +171,7 @@ export const configs = {
         "riocuru/no-map-tap": "error",
         "riocuru/no-method-chain": "error",
         "riocuru/no-method-wrapper": "error",
+        "riocuru/no-multiple-params": "error",
         "riocuru/no-mutable-binding": "error",
         "riocuru/no-nested-call-arrow": "error",
         "riocuru/no-object-assign-mutation": "error",
@@ -182,15 +189,17 @@ export const configs = {
         "riocuru/no-transducer-pipe": "error",
         "riocuru/no-two-fn-comparison": "error",
         "riocuru/no-typeof": "error",
+        "riocuru/prefer-apply-to": "error",
+        "riocuru/prefer-constant-branch": "error",
         "riocuru/prefer-find": "error",
         "riocuru/prefer-find-index": "error",
         "riocuru/prefer-first-last": "error",
         "riocuru/prefer-get": "error",
         "riocuru/prefer-is-empty": "error",
         "riocuru/prefer-keys-values": "error",
+        "riocuru/prefer-obj-of": "error",
         "riocuru/prefer-set": "error",
         "riocuru/prefer-size": "error",
-        "riocuru/prefer-switchcase-constant": "error",
         "riocuru/prefer-variadic-pipe": "error",
         "riocuru/prefer-when-unless": "error",
       },

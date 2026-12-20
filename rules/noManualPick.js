@@ -81,7 +81,7 @@ const fixedValue = (context) => or(
   and(eq(get("type"), "Identifier"), not(isFunctionArg(context))),
 );
 
-const independent = (context, node) => and(
+const independent = ({ context, node }) => and(
   fixedValue(context),
   (value) => pipe(node,
     (arrow) => context.sourceCode.getDeclaredVariables(arrow),
@@ -100,18 +100,18 @@ const fieldName = switchCase(
 );
 
 const getterText = (key) => `${fieldName(key)}: get(${JSON.stringify(key)})`;
-const additionText = (key, value) => pipe(value, switchCase(
+const additionText = ({ key, value }) => pipe(value, switchCase(
   eq(identity, key), () => key,
   () => `${fieldName(key)}: ${value}`,
 ));
 
-const reportAll = (context) => (node, keys, key, value) =>
+const reportAll = (context) => ({ node, keys, key, value }) =>
   context.report({
     node,
     messageId: "useAll",
     data: {
       getters: pipe(keys, map(getterText), callProp("join", ", ")),
-      addition: additionText(key, context.sourceCode.getText(value)),
+      addition: additionText({ key, value: context.sourceCode.getText(value) }),
     },
   });
 
@@ -121,11 +121,11 @@ const checkProjection = (context) => (node) => pipe(node,
   tap.if(
     and(
       eq(get("added.length"), 1),
-      pipe(get("added"), first, get("value"), independent(context, node)),
+      pipe(get("added"), first, get("value"), independent({ context, node })),
     ),
-    ({ kept, added: [field] }) => reportAll(context)(
-      node, pipe(kept, map(pipe(get("key"), keyName))), keyName(field.key), field.value,
-    ),
+    ({ kept, added: [field] }) => reportAll(context)({
+      node, keys: pipe(kept, map(pipe(get("key"), keyName))), key: keyName(field.key), value: field.value,
+    }),
   ),
 );
 
@@ -170,13 +170,13 @@ const addsKey = (context) => and(
   pipe(get("arguments.1"), fixedValue(context)),
 );
 
-const checkPair = (context) => (stage, index, stages) => pipe(stage,
+const checkPair = (context) => ({ stage, index, stages }) => pipe(stage,
   tap.if(selectsKeys(context), pipe(
     get("arguments.0.elements"),
     pluck("value"),
     (keys) => pipe(stages, get([index + 1]), tap.if(
       and(addsKey(context), not((update) => keys.includes(update.arguments[0].value))),
-      (update) => reportAll(context)(update, keys, update.arguments[0].value, update.arguments[1]),
+      (update) => reportAll(context)({ node: update, keys, key: update.arguments[0].value, value: update.arguments[1] }),
     )),
   )),
 );
@@ -231,7 +231,7 @@ export default {
     ),
     'CallExpression[arguments.length>0]': tap.if(
       isPipe(context),
-      pipe(pipeStages, forEach(checkPair(context))),
+      pipe(pipeStages, forEach((stage, index, stages) => checkPair(context)({ stage, index, stages }))),
     ),
     CallExpression: tap.if(allOfGets(context), (node) =>
       context.report({

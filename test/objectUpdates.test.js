@@ -8,7 +8,7 @@ RuleTester.describe = describe;
 RuleTester.it = it;
 const tester = new RuleTester({ languageOptions: { ecmaVersion: "latest", sourceType: "module" } });
 
-const projection = (code, getters, addition) => ({
+const projection = ({ code, getters, addition }) => ({
   code,
   errors: [{ messageId: "useAll", data: { getters, addition } }],
 });
@@ -59,17 +59,17 @@ tester.run("no-manual-pick with one additional field", plugin.rules["no-manual-p
     "x => ({a: 1, b: 2})",
   ],
   invalid: [
-    projection("({ ReceiptHandle }) => ({ QueueUrl, ReceiptHandle })", 'ReceiptHandle: get("ReceiptHandle")', "QueueUrl"),
-    projection("(next) => ({QueueUrl, ReceiptHandle: next.ReceiptHandle})", 'ReceiptHandle: get("ReceiptHandle")', "QueueUrl"),
-    projection("({ a }) => ({ a, extra: 1 });", 'a: get("a")', "extra: 1"),
-    projection("(x) => ({ A: x.A, B: 1 });", 'A: get("A")', "B: 1"),
-    projection("({id: i, title}) => ({title, id: i, active: true})", 'title: get("title"), id: get("id")', "active: true"),
-    projection('row => ({id: row.id, "x-team": team})', 'id: get("id")', '"x-team": team'),
-    projection("({id}) => ({id, status: 'new'})", 'id: get("id")', "status: 'new'"),
-    projection('pipe(pick(["ReceiptHandle"]), set("QueueUrl", QueueUrl))', 'ReceiptHandle: get("ReceiptHandle")', "QueueUrl"),
-    projection('pipe(data, [pick(["a", "b"]), set("group", team), send])', 'a: get("a"), b: get("b")', "group: team"),
-    projection('import {pipe as flow, pick as keep, set as put} from "riocuru"; flow(keep(["id"]), put("active", true))', 'id: get("id")', "active: true"),
-    projection('riocuru.pipe(row, riocuru.pick(["order-id"]), riocuru.set("type", "new"))', '"order-id": get("order-id")', 'type: "new"'),
+    projection({ code: "({ ReceiptHandle }) => ({ QueueUrl, ReceiptHandle })", getters: 'ReceiptHandle: get("ReceiptHandle")', addition: "QueueUrl" }),
+    projection({ code: "(next) => ({QueueUrl, ReceiptHandle: next.ReceiptHandle})", getters: 'ReceiptHandle: get("ReceiptHandle")', addition: "QueueUrl" }),
+    projection({ code: "({ a }) => ({ a, extra: 1 });", getters: 'a: get("a")', addition: "extra: 1" }),
+    projection({ code: "(x) => ({ A: x.A, B: 1 });", getters: 'A: get("A")', addition: "B: 1" }),
+    projection({ code: "({id: i, title}) => ({title, id: i, active: true})", getters: 'title: get("title"), id: get("id")', addition: "active: true" }),
+    projection({ code: 'row => ({id: row.id, "x-team": team})', getters: 'id: get("id")', addition: '"x-team": team' }),
+    projection({ code: "({id}) => ({id, status: 'new'})", getters: 'id: get("id")', addition: "status: 'new'" }),
+    projection({ code: 'pipe(pick(["ReceiptHandle"]), set("QueueUrl", QueueUrl))', getters: 'ReceiptHandle: get("ReceiptHandle")', addition: "QueueUrl" }),
+    projection({ code: 'pipe(data, [pick(["a", "b"]), set("group", team), send])', getters: 'a: get("a"), b: get("b")', addition: "group: team" }),
+    projection({ code: 'import {pipe as flow, pick as keep, set as put} from "riocuru"; flow(keep(["id"]), put("active", true))', getters: 'id: get("id")', addition: "active: true" }),
+    projection({ code: 'riocuru.pipe(row, riocuru.pick(["order-id"]), riocuru.set("type", "new"))', getters: '"order-id": get("order-id")', addition: 'type: "new"' }),
   ],
 });
 

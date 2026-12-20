@@ -7,7 +7,7 @@ import plugin from "../index.js";
 RuleTester.describe = describe;
 RuleTester.it = it;
 const tester = new RuleTester({ languageOptions: { ecmaVersion: "latest", sourceType: "module" } });
-const manual = (code, keys) => ({ code, errors: [{ messageId: "manualOmit", data: { keys } }] });
+const manual = ({ code, keys }) => ({ code, errors: [{ messageId: "manualOmit", data: { keys } }] });
 
 tester.run("no-manual-omit", plugin.rules["no-manual-omit"], {
   valid: [
@@ -30,11 +30,11 @@ tester.run("no-manual-omit", plugin.rules["no-manual-omit"], {
     '({ "ids[0]": id, ...rest }) => rest',
   ],
   invalid: [
-    manual("({ password, ...user }) => user", '"password"'),
-    manual("({ id, createdAt, ...data }) => data", '"id", "createdAt"'),
-    manual("pipe(rows, map(({ id: ignored, ...row }) => row))", '"id"'),
-    manual('({ "api-key": key, ...headers }) => headers', '"api-key"'),
-    manual("({ 1: first, ...data }) => data", '"1"'),
+    manual({ code: "({ password, ...user }) => user", keys: '"password"' }),
+    manual({ code: "({ id, createdAt, ...data }) => data", keys: '"id", "createdAt"' }),
+    manual({ code: "pipe(rows, map(({ id: ignored, ...row }) => row))", keys: '"id"' }),
+    manual({ code: '({ "api-key": key, ...headers }) => headers', keys: '"api-key"' }),
+    manual({ code: "({ 1: first, ...data }) => data", keys: '"1"' }),
   ],
 });
 

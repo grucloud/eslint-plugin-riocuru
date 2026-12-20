@@ -1,5 +1,5 @@
-import { and, callProp, eq, filter, forEach, get, identity, isEmpty, not, or, pipe, size, some, tap } from "riocuru";
-import { calls } from "./bindings.js";
+import { and, callProp, eq, filter, forEach, get, gte, identity, isEmpty, isIn, not, or, pipe, size, some, switchCase, tap } from "riocuru";
+import { combinatorName } from "./bindings.js";
 
 // A value that is the same at every call: a string, a number, a boolean, null, undefined, a template without ${}.
 // A regex literal is an object with its own lastIndex, and an array or an object literal is a new one at each call:
@@ -21,18 +21,27 @@ const isConstantArrow = and(
 
 // The branches of switchCase(p1, f1, p2, f2, fallback): the odd arguments and the last one.
 // A spread argument hides the positions.
-const branchesOf = pipe(get("arguments"), (args) =>
+const switchBranches = pipe(get("arguments"), (args) =>
   pipe(args, filter((argument, index) => pipe(index, or((odd) => odd % 2, eq(identity, size(args) - 1))))),
 );
+
+// The branch of when(p, f) and unless(p, f): the second argument only.
+const conditionalBranch = pipe(
+  get("arguments"),
+  switchCase(gte(size, 2), (args) => [args[1]], () => []),
+);
+
+const branchesFor = (name) => switchCase(eq(name, "switchCase"), switchBranches, conditionalBranch);
+const supported = isIn(["switchCase", "when", "unless"]);
 const hasSpread = pipe(get("arguments"), some(eq(get("type"), "SpreadElement")));
 
-const report = (context) => (arrow) => pipe(arrow,
+const report = (context) => (name) => (arrow) => pipe(arrow,
   get("body"),
   (body) => context.sourceCode.getText(body),
   (value) => ({
     node: arrow,
     messageId: "constant",
-    data: { value },
+    data: { name, value },
     fix: callProp("replaceText", arrow, value),
   }),
   (descriptor) => context.report(descriptor),
@@ -41,17 +50,26 @@ const report = (context) => (arrow) => pipe(arrow,
 export default {
   meta: {
     type: "suggestion",
-    docs: { description: "Pass a constant branch of switchCase as the value itself, not an arrow returning it" },
+    docs: {
+      description: "Pass a constant branch of switchCase, when, or unless as the value itself, not an arrow returning it",
+    },
     fixable: "code",
     schema: [],
     messages: {
-      constant: "Pass {{value}} itself: switchCase returns a branch that is not a function as it is.",
+      constant: "Pass {{value}} itself: {{name}} returns a branch that is not a function as it is.",
     },
   },
   create: (context) => ({
     CallExpression: tap.if(
-      and(calls(context)("switchCase"), not(hasSpread)),
-      pipe(branchesOf, filter(isConstantArrow), forEach(report(context))),
+      not(hasSpread),
+      (node) => pipe(
+        node,
+        get("callee"),
+        combinatorName(context),
+        tap.if(supported, (name) =>
+          pipe(node, branchesFor(name), filter(isConstantArrow), forEach(report(context)(name))),
+        ),
+      ),
     ),
   }),
 };

@@ -8,15 +8,15 @@ RuleTester.describe = describe;
 RuleTester.it = it;
 const tester = new RuleTester({ languageOptions: { ecmaVersion: "latest", sourceType: "module" } });
 
-const check = (name, valid, invalid) =>
+const check = ({ name, valid, invalid }) =>
   tester.run(name, plugin.rules[name], {
     valid,
     invalid: pipe(invalid, map((code) => ({ code, errors: 1 }))),
   });
 
-check(
-  "no-eager-combinator",
-  [
+check({
+  name: "no-eager-combinator",
+  valid: [
     "pipe(rows, [map(f)])",
     "pipe([map(f)])",
     "map(f)",
@@ -42,7 +42,7 @@ check(
     "rows.map(fn, ctx)",
     "const { get } = config; get(data, 'x')",
   ],
-  [
+  invalid: [
     "reduce([1, 2], sum)",
     "reduce(rows, (a, b) => a + b)",
     "map.call(rows, f, ctx)",
@@ -69,18 +69,18 @@ check(
     "import * as r from 'riocuru'; const { map: project } = r; project(rows, f)",
     "import { pluck as project } from 'riocuru'; project(rows, 'id')",
   ],
-);
+});
 
-check(
-  "no-data-last-combinator",
-  [
+check({
+  name: "no-data-last-combinator",
+  valid: [
     "const map = f => x => x + f; map(1)(2)",
     "import { filter } from 'other'; filter(f)(rows)",
     "function run(map) { return map(f)(rows) }",
     "pipe([load, send])()",
     "client.map(f)(rows)",
   ],
-  [
+  invalid: [
     "filterOut(f)(rows)",
     "set('a', f)(row)",
     "map.series(f)(rows)",
@@ -89,7 +89,7 @@ check(
     "import * as r from 'riocuru'; r.filter(f)(rows)",
     "import { filterOut as drop } from 'riocuru'; drop(f)(rows)",
   ],
-);
+});
 
 tester.run("pipe diagnostic", plugin.rules["no-data-last-combinator"], {
   valid: ["pipe(x, [f, g])"],
@@ -101,9 +101,9 @@ tester.run("pipe diagnostic", plugin.rules["no-data-last-combinator"], {
   ],
 });
 
-check(
-  "no-passthrough-wrapper",
-  [
+check({
+  name: "no-passthrough-wrapper",
+  valid: [
     "const parse = x => unknown(x); map(parse)",
     "map(x => parseInt(x))",
     "items.map(x => parseInt(x))",
@@ -114,12 +114,12 @@ check(
     "function read(x) { return arguments.length } const f = x => read(x)",
     "new Task(x => work(x))",
   ],
-  ["const normalize = x => format(x)"],
-);
+  invalid: ["const normalize = x => format(x)"],
+});
 
-check(
-  "no-consecutive-collection-stages",
-  [
+check({
+  name: "no-consecutive-collection-stages",
+  valid: [
     "pipe([map(Number), map((v, i) => v + i)])",
     "const f = (v, i) => v + i; pipe([map(Number), map(f)])",
     "pipe([map(parseInt), map(f)])",
@@ -136,12 +136,12 @@ check(
     "pipe([map(async x => x.id), map(f)])",
     "const map = f => f; pipe([map(f),map(g)])",
   ],
-  ["pipe([map(x=>x.id),map(Number)])", "pipe([map(get('value')),map(Number)])"],
-);
+  invalid: ["pipe([map(x=>x.id),map(Number)])", "pipe([map(get('value')),map(Number)])"],
+});
 
-check(
-  "no-eager-computed-pipe",
-  [
+check({
+  name: "no-eager-computed-pipe",
+  valid: [
     "const x = f(a); trace(x); pipe(x,[g])",
     "const x = f(a); other(); pipe(x,[g])",
     "const x = process.env; pipe(x,[g])",
@@ -150,7 +150,7 @@ check(
     "const pipe = run; pipe(f(x),[g])",
     "pipe({a, ...rest}, [f])",
   ],
-  [
+  invalid: [
     "pipe(a+b,[f])",
     "pipe(new URL(url),[g])",
     "pipe({a:x.y},[g])",
@@ -163,17 +163,17 @@ check(
     "const x=f(a);pipe(x,[g])",
     "function run(a){const x=f(a);return pipe(x,[g])}",
   ],
-);
+});
 
-check(
-  "no-eager-function-pipe",
-  [
+check({
+  name: "no-eager-function-pipe",
+  valid: [
     "const f=pipe(data,[g]);pipe(f,[h])",
     "const f=map(xs,fn);pipe(f,[h])",
     "const a=b,b=a;pipe(b,[h])",
     "const f=unknown(x);pipe(f,[g])",
   ],
-  [
+  invalid: [
     // A comparison and all return a stage, values only included
     "const f=all([1,2]);pipe(f,[g])",
     "const f=all({a:1});pipe(f,[g])",
@@ -188,28 +188,28 @@ check(
     "const f=eq(get('x'),1);pipe(f,[g])",
     "const f=map.series(g);pipe(f,[h])",
   ],
-);
+});
 
-check(
-  "no-two-fn-comparison",
-  [
+check({
+  name: "no-two-fn-comparison",
+  valid: [
     "const f=get('x');const g=4;eq(f,g)",
     "const eq=compare;eq(get('x'),get('y'))",
     "const f=get('x'); function test(f){return eq(f,get('y'))}",
   ],
-  ["const f=get('x'),g=get('y');eq(f,g)", "const f=x=>x.a;function g(x){return x.b} lt(f,g)"],
-);
+  invalid: ["const f=get('x'),g=get('y');eq(f,g)", "const f=x=>x.a;function g(x){return x.b} lt(f,g)"],
+});
 
-check(
-  "no-bare-console-stage",
-  [
+check({
+  name: "no-bare-console-stage",
+  valid: [
     "function run(console) { return pipe([console.log, f]) }",
     "pipe([tap(console.log),f])",
     "pipe([logger.log,f])",
     "pipe([console.log.bind(console),f])",
   ],
-  ["pipe([console.log,f])", "pipe(x,[f,console.error,g])"],
-);
+  invalid: ["pipe([console.log,f])", "pipe(x,[f,console.error,g])"],
+});
 
 test("the recommended config reports eager combinators", () =>
   pipe(

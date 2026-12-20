@@ -8,7 +8,7 @@ const name = "prefer-when-unless";
 RuleTester.describe = describe;
 RuleTester.it = it;
 
-const error = (messageId, predicate, transform) => ({ messageId, data: { predicate, transform } });
+const error = ({ messageId, predicate, transform }) => ({ messageId, data: { predicate, transform } });
 const tester = new RuleTester({ languageOptions: { ecmaVersion: "latest", sourceType: "module" } });
 tester.run(name, plugin.rules[name], {
   valid: [
@@ -49,20 +49,20 @@ tester.run(name, plugin.rules[name], {
     "other.switchCase(isEmpty, identity, f)",
   ],
   invalid: [
-    { code: "switchCase(isEmpty, f, identity)", errors: [error("when", "isEmpty", "f")] },
-    { code: "switchCase(isEmpty, identity, f)", errors: [error("unless", "isEmpty", "f")] },
-    { code: "switchCase(not(isEmpty), identity, f)", errors: [error("when", "isEmpty", "f")] },
-    { code: "switchCase(not(isEmpty), f, identity)", errors: [error("unless", "isEmpty", "f")] },
+    { code: "switchCase(isEmpty, f, identity)", errors: [error({ messageId: "when", predicate: "isEmpty", transform: "f" })] },
+    { code: "switchCase(isEmpty, identity, f)", errors: [error({ messageId: "unless", predicate: "isEmpty", transform: "f" })] },
+    { code: "switchCase(not(isEmpty), identity, f)", errors: [error({ messageId: "when", predicate: "isEmpty", transform: "f" })] },
+    { code: "switchCase(not(isEmpty), f, identity)", errors: [error({ messageId: "unless", predicate: "isEmpty", transform: "f" })] },
     {
       code: 'switchCase(Array.isArray, identity, (x) => [x])',
-      errors: [error("unless", "Array.isArray", "(x) => [x]")],
+      errors: [error({ messageId: "unless", predicate: "Array.isArray", transform: "(x) => [x]" })],
     },
     {
       code: 'switchCase(isString, callProp("trim"), identity)',
-      errors: [error("when", "isString", 'callProp("trim")')],
+      errors: [error({ messageId: "when", predicate: "isString", transform: 'callProp("trim")' })],
     },
-    { code: 'switchCase(get("draft"), omit("draft"), identity)', errors: [error("when", 'get("draft")', 'omit("draft")')] },
-    { code: "switchCase(isEmpty, identity, () => fallback)", errors: [error("unless", "isEmpty", "() => fallback")] },
+    { code: 'switchCase(get("draft"), omit("draft"), identity)', errors: [error({ messageId: "when", predicate: 'get("draft")', transform: 'omit("draft")' })] },
+    { code: "switchCase(isEmpty, identity, () => fallback)", errors: [error({ messageId: "unless", predicate: "isEmpty", transform: "() => fallback" })] },
     {
       code: `switchCase(
   get("headers.location"),
@@ -70,34 +70,34 @@ tester.run(name, plugin.rules[name], {
   () =>
     reject(new Error("ACME server did not return a Location header.")),
 )`,
-      errors: [error("unless", 'get("headers.location")', '() => reject(new Error("ACME server did…')],
+      errors: [error({ messageId: "unless", predicate: 'get("headers.location")', transform: '() => reject(new Error("ACME server did…' })],
     },
     {
       code: "switchCase(isEmpty, identity, () => reject(new Error(message)))",
-      errors: [error("unless", "isEmpty", "() => reject(new Error(message))")],
+      errors: [error({ messageId: "unless", predicate: "isEmpty", transform: "() => reject(new Error(message))" })],
     },
-    { code: "const f = (x) => x + 1; switchCase(isEmpty, identity, f)", errors: [error("unless", "isEmpty", "f")] },
-    { code: 'import { switchCase as branch } from "riocuru"; branch(isEmpty, f, identity)', errors: [error("when", "isEmpty", "f")] },
-    { code: 'import { identity as same } from "riocuru"; switchCase(isEmpty, f, same)', errors: [error("when", "isEmpty", "f")] },
-    { code: "riocuru.switchCase(isEmpty, f, identity)", errors: [error("when", "isEmpty", "f")] },
-    { code: "switchCase(isNaN, () => 0, identity)", errors: [error("when", "isNaN", "() => 0")] },
+    { code: "const f = (x) => x + 1; switchCase(isEmpty, identity, f)", errors: [error({ messageId: "unless", predicate: "isEmpty", transform: "f" })] },
+    { code: 'import { switchCase as branch } from "riocuru"; branch(isEmpty, f, identity)', errors: [error({ messageId: "when", predicate: "isEmpty", transform: "f" })] },
+    { code: 'import { identity as same } from "riocuru"; switchCase(isEmpty, f, same)', errors: [error({ messageId: "when", predicate: "isEmpty", transform: "f" })] },
+    { code: "riocuru.switchCase(isEmpty, f, identity)", errors: [error({ messageId: "when", predicate: "isEmpty", transform: "f" })] },
+    { code: "switchCase(isNaN, () => 0, identity)", errors: [error({ messageId: "when", predicate: "isNaN", transform: "() => 0" })] },
     {
       code: 'import { isToken } from "./crypto.js"; pipe(data, switchCase(isToken, identity, () => reject(error)))',
-      errors: [error("unless", "isToken", "() => reject(error)")],
+      errors: [error({ messageId: "unless", predicate: "isToken", transform: "() => reject(error)" })],
     },
-    { code: "pipe(parse, switchCase((a, b) => b, f, identity))", errors: [error("when", "(a, b) => b", "f")] },
+    { code: "pipe(parse, switchCase((a, b) => b, f, identity))", errors: [error({ messageId: "when", predicate: "(a, b) => b", transform: "f" })] },
     {
       code: "function fail(error, input) {} pipe(data, [switchCase(not(isToken), fail, identity)])",
-      errors: [error("unless", "isToken", "fail")],
+      errors: [error({ messageId: "unless", predicate: "isToken", transform: "fail" })],
     },
     {
       code: "const fail = (code) => (error, input) => code; pipe(data, switchCase(isEmpty, identity, fail(1)))",
-      errors: [error("unless", "isEmpty", "fail(1)")],
+      errors: [error({ messageId: "unless", predicate: "isEmpty", transform: "fail(1)" })],
     },
-    { code: "pipe([parse, switchCase(isEmpty, identity, fetch)])", errors: [error("unless", "isEmpty", "fetch")] },
+    { code: "pipe([parse, switchCase(isEmpty, identity, fetch)])", errors: [error({ messageId: "unless", predicate: "isEmpty", transform: "fetch" })] },
     {
       code: "const fetchNonce = (cfg) => () => pipe(cfg, fetchHead); switchCase(not(isEmpty), identity, fetchNonce(cfg))",
-      errors: [error("when", "isEmpty", "fetchNonce(cfg)")],
+      errors: [error({ messageId: "when", predicate: "isEmpty", transform: "fetchNonce(cfg)" })],
     },
   ],
 });

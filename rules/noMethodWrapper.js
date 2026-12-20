@@ -42,7 +42,7 @@ const usesReceiver = (context, arrow) => (call) =>
     hasRefInRange([call.callee.range[1], call.range[1]]),
   );
 
-const eligible = (context, arrow) =>
+const eligible = ({ context, arrow }) =>
   and(
     eq(get("type"), "CallExpression"),
     not(edgeAt),
@@ -111,7 +111,7 @@ export default {
         node,
         get("body"),
         methodCall(context),
-        tap.if(eligible(context, node), switchCase(
+        tap.if(eligible({ context, arrow: node }), switchCase(
           eq(identity, node.body),
           report(context, node),
           reportComparison(context, node),
