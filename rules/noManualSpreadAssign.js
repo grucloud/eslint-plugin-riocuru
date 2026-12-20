@@ -1,5 +1,5 @@
 import { distinctKeys, plainField } from "./objectFields.js";
-import { and, callProp, eq, every, find, first, get, gt, not, pipe, some, tap } from "riocuru";
+import { and, callProp, eq, every, filter, find, first, get, gt, isIn, map, not, pipe, some, switchCase, tap } from "riocuru";
 
 const findRestParam = pipe(
   get("params.0.properties"),
@@ -13,6 +13,25 @@ const hasMatchingSpread = (restName) =>
       eq(get("argument.type"), "Identifier"),
       eq(get("argument.name"), restName),
     ),
+  );
+
+const propertyName = switchCase(
+  eq(get("key.type"), "Identifier"),
+  get("key.name"),
+  pipe(get("key.value"), String),
+);
+
+const plainNames = pipe(
+  filter(and(eq(get("type"), "Property"), not(get("computed")))),
+  map(propertyName),
+);
+
+// A destructured key missing from the output is renamed or dropped: assign keeps every key, so it cannot do that.
+const writesBackDestructuredKeys = (node) =>
+  pipe(node,
+    get("params.0.properties"),
+    plainNames,
+    every(isIn(pipe(node, get("body.properties"), plainNames))),
   );
 
 // Later spreads can overwrite the update, so require the input first.
@@ -55,6 +74,7 @@ export default {
             get("body.properties"),
             hasMatchingSpread(findRestParam(node).argument.name),
           ),
+        writesBackDestructuredKeys,
       ),
       (node) =>
         context.report({

@@ -597,8 +597,27 @@ tester.run("riocuru/no-manual-spread-assign", plugin.rules["no-manual-spread-ass
     "({ a, ...rest }) => ({ a });",
     "({ a }) => ({ a });",
     "({ ...rest }) => rest;",
+    // A rename: the output no longer has the destructured key
+    "({ id, ...other }) => ({ requestValidatorId: id, ...other });",
+    "({ id, type, value, ...other }) => ({ keyId: id, keyType: type, id: value, ...other });",
+    // A dropped key
+    "({ a, b, ...rest }) => ({ ...rest, a: f(a, b) });",
   ],
   invalid: [
+    {
+      // Every destructured key written back, one as a string key
+      code: "({ a, b, ...rest }) => ({ ...rest, a: f(a), 'b': b });",
+      errors: [
+        { message: "Use riocuru assign({ ... }) instead of destructuring ...rest and spreading it back into a new object." },
+      ],
+    },
+    {
+      // A string key in the pattern, a computed key ignored
+      code: "({ 'a': x, [k]: y, ...rest }) => ({ ...rest, a: f(x) });",
+      errors: [
+        { message: "Use riocuru assign({ ... }) instead of destructuring ...rest and spreading it back into a new object." },
+      ],
+    },
     {
       code: "({ images, ...photo }) => ({ ...photo, images: JSON.parse(images) });",
       errors: [

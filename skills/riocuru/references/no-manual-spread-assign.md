@@ -28,6 +28,14 @@ x => ({ ...x, status: "sent" });
 assign({ status: "sent" });
 ```
 
+## Allowed: renaming or dropping a key
+
+`assign` keeps every key of the input. When a destructured key is missing from the output, renamed or dropped, the rule does not report the arrow:
+
+```js
+({ Arn, ...other }) => ({ CertificateAuthorityArn: Arn, ...other });
+```
+
 ## Why this rule exists
 
 Rest destructuring and spreading force readers to reconstruct which fields survive. A resolver isolates the change and can be tested on its own. Each resolver reads the original record. Use another `assign` when a calculation depends on an updated field.
