@@ -182,8 +182,27 @@ tester.run("riocuru/no-block-arrow", plugin.rules["no-block-arrow"], {
     "const obj = () => ({ ok: true });",
     "const statements = (db) => ({ one: db.prepare('SELECT 1') });",
     "const hostsResource = pipe([get('db'), statements, (queries) => ({ getHost: (id) => queries.one.get(id) })]);",
+    // Statements run for their effects, with nothing returned
+    "pipe(load, tap(() => { assert(config); }));",
+    "pipe(load, tap((params) => { assert(params.id); logger.debug(`load ${params.id}`); }));",
+    "forEach((item) => { console.log(item); });",
   ],
   invalid: [
+    {
+      // An empty block
+      code: "pipe(load, tap(() => {}));",
+      errors: [{ message: "Use an expression body or extract stages instead of a block arrow function." }],
+    },
+    {
+      // A return after the effects
+      code: "const f = (x) => { log(x); return x; };",
+      errors: [{ message: "Use an expression body or extract stages instead of a block arrow function." }],
+    },
+    {
+      // A statement that is not an expression
+      code: "const f = (x) => { if (x) log(x); };",
+      errors: [{ message: "Use an expression body or extract stages instead of a block arrow function." }],
+    },
     {
       code: "const hostsResource = ({ db }) => { const statements = { one: db.prepare('SELECT 1') }; return { getHost: (id) => statements.one.get(id) }; };",
       errors: [{ message: "Use an expression body or extract stages instead of a block arrow function." }],

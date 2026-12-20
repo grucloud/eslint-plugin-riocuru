@@ -23,6 +23,23 @@ pipe(A, B);
 
 The block requires the reader to follow a parameter, a local variable and a return statement to discover two operations. `pipe(A, B)` lists those operations in execution order. The rule applies to every block-bodied arrow, including factories.
 
+## Allowed: a block of effects
+
+A block that only holds expression statements, such as asserts and logs, names no result and returns nothing: there is nothing to compose. The braces show that the arrow is run for its effects.
+
+```js
+pipe(
+  loadInvoice,
+  tap((invoice) => {
+    assert(invoice.id);
+    logger.debug(`invoice ${invoice.id}`);
+  }),
+  totalLines,
+);
+```
+
+An empty block, a `return`, a declaration or any other statement is still reported.
+
 ## Real-world example
 
 **Bad**

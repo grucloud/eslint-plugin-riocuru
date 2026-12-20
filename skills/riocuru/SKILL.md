@@ -135,7 +135,7 @@ export default [...riocuru.configs.recommended];
   - Bad: `const f = (g) => pipe(g, h); const run = f(get("a"));` → Good: `const run = pipe(get("a"), h);`
 - **Function wrappers take an options object:** pass a wrapped handler inside the options object rather than data-last currying `f(a)(g)`.
   - Bad: `f(a)(g)` → Good: `f({ a, handler: g })` (or `f(g)` when nothing else is configured)
-- **Single-expression arrows (`riocuru/no-block-arrow`):** Use expression bodies for every arrow. For factories, [extract shared setup](references/no-block-arrow.md#database-factories) into a stage that runs once per resource.
+- **Single-expression arrows (`riocuru/no-block-arrow`):** Use expression bodies for every arrow. A block of expression statements run for their effects, such as `tap(() => { assert(a); logger.debug(a); })`, is allowed. For factories, [extract shared setup](references/no-block-arrow.md#database-factories) into a stage that runs once per resource.
   - Bad: `(a) => { const b = f(a); return g(b); }` → Good: `pipe(f, g)`
 
 ## 3. Immutability & objects
