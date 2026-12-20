@@ -370,8 +370,29 @@ tester.run("riocuru/no-logical-operators", plugin.rules["no-logical-operators"],
     "const x = a ?? b;",
     "const ok = and([isString, not(isEmpty)]);",
     "const either = or([isA, isB]);",
+    "const params = { name, ...(keyPair && { KeyName: keyPair.name }) };",
   ],
   invalid: [
+    {
+      code: "const params = { ...(a && b && { c }), d };",
+      errors: [{ message: "Avoid inline &&; compose predicates with riocuru and(...).", column: 22 }],
+    },
+    {
+      code: "const items = [...(a && [b])];",
+      errors: [{ message: "Avoid inline &&; compose predicates with riocuru and(...)." }],
+    },
+    {
+      code: "const params = { ...(a && b) };",
+      errors: [{ message: "Avoid inline &&; compose predicates with riocuru and(...)." }],
+    },
+    {
+      code: "const params = { ...(a || { b }) };",
+      errors: [{ message: "Avoid inline ||; compose predicates with riocuru or(...) (or use ?? for nullish defaults)." }],
+    },
+    {
+      code: "f(...(a && { b }));",
+      errors: [{ message: "Avoid inline &&; compose predicates with riocuru and(...)." }],
+    },
     {
       code: "const ok = a && b;",
       errors: [{ message: "Avoid inline &&; compose predicates with riocuru and(...)." }],

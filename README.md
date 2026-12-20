@@ -47,7 +47,7 @@ ln -s "$PWD/skills/riocuru" ~/.claude/skills/riocuru
 | `riocuru/no-imperative-control-flow` | Disallow `if`, `switch`, `try/catch`, `for`, `while`, `throw`, `async`, and `await` | `if (ok) return x;` / `try { ... } catch (e) {}` | `switchCase` / `tap.if` / `tryCatch` / returned promises |
 | [`riocuru/no-inline-method-argument`](skills/riocuru/references/no-inline-method-argument.md) | Separate object or array construction from a captured method call | `pipe(id => JSON.stringify({ id }))` | `pipe(id => ({ id }), JSON.stringify)` |
 | `riocuru/no-inline-negation` | Disallow inline negation arrows (`=> !...`) | `() => !allowedOrigin` | `not(() => allowedOrigin)` |
-| `riocuru/no-logical-operators` | Disallow inline `&&` and `||` (allows `??` defaults) | `a && b` / `a \|\| b` | `and(a, b)` / `or(a, b)` |
+| `riocuru/no-logical-operators` | Disallow inline `&&` and `||` (allows `??` defaults and `...(a && { b })` object spreads) | `a && b` / `a \|\| b` | `and(a, b)` / `or(a, b)` |
 | [`riocuru/no-manual-omit`](skills/riocuru/references/no-manual-omit.md) | Use `omit` when returning the remaining fields unchanged | `({ id, ...row }) => row` | `omit(["id"])` |
 | [`riocuru/no-manual-pick`](skills/riocuru/references/no-manual-pick.md) | Select unchanged fields and add one fixed value | `({ ReceiptHandle }) => ({ QueueUrl, ReceiptHandle })` | `all({ ReceiptHandle: get("ReceiptHandle"), QueueUrl })` |
 | [`riocuru/no-manual-spread-assign`](skills/riocuru/references/no-manual-spread-assign.md) | Update a record while retaining its other fields | `x => ({ ...x, status: "sent" })` | `assign({ status: "sent" })` |

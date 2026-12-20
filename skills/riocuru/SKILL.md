@@ -221,7 +221,7 @@ export default [...riocuru.configs.recommended];
   - Bad: `eq(f, g)` → Good: `pipe(all([f, g]), ([a, b]) => eq(a, b)())`
   - Bad: `lt(f, g)` → Good: `pipe(all([f, g]), ([a, b]) => lt(a, b)())`
   - A single operand is the left one: `lt(10)` is `x => 10 < x`. Write `lt(identity, 10)` for `x => x < 10`.
-- **Logical combinators (`riocuru/no-logical-operators`):** use `and` / `or` (`??` is allowed for nullish defaults).
+- **Logical combinators (`riocuru/no-logical-operators`):** use `and` / `or` (`??` is allowed for nullish defaults, and `...(a && { b })` for a conditional spread in an object literal).
   - Bad: `x => f(x) && g(x)` / `x => f(x) || g(x)` → Good: `and(f, g)` / `or(f, g)`
 - **Build the request before calling a method ([`riocuru/no-inline-method-argument`](references/no-inline-method-argument.md)).** Pass an available request directly to `pipe`. If it depends on the previous result, build it in a separate stage. Pass standalone functions directly. For GruCloud clients, use the operation returned by the client factory, such as `client().modifyVpcAttribute`.
   - Bad: `pipe(() => client.receiveMessage({ QueueUrl }), readBody)()` → Good: `pipe({ QueueUrl }, client().receiveMessage, readBody)`
