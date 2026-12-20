@@ -1,4 +1,4 @@
-import { and, eq, every, filterOut, get, gt, identity, pluck, not, or, pipe, size, some, switchCase, tap } from "riocuru";
+import { and, eq, every, filterOut, get, gt, identity, isIn, pluck, not, or, pipe, size, some, switchCase, tap } from "riocuru";
 import { sameField, fixedValue } from "./noManualPick.js";
 import { distinctKeys, plainField } from "./objectFields.js";
 
@@ -25,7 +25,7 @@ const candidate = and(
   ),
 );
 
-const input = (names) => and(identifier, pipe(get("name"), (value) => names.includes(value)));
+const input = (names) => and(identifier, pipe(get("name"), isIn(names)));
 
 const selector = (names) => or(
   input(names),

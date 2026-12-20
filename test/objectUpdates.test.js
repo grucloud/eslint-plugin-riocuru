@@ -4,6 +4,8 @@ import { Linter, RuleTester } from "eslint";
 import { all, assign, callProp, get, map, pipe, pluck, tap } from "riocuru";
 import plugin from "../index.js";
 
+const expectEqual = (expected) => (actual) => assert.deepEqual(actual, expected);
+
 RuleTester.describe = describe;
 RuleTester.it = it;
 const tester = new RuleTester({ languageOptions: { ecmaVersion: "latest", sourceType: "module" } });
@@ -120,7 +122,7 @@ test("projection drops the message body while an update preserves the queue URL"
     all({ ReceiptHandle: get("ReceiptHandle"), QueueUrl: "local" }),
     tap((request) => assert.deepEqual(request, { ReceiptHandle: "receipt", QueueUrl: "local" })),
     assign({ MessageBody: "hello" }),
-    tap(pipe(get("QueueUrl"), (queueUrl) => assert.equal(queueUrl, "local"))),
+    tap(pipe(get("QueueUrl"), expectEqual("local"))),
   ));
 
 test("all keeps a selected key for absent and nullish values", () =>

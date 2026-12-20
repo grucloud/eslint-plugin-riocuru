@@ -1,3 +1,4 @@
+import { lookup } from "./lookup.js";
 import { and, eq, get, isIn, not, or, pipe, switchCase } from "riocuru";
 import { calls } from "./bindings.js";
 
@@ -70,7 +71,7 @@ const comparisonKey = switchCase(
 );
 
 // "empty", "nonempty" or undefined for a BinaryExpression.
-export const lengthComparison = pipe(comparisonKey, (key) => KINDS.get(key));
+export const lengthComparison = pipe(comparisonKey, lookup(KINDS));
 
 const isNot = and(eq(get("type"), "UnaryExpression"), eq(get("operator"), "!"));
 

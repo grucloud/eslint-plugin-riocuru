@@ -1,3 +1,4 @@
+import { reportTo } from "./report.js";
 import { and, eq, every, get, gt, not, or, pipe, tap } from "riocuru";
 import { calls, isPipeFunction, isPipe, stageArray } from "./bindings.js";
 
@@ -53,7 +54,7 @@ export default {
       tap.if(isPipeArray(context), (node) =>
         context.report({ node: stageArray(node), messageId: "variadic" }),
       ),
-      tap.if(isTestArray(context), pipe(testsReport, (report) => context.report(report))),
+      tap.if(isTestArray(context), pipe(testsReport, reportTo(context))),
     ),
   }),
 };

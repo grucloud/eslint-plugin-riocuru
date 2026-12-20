@@ -1,3 +1,4 @@
+import { reportTo } from "./report.js";
 import { all, and, eq, get, identity, isIn, isString, not, pipe, switchCase, when } from "riocuru";
 
 // readFileSync, execSync: a name with a stem before the Sync suffix
@@ -65,7 +66,7 @@ export default {
   create: (context) => ({
     CallExpression: pipe(
       all({ node: identity, name: calleeName }),
-      when(pipe(get("name"), isSync), pipe(syncReport, (descriptor) => context.report(descriptor))),
+      when(pipe(get("name"), isSync), pipe(syncReport, reportTo(context))),
     ),
   }),
 };

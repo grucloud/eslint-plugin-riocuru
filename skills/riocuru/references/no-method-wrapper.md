@@ -84,7 +84,7 @@ Keep `params => eq(params.get("from"), params.get("to"))` when both values come 
 
 ## When the argument flows through the pipeline
 
-If the response is already available and the pipeline produces the body, capture the response in a named stage. This keeps the method bound to the response and removes a nested pipeline.
+If the response is already available and the pipeline produces the body, capture the response in a [curried helper](prefer-curried-method.md). This keeps the method bound to the response and removes a nested pipeline.
 
 **Bad**
 

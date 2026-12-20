@@ -1,5 +1,5 @@
-import { and, eq, forEach, get, isIn, not, or, pipe, switchCase, tap } from "riocuru";
-import { calls, isPipe, pipeStages } from "./bindings.js";
+import { and, eq, forEach, get, isIn, not, or, pipe, tap } from "riocuru";
+import { isPipe, pipeStages, stageCallback } from "./bindings.js";
 import { hasRefInRange } from "./stageReferences.js";
 
 // A callee supplied by the stage input is unavailable when building the pipeline.
@@ -40,12 +40,6 @@ const inspect = (context) => tap.if(
   }),
 );
 
-const checkStage = (context) => switchCase(
-  and(eq(get("type"), "CallExpression"), calls(context)("tap"), eq(get("arguments.length"), 1)),
-  pipe(get("arguments.0"), inspect(context)),
-  inspect(context),
-);
-
 export default {
   meta: {
     type: "suggestion",
@@ -58,7 +52,7 @@ export default {
   create: (context) => ({
     CallExpression: tap.if(
       isPipe(context),
-      pipe(pipeStages, forEach(checkStage(context))),
+      pipe(pipeStages, forEach(pipe(stageCallback(context), inspect(context)))),
     ),
   }),
 };

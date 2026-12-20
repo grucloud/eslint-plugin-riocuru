@@ -68,6 +68,7 @@ export default [...riocuru.configs.recommended];
 | [`riocuru/no-two-fn-comparison`](references/no-two-fn-comparison.md) | `eq(f, g)` | `pipe(all([f, g]), ([a, b]) => eq(a, b)())` |
 | [`riocuru/no-typeof`](references/no-typeof.md) | `typeof a === "string"` / `(a) => typeof a !== "object"` | `isString(a)` / `not(isObject)` |
 | [`riocuru/prefer-all`](references/prefer-all.md) | `x => ({ x, hash: digest(x) })` | `all({ x: identity, hash: digest })` |
+| [`riocuru/prefer-curried-method`](references/prefer-curried-method.md) | `pipe(start, n => bytes.readUInt32BE(n))` | `pipe(start, readUInt32BE(bytes))` |
 | [`riocuru/prefer-apply-to`](references/prefer-apply-to.md) | `handler => handler(x)` | `applyTo(x)` |
 | [`riocuru/prefer-constant-branch`](references/prefer-constant-branch.md) | `switchCase(f, () => "a", () => "b")` / `unless(Boolean, () => "")` | `switchCase(f, "a", "b")` / `unless(Boolean, "")` |
 | [`riocuru/prefer-find`](references/prefer-find.md) | `pipe(filter(p), first)` / `xs.filter(p)[0]` | `find(p)` |
@@ -172,6 +173,7 @@ export default [...riocuru.configs.recommended];
   - Bad: `(a) => f(a)` → Good: `f`
   - Bad: `pipe(a, (b) => Array.from(b))` → Good: `pipe(a, Array.from)`, for the functions of `JSON`, `Math`, `Object`, `Array`, `Number`, `String` and `Buffer`
 - **Method calls on the piped value (`riocuru/no-method-wrapper`):**
+- **Capture the receiver ([`riocuru/prefer-curried-method`](references/prefer-curried-method.md)).** When the pipeline supplies a method argument, capture the receiver and fixed arguments first. Define `const writeHead = (res, code) => headers => res.writeHead(code, headers)` and pass `writeHead(res, 200)` as the stage.
   - Bad: `(a) => a.f(b)` → Good: `callProp("f", b)`
   - In `eq`, `gt`, `gte`, `lt` and `lte`, use `callProp` on the same side as the original method call when the other operand is a fixed value. See the [comparison examples](references/no-method-wrapper.md#comparisons).
   - Bad: `p => eq(p.get("DryRun"), "true")` → Good: `eq(callProp("get", "DryRun"), "true")`

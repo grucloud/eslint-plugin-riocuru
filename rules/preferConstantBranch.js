@@ -1,3 +1,4 @@
+import { reportTo } from "./report.js";
 import { and, callProp, eq, filter, forEach, get, gte, identity, isEmpty, isIn, not, or, pipe, size, some, switchCase, tap } from "riocuru";
 import { combinatorName } from "./bindings.js";
 
@@ -44,7 +45,7 @@ const report = (context) => (name) => (arrow) => pipe(arrow,
     data: { name, value },
     fix: callProp("replaceText", arrow, value),
   }),
-  (descriptor) => context.report(descriptor),
+  reportTo(context),
 );
 
 export default {

@@ -1,3 +1,4 @@
+import { reportTo } from "./report.js";
 import { and, callProp, eq, get, identity, isEmpty, isIn, or, pipe, switchCase, tap, when } from "riocuru";
 import { calls, combinatorName } from "./bindings.js";
 
@@ -36,7 +37,7 @@ const report = (context) => (node) => pipe(node,
     messageId: kindOf(context)(transducer),
     data: { fn: pipe(transducer, get("arguments.0"), when(Boolean, (fn) => context.sourceCode.getText(fn))) },
   }),
-  (descriptor) => context.report(descriptor),
+  reportTo(context),
 );
 
 export default {

@@ -1,3 +1,4 @@
+import { reportTo } from "./report.js";
 import { and, eq, get, identity, isString, not, pipe, tap } from "riocuru";
 import { keyName } from "./objectFields.js";
 
@@ -30,7 +31,7 @@ const report = (context) => (node) => pipe(
   keyName,
   JSON.stringify,
   (key) => ({ node, messageId: "preferObjOf", data: { key } }),
-  (descriptor) => context.report(descriptor),
+  reportTo(context),
 );
 
 export default {

@@ -252,6 +252,13 @@ export const pipeStages = switchCase(
   get("arguments"),
 );
 
+// A direct tap callback receives the same input as the surrounding stage.
+export const stageCallback = (context) => switchCase(
+  and(eq(get("type"), "CallExpression"), calls(context)("tap"), eq(get("arguments.length"), 1)),
+  get("arguments.0"),
+  identity,
+);
+
 // A configured local helper such as end(res) can itself be a stage.
 // Inspect only the outer return expression to avoid following recursive calls.
 const returnsStage = (context) => and(

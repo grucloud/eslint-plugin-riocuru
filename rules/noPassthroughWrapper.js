@@ -1,3 +1,4 @@
+import { reportTo } from "./report.js";
 import { keepAdapter } from "./callbacks.js";
 import { and, eq, get, identity, not, or, pipe, switchCase } from "riocuru";
 import { isPipe, stageMember } from "./bindings.js";
@@ -92,7 +93,7 @@ export default {
             node,
             message: `Pass ${callee} directly instead of (${node.params[0].name}) => ${callee}(${node.params[0].name}).`,
           }),
-          (descriptor) => context.report(descriptor),
+          reportTo(context),
         ),
       isNullaryFirstStage(context),
       (node) =>
@@ -109,7 +110,7 @@ export default {
             node,
             message: `Start the pipe with ${input} and pass ${callee} as its first stage instead of () => ${callee}(${input}).`,
           }),
-          (descriptor) => context.report(descriptor),
+          reportTo(context),
         ),
       identity,
     ),

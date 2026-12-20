@@ -4,6 +4,8 @@ import { Linter, RuleTester } from "eslint";
 import { callProp, pipe, pluck, tap } from "riocuru";
 import plugin from "../index.js";
 
+const expectEqual = (expected) => (actual) => assert.deepEqual(actual, expected);
+
 RuleTester.describe = describe;
 RuleTester.it = it;
 const tester = new RuleTester({ languageOptions: { ecmaVersion: "latest", sourceType: "module" } });
@@ -56,7 +58,7 @@ const check = ({ code, expected }) => test(code, () =>
     () => new Linter(),
     callProp("verify", code, plugin.configs.recommended),
     pluck("ruleId"),
-    tap((ids) => assert.deepEqual(ids, expected)),
+    tap(expectEqual(expected)),
   )());
 
 check({ code: "pipe(rows, map(f), map(g))", expected: ["riocuru/no-consecutive-collection-stages"] });

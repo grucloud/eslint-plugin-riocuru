@@ -1,3 +1,4 @@
+import { reportTo } from "./report.js";
 import { and, eq, get, isEmpty, not, or, pipe, tap } from "riocuru";
 import { hasRefInRange } from "./stageReferences.js";
 
@@ -43,7 +44,7 @@ const report = (context) => (node) => pipe(
   get("body.arguments.0"),
   (arg) => context.sourceCode.getText(arg),
   (arg) => ({ node, messageId: "preferApplyTo", data: { arg } }),
-  (descriptor) => context.report(descriptor),
+  reportTo(context),
 );
 
 export default {

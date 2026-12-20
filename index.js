@@ -48,6 +48,7 @@ import noTransducerPipe from "./rules/noTransducerPipe.js";
 import noTwoFnComparison from "./rules/noTwoFnComparison.js";
 import noTypeof from "./rules/noTypeof.js";
 import preferAll from "./rules/preferAll.js";
+import preferCurriedMethod from "./rules/preferCurriedMethod.js";
 import preferApplyTo from "./rules/preferApplyTo.js";
 import preferConstantBranch from "./rules/preferConstantBranch.js";
 import preferFind from "./rules/preferFind.js";
@@ -113,6 +114,7 @@ export const rules = {
   "no-two-fn-comparison": noTwoFnComparison,
   "no-typeof": noTypeof,
   "prefer-all": preferAll,
+  "prefer-curried-method": preferCurriedMethod,
   "prefer-apply-to": preferApplyTo,
   "prefer-constant-branch": preferConstantBranch,
   "prefer-find": preferFind,
@@ -192,6 +194,7 @@ export const configs = {
         "riocuru/no-two-fn-comparison": "error",
         "riocuru/no-typeof": "error",
         "riocuru/prefer-all": "error",
+        "riocuru/prefer-curried-method": "error",
         "riocuru/prefer-apply-to": "error",
         "riocuru/prefer-constant-branch": "error",
         "riocuru/prefer-find": "error",

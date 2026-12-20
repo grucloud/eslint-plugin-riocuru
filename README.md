@@ -89,6 +89,7 @@ ln -s "$PWD/skills/riocuru" ~/.claude/skills/riocuru
 | `riocuru/no-method-chain` | Prefer `pipe(..., callProp("method", ...))` over chained transform methods | `f(a).split("/").join("-")` / `[a, b].join(".")` | `pipe(f, callProp("split", "/"), callProp("join", "-"))` |
 | `riocuru/no-typeof` | Disallow `typeof` checks, naming the riocuru predicate for `"string"`, `"function"` and `"object"` | `typeof x === "string"` / `(x) => typeof x !== "object"` | `isString(x)` / `not(isObject)` |
 | [`riocuru/prefer-all`](skills/riocuru/references/prefer-all.md) | Build independent fields from one input | `x => ({ x, hash: digest(x) })` | `all({ x: identity, hash: digest })` |
+| [`riocuru/prefer-curried-method`](skills/riocuru/references/prefer-curried-method.md) | Capture the receiver in a curried helper | `pipe(start, n => bytes.readUInt32BE(n))` | `pipe(start, readUInt32BE(bytes))` |
 | [`riocuru/prefer-apply-to`](skills/riocuru/references/prefer-apply-to.md) | Pass a value to a received handler with `applyTo` | `handler => handler(x)` | `applyTo(x)` |
 | [`riocuru/prefer-constant-branch`](skills/riocuru/references/prefer-constant-branch.md) | Pass a constant branch of `switchCase`, `when`, or `unless` as the value itself (auto-fix) | `switchCase(isUp, () => "UP", () => "DOWN")` / `unless(Boolean, () => "")` | `switchCase(isUp, "UP", "DOWN")` / `unless(Boolean, "")` |
 | [`riocuru/prefer-find`](skills/riocuru/references/prefer-find.md) | Take the first match with `find` | `pipe(filter(p), first)` / `xs.filter(p)[0]` | `find(p)` |

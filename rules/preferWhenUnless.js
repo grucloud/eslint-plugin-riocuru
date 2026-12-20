@@ -1,3 +1,4 @@
+import { reportTo } from "./report.js";
 import { all, and, append, callProp, eq, every, filter, first, get, gt, identity, map, not, or, pipe, size, switchCase, tap, when } from "riocuru";
 import {
   calls, combinatorName, definition, isEagerPipe, isPipe, isPipeFunction, pipeStages, variableOf,
@@ -81,7 +82,7 @@ const report = (context) => (node) => pipe(node,
     messageId,
     data: { predicate, transform },
   }),
-  (descriptor) => context.report(descriptor),
+  reportTo(context),
 );
 
 export default {

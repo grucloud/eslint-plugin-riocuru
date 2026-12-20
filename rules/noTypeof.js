@@ -1,3 +1,5 @@
+import { lookup } from "./lookup.js";
+import { reportTo } from "./report.js";
 import { all, identity, and, eq, get, isIn, pipe, switchCase, when } from "riocuru";
 
 const PREDICATES = new Map([
@@ -30,7 +32,7 @@ const predicateOf = (node) =>
   pipe(
     node,
     comparedType,
-    (type) => PREDICATES.get(type),
+    lookup(PREDICATES),
     when(() => negates(node), (name) => `not(${name})`),
   );
 
@@ -51,7 +53,7 @@ export default {
   create: (context) => ({
     'UnaryExpression[operator="typeof"]': pipe(
       switchCase(isTypeComparison, typeReport, all({ node: identity, message: GENERIC })),
-      (descriptor) => context.report(descriptor),
+      reportTo(context),
     ),
   }),
 };
