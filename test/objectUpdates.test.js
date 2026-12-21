@@ -94,12 +94,30 @@ tester.run("no-manual-spread-assign with whole input", plugin.rules["no-manual-s
     '(x, y) => ({...x, y})',
     'x => ({...x.nested, a: 1})',
     'x => [ ...x, 1 ]',
+    'const make = () => ({ ...options, a: 1 });',
+    'pipe(() => ({ ...options }), next);',
+    'pipe(() => ({ a: 1, ...options }), next);',
+    'pipe(() => ({ ...options, ...extra }), next);',
+    'pipe(async () => ({ ...options, a: 1 }), next);',
+    'import { pipe } from "other"; pipe(() => ({ ...options, a: 1 }), next);',
   ],
   invalid: [
     spread("(obj) => ({ ...obj, a: 1 });"),
     spread('request => ({...request, MessageBody: "hello"})'),
     spread('message => ({...message, visibleAt, ReceiptHandle: randomUUID()})'),
     spread('x => ({...x, status: normalize(x.status)})'),
+    {
+      code: "pipe(() => ({ ...options, typesExclude: compute(options) }), next);",
+      errors: [{ messageId: "spreadClosedOver", data: { name: "options" } }],
+    },
+    {
+      code: "pipe([() => ({ ...options, a: 1 }), next]);",
+      errors: [{ messageId: "spreadClosedOver", data: { name: "options" } }],
+    },
+    {
+      code: "pipe(tap(log), () => ({ ...options, a: 1 }), next);",
+      errors: [{ messageId: "spreadClosedOver", data: { name: "options" } }],
+    },
   ],
 });
 

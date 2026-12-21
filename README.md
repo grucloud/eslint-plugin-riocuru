@@ -52,7 +52,7 @@ ln -s "$PWD/skills/riocuru" ~/.claude/skills/riocuru
 | `riocuru/no-logical-operators` | Disallow inline `&&` and `||` (allows `??` defaults and `...(a && { b })` object spreads) | `a && b` / `a \|\| b` | `and(a, b)` / `or(a, b)` |
 | [`riocuru/no-manual-omit`](skills/riocuru/references/no-manual-omit.md) | Use `omit` when returning the remaining fields unchanged | `({ id, ...row }) => row` | `omit(["id"])` |
 | [`riocuru/no-manual-pick`](skills/riocuru/references/no-manual-pick.md) | Select unchanged fields and add one fixed value | `({ ReceiptHandle }) => ({ QueueUrl, ReceiptHandle })` | `all({ ReceiptHandle: get("ReceiptHandle"), QueueUrl })` |
-| [`riocuru/no-manual-spread-assign`](skills/riocuru/references/no-manual-spread-assign.md) | Update a record while retaining its other fields | `x => ({ ...x, status: "sent" })` | `assign({ status: "sent" })` |
+| [`riocuru/no-manual-spread-assign`](skills/riocuru/references/no-manual-spread-assign.md) | Update a record while retaining its other fields (including `() => ({ ...obj, k: v })` inside `pipe`) | `x => ({ ...x, status: "sent" })` | `assign({ status: "sent" })` |
 | `riocuru/no-map-get` | Prefer `pluck(path)` over `map(get(path))` | `map(get("name"))` | `pluck("name")` |
 | `riocuru/no-map-tap` | Prefer `forEach(run)` over `map(tap(run))` | `map(tap(run))` | `forEach(run)` |
 | `riocuru/no-method-wrapper` | Prefer `callProp` for method wrappers, including comparisons with fixed values | `(reader) => reader.cancel()` | `callProp("cancel")` |

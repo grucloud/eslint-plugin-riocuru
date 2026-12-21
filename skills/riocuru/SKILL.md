@@ -162,7 +162,7 @@ export default [...riocuru.configs.recommended];
   - Bad: `x => ({ id: x.id, team })` → Good: `all({ id: get("id"), team })`
   - Bad: `({ a, b }) => ({ a, b })` → Good: `pick(["a", "b"])`
   - Bad: `(x) => ({ a: x.a, b: x.b })` / `all({ a: get("a"), b: get("b") })` → Good: `pick(["a", "b"])`. `pick` leaves out a missing key, where these set it to `undefined`.
-- **Update the full input ([`riocuru/no-manual-spread-assign`](references/no-manual-spread-assign.md)).** Use `assign` for an input spread followed by field updates. Keep per-item computations inside resolvers.
+- **Update the full input ([`riocuru/no-manual-spread-assign`](references/no-manual-spread-assign.md)).** Use `assign` for an input spread or a `() => ({ ...obj, ... })` stage inside `pipe` followed by field updates. Keep per-item computations inside resolvers.
   - Bad: `request => ({ ...request, MessageBody: "Hello" })` → Good: `assign({ MessageBody: "Hello" })`
   - Bad: `({ a, ...b }) => ({ ...b, a: f(a) })` → Good: `assign({ a: pipe(get("a"), f) })`
 

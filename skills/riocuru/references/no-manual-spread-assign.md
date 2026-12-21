@@ -28,6 +28,25 @@ x => ({ ...x, status: "sent" });
 assign({ status: "sent" });
 ```
 
+**Bad**
+
+```js
+pipe(
+  () => ({ ...options, typesExclude: computeTypesExclude(options) }),
+  render,
+);
+```
+
+**Good**
+
+```js
+pipe(
+  options,
+  assign({ typesExclude: computeTypesExclude }),
+  render,
+);
+```
+
 ## Allowed: renaming or dropping a key
 
 `assign` keeps every key of the input. When a destructured key is missing from the output, renamed or dropped, the rule does not report the arrow:
