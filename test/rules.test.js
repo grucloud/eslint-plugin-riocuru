@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it, test } from "node:test";
 import { Linter, RuleTester } from "eslint";
-import { callProp, pipe, tap } from "riocuru";
+import { callProp, pipe, pluck, tap } from "riocuru";
 import plugin from "../index.js";
 
 RuleTester.describe = describe;
@@ -1423,8 +1423,37 @@ tester.run("riocuru/no-method-chain", plugin.rules["no-method-chain"], {
 test("recommended flat config lints via ESLint Linter", () =>
   pipe(
     () => new Linter({ configType: "flat" }),
-    callProp("verify", "if (x) Object.assign(a, b);", plugin.configs.recommended),
+    callProp("verify", "if (x) Object.assign(a, b);", [...plugin.configs.recommended, { rules: { "no-undef": "off" } }]),
     tap((messages) => assert.equal(messages.length, 2)),
     tap((messages) => assert.equal(messages[0].ruleId, "riocuru/no-imperative-control-flow")),
     tap((messages) => assert.equal(messages[1].ruleId, "riocuru/no-object-assign-mutation")),
+  )());
+
+test("recommended flat config enables no-undef with runtime globals", () =>
+  pipe(
+    () => new Linter({ configType: "flat" }),
+    (linter) => ({
+      missing: linter.verify(
+        'import { get, identity } from "riocuru"; export const f = all({ a: get("a"), b: identity });',
+        plugin.configs.recommended,
+      ),
+      globals: linter.verify(
+        'import { pipe, tap } from "riocuru"; pipe("hi", Buffer.from, tap(console.log));',
+        plugin.configs.recommended,
+      ),
+    }),
+    tap(({ missing }) => assert.deepEqual(pipe(missing, pluck("ruleId")), ["no-undef"])),
+    tap(({ missing }) => assert.equal(missing[0].message, "'all' is not defined.")),
+    tap(({ globals }) => assert.deepEqual(pipe(globals, pluck("ruleId")), [])),
+  )());
+
+test("recommended flat config enables built-in bug rules", () =>
+  pipe(
+    () => new Linter({ configType: "flat" }),
+    (linter) => ({
+      dupe: linter.verify("export const o = { a: 1, a: 2 };", plugin.configs.recommended),
+      constAssign: linter.verify("const x = 1; x = 2;", plugin.configs.recommended),
+    }),
+    tap(({ dupe }) => assert.deepEqual(pipe(dupe, pluck("ruleId")), ["no-dupe-keys"])),
+    tap(({ constAssign }) => assert.deepEqual(pipe(constAssign, pluck("ruleId")), ["no-const-assign"])),
   )());

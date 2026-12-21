@@ -108,7 +108,7 @@ test("recommended rules suggest when and unless once each", () =>
     callProp(
       "verify",
       "pipe(xs, switchCase(isEmpty, identity, f)); pipe(x, switchCase(isString, f, identity));",
-      plugin.configs.recommended,
+      [...plugin.configs.recommended, { rules: { "no-undef": "off" } }],
     ),
     pluck("message"),
     tap((messages) => assert.deepEqual(messages, [

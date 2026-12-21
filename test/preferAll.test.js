@@ -68,7 +68,7 @@ new RuleTester().run(name, plugin.rules[name], {
   ], map((code) => ({ code, errors: [{ messageId: "preferAll" }], output: null }))),
 });
 
-const reports = pipe((code) => new Linter().verify(code, plugin.configs.recommended), pluck("ruleId"));
+const reports = pipe((code) => new Linter().verify(code, [...plugin.configs.recommended, { rules: { "no-undef": "off" } }]), pluck("ruleId"));
 
 test("recommended reports each projection once", () => {
   assert.deepEqual(reports("(peer) => ({ wire, peer, local: 0 })"), []);

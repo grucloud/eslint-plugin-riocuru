@@ -85,7 +85,7 @@ tester.run("prefer-is-empty", plugin.rules["prefer-is-empty"], {
 test("recommended rules report one suggestion for each comparison and keep size for other counts", () =>
   pipe(
     () => new Linter(),
-    callProp("verify", 'eq(get("length"), 0); gt(xs => xs.length, 0); eq(get("length"), 1); eq(get("size"), 0); eq(get("length"), "0");', plugin.configs.recommended),
+    callProp("verify", 'eq(get("length"), 0); gt(xs => xs.length, 0); eq(get("length"), 1); eq(get("size"), 0); eq(get("length"), "0");', [...plugin.configs.recommended, { rules: { "no-undef": "off" } }]),
     pluck("ruleId"),
     tap((ids) => assert.deepEqual(ids, ["riocuru/prefer-is-empty", "riocuru/prefer-is-empty", "riocuru/prefer-size", "riocuru/prefer-size"])),
   )());
@@ -93,7 +93,7 @@ test("recommended rules report one suggestion for each comparison and keep size 
 test("recommended rules report a length compared with 0 once, with prefer-is-empty", () =>
   pipe(
     () => new Linter(),
-    callProp("verify", "xs.length === 0; xs.length !== 0; xs.length === 1;", plugin.configs.recommended),
+    callProp("verify", "xs.length === 0; xs.length !== 0; xs.length === 1;", [...plugin.configs.recommended, { rules: { "no-undef": "off" } }]),
     pluck("ruleId"),
     tap((ids) => assert.deepEqual(ids, ["riocuru/prefer-is-empty", "riocuru/prefer-is-empty", "riocuru/no-strict-equality"])),
   )());

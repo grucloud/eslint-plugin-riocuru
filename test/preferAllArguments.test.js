@@ -55,7 +55,7 @@ new RuleTester().run(name, plugin.rules[name], {
   ],
 });
 
-const reports = pipe((code) => new Linter().verify(code, plugin.configs.recommended), pluck("ruleId"));
+const reports = pipe((code) => new Linter().verify(code, [...plugin.configs.recommended, { rules: { "no-undef": "off" } }]), pluck("ruleId"));
 
 test("recommended distinguishes positional arguments from object fields", () => {
   assert.deepEqual(reports(agent), ["riocuru/prefer-all-arguments"]);

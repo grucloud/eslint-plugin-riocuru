@@ -38,7 +38,7 @@ test("recommended rules: a data-last defaultsDeep and empty defaults", () =>
     callProp(
       "verify",
       'import { defaultsDeep } from "riocuru"; defaultsDeep(defaults)(properties); pipe(properties, defaultsDeep({}));',
-      plugin.configs.recommended,
+      [...plugin.configs.recommended, { rules: { "no-undef": "off" } }],
     ),
     pluck("ruleId"),
     tap((ids) => assert.deepEqual(ids, ["riocuru/no-data-last-combinator", "riocuru/no-empty-defaults-deep"])),

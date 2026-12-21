@@ -57,7 +57,7 @@ new RuleTester().run(name, plugin.rules[name], {
   ],
 });
 
-const reports = pipe((code) => new Linter().verify(code, plugin.configs.recommended), pluck("ruleId"));
+const reports = pipe((code) => new Linter().verify(code, [...plugin.configs.recommended, { rules: { "no-undef": "off" } }]), pluck("ruleId"));
 
 test("recommended distinguishes fixed arguments, shared input and captured methods", () => {
   assert.deepEqual(reports("pipe(x => f(x, y))"), ["riocuru/prefer-curried-function"]);

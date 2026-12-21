@@ -64,7 +64,7 @@ tester.run(name, plugin.rules[name], {
 test("recommended config reports each computed argument once", () =>
   pipe(
     () => new Linter(),
-    callProp("verify", 'callProp("send", a(), {x: b(), y: c()})', plugin.configs.recommended),
+    callProp("verify", 'callProp("send", a(), {x: b(), y: c()})', [...plugin.configs.recommended, { rules: { "no-undef": "off" } }]),
     tap((messages) => assert.equal(messages.length, 2)),
     tap((messages) => assert.equal(messages[0].ruleId, "riocuru/no-computed-callprop-argument")),
     tap((messages) => assert.equal(messages[1].column, 23)),
@@ -91,7 +91,7 @@ test("recommended rules allow stages that capture a fixed method receiver", () =
        const writeHead = (res, status) => (headers) => res.writeHead(status, headers);
        pipe(body, JSON.stringify, end(res));
        pipe(headers, writeHead(res, 204), callProp("end"));`,
-      plugin.configs.recommended,
+      [...plugin.configs.recommended, { rules: { "no-undef": "off" } }],
     ),
     tap((messages) => assert.deepEqual(messages, [])),
   )());

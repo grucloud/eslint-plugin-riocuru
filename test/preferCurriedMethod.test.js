@@ -56,7 +56,7 @@ new RuleTester().run(name, plugin.rules[name], {
   ],
 });
 
-const reports = pipe((code) => new Linter().verify(code, plugin.configs.recommended), pluck("ruleId"));
+const reports = pipe((code) => new Linter().verify(code, [...plugin.configs.recommended, { rules: { "no-undef": "off" } }]), pluck("ruleId"));
 
 test("recommended distinguishes receivers, literal arguments and forwarded values", () => {
   assert.deepEqual(reports("pipe(x => x.send(1))"), ["riocuru/no-method-wrapper"]);

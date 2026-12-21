@@ -56,7 +56,7 @@ tester.run("prefer-variadic-pipe", plugin.rules["prefer-variadic-pipe"], {
 const check = ({ code, expected }) => test(code, () =>
   pipe(
     () => new Linter(),
-    callProp("verify", code, plugin.configs.recommended),
+    callProp("verify", code, [...plugin.configs.recommended, { rules: { "no-undef": "off" } }]),
     pluck("ruleId"),
     tap(expectEqual(expected)),
   )());

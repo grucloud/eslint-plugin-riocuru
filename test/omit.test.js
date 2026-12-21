@@ -68,7 +68,7 @@ test("recommended rules distinguish omission, configuration and eager data", () 
     () => new Linter(),
     callProp("verify",
       'map(({ id, ...row }) => row); pipe(omit("id", "secret"), save); omit(row, "id");',
-      plugin.configs.recommended),
+      [...plugin.configs.recommended, { rules: { "no-undef": "off" } }]),
     pluck("ruleId"),
     tap((ids) => assert.deepEqual(ids, ["riocuru/no-manual-omit", "riocuru/no-eager-combinator"])),
   )());

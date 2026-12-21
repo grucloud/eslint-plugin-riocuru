@@ -1,3 +1,4 @@
+import { map, pipe } from "riocuru";
 import noBareConsoleStage from "./rules/noBareConsoleStage.js";
 import noBlockArrow from "./rules/noBlockArrow.js";
 import noClass from "./rules/noClass.js";
@@ -137,17 +138,45 @@ export const rules = {
 const plugin = {
   meta: {
     name: "eslint-plugin-riocuru",
-    version: "0.33.0",
+    version: "0.44.0",
   },
   rules,
   configs: {},
 };
 
+const runtimeGlobals = pipe(
+  globalThis,
+  Object.getOwnPropertyNames,
+  map((name) => [name, "readonly"]),
+  Object.fromEntries,
+);
+
 export const configs = {
   recommended: [
     {
       plugins: { riocuru: plugin },
+      languageOptions: {
+        globals: runtimeGlobals,
+      },
       rules: {
+        "no-const-assign": "error",
+        "no-dupe-args": "error",
+        "no-dupe-keys": "error",
+        "no-duplicate-case": "error",
+        "no-func-assign": "error",
+        "no-import-assign": "error",
+        "no-loss-of-precision": "error",
+        "no-obj-calls": "error",
+        "no-promise-executor-return": "error",
+        "no-self-assign": "error",
+        "no-self-compare": "error",
+        "no-sparse-arrays": "error",
+        "no-undef": "error",
+        "no-unexpected-multiline": "error",
+        "no-unreachable": "error",
+        "no-unsafe-optional-chaining": "error",
+        "use-isnan": "error",
+        "valid-typeof": "error",
         "riocuru/no-bare-console-stage": "error",
         "riocuru/no-block-arrow": "error",
         "riocuru/no-class": "error",

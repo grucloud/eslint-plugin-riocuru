@@ -214,7 +214,7 @@ check({
 test("the recommended config reports eager combinators", () =>
   pipe(
     () => new Linter(),
-    callProp("verify", "map(rows, f)", plugin.configs.recommended),
+    callProp("verify", "map(rows, f)", [...plugin.configs.recommended, { rules: { "no-undef": "off" } }]),
     tap((messages) => assert.equal(messages.length, 1)),
     tap((messages) => assert.equal(messages[0].ruleId, "riocuru/no-eager-combinator")),
   )());
@@ -242,7 +242,7 @@ test("unrelated bindings stay outside the riocuru rules", () =>
       pipe(x, [map(f),map(g)]);
       callProp("map", f);
     `,
-      plugin.configs.recommended,
+      [...plugin.configs.recommended, { rules: { "no-undef": "off" } }],
     ),
     tap((messages) => assert.deepEqual(messages, [])),
   )());

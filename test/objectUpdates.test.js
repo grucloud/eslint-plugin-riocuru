@@ -111,7 +111,7 @@ test("recommended rules report each shape once and accept the replacement", () =
       pipe(request => ({...request, MessageBody: "hello"}), send);
       pipe(all({ ReceiptHandle: get("ReceiptHandle"), QueueUrl }), send);
       pipe(assign({MessageBody: "hello"}), send);
-    `, plugin.configs.recommended),
+    `, [...plugin.configs.recommended, { rules: { "no-undef": "off" } }]),
     pluck("ruleId"),
     tap((ids) => assert.deepEqual(ids, ["riocuru/no-manual-pick", "riocuru/no-manual-spread-assign"])),
   )());

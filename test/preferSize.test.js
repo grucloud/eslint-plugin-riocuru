@@ -58,7 +58,7 @@ tester.run("prefer-size", plugin.rules["prefer-size"], {
 test("recommended rules prefer size for counts and pluck for other mapped fields", () =>
   pipe(
     () => new Linter(),
-    callProp("verify", 'map(get("length")); map(get("size")); map(get("id")); map(size);', plugin.configs.recommended),
+    callProp("verify", 'map(get("length")); map(get("size")); map(get("id")); map(size);', [...plugin.configs.recommended, { rules: { "no-undef": "off" } }]),
     pluck("ruleId"),
     tap((ids) => assert.deepEqual(ids, ["riocuru/prefer-size", "riocuru/no-map-get", "riocuru/no-map-get"])),
   )());
