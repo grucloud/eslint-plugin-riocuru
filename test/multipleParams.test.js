@@ -21,6 +21,8 @@ tester.run(name, plugin.rules[name], {
     "reduce((acc, x) => acc + x, 0);",
     "tryCatch(f, (err, input) => recover(err, input));",
     "new Promise((resolve, reject) => resolve(1));",
+    "const handler = { get: (target, name, receiver) => target[name] };",
+    "new Proxy({}, { set(target, prop, value) { target[prop] = value; return true; } });",
   ],
   invalid: [
     { code: "const readField = (bytes, cursor) => pipe(a, f);", errors: [error] },
