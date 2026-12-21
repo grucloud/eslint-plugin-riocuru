@@ -1,9 +1,12 @@
 import { isNestedCallArrow } from "./noNestedCallArrow.js";
 import { visitBranches } from "./branches.js";
 import { and, eq, forEach, get, isIn, isString, not, or, pipe, tap } from "riocuru";
-import { isPipe, pipeStages, stageCallback } from "./bindings.js";
+import { combinatorName, isPipe, pipeStages, stageCallback } from "./bindings.js";
+import { COMBINATORS } from "./combinators.js";
 import { hasRefInRange } from "./stageReferences.js";
 
+const isCombinator = isIn(COMBINATORS);
+const riocuruCombinator = (context) => pipe(get("body.callee"), combinatorName(context), isCombinator);
 // A callee supplied by the stage input is unavailable when building the pipeline.
 const parameterCallee = (context) => (arrow) =>
   pipe(arrow,
@@ -39,6 +42,7 @@ const inlineRequest = (context) => and(
   not(isNestedCallArrow),
   not(promiseAssertion),
   not(parameterCallee(context)),
+  not(riocuruCombinator(context)),
 );
 
 // A constant error message needs no intermediate stage in a conditional branch.

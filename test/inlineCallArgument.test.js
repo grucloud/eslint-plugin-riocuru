@@ -95,6 +95,9 @@ tester.run("no-inline-call-argument", plugin.rules["no-inline-call-argument"], {
     "const send = x => client.send({x})",
     "import {pipe} from 'other'; pipe(x => client.send({x}))",
     "function f(tap) { return pipe(x, tap(() => client.send({x}))) }",
+    "const spec = { dependencyId: () => get('AcceleratorAttributes.FlowLogsS3Bucket') }",
+    "const spec = { filterLive: () => pick(['a', 'b']) }",
+    "const spec = { filterAll: () => omit(['id']) }",
   ],
   invalid: [
     {
