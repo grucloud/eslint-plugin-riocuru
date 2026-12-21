@@ -61,14 +61,13 @@ tester.run(name, plugin.rules[name], {
   ),
 });
 
-test("recommended config reports each computed argument once", () =>
-  pipe(
+test("recommended config reports each computed argument once", pipe(
     () => new Linter(),
     callProp("verify", 'callProp("send", a(), {x: b(), y: c()})', [...plugin.configs.recommended, { rules: { "no-undef": "off" } }]),
     tap((messages) => assert.equal(messages.length, 2)),
     tap((messages) => assert.equal(messages[0].ruleId, "riocuru/no-computed-callprop-argument")),
     tap((messages) => assert.equal(messages[1].column, 23)),
-  )());
+  ));
 
 tester.run("consistent method wrapper advice", plugin.rules["no-method-wrapper"], {
   valid: [
@@ -82,8 +81,7 @@ tester.run("consistent method wrapper advice", plugin.rules["no-method-wrapper"]
   ],
 });
 
-test("recommended rules allow stages that capture a fixed method receiver", () =>
-  pipe(
+test("recommended rules allow stages that capture a fixed method receiver", pipe(
     () => new Linter(),
     callProp(
       "verify",
@@ -94,7 +92,7 @@ test("recommended rules allow stages that capture a fixed method receiver", () =
       [...plugin.configs.recommended, { rules: { "no-undef": "off" } }],
     ),
     tap((messages) => assert.deepEqual(messages, [])),
-  )());
+  ));
 
 tester.run("method wrappers inside comparisons", plugin.rules["no-method-wrapper"], {
   valid: [

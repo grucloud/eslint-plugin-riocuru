@@ -168,7 +168,7 @@ export default [...riocuru.configs.recommended];
 
 ## 4. Stages & lookups
 
-- **Drop redundant wrappers (`riocuru/no-passthrough-wrapper`):** pass functions directly when extra arguments are harmless. Keep `map(x => parseInt(x))` to discard the index, `(a) => b.f(a)` when `this` binding matters, and `() => f()` when discarding the stage input. The first stage of `pipe(...)()` gets no input, so pass it directly there, and start the pipe with a constant it was called with.
+- **Drop redundant wrappers (`riocuru/no-passthrough-wrapper`):** pass functions directly when extra arguments are harmless. Keep `map(x => parseInt(x))` to discard the index, `(a) => b.f(a)` when `this` binding matters, and `() => f()` when discarding the stage input. The first stage of `pipe(...)()` gets no input, so pass it directly there, and start the pipe with a constant it was called with. Stages that already ignore their input (`eq(a, b)` with two values, `pipe(() => x, ...)`) need no `() => ...()` wrapper.
   - Bad: `pipe(() => createServer(), listen)()` → Good: `pipe(createServer, listen)()`
   - Bad: `pipe(() => randomBytes(9), hex)()` → Good: `pipe(9, randomBytes, hex)`
   - Bad: `(a) => a` → Good: `identity`

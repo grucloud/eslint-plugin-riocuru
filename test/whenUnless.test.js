@@ -102,8 +102,7 @@ tester.run(name, plugin.rules[name], {
   ],
 });
 
-test("recommended rules suggest when and unless once each", () =>
-  pipe(
+test("recommended rules suggest when and unless once each", pipe(
     () => new Linter(),
     callProp(
       "verify",
@@ -115,4 +114,4 @@ test("recommended rules suggest when and unless once each", () =>
       "Use unless(isEmpty, f) from riocuru.",
       "Use when(isString, f) from riocuru.",
     ])),
-  )());
+  ));

@@ -293,6 +293,19 @@ tester.run("riocuru/no-passthrough-wrapper", plugin.rules["no-passthrough-wrappe
     "wrap(switchCase(isString, (value) => JSON.stringify(value), identity));",
     "pipe(load, other(isString, (value) => JSON.stringify(value)));",
     "pipe(load, switchCase(isString, pipe((value, index) => JSON.stringify(value), save), identity));",
+    // Comparison with a function operand reads the stage input; () => eq(get('a'), 1)() drops it
+    "() => eq(get('a'), 1)();",
+    "() => eq(1, get('a'))();",
+    "async () => eq(a, b)();",
+    "() => eq(a, b)(x);",
+    "() => eq(a, b);",
+    "() => other(a, b)();",
+    "import { eq } from 'other'; () => eq(a, b)();",
+    // A pipe whose first stage reads its input: pipe(load, parse)() drops the outer input
+    "() => pipe(load, parse)();",
+    "() => pipe((x) => transform(x, 1), parse)();",
+    "() => pipe(data, parse)();",
+    "import { pipe } from 'other'; () => pipe(() => x, parse)();",
   ],
   invalid: [
     {
@@ -326,6 +339,26 @@ tester.run("riocuru/no-passthrough-wrapper", plugin.rules["no-passthrough-wrappe
     { code: "pipe([() => readFile('a.json'), JSON.parse])();", errors: 1 },
     { code: "pipe(() => load(`plain`), parse)();", errors: 1 },
     { code: "pipe(() => createServer(1), listen)();", errors: 1 },
+    {
+      code: "not(() => eq(options.defaultExclude, false)());",
+      errors: [
+        {
+          message:
+            "Pass eq(options.defaultExclude, false) directly instead of () => eq(options.defaultExclude, false)().",
+        },
+      ],
+    },
+    { code: "() => gt(count, 0)();", errors: 1 },
+    { code: "() => riocuru.lte(a, b)();", errors: 1 },
+    {
+      code: "() => pipe(() => resources, some(check))();",
+      errors: [
+        {
+          message: "Pass pipe(...) directly instead of () => pipe(...)().",
+        },
+      ],
+    },
+    { code: "() => pipe([() => resources, some(check)])();", errors: 1 },
     // A later pipe stage gets one value, and passes it on to the tests and branches of switchCase, when and unless
     {
       code: "pipe(load, switchCase(isString, (value) => JSON.stringify(value), identity));",
@@ -1427,10 +1460,9 @@ test("recommended flat config lints via ESLint Linter", () =>
     tap((messages) => assert.equal(messages.length, 2)),
     tap((messages) => assert.equal(messages[0].ruleId, "riocuru/no-imperative-control-flow")),
     tap((messages) => assert.equal(messages[1].ruleId, "riocuru/no-object-assign-mutation")),
-  )());
+  ));
 
-test("recommended flat config enables no-undef with runtime globals", () =>
-  pipe(
+test("recommended flat config enables no-undef with runtime globals", pipe(
     () => new Linter({ configType: "flat" }),
     (linter) => ({
       missing: linter.verify(
@@ -1445,10 +1477,9 @@ test("recommended flat config enables no-undef with runtime globals", () =>
     tap(({ missing }) => assert.deepEqual(pipe(missing, pluck("ruleId")), ["no-undef"])),
     tap(({ missing }) => assert.equal(missing[0].message, "'all' is not defined.")),
     tap(({ globals }) => assert.deepEqual(pipe(globals, pluck("ruleId")), [])),
-  )());
+  ));
 
-test("recommended flat config enables built-in bug rules", () =>
-  pipe(
+test("recommended flat config enables built-in bug rules", pipe(
     () => new Linter({ configType: "flat" }),
     (linter) => ({
       dupe: linter.verify("export const o = { a: 1, a: 2 };", plugin.configs.recommended),
@@ -1456,4 +1487,4 @@ test("recommended flat config enables built-in bug rules", () =>
     }),
     tap(({ dupe }) => assert.deepEqual(pipe(dupe, pluck("ruleId")), ["no-dupe-keys"])),
     tap(({ constAssign }) => assert.deepEqual(pipe(constAssign, pluck("ruleId")), ["no-const-assign"])),
-  )());
+  ));

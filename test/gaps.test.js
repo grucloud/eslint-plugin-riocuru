@@ -211,16 +211,14 @@ check({
   invalid: ["pipe([console.log,f])", "pipe(x,[f,console.error,g])"],
 });
 
-test("the recommended config reports eager combinators", () =>
-  pipe(
+test("the recommended config reports eager combinators", pipe(
     () => new Linter(),
     callProp("verify", "map(rows, f)", [...plugin.configs.recommended, { rules: { "no-undef": "off" } }]),
     tap((messages) => assert.equal(messages.length, 1)),
     tap((messages) => assert.equal(messages[0].ruleId, "riocuru/no-eager-combinator")),
-  )());
+  ));
 
-test("adapter discards the radix and the second map receives the index", () =>
-  pipe(
+test("adapter discards the radix and the second map receives the index", pipe(
     ["10", "11", "12"],
     map((x) => parseInt(x)),
     tap((values) => assert.deepEqual(values, [10, 11, 12])),
@@ -245,4 +243,4 @@ test("unrelated bindings stay outside the riocuru rules", () =>
       [...plugin.configs.recommended, { rules: { "no-undef": "off" } }],
     ),
     tap((messages) => assert.deepEqual(messages, [])),
-  )());
+  ));

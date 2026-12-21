@@ -101,6 +101,24 @@ The rule reports a string, number or other literal, and a template without `${}`
 
 Keep the arrow when the pipe gets a value, `pipe(() => f(), g)(options)`, in a later stage, or for a method, `() => server.create()`, which needs its receiver.
 
+### Nullary wrapper around a stage that already ignores its input
+
+Two-value comparisons (`eq(a, b)`, `gt(a, b)`, `gte(a, b)`, `lt(a, b)`, `lte(a, b)`) and `pipe(() => x, ...)` already return a stage that ignores its pipeline input. Wrapping one in `() => ...()` is redundant:
+
+**Bad**
+
+```js
+not(() => eq(options.defaultExclude, false)());
+and(check, () => pipe(() => resources, some(isValid))());
+```
+
+**Good**
+
+```js
+not(eq(options.defaultExclude, false));
+and(check, pipe(() => resources, some(isValid)));
+```
+
 ## Real-world examples
 
 **Bad**

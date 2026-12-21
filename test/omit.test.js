@@ -63,15 +63,14 @@ tester.run("no-eager-combinator (omit)", plugin.rules["no-eager-combinator"], {
   ],
 });
 
-test("recommended rules distinguish omission, configuration and eager data", () =>
-  pipe(
+test("recommended rules distinguish omission, configuration and eager data", pipe(
     () => new Linter(),
     callProp("verify",
       'map(({ id, ...row }) => row); pipe(omit("id", "secret"), save); omit(row, "id");',
       [...plugin.configs.recommended, { rules: { "no-undef": "off" } }]),
     pluck("ruleId"),
     tap((ids) => assert.deepEqual(ids, ["riocuru/no-manual-omit", "riocuru/no-eager-combinator"])),
-  )());
+  ));
 
 test("variadic omit removes the configured paths from a plain record", () =>
   pipe(

@@ -1,7 +1,7 @@
 import { reportTo } from "./report.js";
 import { keepAdapter } from "./callbacks.js";
-import { and, eq, get, identity, not, or, pipe, switchCase } from "riocuru";
-import { isPipe, stageMember } from "./bindings.js";
+import { and, eq, get, identity, not, or, pipe, switchCase, when } from "riocuru";
+import { combinatorName, comparisons, isFunctionArg, isPipe, stageMember } from "./bindings.js";
 
 const isIdentityWrapper = and(
   eq(get("params.length"), 1),
@@ -67,6 +67,38 @@ const isNullaryFirstStage = (context) => and(isCallFirstStage(context), eq(get("
 const isConstantFirstStage = (context) =>
   and(isCallFirstStage(context), eq(get("body.arguments.length"), 1), pipe(get("body.arguments.0"), isConstant));
 
+const firstPipeStage = pipe(
+  get("arguments.0"),
+  when(eq(get("type"), "ArrayExpression"), get("elements.0")),
+);
+
+const isNullaryArrow = and(
+  eq(get("type"), "ArrowFunctionExpression"),
+  eq(get("params.length"), 0),
+);
+
+// () => eq(a, b)() and () => pipe(() => x, ...)() wrap a stage that already ignores its input
+const isNullaryStageWrapper = (context) =>
+  and(
+    eq(get("params.length"), 0),
+    not(get("async")),
+    eq(get("body.type"), "CallExpression"),
+    eq(get("body.arguments.length"), 0),
+    eq(get("body.callee.type"), "CallExpression"),
+    pipe(
+      get("body.callee"),
+      or(
+        and(
+          pipe(get("callee"), combinatorName(context), comparisons),
+          eq(get("arguments.length"), 2),
+          not(pipe(get("arguments.0"), isFunctionArg(context))),
+          not(pipe(get("arguments.1"), isFunctionArg(context))),
+        ),
+        and(isPipe(context), pipe(firstPipeStage, isNullaryArrow)),
+      ),
+    ),
+  );
+
 export default {
   meta: {
     type: "suggestion",
@@ -113,6 +145,21 @@ export default {
           ({ callee, input }) => ({
             node,
             message: `Start the pipe with ${input} and pass ${callee} as its first stage instead of () => ${callee}(${input}).`,
+          }),
+          reportTo(context),
+        ),
+      isNullaryStageWrapper(context),
+      (node) =>
+        pipe(node,
+          get("body.callee"),
+          switchCase(
+            isPipe(context),
+            "pipe(...)",
+            (callee) => context.sourceCode.getText(callee),
+          ),
+          (callee) => ({
+            node,
+            message: `Pass ${callee} directly instead of () => ${callee}().`,
           }),
           reportTo(context),
         ),

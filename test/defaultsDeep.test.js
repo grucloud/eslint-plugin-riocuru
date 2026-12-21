@@ -32,8 +32,7 @@ tester.run(name, plugin.rules[name], {
   ],
 });
 
-test("recommended rules: a data-last defaultsDeep and empty defaults", () =>
-  pipe(
+test("recommended rules: a data-last defaultsDeep and empty defaults", pipe(
     () => new Linter(),
     callProp(
       "verify",
@@ -42,4 +41,4 @@ test("recommended rules: a data-last defaultsDeep and empty defaults", () =>
     ),
     pluck("ruleId"),
     tap((ids) => assert.deepEqual(ids, ["riocuru/no-data-last-combinator", "riocuru/no-empty-defaults-deep"])),
-  )());
+  ));

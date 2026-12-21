@@ -103,8 +103,7 @@ tester.run("no-manual-spread-assign with whole input", plugin.rules["no-manual-s
   ],
 });
 
-test("recommended rules report each shape once and accept the replacement", () =>
-  pipe(
+test("recommended rules report each shape once and accept the replacement", pipe(
     () => new Linter(),
     callProp("verify", `
       pipe(({ReceiptHandle}) => ({QueueUrl, ReceiptHandle}), send);
@@ -114,7 +113,7 @@ test("recommended rules report each shape once and accept the replacement", () =
     `, [...plugin.configs.recommended, { rules: { "no-undef": "off" } }]),
     pluck("ruleId"),
     tap((ids) => assert.deepEqual(ids, ["riocuru/no-manual-pick", "riocuru/no-manual-spread-assign"])),
-  )());
+  ));
 
 test("projection drops the message body while an update preserves the queue URL", () =>
   pipe(

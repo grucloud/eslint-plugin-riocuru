@@ -53,10 +53,9 @@ tester.run(name, plugin.rules[name], {
   ],
 });
 
-test("recommended rules give a single suggestion for each endpoint selector", () =>
-  pipe(
+test("recommended rules give a single suggestion for each endpoint selector", pipe(
     () => new Linter(),
     callProp("verify", 'xs => xs.at(-1); path.split("/").at(0);', [...plugin.configs.recommended, { rules: { "no-undef": "off" } }]),
     pluck("ruleId"),
     tap((ids) => assert.deepEqual(ids, ["riocuru/prefer-first-last", "riocuru/prefer-first-last"])),
-  )());
+  ));

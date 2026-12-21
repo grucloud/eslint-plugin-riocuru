@@ -176,18 +176,16 @@ tester.run("no-inline-call-argument", plugin.rules["no-inline-call-argument"], {
   ],
 });
 
-test("recommended config distinguishes an input method from a captured method", () =>
-  pipe(
+test("recommended config distinguishes an input method from a captured method", pipe(
     () => new Linter(),
     callProp("verify", "pipe(x => x.send({id}), y => client.send({y}))", [...plugin.configs.recommended, { rules: { "no-undef": "off" } }]),
     pluck("ruleId"),
     tap((ids) => assert.deepEqual(ids, ["riocuru/no-method-wrapper", "riocuru/no-inline-call-argument"])),
-  )());
+  ));
 
-test("recommended reports simple and captured nested calls once each", () =>
-  pipe(
+test("recommended reports simple and captured nested calls once each", pipe(
     () => new Linter(),
     callProp("verify", "pipe(x => f(g(x)), when(Boolean, () => wire.send(encodeByte(82))))", [...plugin.configs.recommended, { rules: { "no-undef": "off" } }]),
     pluck("ruleId"),
     tap((ids) => assert.deepEqual(ids, ["riocuru/no-nested-call-arrow", "riocuru/no-inline-call-argument"])),
-  )());
+  ));
