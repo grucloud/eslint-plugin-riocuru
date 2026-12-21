@@ -138,7 +138,7 @@ export const rules = {
 const plugin = {
   meta: {
     name: "eslint-plugin-riocuru",
-    version: "0.44.0",
+    version: "0.44.1",
   },
   rules,
   configs: {},
@@ -167,10 +167,8 @@ export const configs = {
         "no-import-assign": "error",
         "no-loss-of-precision": "error",
         "no-obj-calls": "error",
-        "no-promise-executor-return": "error",
         "no-self-assign": "error",
         "no-self-compare": "error",
-        "no-sparse-arrays": "error",
         "no-undef": "error",
         "no-unexpected-multiline": "error",
         "no-unreachable": "error",

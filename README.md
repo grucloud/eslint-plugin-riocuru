@@ -37,7 +37,7 @@ ln -s "$PWD/skills/riocuru" ~/.claude/skills/riocuru
 
 ## Rules (`recommended`)
 
-`recommended` also enables 18 built-in ESLint bug-catching rules by default (with runtime/Node globals from `globalThis`): `no-const-assign`, `no-dupe-args`, `no-dupe-keys`, `no-duplicate-case`, `no-func-assign`, `no-import-assign`, `no-loss-of-precision`, `no-obj-calls`, `no-promise-executor-return`, `no-self-assign`, `no-self-compare`, `no-sparse-arrays`, `no-undef`, `no-unexpected-multiline`, `no-unreachable`, `no-unsafe-optional-chaining`, `use-isnan`, and `valid-typeof`.
+`recommended` also enables 16 built-in ESLint bug-catching rules by default (with runtime/Node globals from `globalThis`): `no-const-assign`, `no-dupe-args`, `no-dupe-keys`, `no-duplicate-case`, `no-func-assign`, `no-import-assign`, `no-loss-of-precision`, `no-obj-calls`, `no-self-assign`, `no-self-compare`, `no-undef`, `no-unexpected-multiline`, `no-unreachable`, `no-unsafe-optional-chaining`, `use-isnan`, and `valid-typeof`.
 
 | Rule | Description | Example caught | Preferred |
 | --- | --- | --- | --- |
