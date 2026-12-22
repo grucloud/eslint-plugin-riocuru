@@ -73,6 +73,16 @@ const summary = all({
 });
 ```
 
+## Compute fields in a zero-parameter pipeline stage
+
+```js
+// Bad
+pipe(() => ({ text: formatHeader(title), command: run }), execute);
+
+// Good
+pipe(all({ text: () => formatHeader(title), command: () => run }), execute);
+```
+
 ## Keep shorthand fields
 
 Keep object shorthand when the remaining fields are constants. It also preserves callbacks without invoking them.

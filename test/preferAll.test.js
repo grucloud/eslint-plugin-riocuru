@@ -48,6 +48,14 @@ new RuleTester().run(name, plugin.rules[name], {
     "x => ({ x, y: x(x) })",
     "x => ({ x, y: /abc/ })",
     "const fn = () => 1; x => ({ x, fn })",
+    "pipe(() => ({ a: 1, b: 2 }), f)",
+    "pipe(() => ({ a, b }), f)",
+    "pipe(() => ({ fn: get('id') }), run)",
+    "pipe(() => ({ fn: pipe(get('a'), g) }), run)",
+    "pipe(() => ({ ...base, a: compute(x) }), f)",
+    "pipe(() => ({}), f)",
+    "pipe(async () => ({ a: compute(x) }), f)",
+    "const make = () => ({ a: compute(x), b })",
   ],
   invalid: pipe([
     keyPair,
@@ -65,6 +73,8 @@ new RuleTester().run(name, plugin.rules[name], {
     "x => ({ id: x.id, ready: true, code: 0 })",
     "({ id: userId, name }) => ({ userId, label: format(name) })",
     "pipe(input, value => ({ value, checksum: hash(value), path }))",
+    "pipe(() => ({ text: format(title), command }), run)",
+    "pipe([() => ({ a: compute(x), b: 1 }), send])",
   ], map((code) => ({ code, errors: [{ messageId: "preferAll" }], output: null }))),
 });
 

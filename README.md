@@ -92,7 +92,7 @@ ln -s "$PWD/skills/riocuru" ~/.claude/skills/riocuru
 | `riocuru/no-filter-not` | Prefer `filterOut(f)` over `filter(not(f))` | `filter(not(isEmpty))` | `filterOut(isEmpty)` |
 | `riocuru/no-method-chain` | Prefer `pipe(..., callProp("method", ...))` over chained transform methods | `f(a).split("/").join("-")` / `[a, b].join(".")` | `pipe(f, callProp("split", "/"), callProp("join", "-"))` |
 | `riocuru/no-typeof` | Disallow `typeof` checks, naming the riocuru predicate for `"string"`, `"function"` and `"object"` | `typeof x === "string"` / `(x) => typeof x !== "object"` | `isString(x)` / `not(isObject)` |
-| [`riocuru/prefer-all`](skills/riocuru/references/prefer-all.md) | Build independent fields from one input | `x => ({ x, hash: digest(x) })` | `all({ x: identity, hash: digest })` |
+| [`riocuru/prefer-all`](skills/riocuru/references/prefer-all.md) | Build independent fields from one input or a zero-arg pipe stage with calls | `x => ({ x, hash: digest(x) })` / `pipe(() => ({ a: f(x), b }), g)` | `all({ x: identity, hash: digest })` / `pipe(all({ a: () => f(x), b }), g)` |
 | [`riocuru/prefer-all-arguments`](skills/riocuru/references/prefer-all-arguments.md) | Derive arguments from one input | `x => f(x, g(x))` | `pipe(all({ x: identity, y: g }), f)` with `f({ x, y })` |
 | [`riocuru/prefer-curried-function`](skills/riocuru/references/prefer-curried-function.md) | Configure fixed arguments before passing a function to a pipeline | `pipe(x => f(x, y))` | `pipe(f(y))` after currying `f` |
 | [`riocuru/prefer-curried-method`](skills/riocuru/references/prefer-curried-method.md) | Capture the receiver in a curried helper | `pipe(start, n => bytes.readUInt32BE(n))` | `pipe(start, readUInt32BE(bytes))` |

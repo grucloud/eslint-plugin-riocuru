@@ -1,4 +1,5 @@
-import { and, eq, every, filterOut, get, gt, identity, pluck, not, or, pipe, size, some, switchCase, tap } from "riocuru";
+import { and, eq, every, filterOut, forEach, get, gt, identity, pluck, not, or, pipe, size, some, switchCase, tap } from "riocuru";
+import { isFunctionArg, isPipe, pipeStages } from "./bindings.js";
 import { selector, transform } from "./derivedInput.js";
 import { sameField, fixedValue } from "./noManualPick.js";
 import { distinctKeys, plainField } from "./objectFields.js";
@@ -44,10 +45,27 @@ const projection = (context) => (arrow) =>
     })),
   );
 
+const computedField = (context) => and(
+  plainField,
+  eq(get("value.type"), "CallExpression"),
+  not(pipe(get("value"), isFunctionArg(context))),
+);
+
+const zeroParamComputedObject = (context) => and(
+  eq(get("type"), "ArrowFunctionExpression"),
+  not(get("async")),
+  eq(get("params.length"), 0),
+  eq(get("body.type"), "ObjectExpression"),
+  gt(get("body.properties.length"), 0),
+  pipe(get("body.properties"), every(plainField)),
+  pipe(get("body.properties"), distinctKeys),
+  pipe(get("body.properties"), some(computedField(context))),
+);
+
 export default {
   meta: {
     type: "suggestion",
-    docs: { description: "Prefer all for independent fields derived from a shared input" },
+    docs: { description: "Prefer all for independent fields derived from a shared input or computed in a zero-arg pipe object" },
     schema: [],
     messages: { preferAll: "Use all({...}) from riocuru to build these fields from the same input." },
   },
@@ -55,6 +73,16 @@ export default {
     ArrowFunctionExpression: tap.if(
       and(candidate, projection(context)),
       (node) => context.report({ node, messageId: "preferAll" }),
+    ),
+    CallExpression: tap.if(
+      isPipe(context),
+      pipe(
+        pipeStages,
+        forEach(tap.if(
+          zeroParamComputedObject(context),
+          (node) => context.report({ node, messageId: "preferAll" }),
+        )),
+      ),
     ),
   }),
 };
