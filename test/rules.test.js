@@ -916,6 +916,11 @@ tester.run("riocuru/no-manual-includes", plugin.rules["no-manual-includes"], {
     '(x) => ["a", "b"].includes(x, 1);',
     '(x) => ["a", "b"].indexOf(x);',
     '({ x }) => ["a", "b"].includes(x);',
+    'pipe(allowed, includes(status));',
+    'pipe("hello", includes("ell"));',
+    'pipe(["a", "b"], map(f));',
+    'pipe(() => ["a", "b"], includes(x), next);',
+    'import { includes } from "other"; pipe(["a", "b"], includes(x));',
   ],
   invalid: [
     {
@@ -933,6 +938,33 @@ tester.run("riocuru/no-manual-includes", plugin.rules["no-manual-includes"], {
         {
           message:
             "Use isIn([...]) from riocuru instead of (code) => [...].includes(code).",
+        },
+      ],
+    },
+    {
+      code: 'pipe(() => ["DONE", "ERROR"], includes(nextState));',
+      errors: [
+        {
+          message:
+            "Use isIn([...]) from riocuru instead of piping a literal array into includes(...).",
+        },
+      ],
+    },
+    {
+      code: 'pipe(["DONE", "ERROR"], includes(nextState));',
+      errors: [
+        {
+          message:
+            "Use isIn([...]) from riocuru instead of piping a literal array into includes(...).",
+        },
+      ],
+    },
+    {
+      code: 'pipe(() => ["ERROR"], includes(nextState));',
+      errors: [
+        {
+          message:
+            "Use eq(...) from riocuru instead of piping a single-element array into includes(...).",
         },
       ],
     },

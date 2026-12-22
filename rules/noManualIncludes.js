@@ -1,11 +1,39 @@
-import { and, eq, get, not, pipe, tap } from "riocuru";
+import { and, eq, get, identity, not, pipe, switchCase, tap } from "riocuru";
+import { calls, isPipe } from "./bindings.js";
+
+const arraySource = switchCase(
+  eq(get("type"), "ArrayExpression"),
+  identity,
+  and(
+    eq(get("type"), "ArrowFunctionExpression"),
+    eq(get("params.length"), 0),
+    eq(get("body.type"), "ArrayExpression"),
+  ),
+  get("body"),
+  undefined,
+);
+
+const isPipedArrayIncludes = (context) =>
+  and(
+    isPipe(context),
+    eq(get("arguments.length"), 2),
+    pipe(get("arguments.0"), arraySource, Boolean),
+    pipe(
+      get("arguments.1"),
+      and(
+        eq(get("type"), "CallExpression"),
+        calls(context)("includes"),
+        eq(get("arguments.length"), 1),
+      ),
+    ),
+  );
 
 export default {
   meta: {
     type: "suggestion",
     docs: {
       description:
-        "Use isIn([...]) instead of (x) => [...].includes(x)",
+        "Use isIn([...]) or eq(...) instead of (x) => [...].includes(x) or pipe([...], includes(x))",
     },
     schema: [],
   },
@@ -31,6 +59,21 @@ export default {
             "Use isIn([...]) from riocuru instead of ({{param}}) => [...].includes({{param}}).",
           data: { param: node.params[0].name },
         }),
+    ),
+    CallExpression: tap.if(isPipedArrayIncludes(context), (node) =>
+      context.report({
+        node,
+        message: pipe(
+          node,
+          get("arguments.0"),
+          arraySource,
+          switchCase(
+            eq(get("elements.length"), 1),
+            "Use eq(...) from riocuru instead of piping a single-element array into includes(...).",
+            "Use isIn([...]) from riocuru instead of piping a literal array into includes(...).",
+          ),
+        ),
+      }),
     ),
   }),
 };

@@ -33,3 +33,27 @@ An inline array literal inside the arrow is rebuilt for each call. Configuring t
 ```js
 isIn(["GET", "HEAD"]);
 ```
+
+**Bad**
+
+```js
+pipe(() => ["DONE", "ERROR"], includes(nextState));
+```
+
+**Good**
+
+```js
+pipe(() => nextState, isIn(["DONE", "ERROR"]));
+```
+
+**Bad**
+
+```js
+pipe(() => ["ERROR"], includes(nextState));
+```
+
+**Good**
+
+```js
+eq(nextState, "ERROR");
+```

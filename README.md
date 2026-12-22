@@ -68,7 +68,7 @@ ln -s "$PWD/skills/riocuru" ~/.claude/skills/riocuru
 | `riocuru/no-destructure-pipe-wrapper` | Disallow `({ x }) => pipe(x, ...)` wrappers, unless a stage reads `x` from the scope | `({ res }) => pipe(res, send)` | `pipe(get("res"), send)` |
 | `riocuru/no-destructure-call` | Disallow `({ x }) => fn(x)` and `({ x }) => fn(x.y)` wrappers | `({ onRenew: notify }) => checkAndRenew(notify)` | `pipe(get("onRenew"), checkAndRenew)` |
 | `riocuru/no-dynamic-bracket-lookup` | Disallow `(key) => obj[key]` and `(obj) => obj[key]` dynamic bracket lookups | `(env) => process.env[env]` | `pipe(process.env, get([env]))` |
-| `riocuru/no-manual-includes` | Prefer `isIn([...])` over `(x) => [...].includes(x)` | `(status) => ["valid", "ready"].includes(status)` | `isIn(["valid", "ready"])` |
+| `riocuru/no-manual-includes` | Prefer `isIn([...])` / `eq(...)` over `(x) => [...].includes(x)` or `pipe([...], includes(x))` | `(status) => ["valid", "ready"].includes(status)` | `isIn(["valid", "ready"])` |
 | `riocuru/no-redundant-pipe-forward` | Disallow forwarding the whole parameter unchanged into `pipe(...)` | `(x) => pipe(x, a, b)` | `pipe(a, b)` |
 | `riocuru/no-template-prepend-append` | Prefer `prepend(...)` and `append(...)` for string prefixes and suffixes in templates and `+` expressions | `(name) => "  " + name` / ``(name) => `${name}.js` `` | `prepend("  ")` / `append(".js")` |
 | [`riocuru/no-pipe-chain`](skills/riocuru/references/no-pipe-chain.md) | Disallow `.then()` and `.catch()` on call results. Allow `.finally()` for cleanup | `pipe(data, run).catch(onError)` | `pipe(data, tryCatch(run, onError))` |
