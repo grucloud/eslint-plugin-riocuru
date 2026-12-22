@@ -57,6 +57,7 @@ ln -s "$PWD/skills/riocuru" ~/.claude/skills/riocuru
 | `riocuru/no-map-tap` | Prefer `forEach(run)` over `map(tap(run))` | `map(tap(run))` | `forEach(run)` |
 | `riocuru/no-method-wrapper` | Prefer `callProp` for method wrappers, including comparisons with fixed values | `(reader) => reader.cancel()` | `callProp("cancel")` |
 | [`riocuru/no-switchcase-without-default`](skills/riocuru/references/no-switchcase-without-default.md) | End a `switchCase` with a default, its last argument | `switchCase(isAdmin, grant)` | `switchCase(isAdmin, grant, deny)` |
+| [`riocuru/no-duplicate-switchcase-call`](skills/riocuru/references/no-duplicate-switchcase-call.md) | Factor out a shared curried call when `switchCase` branches on an input-independent condition | `switchCase(() => flag, f(a), f(b))` | `pipe(switchCase(() => flag, a, b), f)` |
 | [`riocuru/no-sync`](skills/riocuru/references/no-sync.md) | Disallow calls to synchronous functions such as `readFileSync`: they block the event loop | `readFileSync(path)` | `readFile(path)` |
 | `riocuru/no-ternary` | Disallow ternary expressions (`? :`) | `ok ? a : b` | `switchCase([ok, a, b])` |
 | `riocuru/no-block-arrow` | Disallow block-bodied arrow functions (`=> { ... }`), except a block of expression statements | `(x) => { const y = f(x); return g(y); }` | `pipe(f, g)` |

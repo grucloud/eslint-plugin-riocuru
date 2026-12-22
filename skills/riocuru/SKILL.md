@@ -62,6 +62,7 @@ export default [...riocuru.configs.recommended];
 | [`riocuru/no-strict-equality`](references/no-strict-equality.md) | `x => f(x) === b` / `x => f(x) <= b` | `eq(f, b)` / `lte(f, b)` |
 | [`riocuru/no-template-prepend-append`](references/no-template-prepend-append.md) | `(b) => "a" + b` / ``(a) => `${a}b` `` | `prepend("a")` / `append("b")` |
 | [`riocuru/no-switchcase-without-default`](references/no-switchcase-without-default.md) | `switchCase(p, f)` | `switchCase(p, f, undefined)` |
+| [`riocuru/no-duplicate-switchcase-call`](references/no-duplicate-switchcase-call.md) | `switchCase(() => flag, f(a), f(b))` | compute arg, call `f` once |
 | [`riocuru/no-sync`](references/no-sync.md) | `fSync(a)` | `f(a)` |
 | [`riocuru/no-ternary`](references/no-ternary.md) | `f(a) ? a : b` | `unless(f, () => b)` |
 | [`riocuru/no-transducer-pipe`](references/no-transducer-pipe.md) | `pipe(Transducer.map(f), Transducer.filter(p))` | `compose(Transducer.map(f), Transducer.filter(p))` |
@@ -252,6 +253,7 @@ export default [...riocuru.configs.recommended];
 - **No imperative control flow or `async`/`await` (`riocuru/no-imperative-control-flow`):** no `if`, `switch`, `try/catch`, `for`, `while`, `do..while`, `throw`, `async`, `await`. Use `switchCase`, `tap.if`, `tryCatch`, `map`/`map.series`/`map.pool`, and returned or rejected promises.
   - Bad: `async x => g(await f(x))` → Good: `pipe(f, g)` when the caller accepts synchronous results too.
 - **End every `switchCase` with a default ([`riocuru/no-switchcase-without-default`](references/no-switchcase-without-default.md)).** riocuru throws "Expected predicate/handler pairs and a fallback" when the stage is built without one. Write the fallback: `undefined` when that is intended, `identity` to pass the value on, or `when(p, f)` for a single condition.
+- **Factor out duplicate curried calls in `switchCase` ([`riocuru/no-duplicate-switchcase-call`](references/no-duplicate-switchcase-call.md)).** When the condition does not depend on the pipeline input, compute the argument once and call `f` once instead of `switchCase(cond, f(a), f(b))`.
 - **Wrap a single value ([`riocuru/prefer-obj-of`](references/prefer-obj-of.md)).** Use `objOf("x")` instead of `x => ({ x })` or `x => ({ id: x })`.
 - **Build independent fields from one input ([`riocuru/prefer-all`](references/prefer-all.md)).** Use `all` with `identity` for the original input, `get` for selected fields and named functions for transformations. Convert an eager field such as `algorithm: pipe(key, createSshReader, readSshText)` to the lazy resolver `algorithm: pipe(createSshReader, readSshText)` inside `all`.
 - **Derive arguments from one input ([`riocuru/prefer-all-arguments`](references/prefer-all-arguments.md)).** Use `all({ text: identity, length: size })` before `save({ text, length })`. Curry fixed configuration separately.
