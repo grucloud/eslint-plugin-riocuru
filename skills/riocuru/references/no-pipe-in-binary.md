@@ -17,7 +17,7 @@ An eager `pipe(...)` inside `+`, `-`, `*`, or `/` mixes pipeline flow with inlin
 // Good
 pipe(
   all({
-    providerDelta: pipe(size, gt(identity, 0), Number),
+    providerDelta: pipe(not(isEmpty), Number),
     resourceCount: size,
   }),
   ({ providerDelta, resourceCount }) => ({

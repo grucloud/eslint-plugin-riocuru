@@ -1,6 +1,6 @@
 import { lookup } from "./lookup.js";
-import { and, eq, get, isIn, not, or, pipe, switchCase } from "riocuru";
-import { calls } from "./bindings.js";
+import { and, eq, get, identity, includes, isIn, not, or, pipe, switchCase, when } from "riocuru";
+import { calls, combinatorName, definition, isPipe, pipeStages } from "./bindings.js";
 
 const lengthKey = eq(get("value"), "length");
 
@@ -36,6 +36,30 @@ export const comparesZero = (context) => and(
   (node) => Object.is(node.arguments[1].value, 0),
   or(calls(context)("eq"), calls(context)("gt")),
 );
+
+const zeroTest = (context) => switchCase(
+  and(eq(get("type"), "Identifier"), eq(get("name"), "Boolean"), not(definition(context))),
+  "nonempty",
+  and(comparesZero(context), pipe(get("arguments.0"), combinatorName(context), eq(identity, "identity"))),
+  switchCase(calls(context)("eq"), "empty", "nonempty"),
+  undefined,
+);
+
+// Only adjacent stages count. A selector can also be inside a legacy stage array.
+export const pipelineComparison = (context) => (selector) =>
+  pipe(selector,
+    get("parent"),
+    when(eq(get("type"), "ArrayExpression"), get("parent")),
+    switchCase(
+      and(isPipe(context), pipe(pipeStages, includes(selector))),
+      pipe(
+        pipeStages,
+        (stages) => stages[stages.indexOf(selector) + 1],
+        zeroTest(context),
+      ),
+      undefined,
+    ),
+  );
 
 // Native emptiness checks: xs.length compared with 0 or 1, !xs.length and !!xs.length.
 const isLengthRead = and(

@@ -12,6 +12,27 @@ const nonempty = [{ messageId: "nonempty" }];
 
 tester.run("prefer-is-empty", plugin.rules["prefer-is-empty"], {
   valid: [
+    "pipe(size, eq(identity, 1))",
+    "pipe(size, gt(identity, limit))",
+    "pipe(size, gt(getCount, 0))",
+    "pipe(size, normalize, Boolean)",
+    "pipe(size, tap(log), eq(identity, 0))",
+    "pipe(size, ...stages, Boolean)",
+    "pipe(size, Number)",
+    "pipe(size)",
+    "pipe(not(isEmpty), Number)",
+    "pipe(xs, isEmpty)",
+    "pipe(size, gt(identity, '0'))",
+    "other.pipe(size, Boolean)",
+    "function f(Boolean) { return pipe(size, Boolean) }",
+    "function f(identity) { return pipe(size, gt(identity, 0)) }",
+    "function f(size) { return pipe(size, Boolean) }",
+    "function f(pipe) { return pipe(size, Boolean) }",
+    'import { gt } from "other"; pipe(size, gt(identity, 0))',
+    'pipe(get("size"), Boolean)',
+    'pipe(get("length", 0), Boolean)',
+    'pipe(get("items.length"), eq(identity, 0))',
+
     "isEmpty",
     "not(isEmpty)",
     "eq(size, 1)",
@@ -55,6 +76,18 @@ tester.run("prefer-is-empty", plugin.rules["prefer-is-empty"], {
     "0 === 0",
   ],
   invalid: [
+    { code: "pipe(size, gt(identity, 0), Number)", errors: nonempty },
+    { code: "pipe(size, eq(identity, 0))", errors: empty },
+    { code: "pipe(size, Boolean)", errors: nonempty },
+    { code: 'pipe(data, get("plans"), size, Boolean, Number)', errors: nonempty },
+    { code: 'pipe(get("length"), eq(identity, 0))', errors: empty },
+    { code: "pipe(xs => xs.length, gt(identity, 0))", errors: nonempty },
+    { code: "pipe(xs, [size, Boolean])", errors: nonempty },
+    { code: "pipe([size, eq(identity, 0)])", errors: empty },
+    { code: "pipe(size, Boolean, size, eq(identity, 0))", errors: [...nonempty, ...empty] },
+    { code: 'import { pipe as p, size as count, identity as id, gt as above } from "riocuru"; p(count, above(id, 0))', errors: nonempty },
+    { code: 'import * as r from "riocuru"; r.pipe(r.size, r.eq(r.identity, 0))', errors: empty },
+
     { code: "eq(size, 0)", errors: empty },
     { code: "gt(size, 0)", errors: nonempty },
     { code: 'eq(get("length"), 0)', errors: empty },
@@ -95,3 +128,10 @@ test("recommended rules report a length compared with 0 once, with prefer-is-emp
     pluck("ruleId"),
     tap((ids) => assert.deepEqual(ids, ["riocuru/prefer-is-empty", "riocuru/prefer-is-empty", "riocuru/no-strict-equality"])),
   ));
+
+test("recommended rules report a consecutive length check once", pipe(
+  () => new Linter(),
+  callProp("verify", 'pipe(get("length"), Boolean); pipe(xs => xs.length, eq(identity, 0)); pipe(get("length"), Number);', [...plugin.configs.recommended, { rules: { "no-undef": "off" } }]),
+  pluck("ruleId"),
+  tap((ids) => assert.deepEqual(ids, ["riocuru/prefer-is-empty", "riocuru/prefer-is-empty", "riocuru/prefer-size"])),
+));

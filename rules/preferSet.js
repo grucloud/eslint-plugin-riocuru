@@ -1,4 +1,4 @@
-import { and, assign, callProp, eq, first, get, identity, isString, last, not, or, pipe, prepend, size, switchCase, tap, when } from "riocuru";
+import { and, assign, callProp, eq, first, get, identity, isEmpty, isString, last, not, or, pipe, prepend, size, switchCase, tap, when } from "riocuru";
 import { calls, isPipe, pipeStages } from "./bindings.js";
 
 // A key set can address: a name, or a string without the path separators.
@@ -35,7 +35,7 @@ const constantArrow = and(
 // A literal set can hold as is. A regular expression is an object that keeps state, and stays in its arrow.
 const literal = or(
   and(eq(get("type"), "Literal"), not(get("regex"))),
-  and(eq(get("type"), "TemplateLiteral"), pipe(get("expressions"), size, eq(identity, 0))),
+  and(eq(get("type"), "TemplateLiteral"), pipe(get("expressions"), isEmpty)),
 );
 
 // pipe(get("key"), assign({ ... })): the nested update of the field key, read without a default

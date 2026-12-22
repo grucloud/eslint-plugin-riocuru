@@ -1,7 +1,10 @@
 import { and, get, not, pipe, tap } from "riocuru";
-import { comparesZero, countSelector, lengthGet } from "./countSelectors.js";
+import { comparesZero, countSelector, lengthGet, pipelineComparison } from "./countSelectors.js";
 
-const outsideComparison = (context) => pipe(get("parent"), not(comparesZero(context)));
+const outsideComparison = (context) => and(
+  pipe(get("parent"), not(comparesZero(context))),
+  not(pipelineComparison(context)),
+);
 
 const report = (context) => (node) => context.report({ node, messageId: "preferSize" });
 
