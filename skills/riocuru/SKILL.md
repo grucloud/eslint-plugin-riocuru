@@ -56,6 +56,7 @@ export default [...riocuru.configs.recommended];
 | [`riocuru/no-object-assign-mutation`](references/no-object-assign-mutation.md) | `Object.assign(a, { b })` | `pipe(a, assign({ b: () => b }))` |
 | [`riocuru/no-passthrough-wrapper`](references/no-passthrough-wrapper.md) | `(a) => f(a)` / `(a) => a` | `f` / `identity` |
 | [`riocuru/no-pipe-chain`](references/no-pipe-chain.md) | `f(a).then(g)` / `f(a).catch(g)` | `pipe(a, f, g)` / `pipe(a, tryCatch(f, g))` |
+| [`riocuru/no-pipe-in-binary`](references/no-pipe-in-binary.md) | `acc.n + pipe(x, f)` | compute in `all`/`assign`, then `acc.n + delta` |
 | [`riocuru/no-redundant-pipe-forward`](references/no-redundant-pipe-forward.md) | `(a) => pipe(a, f, g)` | `pipe(f, g)` |
 | [`riocuru/no-selector-param`](references/no-selector-param.md) | `(f) => pipe(f, g)` | `pipe(get("a"), g)` |
 | [`riocuru/no-simple-transform`](references/no-simple-transform.md) | `transform(Transducer.map(f), [])` | `map(f)` / `flatMap(f)` |

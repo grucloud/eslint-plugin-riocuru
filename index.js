@@ -38,6 +38,7 @@ import noObjOfAssign from "./rules/noObjOfAssign.js";
 import noObjectAssignMutation from "./rules/noObjectAssignMutation.js";
 import noPassthroughWrapper from "./rules/noPassthroughWrapper.js";
 import noPipeChain from "./rules/noPipeChain.js";
+import noPipeInBinary from "./rules/noPipeInBinary.js";
 import noRedundantPipeForward from "./rules/noRedundantPipeForward.js";
 import noSelectorParam from "./rules/noSelectorParam.js";
 import noSimpleTransform from "./rules/noSimpleTransform.js";
@@ -108,6 +109,7 @@ export const rules = {
   "no-object-assign-mutation": noObjectAssignMutation,
   "no-passthrough-wrapper": noPassthroughWrapper,
   "no-pipe-chain": noPipeChain,
+  "no-pipe-in-binary": noPipeInBinary,
   "no-redundant-pipe-forward": noRedundantPipeForward,
   "no-selector-param": noSelectorParam,
   "no-simple-transform": noSimpleTransform,
@@ -218,6 +220,7 @@ export const configs = {
         "riocuru/no-object-assign-mutation": "error",
         "riocuru/no-passthrough-wrapper": "error",
         "riocuru/no-pipe-chain": "error",
+        "riocuru/no-pipe-in-binary": "error",
         "riocuru/no-redundant-pipe-forward": "error",
         "riocuru/no-selector-param": "error",
         "riocuru/no-simple-transform": "error",

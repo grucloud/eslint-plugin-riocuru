@@ -73,6 +73,7 @@ ln -s "$PWD/skills/riocuru" ~/.claude/skills/riocuru
 | `riocuru/no-redundant-pipe-forward` | Disallow forwarding the whole parameter unchanged into `pipe(...)` | `(x) => pipe(x, a, b)` | `pipe(a, b)` |
 | `riocuru/no-template-prepend-append` | Prefer `prepend(...)` and `append(...)` for string prefixes and suffixes in templates and `+` expressions | `(name) => "  " + name` / ``(name) => `${name}.js` `` | `prepend("  ")` / `append(".js")` |
 | [`riocuru/no-pipe-chain`](skills/riocuru/references/no-pipe-chain.md) | Disallow `.then()` and `.catch()` on call results. Allow `.finally()` for cleanup | `pipe(data, run).catch(onError)` | `pipe(data, tryCatch(run, onError))` |
+| [`riocuru/no-pipe-in-binary`](skills/riocuru/references/no-pipe-in-binary.md) | Compute an eager `pipe(...)` in a preceding stage instead of inside a binary expression | `acc.n + pipe(x, f)` | compute in `all`/`assign`, then `acc.n + delta` |
 | `riocuru/no-callprop-collection` | Prefer riocuru collection combinators over `callProp(...)` | `callProp("map", fn)` | `map(fn)` |
 | `riocuru/no-selector-param` | Disallow selector parameter as first stage of `pipe(...)` | `(idOf) => pipe([idOf, getRow])` | `pipe(get("id"), getRow)` |
 | [`riocuru/no-simple-transform`](skills/riocuru/references/no-simple-transform.md) | Use `map`, `filter`, `flatMap` or `flatten` for a `transform` into an empty array with one transducer | `transform(Transducer.filter(isOdd), [])` | `filter(isOdd)` |
