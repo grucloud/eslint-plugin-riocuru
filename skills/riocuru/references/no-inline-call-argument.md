@@ -17,6 +17,7 @@ When a pipeline stage supplies an inline object, array or literal for a standalo
 | `{ a: { b: () => f(4) } }` | `{ a: { b: pipe(() => 4, f) } }` |
 | `when(p, () => f(g(1)))` | `when(p, pipe(() => 1, g, f))` |
 | `pipe(x => obj.f(g(x)))` | `pipe(g, obj.f)` if the method works detached |
+| `pipe(() => f(cfg)(x), g)` | `pipe(() => x, f(cfg), g)` |
 
 ## Why this rule exists
 
@@ -270,6 +271,36 @@ pipe(
 ```
 
 Pass the options to the outer pipeline. Wrapping the inner pipeline in `tryCatch` lets `handleError` catch errors from both `parseArgs` and `main`.
+
+## Pipe data into a configured curried stage
+
+**Bad**
+
+```js
+pipe(
+  () =>
+    createEndpoint({
+      packageName: model.package,
+      entryPoint: model.client,
+    })(config),
+  run,
+);
+```
+
+**Good**
+
+```js
+pipe(
+  () => config,
+  createEndpoint({
+    packageName: model.package,
+    entryPoint: model.client,
+  }),
+  run,
+);
+```
+
+Supply `config` in its own stage so `createEndpoint({ ... })` sits directly in the pipeline instead of being called data-last inside a zero-parameter arrow.
 
 ## Constant error messages
 

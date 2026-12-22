@@ -1,4 +1,5 @@
 import { isNestedCallArrow } from "./noNestedCallArrow.js";
+import { isNestedCurriedCall } from "./noNestedCurriedCall.js";
 import { visitBranches } from "./branches.js";
 import { and, eq, forEach, get, isIn, isString, not, or, pipe, tap } from "riocuru";
 import { combinatorName, isPipe, pipeStages, stageCallback } from "./bindings.js";
@@ -54,8 +55,21 @@ const failureBranch = and(
   pipe(get("body.arguments.0.value"), isString),
 );
 
+const curriedStageCall = (context) => and(
+  eq(get("type"), "ArrowFunctionExpression"),
+  not(get("async")),
+  eq(get("params.length"), 0),
+  eq(get("body.type"), "CallExpression"),
+  eq(get("body.callee.type"), "CallExpression"),
+  eq(get("body.callee.callee.type"), "Identifier"),
+  not(pipe(get("body.callee.callee"), combinatorName(context), isCombinator)),
+  eq(get("body.arguments.length"), 1),
+  not(eq(get("body.arguments.0.type"), "SpreadElement")),
+  not(pipe(get("body"), isNestedCurriedCall(context))),
+);
+
 const inspect = (context) => tap.if(
-  inlineRequest(context),
+  or(inlineRequest(context), curriedStageCall(context)),
   ({ body }) => context.report({
     node: body.arguments[0],
     messageId: "separate",

@@ -211,7 +211,7 @@ const isStageCall = (context) => (node) =>
       isStageFactory,
       switchCase(
         eq(identity, "pipe"),
-        () => isComposition(context)(node),
+        () => pipe(node, isComposition(context)),
         // Every comparison and all return a stage, values only included
         or(comparisons, isIn(["all", "all.series"])),
         true,

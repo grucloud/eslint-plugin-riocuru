@@ -78,6 +78,11 @@ tester.run("no-inline-call-argument", plugin.rules["no-inline-call-argument"], {
     "pipe(send => send({x}))",
     "pipe(({send}) => send([x]))",
     "pipe(x => send(request))",
+    "pipe(() => createEndpoint({ packageName })(...args))",
+    "pipe(() => createEndpoint({ packageName })())",
+    "pipe(() => map(f)(xs))",
+    "pipe(() => respond(res)(errorXml(a)))",
+    "pipe(async () => createEndpoint({ packageName })(config))",
     "pipe(x => send({x}, done))",
     "pipe(async x => send({x}))",
     "pipe(x => send?.({x}))",
@@ -173,6 +178,14 @@ tester.run("no-inline-call-argument", plugin.rules["no-inline-call-argument"], {
     { code: "riocuru.pipe(id, riocuru.tap(x => client.send({x})))", errors },
     { code: "import { pipe as flow, tap as peek } from 'riocuru'; flow(peek(x => api.save({x})))", errors },
     { code: "const {pipe: flow} = require('riocuru'); flow(x => api.save({x}))", errors },
+    {
+      code: "pipe(() => createEndpoint({ packageName })(config), run)",
+      errors: [{ message: "Build the argument first, then call createEndpoint({ packageName }) in a separate stage." }],
+    },
+    { code: "when(ready, () => createEndpoint({ packageName })(config))", errors },
+    { code: "unless(ready, () => createEndpoint({ packageName })(config))", errors },
+    { code: "switchCase(ready, ok, () => createEndpoint({ packageName })(config))", errors },
+    { code: "all({ endpoint: () => createEndpoint({ packageName })(config) })", errors },
   ],
 });
 

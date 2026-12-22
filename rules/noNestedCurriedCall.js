@@ -4,7 +4,7 @@ import { COMBINATORS } from "./combinators.js";
 
 // f(a)(g(x)): a configured function called on the result of another call, read inside out. riocuru
 // combinators, switchCase(...)(x), are no-data-last-combinator's.
-const isNestedCurriedCall = (context) =>
+export const isNestedCurriedCall = (context) =>
   and(
     eq(get("callee.type"), "CallExpression"),
     eq(get("callee.callee.type"), "Identifier"),
