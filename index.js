@@ -34,6 +34,7 @@ import noMethodWrapper from "./rules/noMethodWrapper.js";
 import noMultipleParams from "./rules/noMultipleParams.js";
 import noMutableBinding from "./rules/noMutableBinding.js";
 import noNestedCallArrow from "./rules/noNestedCallArrow.js";
+import noObjOfAssign from "./rules/noObjOfAssign.js";
 import noObjectAssignMutation from "./rules/noObjectAssignMutation.js";
 import noPassthroughWrapper from "./rules/noPassthroughWrapper.js";
 import noPipeChain from "./rules/noPipeChain.js";
@@ -103,6 +104,7 @@ export const rules = {
   "no-multiple-params": noMultipleParams,
   "no-mutable-binding": noMutableBinding,
   "no-nested-call-arrow": noNestedCallArrow,
+  "no-obj-of-assign": noObjOfAssign,
   "no-object-assign-mutation": noObjectAssignMutation,
   "no-passthrough-wrapper": noPassthroughWrapper,
   "no-pipe-chain": noPipeChain,
@@ -140,7 +142,7 @@ export const rules = {
 const plugin = {
   meta: {
     name: "eslint-plugin-riocuru",
-    version: "0.44.1",
+    version: "0.46.0",
   },
   rules,
   configs: {},
@@ -212,6 +214,7 @@ export const configs = {
         "riocuru/no-multiple-params": "error",
         "riocuru/no-mutable-binding": "error",
         "riocuru/no-nested-call-arrow": "error",
+        "riocuru/no-obj-of-assign": "error",
         "riocuru/no-object-assign-mutation": "error",
         "riocuru/no-passthrough-wrapper": "error",
         "riocuru/no-pipe-chain": "error",

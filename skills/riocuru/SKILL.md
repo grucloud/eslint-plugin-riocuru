@@ -52,6 +52,7 @@ export default [...riocuru.configs.recommended];
 | [`riocuru/no-multiple-params`](references/no-multiple-params.md) | `const readField = (bytes, cursor) => pipe(a, f)` | `const readField = ({ bytes, cursor }) => pipe(a, f)` |
 | [`riocuru/no-mutable-binding`](references/no-mutable-binding.md) | `let a = f(x); a = g(a);` | `const a = pipe(x, f, g);` |
 | [`riocuru/no-nested-call-arrow`](references/no-nested-call-arrow.md) | `(a) => g(f(a))` | `pipe(f, g)` |
+| [`riocuru/no-obj-of-assign`](references/no-obj-of-assign.md) | `pipe(objOf("x"), assign({ y }))` | `pipe(all({ x: identity, y }))` |
 | [`riocuru/no-object-assign-mutation`](references/no-object-assign-mutation.md) | `Object.assign(a, { b })` | `pipe(a, assign({ b: () => b }))` |
 | [`riocuru/no-passthrough-wrapper`](references/no-passthrough-wrapper.md) | `(a) => f(a)` / `(a) => a` | `f` / `identity` |
 | [`riocuru/no-pipe-chain`](references/no-pipe-chain.md) | `f(a).then(g)` / `f(a).catch(g)` | `pipe(a, f, g)` / `pipe(a, tryCatch(f, g))` |
