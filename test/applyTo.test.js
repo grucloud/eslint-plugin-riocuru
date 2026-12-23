@@ -11,7 +11,13 @@ const tester = new RuleTester({ languageOptions: { ecmaVersion: "latest", source
 tester.run(name, plugin.rules[name], {
   valid: [
     "applyTo(x)",
-    "fn => fn()",
+    "applyTo()",
+    "fn => fn?.()",
+    "fn => fn.run()",
+    "async fn => fn()",
+    "() => fn()",
+    "fn => other()",
+    "(fn, x) => fn()",
     "fn => fn(a, b)",
     "fn => fn(...args)",
     "fn => fn?.(x)",
@@ -30,6 +36,9 @@ tester.run(name, plugin.rules[name], {
     "fn => fn(`${a}`)",
   ],
   invalid: [
+    { code: "fn => fn()", errors: [error("")] },
+    { code: "when(isFunction, (value) => value())", errors: [error("")] },
+    { code: "unless(isString, (value) => value())", errors: [error("")] },
     { code: "handler => handler(x)", errors: [error("x")] },
     { code: 'fn => fn("ok")', errors: [error('"ok"')] },
     { code: "fn => fn(42)", errors: [error("42")] },

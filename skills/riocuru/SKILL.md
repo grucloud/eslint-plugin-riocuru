@@ -74,7 +74,7 @@ export default [...riocuru.configs.recommended];
 | [`riocuru/prefer-all-arguments`](references/prefer-all-arguments.md) | `x => f(x, g(x))` | `pipe(all({ x: identity, y: g }), f)` with `f({ x, y })` |
 | [`riocuru/prefer-curried-function`](references/prefer-curried-function.md) | `pipe(x => f(x, y))` | `pipe(f(y))` after currying `f` |
 | [`riocuru/prefer-curried-method`](references/prefer-curried-method.md) | `pipe(start, n => bytes.readUInt32BE(n))` | `pipe(start, readUInt32BE(bytes))` |
-| [`riocuru/prefer-apply-to`](references/prefer-apply-to.md) | `handler => handler(x)` | `applyTo(x)` |
+| [`riocuru/prefer-apply-to`](references/prefer-apply-to.md) | `handler => handler(x)` / `(f) => f()` | `applyTo(x)` / `applyTo()` |
 | [`riocuru/prefer-constant-branch`](references/prefer-constant-branch.md) | `switchCase(f, () => "a", () => "b")` / `unless(Boolean, () => "")` | `switchCase(f, "a", "b")` / `unless(Boolean, "")` |
 | [`riocuru/prefer-find`](references/prefer-find.md) | `pipe(filter(p), first)` / `xs.filter(p)[0]` | `find(p)` |
 | [`riocuru/prefer-find-index`](references/prefer-find-index.md) | `pipe(findIndex(p), lte(0))` / `callProp("findIndex", p)` | `some(p)` / `findIndex(p)` |
@@ -260,7 +260,7 @@ export default [...riocuru.configs.recommended];
 - **Wrap a single value ([`riocuru/prefer-obj-of`](references/prefer-obj-of.md)).** Use `objOf("x")` instead of `x => ({ x })` or `x => ({ id: x })`.
 - **Build independent fields from one input ([`riocuru/prefer-all`](references/prefer-all.md)).** Use `all` with `identity` for the original input, `get` for selected fields and named functions for transformations. Convert an eager field such as `algorithm: pipe(key, createSshReader, readSshText)` to the lazy resolver `algorithm: pipe(createSshReader, readSshText)` inside `all`.
 - **Derive arguments from one input ([`riocuru/prefer-all-arguments`](references/prefer-all-arguments.md)).** Use `all({ text: identity, length: size })` before `save({ text, length })`. Curry fixed configuration separately.
-- **Apply a value to a handler ([`riocuru/prefer-apply-to`](references/prefer-apply-to.md)).** Use `applyTo(x)` instead of `handler => handler(x)`.
+- **Apply a value to a handler ([`riocuru/prefer-apply-to`](references/prefer-apply-to.md)).** Use `applyTo(x)` instead of `handler => handler(x)`, and `applyTo()` instead of `(f) => f()`, as in `when(isFunction, applyTo())`.
 - **Constant branches as values ([`riocuru/prefer-constant-branch`](references/prefer-constant-branch.md)).** `switchCase`, `when`, and `unless` return a branch that is not a function as it is: write `switchCase(isUp, "UP", "DOWN")` and `unless(Boolean, "")`, not `() => "UP"` or `() => ""`. Keep the arrow for an array or an object, a new one at each call, and in `tryCatch`, which calls its handler.
 - **No ternaries (`riocuru/no-ternary`):**
   - Bad: `f(a) ? a : b` → Good: `unless(f, () => b)`
