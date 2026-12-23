@@ -31,6 +31,7 @@ import noMapGet from "./rules/noMapGet.js";
 import noMapTap from "./rules/noMapTap.js";
 import noMethodChain from "./rules/noMethodChain.js";
 import noMethodWrapper from "./rules/noMethodWrapper.js";
+import noMultiArgCallback from "./rules/noMultiArgCallback.js";
 import noMultipleParams from "./rules/noMultipleParams.js";
 import noMutableBinding from "./rules/noMutableBinding.js";
 import noNestedCallArrow from "./rules/noNestedCallArrow.js";
@@ -101,6 +102,7 @@ export const rules = {
   "no-map-tap": noMapTap,
   "no-method-chain": noMethodChain,
   "no-method-wrapper": noMethodWrapper,
+  "no-multi-arg-callback": noMultiArgCallback,
   "no-multiple-params": noMultipleParams,
   "no-mutable-binding": noMutableBinding,
   "no-nested-call-arrow": noNestedCallArrow,
@@ -142,7 +144,7 @@ export const rules = {
 const plugin = {
   meta: {
     name: "eslint-plugin-riocuru",
-    version: "0.51.0",
+    version: "0.52.0",
   },
   rules,
   configs: {},
@@ -211,6 +213,7 @@ export const configs = {
         "riocuru/no-map-tap": "error",
         "riocuru/no-method-chain": "error",
         "riocuru/no-method-wrapper": "error",
+        "riocuru/no-multi-arg-callback": "error",
         "riocuru/no-multiple-params": "error",
         "riocuru/no-mutable-binding": "error",
         "riocuru/no-nested-call-arrow": "error",

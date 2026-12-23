@@ -49,6 +49,7 @@ export default [...riocuru.configs.recommended];
 | [`riocuru/no-map-tap`](references/no-map-tap.md) | `map(tap(f))` | `forEach(f)` |
 | [`riocuru/no-method-chain`](references/no-method-chain.md) | `f(a).split("/").join("-")` / `[a, b].join(".")` | `pipe(a, f, callProp("split", "/"), callProp("join", "-"))` |
 | [`riocuru/no-method-wrapper`](references/no-method-wrapper.md) | `p => eq(p.get("Version"), "2011-06-15")` | `eq(callProp("get", "Version"), "2011-06-15")` |
+| [`riocuru/no-multi-arg-callback`](references/no-multi-arg-callback.md) | `map(parseInt)` / `map(fetch)` | `map(Number)` / `map((url) => fetch(url))` |
 | [`riocuru/no-multiple-params`](references/no-multiple-params.md) | `const readField = (bytes, cursor) => pipe(a, f)` | `const readField = ({ bytes, cursor }) => pipe(a, f)` |
 | [`riocuru/no-mutable-binding`](references/no-mutable-binding.md) | `let a = f(x); a = g(a);` | `const a = pipe(x, f, g);` |
 | [`riocuru/no-nested-call-arrow`](references/no-nested-call-arrow.md) | `(a) => g(f(a))` | `pipe(f, g)` |
