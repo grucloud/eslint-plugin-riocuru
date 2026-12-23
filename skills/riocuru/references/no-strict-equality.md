@@ -42,7 +42,7 @@ A predicate such as `eq(get("status"), 204)` can be shared by a filter and a bra
 
 Flip the operator: `gte(A)` is `A >= x`, not `x >= A`.
 
-When both operands depend on the record, resolve them together before comparing.
+A function works as the value too: `gte(identity, get("min"))` is `lte(get("min"))`. When both operands depend on the record, put a function on each side.
 
 A comparison passed directly to `assert(...)` or `assert.ok(...)` is allowed: `assert(index >= 0)` states an invariant, and there is no predicate to compose.
 
@@ -100,7 +100,23 @@ pipe(block, and(() => prefixLength(network) <= prefixLength(block), sameNetwork)
 pipe(block, and(lte(prefixLength(network), prefixLength), sameNetwork));
 ```
 
-Keep one side a value: in `lte(f, g)` the right function does not get the input. See [`riocuru/no-two-fn-comparison`](no-two-fn-comparison.md).
+### Compare two fields of the input
+
+A function on either side receives the input, from riocuru 0.10.0. Older versions give the right function the second argument, `undefined` in a pipeline.
+
+**Bad**
+
+```js
+(account) => account.used <= account.quota;
+```
+
+**Good**
+
+```js
+lte(get("used"), get("quota"));
+```
+
+`eq` is `===`, except that two dates are equal when their times are.
 
 A length compared with 0, such as `xs.length > 0`, is reported by [`riocuru/prefer-is-empty`](prefer-is-empty.md) instead.
 

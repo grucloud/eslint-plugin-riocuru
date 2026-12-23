@@ -49,7 +49,6 @@ import noTernary from "./rules/noTernary.js";
 import noSwitchcaseWithoutDefault from "./rules/noSwitchcaseWithoutDefault.js";
 import noSync from "./rules/noSync.js";
 import noTransducerPipe from "./rules/noTransducerPipe.js";
-import noTwoFnComparison from "./rules/noTwoFnComparison.js";
 import noTypeof from "./rules/noTypeof.js";
 import preferAllArguments from "./rules/preferAllArguments.js";
 import preferAll from "./rules/preferAll.js";
@@ -120,7 +119,6 @@ export const rules = {
   "no-switchcase-without-default": noSwitchcaseWithoutDefault,
   "no-sync": noSync,
   "no-transducer-pipe": noTransducerPipe,
-  "no-two-fn-comparison": noTwoFnComparison,
   "no-typeof": noTypeof,
   "prefer-all": preferAll,
   "prefer-all-arguments": preferAllArguments,
@@ -144,7 +142,7 @@ export const rules = {
 const plugin = {
   meta: {
     name: "eslint-plugin-riocuru",
-    version: "0.50.0",
+    version: "0.51.0",
   },
   rules,
   configs: {},
@@ -231,7 +229,6 @@ export const configs = {
         "riocuru/no-switchcase-without-default": "error",
         "riocuru/no-sync": "error",
         "riocuru/no-transducer-pipe": "error",
-        "riocuru/no-two-fn-comparison": "error",
         "riocuru/no-typeof": "error",
         "riocuru/prefer-all": "error",
         "riocuru/prefer-all-arguments": "error",

@@ -1253,55 +1253,6 @@ tester.run("riocuru/no-selector-param", plugin.rules["no-selector-param"], {
   ],
 });
 
-tester.run("riocuru/no-two-fn-comparison", plugin.rules["no-two-fn-comparison"], {
-  valid: [
-    'eq(get("status"), "valid");',
-    "gt(size, 0);",
-    'lte(get("count"), limit);',
-    "lt(performance.now(), deadline);",
-    "eq(state, expected);",
-    'other(get("a"), get("b"));',
-  ],
-  invalid: [
-    {
-      code: 'eq(get("a"), get("b"));',
-      errors: [
-        {
-          message:
-            "Avoid passing functions on both sides of eq(...): in riocuru the right function receives the second argument (undefined), not the input.",
-        },
-      ],
-    },
-    {
-      code: 'lt(() => performance.now(), get("deadline"));',
-      errors: [
-        {
-          message:
-            "Avoid passing functions on both sides of lt(...): in riocuru the right function receives the second argument (undefined), not the input.",
-        },
-      ],
-    },
-    {
-      code: 'gt(size, get("limit"));',
-      errors: [
-        {
-          message:
-            "Avoid passing functions on both sides of gt(...): in riocuru the right function receives the second argument (undefined), not the input.",
-        },
-      ],
-    },
-    {
-      code: 'lte(identity, get("max"));',
-      errors: [
-        {
-          message:
-            "Avoid passing functions on both sides of lte(...): in riocuru the right function receives the second argument (undefined), not the input.",
-        },
-      ],
-    },
-  ],
-});
-
 tester.run("riocuru/no-nested-call-arrow", plugin.rules["no-nested-call-arrow"], {
   valid: [
     "pipe([inner, outer]);",

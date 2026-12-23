@@ -78,16 +78,6 @@ run({
 });
 
 run({
-  name: "no-two-fn-comparison",
-  invalid: [
-    {
-      code: `${riocuru("eq, get")}eq(get("a"), get("b"));`,
-      errors: [{ message: "Avoid passing functions on both sides of eq(...): in riocuru the right function receives the second argument (undefined), not the input." }],
-    },
-  ],
-});
-
-run({
   name: "no-typeof",
   invalid: [
     {

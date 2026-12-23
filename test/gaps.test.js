@@ -191,16 +191,6 @@ check({
 });
 
 check({
-  name: "no-two-fn-comparison",
-  valid: [
-    "const f=get('x');const g=4;eq(f,g)",
-    "const eq=compare;eq(get('x'),get('y'))",
-    "const f=get('x'); function test(f){return eq(f,get('y'))}",
-  ],
-  invalid: ["const f=get('x'),g=get('y');eq(f,g)", "const f=x=>x.a;function g(x){return x.b} lt(f,g)"],
-});
-
-check({
   name: "no-bare-console-stage",
   valid: [
     "function run(console) { return pipe([console.log, f]) }",

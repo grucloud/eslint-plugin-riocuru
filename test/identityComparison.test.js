@@ -18,16 +18,17 @@ new RuleTester().run(name, plugin.rules[name], {
     "eq(true, identity)",
     "eq(identity)",
     "eq(identity, ...values)",
-    "eq(identity, get('id'))",
     "lte(minPasswordLength)",
     "gte(get('age'), 18)",
-    "gte(identity, get('min'))",
+    "gte(get('used'), get('quota'))",
     "add(identity, 1)",
     "function f(identity) { return eq(identity, true) }",
     "import { eq } from 'other'; eq(identity, true)",
   ],
   invalid: [
     { code: "gte(identity, minPasswordLength)", errors: [error("lte(minPasswordLength)")] },
+    { code: "gte(identity, get('min'))", errors: [error("lte(get('min'))")] },
+    { code: "eq(identity, (x) => x.id)", errors: [error("eq((x) => x.id)")] },
     { code: "lte(identity, 10)", errors: [error("gte(10)")] },
     { code: "gt(identity, 0)", errors: [error("lt(0)")] },
     { code: "lt(identity, 0x80)", errors: [error("gt(0x80)")] },
@@ -43,3 +44,8 @@ test("the suggested comparison gives the same result as the one with identity", 
   FLIPPED.forEach((flipped, original) =>
     [7, 8, 9].forEach((value) =>
       assert.equal(riocuru[flipped](8)(value), riocuru[original](riocuru.identity, 8)(value)))));
+
+test("the suggested comparison gives the same result with a function on the right", () =>
+  FLIPPED.forEach((flipped, original) =>
+    [-1, 0, 1].forEach((value) =>
+      assert.equal(riocuru[flipped](Math.abs)(value), riocuru[original](riocuru.identity, Math.abs)(value)))));

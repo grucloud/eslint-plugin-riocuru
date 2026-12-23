@@ -68,7 +68,6 @@ export default [...riocuru.configs.recommended];
 | [`riocuru/no-sync`](references/no-sync.md) | `fSync(a)` | `f(a)` |
 | [`riocuru/no-ternary`](references/no-ternary.md) | `f(a) ? a : b` | `unless(f, () => b)` |
 | [`riocuru/no-transducer-pipe`](references/no-transducer-pipe.md) | `pipe(Transducer.map(f), Transducer.filter(p))` | `compose(Transducer.map(f), Transducer.filter(p))` |
-| [`riocuru/no-two-fn-comparison`](references/no-two-fn-comparison.md) | `eq(f, g)` | `pipe(all([f, g]), ([a, b]) => eq(a, b)())` |
 | [`riocuru/no-typeof`](references/no-typeof.md) | `typeof a === "string"` / `(a) => typeof a !== "object"` | `isString(a)` / `not(isObject)` |
 | [`riocuru/prefer-all`](references/prefer-all.md) | `x => ({ x, hash: digest(x) })` | `all({ x: identity, hash: digest })` |
 | [`riocuru/prefer-all-arguments`](references/prefer-all-arguments.md) | `x => f(x, g(x))` | `pipe(all({ x: identity, y: g }), f)` with `f({ x, y })` |
@@ -234,9 +233,10 @@ export default [...riocuru.configs.recommended];
 - **No comparison operators (`riocuru/no-strict-equality`):** `===`, `!==`, `<`, `<=`, `>` and `>=`. A comparison passed directly to `assert(...)` stays: `assert(index >= 0)`.
   - Bad: `x => f(x) === b` / `x => f(x) !== b` → Good: `eq(f, b)` / `not(eq(f, b))`
   - Bad: `x => f(x) <= b` / `x => f(x) > b` → Good: `lte(f, b)` / `gt(f, b)`
-- **Never put functions on both sides of `eq`/`gt`/`gte`/`lt`/`lte` (`riocuru/no-two-fn-comparison`):** the right function receives the second argument, `undefined` in a pipeline, not the input. Resolve the values first, then compare them: a comparison of two values is a stage, called with `()`.
-  - Bad: `eq(f, g)` → Good: `pipe(all([f, g]), ([a, b]) => eq(a, b)())`
-  - Bad: `lt(f, g)` → Good: `pipe(all([f, g]), ([a, b]) => lt(a, b)())`
+- **Compare two fields of one value with a function on each side.** Both functions receive the input, from riocuru 0.10.0. A comparison of two values is a stage, called with `()`: `gt(count, 0)()`.
+  - Bad: `x => f(x) === g(x)` / `pipe(all([f, g]), ([a, b]) => eq(a, b)())` → Good: `eq(f, g)`
+  - Bad: `x => f(x) < g(x)` → Good: `lt(f, g)`
+  - `eq` is `===`, except that two dates are equal when their times are.
   - A single operand is the left one: `lt(10)` is `x => 10 < x`. Write `gt(10)` for `x => x < 10` and `lte(10)` for `x => x >= 10`, not `lt(identity, 10)` or `gte(identity, 10)` (`riocuru/no-strict-equality`).
 - **Logical combinators (`riocuru/no-logical-operators`):** use `and` / `or` (`??` is allowed for nullish defaults, and `...(a && { b })` for a conditional spread in an object literal).
   - Bad: `x => f(x) && g(x)` / `x => f(x) || g(x)` → Good: `and(f, g)` / `or(f, g)`

@@ -1,5 +1,5 @@
 import { and, eq, get, not, or, pipe, tap } from "riocuru";
-import { FLIPPED, combinatorName, comparisons, isFunctionArg, isIdentity } from "./bindings.js";
+import { FLIPPED, combinatorName, comparisons, isIdentity } from "./bindings.js";
 import { lengthComparison } from "./countSelectors.js";
 import { lookup } from "./lookup.js";
 
@@ -21,13 +21,12 @@ const reportStrict = (context) => ({ op, call }) =>
   );
 
 // A single operand is the left one: eq(identity, x) is eq(x), and gte(identity, x) is lte(x).
-// A function on the right belongs to no-two-fn-comparison.
+// A function on the right receives the input in both forms, from riocuru 0.10.0.
 const comparesIdentity = (context) => and(
   pipe(get("callee"), combinatorName(context), comparisons),
   eq(get("arguments.length"), 2),
   pipe(get("arguments.0"), isIdentity(context)),
   not(eq(get("arguments.1.type"), "SpreadElement")),
-  not(pipe(get("arguments.1"), isFunctionArg(context))),
 );
 
 const reportIdentity = (context) => (node) =>

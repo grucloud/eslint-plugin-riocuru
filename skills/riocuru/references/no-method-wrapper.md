@@ -80,7 +80,7 @@ The predicate is true when the queue has more than 100 pending items. Moving the
 
 The rule recognizes literals, signed numbers, template strings without interpolation and local `const` bindings initialized with those values. It skips unknown bindings because they may hold functions. It also skips async arrows and method arguments that depend on the receiver.
 
-Keep `params => eq(params.get("from"), params.get("to"))` when both values come from the same input. Replacing both calls with `callProp` would pass [two functions to the comparison](no-two-fn-comparison.md).
+The rule skips `params => eq(params.get("from"), params.get("to"))`, where both values come from the same input. `eq(callProp("get", "from"), callProp("get", "to"))` is equivalent from riocuru 0.10.0: both functions receive the input.
 
 ## When the argument flows through the pipeline
 
