@@ -101,7 +101,7 @@ const fieldName = switchCase(
 
 const getterText = (key) => `${fieldName(key)}: get(${JSON.stringify(key)})`;
 const additionText = ({ key, value }) => pipe(value, switchCase(
-  eq(identity, key), () => key,
+  eq(key), () => key,
   () => `${fieldName(key)}: ${value}`,
 ));
 

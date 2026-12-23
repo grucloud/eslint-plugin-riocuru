@@ -13,7 +13,7 @@ Use `eq` with a fixed value and a resolver. Use `not` to invert the predicate. O
 **Good**
 
 ```js
-eq(identity, A);
+eq(A);
 ```
 
 **Bad**
@@ -30,7 +30,19 @@ lte(f, A);
 
 ## Why this rule exists
 
-A predicate such as `eq(get("status"), 204)` can be shared by a filter and a branch. Use `identity` to compare the entire input. When both operands depend on the record, resolve them together before comparing.
+A predicate such as `eq(get("status"), 204)` can be shared by a filter and a branch. Pass a single value to compare the entire input: `eq("ready")`. That value is the **left** operand, so order comparisons read from the value to the input. The rule reports `identity` on the left and suggests the flipped operator:
+
+| Instead of | Write | Meaning |
+|---|---|---|
+| `eq(identity, A)` | `eq(A)` | `x === A` |
+| `gt(identity, A)` | `lt(A)` | `x > A` |
+| `gte(identity, A)` | `lte(A)` | `x >= A` |
+| `lt(identity, A)` | `gt(A)` | `x < A` |
+| `lte(identity, A)` | `gte(A)` | `x <= A` |
+
+Flip the operator: `gte(A)` is `A >= x`, not `x >= A`.
+
+When both operands depend on the record, resolve them together before comparing.
 
 A comparison passed directly to `assert(...)` or `assert.ok(...)` is allowed: `assert(index >= 0)` states an invariant, and there is no predicate to compose.
 
@@ -45,7 +57,7 @@ A comparison passed directly to `assert(...)` or `assert.ok(...)` is allowed: `a
 **Good**
 
 ```js
-eq(identity, "ready");
+eq("ready");
 ```
 
 **Bad**

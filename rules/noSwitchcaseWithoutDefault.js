@@ -6,7 +6,7 @@ import { calls } from "./bindings.js";
 const evenConditions = and(
   Array.isArray,
   not(some(eq(get("type"), "SpreadElement"))),
-  pipe(size, (length) => length % 2, eq(identity, 0)),
+  pipe(size, (length) => length % 2, eq(0)),
 );
 
 export default {

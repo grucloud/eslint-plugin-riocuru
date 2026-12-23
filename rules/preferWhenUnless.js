@@ -1,5 +1,5 @@
 import { reportTo } from "./report.js";
-import { all, and, append, callProp, eq, every, filter, first, get, gt, identity, map, not, or, pipe, size, switchCase, tap, when } from "riocuru";
+import { all, and, append, callProp, eq, every, filter, first, get, gt, identity, lt, map, not, or, pipe, size, switchCase, tap, when } from "riocuru";
 import {
   calls, combinatorName, definition, isEagerPipe, isPipe, isPipeFunction, pipeStages, variableOf,
 } from "./bindings.js";
@@ -11,7 +11,7 @@ const pipeCallOf = switchCase(eq(get("parent.type"), "ArrayExpression"), get("pa
 const isPipeStage = (context) => (node) => pipe(node, pipeCallOf, and(
   isPipe(context),
   pipe(pipeStages, callProp("includes", node)),
-  or(isEagerPipe(context), pipe(pipeStages, callProp("indexOf", node), gt(identity, 0))),
+  or(isEagerPipe(context), pipe(pipeStages, callProp("indexOf", node), lt(0))),
 ));
 
 // An imported name may be a value: CONSTANT_CASE ones are taken for values.

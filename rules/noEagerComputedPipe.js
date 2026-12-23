@@ -131,7 +131,7 @@ const inStagePosition = (context) => (node) =>
 
 // The body of const f = (...) => pipe(...): a stage when f is only called, and each call is in a stage position.
 // An exported f, or one used another way, has callers the rule cannot see.
-const isCallOf = (ref) => pipe(ref, get("identifier.parent.callee"), eq(identity, ref.identifier));
+const isCallOf = (ref) => pipe(ref, get("identifier.parent.callee"), eq(ref.identifier));
 const callsInStagePosition = (context) =>
   and(
     not(isEmpty),

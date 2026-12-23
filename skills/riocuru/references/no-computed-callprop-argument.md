@@ -33,7 +33,7 @@ A named stage keeps the method bound to its receiver and avoids opening a second
 ```js
 pipe(res,
   tap(callProp("end", pipe(body,
-    switchCase(eq(identity, null), "", JSON.stringify),
+    switchCase(eq(null), "", JSON.stringify),
   ))),
 );
 ```
@@ -44,7 +44,7 @@ pipe(res,
 const end = (res) => (body) => res.end(body);
 
 pipe(body,
-  switchCase(eq(identity, null), "", JSON.stringify),
+  switchCase(eq(null), "", JSON.stringify),
   end(res),
 );
 ```

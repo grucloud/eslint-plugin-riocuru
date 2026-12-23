@@ -1,4 +1,4 @@
-import { and, eq, every, filter, get, gt, identity, isIn, not, or, pipe, size } from "riocuru";
+import { and, eq, every, filter, get, gt, isIn, not, or, pipe, size } from "riocuru";
 import { combinatorName } from "./bindings.js";
 import { COMBINATORS } from "./combinators.js";
 
@@ -8,7 +8,7 @@ export const forwardsInput = (name) => pipe(
   get("arguments"),
   and(
     every(or(identifier, eq(get("type"), "Literal"))),
-    pipe(filter(and(identifier, eq(get("name"), name))), size, eq(identity, 1)),
+    pipe(filter(and(identifier, eq(get("name"), name))), size, eq(1)),
   ),
 );
 

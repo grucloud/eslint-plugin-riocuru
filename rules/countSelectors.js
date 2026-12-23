@@ -1,6 +1,6 @@
 import { lookup } from "./lookup.js";
-import { and, eq, get, identity, includes, isIn, not, or, pipe, switchCase, when } from "riocuru";
-import { calls, combinatorName, definition, isPipe, pipeStages } from "./bindings.js";
+import { and, eq, get, includes, isIn, not, or, pipe, switchCase, when } from "riocuru";
+import { calls, comparesInput, definition, isPipe, pipeStages } from "./bindings.js";
 
 const lengthKey = eq(get("value"), "length");
 
@@ -29,19 +29,23 @@ export const lengthGet = (context) => and(
   calls(context)("get"),
 );
 
+const isZero = (node) => Object.is(node.value, 0);
+
 // A length selector in this comparison belongs to prefer-is-empty.
 export const comparesZero = (context) => and(
   eq(get("type"), "CallExpression"),
   eq(get("arguments.length"), 2),
-  (node) => Object.is(node.arguments[1].value, 0),
+  pipe(get("arguments.1"), isZero),
   or(calls(context)("eq"), calls(context)("gt")),
 );
 
 const zeroTest = (context) => switchCase(
   and(eq(get("type"), "Identifier"), eq(get("name"), "Boolean"), not(definition(context))),
   "nonempty",
-  and(comparesZero(context), pipe(get("arguments.0"), combinatorName(context), eq(identity, "identity"))),
-  switchCase(calls(context)("eq"), "empty", "nonempty"),
+  comparesInput(context)({ name: "eq", bound: isZero }),
+  "empty",
+  comparesInput(context)({ name: "gt", bound: isZero }),
+  "nonempty",
   undefined,
 );
 

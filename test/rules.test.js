@@ -620,7 +620,7 @@ tester.run("riocuru/no-strict-equality", plugin.rules["no-strict-equality"], {
     'assert(index > 0, `${ip} below ${cidr}`);',
     "assert.ok(left === right);",
     "const ok = eq(get('status'), 'valid');",
-    "const changed = not(eq(identity, undefined));",
+    "const changed = not(eq(undefined));",
     "const covers = lte(prefixLength(network), prefixLength);",
     "const sum = a + b;",
     "const shifted = a << 2;",

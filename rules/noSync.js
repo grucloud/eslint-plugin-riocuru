@@ -43,7 +43,7 @@ const advices = {
 };
 
 const adviceOf = switchCase(
-  eq(identity, "exists"), () => advices.exists,
+  eq("exists"), () => advices.exists,
   isIn(FS_PROMISES), () => advices.fs,
   isIn(CALLBACKS), () => advices.callback,
   () => advices.other,

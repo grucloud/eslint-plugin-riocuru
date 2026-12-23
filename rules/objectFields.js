@@ -1,4 +1,4 @@
-import { and, callProp, eq, get, identity, isString, map, not, pipe, size, switchCase, uniq } from "riocuru";
+import { and, callProp, eq, get, isString, map, not, pipe, size, switchCase, uniq } from "riocuru";
 
 export const keyName = switchCase(
   eq(get("type"), "Identifier"), get("name"),
@@ -18,5 +18,5 @@ export const plainField = and(
   not(eq(get("key.value"), "__proto__")),
 );
 
-export const uniqueNames = (keys) => pipe(keys, uniq, size, eq(identity, keys.length));
+export const uniqueNames = (keys) => pipe(keys, uniq, size, eq(keys.length));
 export const distinctKeys = pipe(map(pipe(get("key"), keyName)), uniqueNames);

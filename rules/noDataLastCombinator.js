@@ -1,9 +1,9 @@
-import { eq, get, identity, isIn, pipe, switchCase, tap } from "riocuru";
+import { eq, get, isIn, pipe, switchCase, tap } from "riocuru";
 import { COMBINATORS } from "./combinators.js";
 import { combinatorName } from "./bindings.js";
 
 const diagnostic = switchCase(
-  eq(identity, "pipe"),
+  eq("pipe"),
   "Use pipe(data, f, g) instead of pipe(f, g)(data).",
   "Avoid data-last call {{name}}(...)(data); feed data into pipe(data, {{name}}(...)) first.",
 );

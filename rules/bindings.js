@@ -19,7 +19,7 @@ export const definition = (context) => pipe(variableOf(context), get("defs.0"));
 
 // Keep unbound names for global riocuru helpers and standalone examples.
 // A local declaration or an import from another package takes precedence.
-const isRiocuruModule = eq(identity, "riocuru");
+const isRiocuruModule = eq("riocuru");
 
 const isRequire = and(
   eq(get("type"), "CallExpression"),
@@ -74,7 +74,7 @@ export const combinatorName = (context) =>
         get("object"),
         combinatorName(context),
         switchCase(
-          eq(identity, "riocuru"),
+          eq("riocuru"),
           () => node.property.name,
           isString,
           append(`.${node.property.name}`),
@@ -85,8 +85,31 @@ export const combinatorName = (context) =>
   );
 
 export const calls = (context) => (name) =>
-  pipe(get("callee"), combinatorName(context), eq(identity, name));
+  pipe(get("callee"), combinatorName(context), eq(name));
 export const isPipe = (context) => calls(context)("pipe");
+
+export const isIdentity = (context) => pipe(combinatorName(context), eq("identity"));
+
+// A single operand is the left one: gte(identity, x) is lte(x)
+export const FLIPPED = new Map([["eq", "eq"], ["gt", "lt"], ["gte", "lte"], ["lt", "gt"], ["lte", "gte"]]);
+
+// { name: "gte", bound } matches gte(identity, bound) and lte(bound): a stage comparing its input with a bound
+export const comparesInput = (context) => ({ name, bound }) => and(
+  eq(get("type"), "CallExpression"),
+  or(
+    and(
+      calls(context)(FLIPPED.get(name)),
+      eq(get("arguments.length"), 1),
+      pipe(get("arguments.0"), bound),
+    ),
+    and(
+      calls(context)(name),
+      eq(get("arguments.length"), 2),
+      pipe(get("arguments.0"), isIdentity(context)),
+      pipe(get("arguments.1"), bound),
+    ),
+  ),
+);
 
 const reductions = isIn(["reduce", "transform"]);
 const threeArgs = isIn([
@@ -210,7 +233,7 @@ const isStageCall = (context) => (node) =>
     and(
       isStageFactory,
       switchCase(
-        eq(identity, "pipe"),
+        eq("pipe"),
         () => pipe(node, isComposition(context)),
         // Every comparison and all return a stage, values only included
         or(comparisons, isIn(["all", "all.series"])),

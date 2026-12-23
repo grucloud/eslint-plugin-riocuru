@@ -1,4 +1,4 @@
-import { and, eq, every, filterOut, forEach, get, gt, identity, pluck, not, or, pipe, size, some, switchCase, tap } from "riocuru";
+import { and, eq, every, filterOut, forEach, get, gt, lt, not, or, pipe, pluck, size, some, switchCase, tap } from "riocuru";
 import { isFunctionArg, isPipe, pipeStages } from "./bindings.js";
 import { selector, transform } from "./derivedInput.js";
 import { sameField, fixedValue } from "./noManualPick.js";
@@ -33,7 +33,7 @@ const matchesFields = ({ context, param, derived }) => and(
   some(and(not(get("shorthand")), pipe(get("value"), derived))),
   or(
     some(and(not(sameField(param)), pipe(get("value"), derived))),
-    pipe(filterOut(sameField(param)), size, gt(identity, 1)),
+    pipe(filterOut(sameField(param)), size, lt(1)),
   ),
 );
 

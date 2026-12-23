@@ -11,7 +11,7 @@ An eager `pipe(...)` inside `+`, `-`, `*`, or `/` mixes pipeline flow with inlin
 ```js
 // Bad
 ({ resourceCount }) => ({
-  providers: acc.providers + pipe(resourceCount, gt(identity, 0), Number),
+  providers: acc.providers + pipe(resourceCount, lt(0), Number),
 });
 
 // Good

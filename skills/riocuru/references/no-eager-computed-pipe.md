@@ -207,7 +207,7 @@ A `pipe` passed where riocuru expects a function must return one, so it composes
 
 ```js
 // Good: find takes a function, so this pipe composes findName({ lives, config }) with the comparison
-find(pipe(findName({ lives, config }), eq(identity, name)));
+find(pipe(findName({ lives, config }), eq(name)));
 
 // Good: called, so it composes
 pipe(providerGru.planQuery({ providers }), defaultsDeep({ start }))();

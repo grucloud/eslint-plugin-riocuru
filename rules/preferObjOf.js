@@ -1,8 +1,8 @@
 import { reportTo } from "./report.js";
-import { and, eq, get, identity, isString, not, pipe, tap } from "riocuru";
+import { and, eq, get, isString, not, pipe, tap } from "riocuru";
 import { keyName } from "./objectFields.js";
 
-const validKey = and(isString, not(eq(identity, "__proto__")));
+const validKey = and(isString, not(eq("__proto__")));
 
 const isSingleObjOf = and(
   not(get("async")),

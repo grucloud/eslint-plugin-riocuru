@@ -1,4 +1,4 @@
-import { all, and, callProp, eq, first, forEach, get, identity, isEmpty, isString, last, lt, map, not, or, pipe, some, switchCase, tap, when } from "riocuru";
+import { all, and, callProp, eq, first, forEach, get, isEmpty, isString, last, lt, map, not, or, pipe, some, switchCase, tap, when } from "riocuru";
 import { calls, definition, isPipe, pipeStages } from "./bindings.js";
 
 // A key read by name or by a string literal: a.b, a["b-c"]
@@ -52,7 +52,7 @@ const patternPath = switchCase(
 );
 
 // prefer-size reports .length, and prefer-first-last the indexes.
-const notLength = not(pipe(last, eq(identity, "length")));
+const notLength = not(pipe(last, eq("length")));
 const selectorKeys = and(
   eq(get("type"), "ArrowFunctionExpression"),
   not(get("async")),

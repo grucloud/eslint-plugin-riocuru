@@ -82,7 +82,7 @@ const reportComparison = (context, node) => (call) =>
         node,
         get("body.arguments"),
         map(switchCase(
-          eq(identity, call),
+          eq(call),
           methodText(context),
           (arg) => context.sourceCode.getText(arg),
         )),
@@ -112,7 +112,7 @@ export default {
         get("body"),
         methodCall(context),
         tap.if(eligible({ context, arrow: node }), switchCase(
-          eq(identity, node.body),
+          eq(node.body),
           report(context, node),
           reportComparison(context, node),
         )),

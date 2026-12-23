@@ -11,8 +11,8 @@ import { findIndex } from "riocuru";
 | Bad | Good |
 | --- | --- |
 | `callProp("findIndex", p)` | `findIndex(p)` |
-| `pipe(findIndex(p), gte(identity, 0))` | `some(p)` |
-| `pipe(findIndex(p), eq(identity, -1))` | `not(some(p))` |
+| `pipe(findIndex(p), lte(0))` | `some(p)` |
+| `pipe(findIndex(p), eq(-1))` | `not(some(p))` |
 | `xs.findIndex(p) !== -1` | `pipe(xs, some(p))` |
 
 ## Why this rule exists
@@ -24,7 +24,7 @@ An index compared with `-1` is a yes or no question, with the index thrown away.
 **Bad**
 
 ```js
-const hasDefault = pipe(findIndex(get("isDefault")), gte(identity, 0));
+const hasDefault = pipe(findIndex(get("isDefault")), lte(0));
 ```
 
 **Good**
@@ -38,12 +38,12 @@ const hasDefault = some(get("isDefault"));
 `findIndex` is right here: the index selects a position.
 
 ```js
-const regionIndex = pipe(findIndex(eq(get("RegionName"), currentRegion)), when(eq(identity, -1), () => 0));
+const regionIndex = pipe(findIndex(eq(get("RegionName"), currentRegion)), when(eq(-1), () => 0));
 ```
 
 ## Limits
 
-The rule reports a comparison right after `findIndex`: `gte(identity, 0)`, `gt(identity, -1)` and `not(eq(identity, -1))` for a match, `eq(identity, -1)` and `lt(identity, 0)` for none. It also reports the native `!==`, `!=`, `>` and `>=` against `-1` or `0`, and their opposites, with the call on the left.
+The rule reports a comparison right after `findIndex`: `lte(0)`, `lt(-1)` and `not(eq(-1))` for a match, `eq(-1)` and `gt(0)` for none. It also reports the native `!==`, `!=`, `>` and `>=` against `-1` or `0`, and their opposites, with the call on the left.
 
 `findIndex` and `some` pass the predicate the item, its index and the array, as the native `findIndex` does, so the rule reports any predicate.
 

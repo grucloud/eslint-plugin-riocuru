@@ -89,7 +89,7 @@ export default {
           (node) => context.sourceCode.getDeclaredVariables(node),
           first,
           get("references.length"),
-          eq(identity, 1),
+          eq(1),
         ),
         not(pipe(get("body"), hasCall(context.sourceCode.visitorKeys))),
       ),

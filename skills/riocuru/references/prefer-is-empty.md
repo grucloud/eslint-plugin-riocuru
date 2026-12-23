@@ -12,8 +12,8 @@ import { get, isEmpty, not, pipe } from "riocuru";
 | --- | --- |
 | `eq(size, 0)` | `isEmpty` |
 | `gt(size, 0)` | `not(isEmpty)` |
-| `pipe(f, size, eq(identity, 0), g)` | `pipe(f, isEmpty, g)` |
-| `pipe(f, size, gt(identity, 0), g)` | `pipe(f, not(isEmpty), g)` |
+| `pipe(f, size, eq(0), g)` | `pipe(f, isEmpty, g)` |
+| `pipe(f, size, lt(0), g)` | `pipe(f, not(isEmpty), g)` |
 | `pipe(f, size, Boolean, g)` | `pipe(f, not(isEmpty), g)` |
 | `eq(get("length"), 0)` | `isEmpty` |
 | `gt(get("length"), 0)` | `not(isEmpty)` |
@@ -57,7 +57,7 @@ Each provider contributes either zero or one to the total. Keep `Number` to conv
 
 ```js
 // Bad
-const providerDelta = pipe(size, gt(identity, 0), Number);
+const providerDelta = pipe(size, lt(0), Number);
 
 // Good
 const providerDelta = pipe(not(isEmpty), Number);
@@ -76,7 +76,7 @@ const hasOpenOrders = pipe(orders, filter(isOpen), not(isEmpty));
 ## Scope and semantics
 
 - In a lazy or eager pipe, the count selector and the test must be adjacent. A stage between them may change or inspect the count. For example, keep `pipe(size, tap(logCount), Boolean)` when the log needs the numeric count.
-- The rule recognizes both variadic and array stage lists. It accepts `size` or a direct length selector followed by `eq(identity, 0)`, `gt(identity, 0)`, or the global `Boolean`.
+- The rule recognizes both variadic and array stage lists. It accepts `size` or a direct length selector followed by `eq(0)`, `lt(0)`, or the global `Boolean`.
 
 - The rule recognizes direct `length` selectors, including `get(["length"])` and `xs => xs["length"]`. It leaves `get("size")`, nested paths and getters with explicit defaults unchanged.
 - Native checks: `xs.length` compared with `0` using `===`, `==`, `!==`, `!=`, `>` or `<=`, or with `1` using `<` or `>=`, on either side, and `!xs.length` and `!!xs.length`. `riocuru/no-strict-equality` leaves these comparisons to this rule. `xs?.length`, `xs.size` and computed keys other than `"length"` are left alone.

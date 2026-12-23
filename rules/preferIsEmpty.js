@@ -1,10 +1,10 @@
 import { reportTo } from "./report.js";
-import { and, eq, forEach, get, identity, isString, or, pipe, switchCase, tap, when } from "riocuru";
+import { and, eq, forEach, get, isString, or, pipe, switchCase, tap, when } from "riocuru";
 import { calls, combinatorName, isPipe, pipeStages } from "./bindings.js";
 import { comparesZero, countSelector, lengthComparison, lengthGet, lengthNegation, pipelineComparison } from "./countSelectors.js";
 
 const count = (context) => or(
-  pipe(combinatorName(context), eq(identity, "size")),
+  pipe(combinatorName(context), eq("size")),
   lengthGet(context),
   and(eq(get("type"), "ArrowFunctionExpression"), countSelector),
 );

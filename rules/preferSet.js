@@ -1,4 +1,4 @@
-import { and, assign, callProp, eq, first, get, identity, isEmpty, isString, last, not, or, pipe, prepend, size, switchCase, tap, when } from "riocuru";
+import { and, assign, callProp, eq, first, get, isEmpty, isString, last, not, or, pipe, prepend, size, switchCase, tap, when } from "riocuru";
 import { calls, isPipe, pipeStages } from "./bindings.js";
 
 // A key set can address: a name, or a string without the path separators.
@@ -42,7 +42,7 @@ const literal = or(
 const nestedUpdate = (context) => (key) => and(
   eq(get("type"), "CallExpression"),
   isPipe(context),
-  pipe(pipeStages, size, eq(identity, 2)),
+  pipe(pipeStages, size, eq(2)),
   pipe(pipeStages, first, and(
     eq(get("type"), "CallExpression"),
     calls(context)("get"),

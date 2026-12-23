@@ -1,5 +1,5 @@
 import { and, callProp, eq, forEach, get, isIn, map, not, or, pipe, switchCase, tap } from "riocuru";
-import { calls, combinatorName, isPipe, pipeStages } from "./bindings.js";
+import { calls, comparesInput, isPipe, pipeStages } from "./bindings.js";
 
 const isZero = and(eq(get("type"), "Literal"), eq(get("value"), 0));
 const isMinusOne = and(eq(get("type"), "UnaryExpression"), eq(get("operator"), "-"), eq(get("argument.value"), 1));
@@ -18,27 +18,19 @@ const nativeFindIndex = (context) => and(
   eq(get("arguments.length"), 1),
 );
 
-// gte(identity, 0): a stage comparing the index with a bound
-const comparesIndex = ({ context, name, bound }) => and(
-  eq(get("type"), "CallExpression"),
-  calls(context)(name),
-  eq(get("arguments.length"), 2),
-  pipe(get("arguments.0"), eq(combinatorName(context), "identity")),
-  pipe(get("arguments.1"), bound),
-);
 // The stage after findIndex(p) tells whether an item matches: some(p), or not(some(p))
 const foundStage = (context) => or(
-  comparesIndex({ context, name: "gte", bound: isZero }),
-  comparesIndex({ context, name: "gt", bound: isMinusOne }),
+  comparesInput(context)({ name: "gte", bound: isZero }),
+  comparesInput(context)({ name: "gt", bound: isMinusOne }),
   and(
     calls(context)("not"),
     eq(get("arguments.length"), 1),
-    pipe(get("arguments.0"), comparesIndex({ context, name: "eq", bound: isMinusOne })),
+    pipe(get("arguments.0"), comparesInput(context)({ name: "eq", bound: isMinusOne })),
   ),
 );
 const missingStage = (context) => or(
-  comparesIndex({ context, name: "eq", bound: isMinusOne }),
-  comparesIndex({ context, name: "lt", bound: isZero }),
+  comparesInput(context)({ name: "eq", bound: isMinusOne }),
+  comparesInput(context)({ name: "lt", bound: isZero }),
 );
 
 // xs.findIndex(p) !== -1, >= 0 or > -1, and the opposites
