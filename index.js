@@ -47,6 +47,7 @@ import noSpreadAccumulator from "./rules/noSpreadAccumulator.js";
 import noStrictEquality from "./rules/noStrictEquality.js";
 import noTemplatePrependAppend from "./rules/noTemplatePrependAppend.js";
 import noTernary from "./rules/noTernary.js";
+import noSwitchcaseThunks from "./rules/noSwitchcaseThunks.js";
 import noSwitchcaseWithoutDefault from "./rules/noSwitchcaseWithoutDefault.js";
 import noSync from "./rules/noSync.js";
 import noTransducerPipe from "./rules/noTransducerPipe.js";
@@ -118,6 +119,7 @@ export const rules = {
   "no-strict-equality": noStrictEquality,
   "no-template-prepend-append": noTemplatePrependAppend,
   "no-ternary": noTernary,
+  "no-switchcase-thunks": noSwitchcaseThunks,
   "no-switchcase-without-default": noSwitchcaseWithoutDefault,
   "no-sync": noSync,
   "no-transducer-pipe": noTransducerPipe,
@@ -229,6 +231,7 @@ export const configs = {
         "riocuru/no-strict-equality": "error",
         "riocuru/no-template-prepend-append": "error",
         "riocuru/no-ternary": "error",
+        "riocuru/no-switchcase-thunks": "error",
         "riocuru/no-switchcase-without-default": "error",
         "riocuru/no-sync": "error",
         "riocuru/no-transducer-pipe": "error",

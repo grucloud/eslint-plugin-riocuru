@@ -64,6 +64,7 @@ export default [...riocuru.configs.recommended];
 | [`riocuru/no-spread-accumulator`](references/no-spread-accumulator.md) | `reduce((acc, x) => [...acc, f(x)], [])` | `map(f)` |
 | [`riocuru/no-strict-equality`](references/no-strict-equality.md) | `x => f(x) === b` / `x => f(x) <= b` | `eq(f, b)` / `lte(f, b)` |
 | [`riocuru/no-template-prepend-append`](references/no-template-prepend-append.md) | `(b) => "a" + b` / ``(a) => `${a}b` `` | `prepend("a")` / `append("b")` |
+| [`riocuru/no-switchcase-thunks`](references/no-switchcase-thunks.md) | `({ x }) => switchCase(() => p(x), () => f(x), () => g(x))()` | `pipe(get("x"), switchCase(p, f, g))` |
 | [`riocuru/no-switchcase-without-default`](references/no-switchcase-without-default.md) | `switchCase(p, f)` | `switchCase(p, f, undefined)` |
 | [`riocuru/no-duplicate-switchcase-call`](references/no-duplicate-switchcase-call.md) | `switchCase(() => flag, f(a), f(b))` | compute arg, call `f` once |
 | [`riocuru/no-sync`](references/no-sync.md) | `fSync(a)` | `f(a)` |
