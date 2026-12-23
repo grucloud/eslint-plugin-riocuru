@@ -1,4 +1,4 @@
-import { all, and, callProp, eq, first, forEach, get, isEmpty, isString, last, lt, map, not, or, pipe, some, switchCase, tap, when } from "riocuru";
+import { all, and, callProp, eq, first, forEach, get, identity, isEmpty, isString, last, lt, map, not, or, pipe, pluck, some, switchCase, tap, when } from "riocuru";
 import { calls, definition, isPipe, pipeStages } from "./bindings.js";
 
 // A key read by name or by a string literal: a.b, a["b-c"]
@@ -175,33 +175,32 @@ export default {
     ArrowFunctionExpression: pipe(
       tap.if(
         and(selectorKeys, pipe(arrowKeys, readsFields)),
-        (node) => report(context)({ node, path: pipe(node, arrowKeys, pathText), messageId: "selector" }),
+        pipe(all({ node: identity, path: pipe(arrowKeys, pathText), messageId: "selector" }), report(context)),
       ),
       tap.if(
         and(selectorKeys, fieldCall(context)),
         switchCase(
           and(isBareCall, definedBefore(context)),
-          (node) => report(context)({
-            node,
-            path: pipe(node, callKeys, pathText),
-            callee: node.body.callee.name,
-            messageId: "call",
-          }),
+          pipe(
+            all({ node: identity, path: pipe(callKeys, pathText), callee: get("body.callee.name"), messageId: "call" }),
+            report(context),
+          ),
           isConsoleCall,
-          (node) => report(context)({
-            node,
-            path: pipe(node, callKeys, pathText),
-            callee: context.sourceCode.getText(bodyCall(node).callee),
-            messageId: "console",
-          }),
+          pipe(
+            all({
+              node: identity,
+              path: pipe(callKeys, pathText),
+              callee: pipe(bodyCall, get("callee"), (callee) => context.sourceCode.getText(callee)),
+              messageId: "console",
+            }),
+            report(context),
+          ),
           not(isBareCall),
-          (node) => pipe(node, valueName(context), (name) => report(context)({
+          (node) => pipe(node, valueName(context), (name) => pipe(
             node,
-            path: pipe(node, callKeys, pathText),
-            name,
-            call: callText({ context, name })(node),
-            messageId: "wrap",
-          })),
+            all({ node: identity, path: pipe(callKeys, pathText), name, call: callText({ context, name }), messageId: "wrap" }),
+            report(context),
+          )),
           undefined,
         ),
       ),
@@ -211,12 +210,15 @@ export default {
       (stages) => pipe(stages, callProp("slice", 1), map((stage, index) => [pipe(stages, callProp("at", index)), stage])),
       forEach(tap.if(
         ([previous, stage]) => pipe(previous, and(stringGet(context), () => stringGet(context)(stage))),
-        ([previous, stage]) => report(context)({
-          node: previous,
-          // Two string paths join into one: get("a") then get("b.c") is get("a.b.c")
-          path: JSON.stringify(`${previous.arguments[0].value}.${stage.arguments[0].value}`),
-          messageId: "merge",
-        }),
+        pipe(
+          all({
+            node: first,
+            // Two string paths join into one: get("a") then get("b.c") is get("a.b.c")
+            path: pipe(pluck("arguments.0.value"), callProp("join", "."), JSON.stringify),
+            messageId: "merge",
+          }),
+          report(context),
+        ),
       )),
     )),
   }),

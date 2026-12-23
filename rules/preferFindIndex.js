@@ -1,4 +1,4 @@
-import { and, callProp, eq, forEach, get, isIn, map, not, or, pipe, switchCase, tap } from "riocuru";
+import { all, and, callProp, eq, first, forEach, get, identity, isIn, last, map, not, or, pipe, switchCase, tap } from "riocuru";
 import { calls, comparesInput, isPipe, pipeStages } from "./bindings.js";
 
 const isZero = and(eq(get("type"), "Literal"), eq(get("value"), 0));
@@ -68,18 +68,21 @@ export default {
         eq(get("arguments.length"), 2),
         eq(get("arguments.0.value"), "findIndex"),
       ),
-      (node) => report(context)({ node, messageId: "prefer", predicate: node.arguments[1] }),
+      pipe(all({ node: identity, messageId: "prefer", predicate: get("arguments.1") }), report(context)),
     ),
     BinaryExpression: tap.if(
       and(
         pipe(get("left"), nativeFindIndex(context)),
         existence({ found: nativeFound, missing: nativeMissing }),
       ),
-      (node) => report(context)({
-        node,
-        messageId: existence({ found: nativeFound, missing: nativeMissing })(node),
-        predicate: node.left.arguments[0],
-      }),
+      pipe(
+        all({
+          node: identity,
+          messageId: existence({ found: nativeFound, missing: nativeMissing }),
+          predicate: get("left.arguments.0"),
+        }),
+        report(context),
+      ),
     ),
     "CallExpression:exit": tap.if(isPipe(context), pipe(
       pipeStages,
@@ -89,11 +92,14 @@ export default {
           findIndexStage(context),
           () => existence({ found: foundStage(context), missing: missingStage(context) })(stage),
         )),
-        ([previous, stage]) => report(context)({
-          node: previous,
-          messageId: existence({ found: foundStage(context), missing: missingStage(context) })(stage),
-          predicate: previous.arguments[0],
-        }),
+        pipe(
+          all({
+            node: first,
+            messageId: pipe(last, existence({ found: foundStage(context), missing: missingStage(context) })),
+            predicate: get("0.arguments.0"),
+          }),
+          report(context),
+        ),
       )),
     )),
   }),

@@ -1,4 +1,4 @@
-import { and, callProp, eq, forEach, get, map, not, or, pipe, switchCase, tap } from "riocuru";
+import { all, and, callProp, eq, first, forEach, get, identity, map, not, or, pipe, switchCase, tap } from "riocuru";
 import { calls, combinatorName, isPipe, pipeStages } from "./bindings.js";
 
 const filterStage = (context) => and(
@@ -62,21 +62,18 @@ export default {
   create: (context) => ({
     CallExpression: tap.if(
       findCallProp(context),
-      (node) => report(context)({ node, predicate: node.arguments[1] }),
+      pipe(all({ node: identity, predicate: get("arguments.1") }), report(context)),
     ),
     "CallExpression, MemberExpression": tap.if(
       firstOfNativeFilter(context),
-      (node) => report(context)({
-        node,
-        predicate: nativePredicate(node),
-      }),
+      pipe(all({ node: identity, predicate: nativePredicate }), report(context)),
     ),
     "CallExpression:exit": tap.if(isPipe(context), pipe(
       pipeStages,
       (stages) => pipe(stages, callProp("slice", 1), map((stage, index) => [pipe(stages, callProp("at", index)), stage])),
       forEach(tap.if(
         ([previous, stage]) => pipe(previous, and(filterStage(context), () => isFirst(context)(stage))),
-        ([previous]) => report(context)({ node: previous, predicate: previous.arguments[0] }),
+        pipe(first, all({ node: identity, predicate: get("arguments.0") }), report(context)),
       )),
     )),
   }),

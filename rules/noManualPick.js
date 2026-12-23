@@ -123,9 +123,15 @@ const checkProjection = (context) => (node) => pipe(node,
       eq(get("added.length"), 1),
       pipe(get("added"), first, get("value"), independent({ context, node })),
     ),
-    ({ kept, added: [field] }) => reportAll(context)({
-      node, keys: pipe(kept, map(pipe(get("key"), keyName))), key: keyName(field.key), value: field.value,
-    }),
+    pipe(
+      all({
+        node,
+        keys: pipe(get("kept"), map(pipe(get("key"), keyName))),
+        key: pipe(get("added.0.key"), keyName),
+        value: get("added.0.value"),
+      }),
+      reportAll(context),
+    ),
   ),
 );
 
@@ -176,7 +182,7 @@ const checkPair = (context) => ({ stage, index, stages }) => pipe(stage,
     pluck("value"),
     (keys) => pipe(stages, get([index + 1]), tap.if(
       and(addsKey(context), not((update) => keys.includes(update.arguments[0].value))),
-      (update) => reportAll(context)({ node: update, keys, key: update.arguments[0].value, value: update.arguments[1] }),
+      pipe(all({ node: identity, keys, key: get("arguments.0.value"), value: get("arguments.1") }), reportAll(context)),
     )),
   )),
 );

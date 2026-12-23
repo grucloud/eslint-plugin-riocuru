@@ -23,7 +23,7 @@ export default [...riocuru.configs.recommended];
 | [`riocuru/no-class`](references/no-class.md) | `class Encoder { encode(x) { return g(f(x)); } }` | `const encode = pipe(f, g);` |
 | [`riocuru/no-function-declaration`](references/no-function-declaration.md) | `function h(x) { return g(f(x)); }` | `const h = pipe(f, g);` |
 | [`riocuru/no-callprop-collection`](references/no-callprop-collection.md) | `callProp("map", f)` | `map(f)` |
-| [`riocuru/no-nested-curried-call`](references/no-nested-curried-call.md) | `f(a)(g(x))` | `pipe(x, g, f(a))` |
+| [`riocuru/no-nested-curried-call`](references/no-nested-curried-call.md) | `f(a)(g(x))` / `(x) => f(a)({ b: x })` | `pipe(x, g, f(a))` / `pipe(all({ b: identity }), f(a))` |
 | [`riocuru/no-compose-data`](references/no-compose-data.md) | `compose(map(f), filter(p))` | `pipe(filter(p), map(f))` |
 | [`riocuru/no-computed-callprop-argument`](references/no-computed-callprop-argument.md) | `pipe(obj, callProp("send", f(a)))` | `pipe(a, f, send(obj))` |
 | [`riocuru/no-computed-method-argument`](references/no-computed-method-argument.md) | `(r) => r.send(f(a))` | `pipe(all({ r: identity, b: () => f(a) }), ({ r, b }) => r.send(b))` |
@@ -122,7 +122,7 @@ export default [...riocuru.configs.recommended];
 - **Data-first combinators (`riocuru/no-data-last-combinator`):** feed data through `pipe` instead of `combinator(cfg)(a)`. Zero-arg `pipe(f, g)()` is allowed.
   - Bad: `switchCase(f, g, h)(a)` → Good: `pipe(a, switchCase(f, g, h))`
   - Bad: `filter(f)(a)` → Good: `pipe(a, filter(f))`
-- **No nested curried calls ([`riocuru/no-nested-curried-call`](references/no-nested-curried-call.md)):** pipe the result of a call into a configured function.
+- **No nested curried calls ([`riocuru/no-nested-curried-call`](references/no-nested-curried-call.md)):** pipe the result of a call, or an object built from the input, into a configured function: `pipe(all({ status: 200, body: identity }), sendJson(res))`, not `(body) => sendJson(res)({ status: 200, body })`.
   - Bad: `respond(res, 500)(errorXml(error))` → Good: `pipe(error, errorXml, respond(res, 500))`
 - **No nested call arrows (`riocuru/no-nested-call-arrow`):** write stages left-to-right instead of inside-out `g(f(a))`.
   - Bad: `(a) => g(f(a))` → Good: `pipe(f, g)`
