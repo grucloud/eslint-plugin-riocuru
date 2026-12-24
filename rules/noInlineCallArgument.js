@@ -1,7 +1,7 @@
 import { isNestedCallArrow } from "./noNestedCallArrow.js";
 import { isNestedCurriedCall } from "./noNestedCurriedCall.js";
 import { visitBranches } from "./branches.js";
-import { and, eq, forEach, get, isIn, isString, not, or, pipe, tap } from "riocuru";
+import { and, eq, forEach, get, isEmpty, isIn, isString, not, or, pipe, tap } from "riocuru";
 import { combinatorName, isPipe, pipeStages, stageCallback } from "./bindings.js";
 import { COMBINATORS } from "./combinators.js";
 import { hasRefInRange } from "./stageReferences.js";
@@ -49,7 +49,7 @@ const inlineRequest = (context) => and(
 // A constant error message needs no intermediate stage in a conditional branch.
 const failureBranch = and(
   eq(get("type"), "ArrowFunctionExpression"),
-  eq(get("params.length"), 0),
+  pipe(get("params"), isEmpty),
   eq(get("body.callee.name"), "fail"),
   eq(get("body.arguments.0.type"), "Literal"),
   pipe(get("body.arguments.0.value"), isString),
@@ -58,7 +58,7 @@ const failureBranch = and(
 const curriedStageCall = (context) => and(
   eq(get("type"), "ArrowFunctionExpression"),
   not(get("async")),
-  eq(get("params.length"), 0),
+  pipe(get("params"), isEmpty),
   eq(get("body.type"), "CallExpression"),
   eq(get("body.callee.type"), "CallExpression"),
   eq(get("body.callee.callee.type"), "Identifier"),

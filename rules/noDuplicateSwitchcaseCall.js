@@ -1,9 +1,9 @@
-import { and, eq, every, get, isIn, not, or, pipe, tap } from "riocuru";
+import { and, eq, every, get, isEmpty, isIn, not, or, pipe, tap } from "riocuru";
 import { calls, combinatorName, comparisons, isFunctionArg } from "./bindings.js";
 
 const isNullaryArrow = and(
   eq(get("type"), "ArrowFunctionExpression"),
-  eq(get("params.length"), 0),
+  pipe(get("params"), isEmpty),
 );
 
 const isValueComparison = (context) =>

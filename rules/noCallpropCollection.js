@@ -1,5 +1,5 @@
 import { calls } from "./bindings.js";
-import { and, eq, get, gt, isIn, pipe, tap } from "riocuru";
+import { and, eq, get, isEmpty, isIn, not, pipe, tap } from "riocuru";
 
 // The riocuru combinator passes the same arguments as the native method, and flatMap flattens one level the same way.
 const sameCallback = pipe(get("arguments.0.value"), isIn(["map", "filter", "forEach", "reduce", "some", "every", "flatMap"]));
@@ -17,7 +17,7 @@ export default {
     CallExpression: tap.if(
       and(
         calls(context)("callProp"),
-        gt(get("arguments.length"), 0),
+        pipe(get("arguments"), not(isEmpty)),
         eq(get("arguments.0.type"), "Literal"),
         sameCallback,
       ),

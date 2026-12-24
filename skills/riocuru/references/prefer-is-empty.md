@@ -17,6 +17,8 @@ import { get, isEmpty, not, pipe } from "riocuru";
 | `pipe(f, size, Boolean, g)` | `pipe(f, not(isEmpty), g)` |
 | `eq(get("length"), 0)` | `isEmpty` |
 | `gt(get("length"), 0)` | `not(isEmpty)` |
+| `eq(get("rows.length"), 0)` | `pipe(get("rows"), isEmpty)` |
+| `gt(get("rows.length"), 0)` | `pipe(get("rows"), not(isEmpty))` |
 | `eq(items => items.length, 0)` | `isEmpty` |
 | `xs.length === 0` / `!xs.length` | `isEmpty(xs)` |
 | `xs.length > 0` / `xs.length !== 0` / `!!xs.length` | `pipe(xs, not(isEmpty))`, or `not(isEmpty)` as a stage |
@@ -78,7 +80,7 @@ const hasOpenOrders = pipe(orders, filter(isOpen), not(isEmpty));
 - In a lazy or eager pipe, the count selector and the test must be adjacent. A stage between them may change or inspect the count. For example, keep `pipe(size, tap(logCount), Boolean)` when the log needs the numeric count.
 - The rule recognizes both variadic and array stage lists. It accepts `size` or a direct length selector followed by `eq(0)`, `lt(0)`, or the global `Boolean`.
 
-- The rule recognizes direct `length` selectors, including `get(["length"])` and `xs => xs["length"]`. It leaves `get("size")`, nested paths and getters with explicit defaults unchanged.
+- The rule recognizes direct `length` selectors, including `get(["length"])` and `xs => xs["length"]`. It also recognizes a nested path, `get("rows.length")` or `get(["rows", "length"])`, and names the path of the collection in its message. It leaves `get("size")` and getters with explicit defaults unchanged.
 - Native checks: `xs.length` compared with `0` using `===`, `==`, `!==`, `!=`, `>` or `<=`, or with `1` using `<` or `>=`, on either side, and `!xs.length` and `!!xs.length`. `riocuru/no-strict-equality` leaves these comparisons to this rule. `xs?.length`, `xs.size` and computed keys other than `"length"` are left alone.
 - Only a numeric literal `0` in the second argument of `eq` or `gt` triggers this rule. For exactly one element, use `eq(size, 1)` as described in [`riocuru/prefer-size`](prefer-size.md).
-- `isEmpty(null)` and `isEmpty(undefined)` return `true`. A missing `length` yields `undefined` with `get` and direct access can throw. If missing data has a distinct meaning, handle it before testing emptiness. The rule cannot infer the input type and offers no automatic fix.
+- `isEmpty(null)` and `isEmpty(undefined)` return `true`. A missing `length` yields `undefined` with `get` and direct access can throw. So when `rows` is missing, `eq(get("rows.length"), 0)` is `false` and `pipe(get("rows"), isEmpty)` is `true`. If missing data has a distinct meaning, handle it before testing emptiness. The rule cannot infer the input type and offers no automatic fix.

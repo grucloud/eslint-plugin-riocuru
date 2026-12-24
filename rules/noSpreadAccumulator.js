@@ -5,7 +5,7 @@ import { calls } from "./bindings.js";
 const emptyLiteral = (type) => (key) =>
   or(
     and(eq(get("type"), type), pipe(get(key), isEmpty)),
-    and(eq(get("type"), "ArrowFunctionExpression"), eq(get("params.length"), 0), eq(get("body.type"), type), pipe(get(`body.${key}`), isEmpty)),
+    and(eq(get("type"), "ArrowFunctionExpression"), pipe(get("params"), isEmpty), eq(get("body.type"), type), pipe(get(`body.${key}`), isEmpty)),
   );
 const emptyArray = emptyLiteral("ArrayExpression")("elements");
 const emptyObject = emptyLiteral("ObjectExpression")("properties");

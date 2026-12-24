@@ -1,4 +1,4 @@
-import { and, eq, every, filterOut, forEach, get, gt, lt, not, or, pipe, pluck, size, some, switchCase, tap } from "riocuru";
+import { and, eq, every, filterOut, forEach, get, gt, isEmpty, lt, not, or, pipe, pluck, size, some, switchCase, tap } from "riocuru";
 import { isFunctionArg, isPipe, pipeStages } from "./bindings.js";
 import { selector, transform } from "./derivedInput.js";
 import { sameField, fixedValue } from "./noManualPick.js";
@@ -54,9 +54,9 @@ const computedField = (context) => and(
 const zeroParamComputedObject = (context) => and(
   eq(get("type"), "ArrowFunctionExpression"),
   not(get("async")),
-  eq(get("params.length"), 0),
+  pipe(get("params"), isEmpty),
   eq(get("body.type"), "ObjectExpression"),
-  gt(get("body.properties.length"), 0),
+  pipe(get("body.properties"), not(isEmpty)),
   pipe(get("body.properties"), every(plainField)),
   pipe(get("body.properties"), distinctKeys),
   pipe(get("body.properties"), some(computedField(context))),

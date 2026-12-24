@@ -1,6 +1,6 @@
 import { reportTo } from "./report.js";
 import { keepAdapter } from "./callbacks.js";
-import { and, eq, get, identity, not, or, pipe, switchCase, when } from "riocuru";
+import { and, eq, get, identity, isEmpty, not, or, pipe, switchCase, when } from "riocuru";
 import { combinatorName, comparisons, isFunctionArg, isPipe, stageMember } from "./bindings.js";
 
 const isIdentityWrapper = and(
@@ -40,7 +40,7 @@ const openedCall = switchCase(
 // () => f(9) runs f on a constant, the pipe's input
 const isCallFirstStage = (context) =>
   and(
-    eq(get("params.length"), 0),
+    pipe(get("params"), isEmpty),
     not(get("async")),
     eq(get("body.type"), "CallExpression"),
     eq(get("body.callee.type"), "Identifier"),
@@ -51,7 +51,7 @@ const isCallFirstStage = (context) =>
         isPipe(context),
         eq(get("parent.type"), "CallExpression"),
         (call) => pipe(call, eq(get("parent.callee"), call)),
-        eq(get("parent.arguments.length"), 0),
+        pipe(get("parent.arguments"), isEmpty),
       ),
     ),
   );
@@ -59,10 +59,10 @@ const isCallFirstStage = (context) =>
 // A literal is data: a name may hold a function, which pipe would compose
 const isConstant = or(
   eq(get("type"), "Literal"),
-  and(eq(get("type"), "TemplateLiteral"), eq(get("expressions.length"), 0)),
+  and(eq(get("type"), "TemplateLiteral"), pipe(get("expressions"), isEmpty)),
 );
 
-const isNullaryFirstStage = (context) => and(isCallFirstStage(context), eq(get("body.arguments.length"), 0));
+const isNullaryFirstStage = (context) => and(isCallFirstStage(context), pipe(get("body.arguments"), isEmpty));
 
 const isConstantFirstStage = (context) =>
   and(isCallFirstStage(context), eq(get("body.arguments.length"), 1), pipe(get("body.arguments.0"), isConstant));
@@ -74,16 +74,16 @@ const firstPipeStage = pipe(
 
 const isNullaryArrow = and(
   eq(get("type"), "ArrowFunctionExpression"),
-  eq(get("params.length"), 0),
+  pipe(get("params"), isEmpty),
 );
 
 // () => eq(a, b)() and () => pipe(() => x, ...)() wrap a stage that already ignores its input
 const isNullaryStageWrapper = (context) =>
   and(
-    eq(get("params.length"), 0),
+    pipe(get("params"), isEmpty),
     not(get("async")),
     eq(get("body.type"), "CallExpression"),
-    eq(get("body.arguments.length"), 0),
+    pipe(get("body.arguments"), isEmpty),
     eq(get("body.callee.type"), "CallExpression"),
     pipe(
       get("body.callee"),

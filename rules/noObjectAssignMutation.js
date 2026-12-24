@@ -1,4 +1,4 @@
-import { and, callProp, eq, get, gt, not, pipe, tap } from "riocuru";
+import { and, callProp, eq, get, isEmpty, not, pipe, tap } from "riocuru";
 
 const isErrorConstructor = and(
   eq(get("type"), "NewExpression"),
@@ -23,7 +23,7 @@ export default {
         eq(get("callee.object.name"), "Object"),
         eq(get("callee.property.type"), "Identifier"),
         eq(get("callee.property.name"), "assign"),
-        gt(get("arguments.length"), 0),
+        pipe(get("arguments"), not(isEmpty)),
         pipe(get("arguments.0"), not(isErrorConstructor)),
       ),
       (node) =>

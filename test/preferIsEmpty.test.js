@@ -9,6 +9,7 @@ RuleTester.it = it;
 const tester = new RuleTester({ languageOptions: { ecmaVersion: "latest", sourceType: "module" } });
 const empty = [{ messageId: "empty" }];
 const nonempty = [{ messageId: "nonempty" }];
+const nested = ({ messageId, path }) => [{ messageId, data: { path } }];
 
 tester.run("prefer-is-empty", plugin.rules["prefer-is-empty"], {
   valid: [
@@ -33,7 +34,9 @@ tester.run("prefer-is-empty", plugin.rules["prefer-is-empty"], {
     'import { gt } from "other"; pipe(size, gt(identity, 0))',
     'pipe(get("size"), Boolean)',
     'pipe(get("length", 0), Boolean)',
-    'pipe(get("items.length"), eq(identity, 0))',
+    'pipe(get("items.length"), eq(1))',
+    'pipe(get("items.length"), Number)',
+    'pipe(get("items.length", 0), Boolean)',
 
     "isEmpty",
     "not(isEmpty)",
@@ -49,8 +52,16 @@ tester.run("prefer-is-empty", plugin.rules["prefer-is-empty"], {
     "eq(size(items), 0)",
     'eq(get("size"), 0)',
     'eq(get("length", 0), 0)',
-    'gt(get("rows.length"), 0)',
-    'eq(get(["rows", "length"]), 0)',
+    'eq(get("rows.length"), 1)',
+    'eq(get("rows.length", 0), 0)',
+    'eq(get("rows.maxlength"), 0)',
+    'eq(get(".length"), 0)',
+    'eq(get(["rows", "size"]), 0)',
+    'eq(get(["rows", length]), 0)',
+    'eq(get(path), 0)',
+    'eq(get(0), 0)',
+    'get("rows.length")',
+    'import get from "lodash/get"; eq(get("rows.length"), 0)',
     "eq(x => x.size, 0)",
     "gt(x => x.items.length, 0)",
     "eq(x => x?.length, 0)",
@@ -78,6 +89,15 @@ tester.run("prefer-is-empty", plugin.rules["prefer-is-empty"], {
     "0 === 0",
   ],
   invalid: [
+    { code: 'eq(get("state.length"), 0)', errors: nested({ messageId: "emptyPath", path: '"state"' }) },
+    { code: 'gt(get("rows.length"), 0)', errors: nested({ messageId: "nonemptyPath", path: '"rows"' }) },
+    { code: 'eq(get("a.b[0].length"), 0)', errors: nested({ messageId: "emptyPath", path: '"a.b[0]"' }) },
+    { code: 'eq(get(["rows", "length"]), 0)', errors: nested({ messageId: "emptyPath", path: '["rows"]' }) },
+    { code: 'eq(get(["rows", id, "length"]), 0)', errors: nested({ messageId: "emptyPath", path: '["rows", id]' }) },
+    { code: 'pipe(get("items.length"), eq(identity, 0))', errors: nested({ messageId: "emptyPath", path: '"items"' }) },
+    { code: 'pipe(get("items.length"), eq(0))', errors: nested({ messageId: "emptyPath", path: '"items"' }) },
+    { code: 'pipe(data, get("items.length"), lt(0), Number)', errors: nested({ messageId: "nonemptyPath", path: '"items"' }) },
+    { code: 'pipe(get("items.length"), Boolean)', errors: nested({ messageId: "nonemptyPath", path: '"items"' }) },
     { code: "pipe(size, gt(identity, 0), Number)", errors: nonempty },
     { code: "pipe(size, eq(identity, 0))", errors: empty },
     { code: "pipe(size, eq(0))", errors: empty },

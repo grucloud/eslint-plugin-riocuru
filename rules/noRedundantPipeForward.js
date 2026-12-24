@@ -1,5 +1,5 @@
 import { isEagerPipe } from "./bindings.js";
-import { and, eq, every, get, gt, not, or, pipe, some, tap } from "riocuru";
+import { and, eq, every, get, isEmpty, not, or, pipe, some, tap } from "riocuru";
 import { hasStageReference, isSelfRecursive } from "./stageReferences.js";
 
 const isIdentProp = and(
@@ -33,7 +33,7 @@ const matchesSameObjectPairs = (node) =>
 
 const isObjectForward = and(
   eq(get("params.0.type"), "ObjectPattern"),
-  gt(get("params.0.properties.length"), 0),
+  pipe(get("params.0.properties"), not(isEmpty)),
   eq(get("body.arguments.0.type"), "ObjectExpression"),
   (node) =>
     pipe(node, eq(get("body.arguments.0.properties.length"), node.params[0].properties.length)),

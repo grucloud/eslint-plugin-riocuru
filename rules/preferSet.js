@@ -29,7 +29,7 @@ const valueOf = get("arguments.0.properties.0.value");
 // () => value, which ignores the object: set calls it the same way
 const constantArrow = and(
   eq(get("type"), "ArrowFunctionExpression"),
-  eq(get("params.length"), 0),
+  pipe(get("params"), isEmpty),
   not(eq(get("body.type"), "BlockStatement")),
 );
 // A literal set can hold as is. A regular expression is an object that keeps state, and stays in its arrow.

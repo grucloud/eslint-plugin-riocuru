@@ -1,4 +1,4 @@
-import { and, eq, get, isIn, not, or, pipe, switchCase, tap } from "riocuru";
+import { and, eq, get, isEmpty, isIn, not, or, pipe, switchCase, tap } from "riocuru";
 
 // Parentheses around an optional call introduce a ChainExpression.
 const callResult = or(
@@ -12,7 +12,8 @@ export const methodName = pipe(
   switchCase(
     not(get("computed")), get("property.name"),
     eq(get("property.type"), "Literal"), get("property.value"),
-    eq(get("property.expressions.length"), 0), get("property.quasis.0.value.cooked"),
+    and(eq(get("property.type"), "TemplateLiteral"), pipe(get("property.expressions"), isEmpty)),
+    get("property.quasis.0.value.cooked"),
     undefined,
   ),
 );

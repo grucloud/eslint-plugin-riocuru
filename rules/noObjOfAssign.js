@@ -1,4 +1,4 @@
-import { and, callProp, eq, every, first, forEach, get, gt, last, map, not, pipe, tap } from "riocuru";
+import { and, callProp, eq, every, first, forEach, get, isEmpty, last, map, not, pipe, tap } from "riocuru";
 import { calls, isPipe, pipeStages } from "./bindings.js";
 import { plainField } from "./objectFields.js";
 
@@ -14,7 +14,7 @@ const assignStage = (context) => and(
   calls(context)("assign"),
   eq(get("arguments.length"), 1),
   eq(get("arguments.0.type"), "ObjectExpression"),
-  gt(get("arguments.0.properties.length"), 0),
+  pipe(get("arguments.0.properties"), not(isEmpty)),
   pipe(get("arguments.0.properties"), every(plainField)),
 );
 

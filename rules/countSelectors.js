@@ -1,5 +1,5 @@
 import { lookup } from "./lookup.js";
-import { and, eq, get, includes, isIn, not, or, pipe, switchCase, when } from "riocuru";
+import { and, callProp, eq, get, gt, includes, isIn, isString, last, map, not, or, pipe, switchCase, when } from "riocuru";
 import { calls, comparesInput, definition, isPipe, pipeStages } from "./bindings.js";
 
 const lengthKey = eq(get("value"), "length");
@@ -27,6 +27,39 @@ export const lengthGet = (context) => and(
   eq(get("arguments.length"), 1),
   pipe(get("arguments.0"), countPath),
   calls(context)("get"),
+);
+
+const NESTED_LENGTH = /^(.+?)(?:\.length|\[length\])$/;
+
+const isNestedString = and(eq(get("type"), "Literal"), pipe(get("value"), isString), ({ value }) => NESTED_LENGTH.test(value));
+const isNestedArray = and(
+  eq(get("type"), "ArrayExpression"),
+  gt(get("elements.length"), 1),
+  pipe(get("elements"), last, lengthKey),
+);
+
+// get("a.length") or get(["a", "length"]): the count of a nested collection
+export const nestedLengthGet = (context) => and(
+  eq(get("type"), "CallExpression"),
+  eq(get("arguments.length"), 1),
+  pipe(get("arguments.0"), or(isNestedString, isNestedArray)),
+  calls(context)("get"),
+);
+
+// The source of the path to that collection: "a" or ["a"]
+export const collectionPath = (context) => pipe(
+  get("arguments.0"),
+  switchCase(
+    isNestedString,
+    pipe(({ value }) => NESTED_LENGTH.exec(value)[1], JSON.stringify),
+    pipe(
+      get("elements"),
+      callProp("slice", 0, -1),
+      map((element) => context.sourceCode.getText(element)),
+      callProp("join", ", "),
+      (path) => `[${path}]`,
+    ),
+  ),
 );
 
 const isZero = (node) => Object.is(node.value, 0);

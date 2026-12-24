@@ -1,4 +1,4 @@
-import { and, eq, get, identity, not, pipe, switchCase, tap } from "riocuru";
+import { and, eq, get, identity, isEmpty, not, pipe, switchCase, tap } from "riocuru";
 import { calls, isPipe } from "./bindings.js";
 
 const arraySource = switchCase(
@@ -6,7 +6,7 @@ const arraySource = switchCase(
   identity,
   and(
     eq(get("type"), "ArrowFunctionExpression"),
-    eq(get("params.length"), 0),
+    pipe(get("params"), isEmpty),
     eq(get("body.type"), "ArrayExpression"),
   ),
   get("body"),

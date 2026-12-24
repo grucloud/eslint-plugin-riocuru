@@ -1,5 +1,5 @@
 import { edgeAt } from "./preferFirstLast.js";
-import { and, callProp, eq, get, identity, isIn, map, not, or, pipe, some, switchCase, tap } from "riocuru";
+import { and, callProp, eq, get, identity, isEmpty, isIn, map, not, or, pipe, some, switchCase, tap } from "riocuru";
 import { combinatorName, comparisons, declaredValue } from "./bindings.js";
 import { isComputedArgument } from "./noComputedCallpropArgument.js";
 import { hasRefInRange } from "./stageReferences.js";
@@ -7,7 +7,7 @@ import { hasRefInRange } from "./stageReferences.js";
 // A function in the other slot would become a second resolver.
 const literal = or(
   eq(get("type"), "Literal"),
-  and(eq(get("type"), "TemplateLiteral"), eq(get("expressions.length"), 0)),
+  and(eq(get("type"), "TemplateLiteral"), pipe(get("expressions"), isEmpty)),
   and(
     eq(get("type"), "UnaryExpression"),
     pipe(get("operator"), isIn(["+", "-"])),
