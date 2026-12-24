@@ -10,7 +10,8 @@ export default {
     },
   },
   create: (context) => ({
-    FunctionDeclaration: reportWith(context)({
+    // An arrow cannot yield, so nothing can replace a generator.
+    "FunctionDeclaration[generator=false]": reportWith(context)({
       messageId: "declaration",
     }),
   }),

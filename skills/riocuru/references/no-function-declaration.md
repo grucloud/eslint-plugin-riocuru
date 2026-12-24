@@ -56,6 +56,6 @@ const increment = (value) => value + 1;
 export default increment;
 ```
 
-The rule checks declarations in any scope, including default exports, generators and async declarations. It leaves function expressions and object and class methods alone. The [block arrow rule](no-block-arrow.md) checks the replacement arrow body.
+The rule checks declarations in any scope, including default exports and async declarations. It leaves generators (`function*`), function expressions and object and class methods alone. The [block arrow rule](no-block-arrow.md) checks the replacement arrow body.
 
-There is no automatic fix. A const binding is unavailable before initialization. Arrows also have lexical `this` and `arguments`, cannot be constructors, and cannot yield. Review these semantics before rewriting the function.
+There is no automatic fix. A const binding is unavailable before initialization. Arrows also have lexical `this` and `arguments` and cannot be constructors. Review these semantics before rewriting the function.

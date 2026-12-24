@@ -220,7 +220,7 @@ const builtins = isIn([
 ]);
 
 const isStageFactory = isIn(COMBINATORS);
-const isFunctionType = isIn([
+export const isFunctionType = isIn([
   "ArrowFunctionExpression",
   "FunctionExpression",
   "FunctionDeclaration",

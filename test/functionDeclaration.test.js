@@ -16,6 +16,9 @@ tester.run("no-function-declaration", plugin.rules["no-function-declaration"], {
     "class Reader { read() { return this.data } }",
     "const named = function named() { return this.value }",
     "export default pipe(f, g)",
+    "function* values() { yield 1 }",
+    "export default function* () { yield 1 }",
+    "async function* values() { yield 1 }",
   ],
   invalid: [
     { code: "function inc(x) { return x + 1 }", errors },
@@ -24,7 +27,7 @@ tester.run("no-function-declaration", plugin.rules["no-function-declaration"], {
     { code: "export default function read() {}", errors },
     { code: "const setup = () => { function nested() {} }", errors },
     { code: "async function load() {}", errors },
-    { code: "function* values() { yield 1 }", errors },
+    { code: "function* values() { function inner() {} yield 1 }", errors },
     { code: "function a() { function b() {} }", errors: [...errors, ...errors] },
   ],
 });

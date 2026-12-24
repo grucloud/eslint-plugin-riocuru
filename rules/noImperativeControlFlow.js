@@ -1,4 +1,5 @@
-import { all, get, identity, not, pipe, switchCase } from "riocuru";
+import { all, assign, callProp, forEach, get, identity, map, not, pipe, switchCase, tap } from "riocuru";
+import { isFunctionType } from "./bindings.js";
 
 const tryMessage = switchCase(
   not(get("finalizer")),
@@ -13,6 +14,32 @@ const report = (context) => (problem) => context.report(problem);
 const reportControlFlow = (context) => (message) => (node) =>
   context.report({ node, message });
 
+const isFunction = pipe(get("type"), isFunctionType);
+
+// The nodes between a yield and its generator
+const nodesAroundYield = (context) => pipe(
+  (node) => context.sourceCode.getAncestors(node),
+  all({ ancestors: identity, generator: callProp("findLastIndex", isFunction) }),
+  ({ ancestors, generator }) => ancestors.slice(generator + 1),
+);
+
+// A loop that yields produces a sequence, which no combinator can do lazily. A yield is visited before its loops end.
+const loopListeners = ({ context, yielding }) => pipe(
+  {
+    ForStatement: "Avoid for loops; use map, filter, or reduce instead.",
+    ForOfStatement: "Avoid for..of loops; use map or map.series instead.",
+    WhileStatement: "Avoid while loops; model iteration as a pipeline.",
+    DoWhileStatement: "Avoid do..while loops; model iteration as a pipeline.",
+  },
+  map.entries(([type, message]) => [
+    `${type}:exit`,
+    tap.if(not((node) => yielding.has(node)), reportControlFlow(context)(message)),
+  ]),
+  assign({
+    YieldExpression: () => pipe(nodesAroundYield(context), forEach((node) => yielding.add(node))),
+  }),
+);
+
 export default {
   meta: {
     type: "problem",
@@ -23,23 +50,12 @@ export default {
     schema: [],
   },
   create: (context) => ({
+    ...loopListeners({ context, yielding: new WeakSet() }),
     IfStatement: reportControlFlow(context)(
       "Avoid if statements; use switchCase or tap.if instead.",
     ),
-    ForStatement: reportControlFlow(context)(
-      "Avoid for loops; use map, filter, or reduce instead.",
-    ),
     ForInStatement: reportControlFlow(context)(
       "Avoid for..in loops; use Object.entries with map or filter instead.",
-    ),
-    ForOfStatement: reportControlFlow(context)(
-      "Avoid for..of loops; use map or map.series instead.",
-    ),
-    WhileStatement: reportControlFlow(context)(
-      "Avoid while loops; model iteration as a pipeline.",
-    ),
-    DoWhileStatement: reportControlFlow(context)(
-      "Avoid do..while loops; model iteration as a pipeline.",
     ),
     SwitchStatement: reportControlFlow(context)(
       "Avoid switch statements; use switchCase instead.",
@@ -54,10 +70,10 @@ export default {
     "ArrowFunctionExpression[async=true]": reportControlFlow(context)(
       "Avoid async functions; let pipe sequence returned promises.",
     ),
-    "FunctionExpression[async=true]": reportControlFlow(context)(
+    "FunctionExpression[async=true][generator=false]": reportControlFlow(context)(
       "Avoid async functions; let pipe sequence returned promises.",
     ),
-    "FunctionDeclaration[async=true]": reportControlFlow(context)(
+    "FunctionDeclaration[async=true][generator=false]": reportControlFlow(context)(
       "Avoid async functions; let pipe sequence returned promises.",
     ),
   }),

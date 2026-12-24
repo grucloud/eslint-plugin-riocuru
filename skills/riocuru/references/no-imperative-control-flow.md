@@ -95,6 +95,27 @@ pipe(A, B);
 
 When `A` returns a promise, `pipe` waits for it to resolve before passing the result to `B`. If both stages are synchronous, the pipeline returns a plain value. Check whether the caller requires a promise.
 
+### Produce a sequence with a generator
+
+A `while`, `do..while`, `for` or `for..of` loop that contains a `yield` is allowed. It computes each value only when the caller asks for it, which `map` and `reduce` cannot do. Keep the generator small and process its values in a pipeline.
+
+```js
+function* iterate({ state, next }) {
+  while (state) {
+    yield state;
+    state = next(state);
+  }
+}
+
+const findRoot = pipe(
+  (node) => ({ state: node, next: get("parent") }),
+  iterate,
+  find(isRoot),
+);
+```
+
+`find` stops the generator at the first match. Any other loop is still reported, and so are `if`, `try` and `await` inside a generator.
+
 ## Why this rule exists
 
 ### 1. Give each function one job

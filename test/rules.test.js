@@ -159,8 +159,24 @@ tester.run("riocuru/no-object-assign-mutation", plugin.rules["no-object-assign-m
 tester.run("riocuru/no-imperative-control-flow", plugin.rules["no-imperative-control-flow"], {
   valid: [
     "const ok = pipe([switchCase(Boolean, identity, rejectBad)]);",
+    // A loop that yields produces a sequence
+    "function* iterate({ state, next }) { while (state) { yield state; state = next(state); } }",
+    "function* count() { for (let i = 0; ; i++) yield i; }",
+    "function* pairs(xs, ys) { for (const x of xs) for (const y of ys) yield [x, y]; }",
+    "function* poll(read) { let x; do { x = read(); yield x; } while (x); }",
+    "function* flat(xss) { for (const xs of xss) yield* xs; }",
+    "async function* lines(stream) { for await (const chunk of stream) yield* chunk; }",
+    "const rows = { *all() { while (true) yield 1; } };",
+    "const rows = async function* () { while (true) yield 1; };",
   ],
   invalid: [
+    // A loop that does not yield, in a generator or around one
+    { code: "function* f(xs) { while (ok) go(); yield 1; }", errors: [{ message: "Avoid while loops; model iteration as a pipeline." }] },
+    { code: "function* f() { while (ok) { while (busy) wait(); yield 1; } }", errors: [{ message: "Avoid while loops; model iteration as a pipeline.", column: 30 }] },
+    { code: "while (ok) { run(function* () { yield 1; }); }", errors: [{ message: "Avoid while loops; model iteration as a pipeline." }] },
+    { code: "function* f(o) { for (const k in o) yield k; }", errors: [{ message: "Avoid for..in loops; use Object.entries with map or filter instead." }] },
+    { code: "function* f() { if (ok) yield 1; }", errors: [{ message: "Avoid if statements; use switchCase or tap.if instead." }] },
+    { code: "async function* f() { while (ok) yield await read(); }", errors: [{ message: "Avoid await; return promises directly from pipeline stages." }] },
     { code: "if (ok) doIt();", errors: [{ message: "Avoid if statements; use switchCase or tap.if instead." }] },
     { code: "for (let i = 0; i < 1; i++) {}", errors: [{ message: "Avoid for loops; use map, filter, or reduce instead." }] },
     { code: "for (const k in obj) {}", errors: [{ message: "Avoid for..in loops; use Object.entries with map or filter instead." }] },

@@ -47,7 +47,7 @@ ln -s "$PWD/skills/riocuru" ~/.claude/skills/riocuru
 | `riocuru/no-data-last-combinator` | Disallow data-last calls to combinators (`fn(cfg)(data)`) while allowing zero-arg `pipe(...)()` | `switchCase([...])(data)` | `pipe(data, switchCase([...]))` |
 | `riocuru/no-object-assign-mutation` | Disallow in-place `Object.assign(target, ...)` mutation (except `new Error(...)`) | `Object.assign(state, { ready: true })` | `assign({ ready: () => true })` |
 | [`riocuru/no-obj-of-assign`](skills/riocuru/references/no-obj-of-assign.md) | Prefer `all({...})` over `objOf(...)` followed by `assign({...})` | `pipe(objOf("x"), assign({ y }))` | `pipe(all({ x: identity, y }))` |
-| `riocuru/no-imperative-control-flow` | Disallow `if`, `switch`, `try/catch/finally`, `for`, `while`, `throw`, `async`, and `await` | `if (ok) return x;` / `try { ... } catch (e) {}` | `switchCase` / `tap.if` / `tryCatch` / returned promises |
+| `riocuru/no-imperative-control-flow` | Disallow `if`, `switch`, `try/catch/finally`, `for`, `while`, `throw`, `async`, and `await`, except loops that `yield` | `if (ok) return x;` / `try { ... } catch (e) {}` | `switchCase` / `tap.if` / `tryCatch` / returned promises |
 | [`riocuru/no-inline-call-argument`](skills/riocuru/references/no-inline-call-argument.md) | Separate nested calls and inline arguments in pipelines, conditional branches and object callbacks | `pipe(() => read(4))`<br>`pipe(() => parseArgs({ allowPositionals: true }), main)()`<br>`pipe(id => JSON.stringify({ id }))` | `pipe(() => 4, read)`<br>`pipe({ allowPositionals: true }, parseArgs, main)`<br>`pipe(id => ({ id }), JSON.stringify)` |
 | `riocuru/no-inline-negation` | Disallow inline negation arrows (`=> !...`) | `() => !allowedOrigin` | `not(() => allowedOrigin)` |
 | `riocuru/no-logical-operators` | Disallow inline `&&` and `||` (allows `??` defaults and `...(a && { b })` object spreads) | `a && b` / `a \|\| b` | `and(a, b)` / `or(a, b)` |
@@ -64,7 +64,7 @@ ln -s "$PWD/skills/riocuru" ~/.claude/skills/riocuru
 | `riocuru/no-ternary` | Disallow ternary expressions (`? :`) | `ok ? a : b` | `switchCase([ok, a, b])` |
 | `riocuru/no-block-arrow` | Disallow block-bodied arrow functions (`=> { ... }`), except a block of expression statements | `(x) => { const y = f(x); return g(y); }` | `pipe(f, g)` |
 | `riocuru/no-class` | Use functions, pipelines or factories instead of classes | `class Encoder { encode(x) { return g(f(x)); } }` | `const encode = pipe(f, g);` |
-| `riocuru/no-function-declaration` | Prefer const arrows and pipelines to function declarations | `function h(x) { return g(f(x)); }` | `const h = pipe(f, g);` |
+| `riocuru/no-function-declaration` | Prefer const arrows and pipelines to function declarations, except generators | `function h(x) { return g(f(x)); }` | `const h = pipe(f, g);` |
 | `riocuru/no-passthrough-wrapper` | Remove redundant forwarding arrows, built-ins such as `Array.from` included. Preserve receivers and argument adapters such as `map(x => parseInt(x))`. `() => f()` as the first stage of `pipe(...)()`, `() => eq(a, b)()`, and `() => pipe(() => x, ...)()` are redundant too | `(text) => normalize(text)` | `normalize` |
 | `riocuru/no-strict-equality` | Disallow inline `===`, `!==`, `<`, `<=`, `>` and `>=` (allowed directly in `assert(...)`) | `x === "valid"` / `x.count <= 10` | `eq("valid")` / `lte(get("count"), 10)` |
 | `riocuru/no-destructure-pipe-wrapper` | Disallow `({ x }) => pipe(x, ...)` wrappers, unless a stage reads `x` from the scope | `({ res }) => pipe(res, send)` | `pipe(get("res"), send)` |

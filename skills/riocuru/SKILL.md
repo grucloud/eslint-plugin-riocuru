@@ -151,7 +151,7 @@ export default [...riocuru.configs.recommended];
 - **Function wrappers take an options object:** pass a wrapped handler inside the options object rather than data-last currying `f(a)(g)`.
   - Bad: `f(a)(g)` → Good: `f({ a, handler: g })` (or `f(g)` when nothing else is configured)
 - **Classes ([`riocuru/no-class`](references/no-class.md)).** Use functions and pipelines for transformations. When operations share configuration, return a plain object of functions from a factory. Avoid class declarations and class expressions.
-- **Function declarations ([`riocuru/no-function-declaration`](references/no-function-declaration.md)).** Define transformations as named `const` pipelines or expression-bodied arrows. Move initialization above its first use. Preserve receiver binding for methods.
+- **Function declarations ([`riocuru/no-function-declaration`](references/no-function-declaration.md)).** Define transformations as named `const` pipelines or expression-bodied arrows. Move initialization above its first use. Preserve receiver binding for methods. Generators (`function*`) are allowed, since an arrow cannot `yield`.
 - **Single-expression arrows (`riocuru/no-block-arrow`):** Use expression bodies for every arrow. A block of expression statements run for their effects, such as `tap(() => { assert(a); logger.debug(a); })`, is allowed. For factories, [extract shared setup](references/no-block-arrow.md#database-factories) into a stage that runs once per resource.
   - Bad: `(a) => { const b = f(a); return g(b); }` → Good: `pipe(f, g)`
 
@@ -255,7 +255,7 @@ export default [...riocuru.configs.recommended];
 
 ## 7. Control flow & effects
 
-- **No imperative control flow or `async`/`await` (`riocuru/no-imperative-control-flow`):** no `if`, `switch`, `try/catch`, `for`, `while`, `do..while`, `throw`, `async`, `await`. Use `switchCase`, `tap.if`, `tryCatch`, `map`/`map.series`/`map.pool`, and returned or rejected promises.
+- **No imperative control flow or `async`/`await` (`riocuru/no-imperative-control-flow`):** no `if`, `switch`, `try/catch`, `for`, `while`, `do..while`, `throw`, `async`, `await`. Use `switchCase`, `tap.if`, `tryCatch`, `map`/`map.series`/`map.pool`, and returned or rejected promises. A loop that contains a `yield` is allowed.
   - Bad: `async x => g(await f(x))` → Good: `pipe(f, g)` when the caller accepts synchronous results too.
 - **End every `switchCase` with a default ([`riocuru/no-switchcase-without-default`](references/no-switchcase-without-default.md)).** riocuru throws "Expected predicate/handler pairs and a fallback" when the stage is built without one. Write the fallback: `undefined` when that is intended, `identity` to pass the value on, or `when(p, f)` for a single condition.
 - **Factor out duplicate curried calls in `switchCase` ([`riocuru/no-duplicate-switchcase-call`](references/no-duplicate-switchcase-call.md)).** When the condition does not depend on the pipeline input, compute the argument once and call `f` once instead of `switchCase(cond, f(a), f(b))`.
