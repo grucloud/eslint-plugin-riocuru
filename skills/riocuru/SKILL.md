@@ -56,6 +56,7 @@ export default [...riocuru.configs.recommended];
 | [`riocuru/no-obj-of-assign`](references/no-obj-of-assign.md) | `pipe(objOf("x"), assign({ y }))` | `pipe(all({ x: identity, y }))` |
 | [`riocuru/no-object-assign-mutation`](references/no-object-assign-mutation.md) | `Object.assign(a, { b })` | `pipe(a, assign({ b: () => b }))` |
 | [`riocuru/no-passthrough-wrapper`](references/no-passthrough-wrapper.md) | `(a) => f(a)` / `(a) => a` | `f` / `identity` |
+| [`riocuru/no-finally`](references/no-finally.md) | `pipe(a, f).finally(clean)` | `pipe(a, tryCatch(f, undefined, clean))` |
 | [`riocuru/no-pipe-chain`](references/no-pipe-chain.md) | `f(a).then(g)` / `f(a).catch(g)` | `pipe(a, f, g)` / `pipe(a, tryCatch(f, g))` |
 | [`riocuru/no-pipe-in-binary`](references/no-pipe-in-binary.md) | `acc.n + pipe(x, f)` | compute in `all`/`assign`, then `acc.n + delta` |
 | [`riocuru/no-redundant-pipe-forward`](references/no-redundant-pipe-forward.md) | `(a) => pipe(a, f, g)` | `pipe(f, g)` |
@@ -266,7 +267,7 @@ export default [...riocuru.configs.recommended];
 - **No ternaries (`riocuru/no-ternary`):**
   - Bad: `f(a) ? a : b` → Good: `unless(f, () => b)`
 - **Change the value on one branch only ([`riocuru/prefer-when-unless`](references/prefer-when-unless.md)).** Use `when(isString, callProp("trim"))` to transform matching values and `unless(Array.isArray, x => [x])` to transform the others. Only unary functions are flagged, since `switchCase` forwards every argument.
-- **Keep continuations in the pipeline ([`riocuru/no-pipe-chain`](references/no-pipe-chain.md)).** Replace `.then()` and `.catch()` on any function or method call with pipeline stages and scoped `tryCatch`. Keep `.finally()` for cleanup when the result is a promise. Start with the request data and pass the client operation as the next stage.
+- **Keep continuations in the pipeline ([`riocuru/no-pipe-chain`](references/no-pipe-chain.md)).** Replace `.then()` and `.catch()` on any function or method call with pipeline stages and scoped `tryCatch`. Clean up with its third argument, `tryCatch(f, undefined, clean)`, not `.finally()` ([`riocuru/no-finally`](references/no-finally.md)). Start with the request data and pass the client operation as the next stage.
   - Bad: `client.createVpc(input).then(show)` → Good: `pipe(input, client().createVpc, show)`
   - Bad: `pipe(a, f).then(g)` → Good: `pipe(a, f, g)`
   - Bad: `pipe(a, f).catch(g)` → Good: `pipe(a, tryCatch(f, g))`

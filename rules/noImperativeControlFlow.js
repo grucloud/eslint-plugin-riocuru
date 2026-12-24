@@ -1,3 +1,15 @@
+import { all, get, identity, not, pipe, switchCase } from "riocuru";
+
+const tryMessage = switchCase(
+  not(get("finalizer")),
+  "Avoid try/catch statements; use tryCatch instead.",
+  get("handler"),
+  "Avoid try/catch/finally statements; use tryCatch(attempt, recover, cleanup) instead.",
+  "Avoid try/finally statements; use tryCatch(attempt, undefined, cleanup) instead.",
+);
+
+const report = (context) => (problem) => context.report(problem);
+
 const reportControlFlow = (context) => (message) => (node) =>
   context.report({ node, message });
 
@@ -32,9 +44,7 @@ export default {
     SwitchStatement: reportControlFlow(context)(
       "Avoid switch statements; use switchCase instead.",
     ),
-    TryStatement: reportControlFlow(context)(
-      "Avoid try/catch statements; use tryCatch instead.",
-    ),
+    TryStatement: pipe(all({ node: identity, message: tryMessage }), report(context)),
     ThrowStatement: reportControlFlow(context)(
       "Avoid throw statements; reject promises or use tryCatch.",
     ),

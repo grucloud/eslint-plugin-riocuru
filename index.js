@@ -38,6 +38,7 @@ import noNestedCallArrow from "./rules/noNestedCallArrow.js";
 import noObjOfAssign from "./rules/noObjOfAssign.js";
 import noObjectAssignMutation from "./rules/noObjectAssignMutation.js";
 import noPassthroughWrapper from "./rules/noPassthroughWrapper.js";
+import noFinally from "./rules/noFinally.js";
 import noPipeChain from "./rules/noPipeChain.js";
 import noPipeInBinary from "./rules/noPipeInBinary.js";
 import noRedundantPipeForward from "./rules/noRedundantPipeForward.js";
@@ -110,6 +111,7 @@ export const rules = {
   "no-obj-of-assign": noObjOfAssign,
   "no-object-assign-mutation": noObjectAssignMutation,
   "no-passthrough-wrapper": noPassthroughWrapper,
+  "no-finally": noFinally,
   "no-pipe-chain": noPipeChain,
   "no-pipe-in-binary": noPipeInBinary,
   "no-redundant-pipe-forward": noRedundantPipeForward,
@@ -146,7 +148,7 @@ export const rules = {
 const plugin = {
   meta: {
     name: "eslint-plugin-riocuru",
-    version: "0.52.0",
+    version: "0.53.0",
   },
   rules,
   configs: {},
@@ -222,6 +224,7 @@ export const configs = {
         "riocuru/no-obj-of-assign": "error",
         "riocuru/no-object-assign-mutation": "error",
         "riocuru/no-passthrough-wrapper": "error",
+        "riocuru/no-finally": "error",
         "riocuru/no-pipe-chain": "error",
         "riocuru/no-pipe-in-binary": "error",
         "riocuru/no-redundant-pipe-forward": "error",

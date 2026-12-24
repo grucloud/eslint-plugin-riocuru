@@ -6,7 +6,8 @@ const callResult = or(
   and(eq(get("type"), "ChainExpression"), eq(get("expression.type"), "CallExpression")),
 );
 
-const method = pipe(
+// The name in x.name(), x["name"]() or x[`name`]()
+export const methodName = pipe(
   get("callee"),
   switchCase(
     not(get("computed")), get("property.name"),
@@ -30,9 +31,9 @@ export default {
     'CallExpression[callee.type="MemberExpression"]': tap.if(
       and(
         pipe(get("callee.object"), callResult),
-        pipe(method, isIn(["then", "catch"])),
+        pipe(methodName, isIn(["then", "catch"])),
       ),
-      (node) => context.report({ node: node.callee.property, messageId: method(node) }),
+      (node) => context.report({ node: node.callee.property, messageId: methodName(node) }),
     ),
   }),
 };

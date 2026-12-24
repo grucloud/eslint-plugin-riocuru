@@ -169,6 +169,8 @@ tester.run("riocuru/no-imperative-control-flow", plugin.rules["no-imperative-con
     { code: "do {} while (ok);", errors: [{ message: "Avoid do..while loops; model iteration as a pipeline." }] },
     { code: "switch (x) { default: break; }", errors: [{ message: "Avoid switch statements; use switchCase instead." }] },
     { code: "try { go(); } catch (e) {}", errors: [{ message: "Avoid try/catch statements; use tryCatch instead." }] },
+    { code: "try { go(); } finally { clean(); }", errors: [{ message: "Avoid try/finally statements; use tryCatch(attempt, undefined, cleanup) instead." }] },
+    { code: "try { go(); } catch (e) {} finally { clean(); }", errors: [{ message: "Avoid try/catch/finally statements; use tryCatch(attempt, recover, cleanup) instead." }] },
     { code: "throw new Error('x');", errors: [{ message: "Avoid throw statements; reject promises or use tryCatch." }] },
     { code: "const f = async () => await go();", errors: [{ message: "Avoid async functions; let pipe sequence returned promises." }, { message: "Avoid await; return promises directly from pipeline stages." }] },
     { code: "const f = async function() { return 1; };", errors: [{ message: "Avoid async functions; let pipe sequence returned promises." }] },

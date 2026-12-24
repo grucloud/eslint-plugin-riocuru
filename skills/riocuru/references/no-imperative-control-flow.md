@@ -43,6 +43,28 @@ const run = tryCatch(f, recover);
 
 The recovery function receives the error followed by the original input. It handles both synchronous throws and rejected promises.
 
+Pass the cleanup of a `finally` block as the third argument, and `undefined` when there is nothing to recover.
+
+**Bad**
+
+```js
+const run = (x) => {
+  try {
+    return f(x);
+  } finally {
+    clean(x);
+  }
+};
+```
+
+**Good**
+
+```js
+const run = tryCatch(f, undefined, clean);
+```
+
+The cleanup receives the original input.
+
 ### Run an effect for each item with `forEach`
 
 **Bad**

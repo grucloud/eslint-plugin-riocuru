@@ -54,10 +54,10 @@ This handles both reading and parsing failures. If only the read should recover,
 
 ## Cleanup and scope
 
-```js
-pipe(request, client().createVpc, saveVpc).finally(() => ec2.destroy());
-```
+[`riocuru/no-finally`](no-finally.md) reports `.finally()`. Clean up with the third argument of `tryCatch`:
 
-`.finally()` is allowed for cleanup on success or failure. Use it only when a promise is guaranteed.
+```js
+pipe(request, tryCatch(pipe(client().createVpc, saveVpc), undefined, () => ec2.destroy()));
+```
 
 The rule checks the immediate receiver of each call, including optional calls and static bracket access such as `run()["then"](next)`. It leaves `promise.then(next)`, dynamic keys, and property reads such as `run().then` alone. The check is syntactic and can match non-Promise APIs with these method names. It does not rewrite code automatically.
