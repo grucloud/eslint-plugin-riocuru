@@ -74,7 +74,7 @@ export default [...riocuru.configs.recommended];
 | [`riocuru/no-typeof`](references/no-typeof.md) | `typeof a === "string"` / `(a) => typeof a !== "object"` | `isString(a)` / `not(isObject)` |
 | [`riocuru/prefer-all`](references/prefer-all.md) | `x => ({ x, hash: digest(x) })` | `all({ x: identity, hash: digest })` |
 | [`riocuru/prefer-all-arguments`](references/prefer-all-arguments.md) | `x => f(x, g(x))` | `pipe(all({ x: identity, y: g }), f)` with `f({ x, y })` |
-| [`riocuru/prefer-curried-function`](references/prefer-curried-function.md) | `pipe(x => f(x, y))` | `pipe(f(y))` after currying `f` |
+| [`riocuru/prefer-curried-function`](references/prefer-curried-function.md) | `pipe(x => f(x, y))` / `pipe(({ a }) => f(a, y))` | `pipe(f(y))` / `pipe(get("a"), f(y))` after currying `f` |
 | [`riocuru/prefer-curried-method`](references/prefer-curried-method.md) | `pipe(start, n => bytes.readUInt32BE(n))` | `pipe(start, readUInt32BE(bytes))` |
 | [`riocuru/prefer-apply-to`](references/prefer-apply-to.md) | `handler => handler(x)` / `(f) => f()` | `applyTo(x)` / `applyTo()` |
 | [`riocuru/prefer-constant-branch`](references/prefer-constant-branch.md) | `switchCase(f, () => "a", () => "b")` / `unless(Boolean, () => "")` | `switchCase(f, "a", "b")` / `unless(Boolean, "")` |

@@ -60,9 +60,19 @@ pipe(server, tap(waitFor("listening")), runTests);
 
 The callback returns the promise from `once`. The pipeline waits for the event and passes the original server to `runTests`.
 
+When the pipeline carries an object, select the property first:
+
+```js
+// Bad
+tap(({ server }) => once(server, "listening"))
+
+// Good
+tap(pipe(get("server"), waitFor("listening")))
+```
+
 ## Scope
 
-The rule checks synchronous expression arrows in variadic or array pipelines and direct `tap` callbacks. A named function must receive the input exactly once as a positional argument. The remaining arguments must be identifiers or literals. The input may appear in any position.
+The rule checks synchronous expression arrows in variadic or array pipelines and direct `tap` callbacks. A named function must receive the input exactly once as a positional argument. The remaining arguments must be identifiers or literals. The input may appear in any position. The arrow may also destructure one property of the input, `({ server }) => once(server, "listening")`. It is left alone when it destructures several properties, a default, or a nested pattern.
 
 The rule skips optional calls, spreads, transformed inputs and recognized Riocuru combinators. It leaves standalone adapters alone. See [`prefer-curried-method`](prefer-curried-method.md) for captured receivers and [`prefer-all-arguments`](prefer-all-arguments.md) for multiple arguments derived from the same input.
 
