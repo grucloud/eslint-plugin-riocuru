@@ -33,3 +33,11 @@ Object.assign(order, { status: "paid" });
 ```js
 pipe(order, set("status", "paid"));
 ```
+
+## Getters
+
+`Object.assign` reads each getter of its sources once and stores the value, so the target never sees a later change. `assign` and a spread do the same. When a target that other functions already hold must receive getters, copy the property descriptors:
+
+```js
+Object.defineProperties(target, Object.getOwnPropertyDescriptors(source));
+```

@@ -55,6 +55,8 @@ export default [...riocuru.configs.recommended];
 | [`riocuru/no-nested-call-arrow`](references/no-nested-call-arrow.md) | `(a) => g(f(a))` | `pipe(f, g)` |
 | [`riocuru/no-obj-of-assign`](references/no-obj-of-assign.md) | `pipe(objOf("x"), assign({ y }))` | `pipe(all({ x: identity, y }))` |
 | [`riocuru/no-object-assign-mutation`](references/no-object-assign-mutation.md) | `Object.assign(a, { b })` | `pipe(a, assign({ b: () => b }))` |
+| [`riocuru/no-assign-state-mutation`](references/no-assign-state-mutation.md) | `assign({ f: (s) => () => { s.a = 1; } })` | `assign({ f: ({ session }) => () => { session.a = 1; } })` |
+| [`riocuru/no-copy-spread`](references/no-copy-spread.md) | `(a) => ({ ...f(a) })` | `f` |
 | [`riocuru/no-passthrough-wrapper`](references/no-passthrough-wrapper.md) | `(a) => f(a)` / `(a) => a` | `f` / `identity` |
 | [`riocuru/no-finally`](references/no-finally.md) | `pipe(a, f).finally(clean)` | `pipe(a, tryCatch(f, undefined, clean))` |
 | [`riocuru/no-pipe-chain`](references/no-pipe-chain.md) | `f(a).then(g)` / `f(a).catch(g)` | `pipe(a, f, g)` / `pipe(a, tryCatch(f, g))` |
@@ -162,6 +164,9 @@ export default [...riocuru.configs.recommended];
 - **No in-place mutation (`riocuru/no-object-assign-mutation`):** derive updated objects with `assign({ ... })`. Reserve `Object.assign` strictly for attaching metadata to `new Error(a)`.
   - Bad: `Object.assign(a, { b })` → Good: `pipe(a, assign({ b: () => b }))`
   - Allowed: `Object.assign(new Error(a), { status: b })`
+- **Shared state in a nested object ([`riocuru/no-assign-state-mutation`](references/no-assign-state-mutation.md)):** `assign` returns a copy. A value set later, such as a token set by `start`, goes in one nested object that all the copies share.
+  - Bad: `assign({ start: (state) => () => { state.token = a; } })` → Good: `assign({ start: ({ session }) => () => { session.token = a; } })`
+- **Getters do not survive a copy ([`riocuru/no-copy-spread`](references/no-copy-spread.md)):** a spread, `Object.assign` and `assign` store the current value of a getter. Return the object itself.
 - **Omit fields ([`riocuru/no-manual-omit`](references/no-manual-omit.md)).** Replace `({ id, createdAt, ...row }) => row` with `omit(["id", "createdAt"])` or `omit("id", "createdAt")` for plain records. Check that copying nested values is acceptable. Pass data through `pipe(row, omit("id", "createdAt"))`.
 - **Pick keys declaratively ([`riocuru/no-manual-pick`](references/no-manual-pick.md)).** When the output needs only selected fields and one extra value, use one `all` stage with a getter for each selected field. Use `pick` alone for a pure selection.
   - Bad: `x => ({ id: x.id, team })` → Good: `all({ id: get("id"), team })`

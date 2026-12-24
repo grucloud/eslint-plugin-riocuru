@@ -1,4 +1,5 @@
 import { map, pipe } from "riocuru";
+import noAssignStateMutation from "./rules/noAssignStateMutation.js";
 import noBareConsoleStage from "./rules/noBareConsoleStage.js";
 import noBlockArrow from "./rules/noBlockArrow.js";
 import noClass from "./rules/noClass.js";
@@ -9,6 +10,7 @@ import noNestedCurriedCall from "./rules/noNestedCurriedCall.js";
 import noComputedCallpropArgument from "./rules/noComputedCallpropArgument.js";
 import noComputedMethodArgument from "./rules/noComputedMethodArgument.js";
 import noConsecutiveCollectionStages from "./rules/noConsecutiveCollectionStages.js";
+import noCopySpread from "./rules/noCopySpread.js";
 import noDataLastCombinator from "./rules/noDataLastCombinator.js";
 import noDestructureCall from "./rules/noDestructureCall.js";
 import noDestructurePipeWrapper from "./rules/noDestructurePipeWrapper.js";
@@ -110,6 +112,8 @@ export const rules = {
   "no-nested-call-arrow": noNestedCallArrow,
   "no-obj-of-assign": noObjOfAssign,
   "no-object-assign-mutation": noObjectAssignMutation,
+  "no-assign-state-mutation": noAssignStateMutation,
+  "no-copy-spread": noCopySpread,
   "no-passthrough-wrapper": noPassthroughWrapper,
   "no-finally": noFinally,
   "no-pipe-chain": noPipeChain,
@@ -148,7 +152,7 @@ export const rules = {
 const plugin = {
   meta: {
     name: "eslint-plugin-riocuru",
-    version: "0.56.0",
+    version: "0.57.0",
   },
   rules,
   configs: {},
@@ -223,6 +227,8 @@ export const configs = {
         "riocuru/no-nested-call-arrow": "error",
         "riocuru/no-obj-of-assign": "error",
         "riocuru/no-object-assign-mutation": "error",
+        "riocuru/no-assign-state-mutation": "error",
+        "riocuru/no-copy-spread": "error",
         "riocuru/no-passthrough-wrapper": "error",
         "riocuru/no-finally": "error",
         "riocuru/no-pipe-chain": "error",
