@@ -929,7 +929,26 @@ tester.run("riocuru/no-destructure-call", plugin.rules["no-destructure-call"], {
 tester.run("riocuru/no-manual-includes", plugin.rules["no-manual-includes"], {
   valid: [
     'isIn(["a", "b"]);',
-    "(x) => allowed.includes(x);",
+    "(x) => x.includes(x);",
+    "(x) => state.allowed.includes(x);",
+    "(x) => allowed?.includes(x);",
+    "(x) => allowed[includes](x);",
+    "async (x) => allowed.includes(x);",
+    "() => allowed.includes(x);",
+    // includes looks for a substring
+    'const text = "hello"; (x) => text.includes(x);',
+    "const text = `hello`; (x) => text.includes(x);",
+    "const isPartOf = (text) => (part) => text.includes(part);",
+    "({ text, part }) => pipe(text, includes(part));",
+    // isIn(list) would read the list too early
+    "let list = []; list = load(); (x) => list.includes(x);",
+    "const has = (x) => list.includes(x); const list = [];",
+    // Destructured: the list, or the item, comes from elsewhere
+    '({ list }) => list.includes("a");',
+    "({ item }) => list.includes(item);",
+    "({ list }) => list.includes(list[0]);",
+    "({ list, item }) => list.includes(item, 1);",
+    "({ list, item }) => list.sub.includes(item);",
     '(x) => ["a", "b"].includes(y);',
     '(x) => ["a", "b"].includes(x, 1);',
     '(x) => ["a", "b"].indexOf(x);',
@@ -941,6 +960,32 @@ tester.run("riocuru/no-manual-includes", plugin.rules["no-manual-includes"], {
     'import { includes } from "other"; pipe(["a", "b"], includes(x));',
   ],
   invalid: [
+    ...[
+      "(x) => allowed.includes(x);",
+      "const allowed = [1, 2]; (x) => allowed.includes(x);",
+      "let allowed = [1, 2]; (x) => allowed.includes(x);",
+      "(allowed) => (x) => allowed.includes(x);",
+      "const f = (other) => (x) => allowed.includes(x);",
+      "(allowed = []) => pipe(items, filterOut((x) => allowed.includes(x)));",
+    ].map((code) => ({
+      code,
+      errors: [
+        { message: "Use isIn(allowed) from riocuru instead of (x) => allowed.includes(x), or a named helper when allowed is a string." },
+      ],
+    })),
+    ...[
+      "({ list, item }) => list.includes(item);",
+      '({ list, path }) => list.includes(path.join("."));',
+      "({ list = [], item: { id } }) => list.includes(id);",
+    ].map((code) => ({
+      code,
+      errors: [
+        {
+          message:
+            "Pipe the item into isIn(list) from riocuru instead of calling list.includes(...), or pipe list into includes(...) when it is a string.",
+        },
+      ],
+    })),
     {
       code: '(status) => ["valid", "ready"].includes(status);',
       errors: [

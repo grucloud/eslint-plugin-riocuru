@@ -16,6 +16,8 @@ const wrapper = (context) => and(
   eq(get("body.callee.type"), "MemberExpression"),
   not(get("body.callee.computed")),
   eq(get("body.callee.property.type"), "Identifier"),
+  // isIn(list): no-manual-includes
+  not(eq(get("body.callee.property.name"), "includes")),
   pipe(get("body.callee.object"), and(identifier, not(globalReceiver(context)))),
   not((arrow) => Object.is(arrow.body.callee.object.name, arrow.params[0].name)),
   (arrow) => pipe(arrow, get("body"), forwardsInput(arrow.params[0].name)),

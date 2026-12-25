@@ -41,7 +41,7 @@ export default [...riocuru.configs.recommended];
 | [`riocuru/no-inline-call-argument`](references/no-inline-call-argument.md) | `pipe(() => read(4))`<br>`pipe(() => parseArgs({ allowPositionals: true }), main)()`<br>`pipe(id => JSON.stringify({ id }))` | `pipe(() => 4, read)`<br>`pipe({ allowPositionals: true }, parseArgs, main)`<br>`pipe(id => ({ id }), JSON.stringify)` |
 | [`riocuru/no-inline-negation`](references/no-inline-negation.md) | `() => !a` | `not(() => a)` |
 | [`riocuru/no-logical-operators`](references/no-logical-operators.md) | `x => f(x) && g(x)` / `x => f(x) \|\| g(x)` | `and(f, g)` / `or(f, g)` |
-| [`riocuru/no-manual-includes`](references/no-manual-includes.md) | `(x) => [a, b].includes(x)` | `isIn([a, b])` |
+| [`riocuru/no-manual-includes`](references/no-manual-includes.md) | `(x) => list.includes(x)` | `isIn(list)` |
 | [`riocuru/no-manual-omit`](references/no-manual-omit.md) | `({ id, ...row }) => row` | `omit(["id"])` |
 | [`riocuru/no-manual-pick`](references/no-manual-pick.md) | `({ ReceiptHandle }) => ({ QueueUrl, ReceiptHandle })` | `all({ ReceiptHandle: get("ReceiptHandle"), QueueUrl })` |
 | [`riocuru/no-manual-spread-assign`](references/no-manual-spread-assign.md) | `x => ({ ...x, status: "sent" })` | `assign({ status: "sent" })` |
@@ -257,6 +257,8 @@ export default [...riocuru.configs.recommended];
   - Bad: `(a) => typeof a !== "object"` → Good: `not(isObject)`. `isObject` rejects `null` and accepts functions; `isString` accepts boxed strings.
 - **Membership checks (`riocuru/no-manual-includes`):** keep the container an array or `Set` (`isIn` matches substrings on strings).
   - Bad: `(x) => [a, b].includes(x)` → Good: `isIn([a, b])`
+  - Bad: `({ list, x }) => list.includes(x)` → Good: `({ list, x }) => pipe(x, isIn(list))`
+  - Substring: `({ text, part }) => pipe(text, includes(part))`, or a helper, `const isPartOf = (text) => (part) => text.includes(part)`
 
 ## 7. Control flow & effects
 
