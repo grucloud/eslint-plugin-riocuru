@@ -1,5 +1,5 @@
 import { reportTo } from "./report.js";
-import { and, eq, every, get, isEmpty, not, or, pipe, tap } from "riocuru";
+import { all, and, eq, every, get, isEmpty, not, or, pipe, tap } from "riocuru";
 import { calls, isPipeFunction, isPipe, stageArray } from "./bindings.js";
 
 const explicitStages = and(
@@ -51,8 +51,9 @@ export default {
   },
   create: (context) => ({
     CallExpression: pipe(
-      tap.if(isPipeArray(context), (node) =>
-        context.report({ node: stageArray(node), messageId: "variadic" }),
+      tap.if(
+        isPipeArray(context),
+        pipe(all({ node: stageArray, messageId: "variadic" }), reportTo(context)),
       ),
       tap.if(isTestArray(context), pipe(testsReport, reportTo(context))),
     ),

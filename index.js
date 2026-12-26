@@ -68,6 +68,7 @@ import preferGet from "./rules/preferGet.js";
 import preferIsEmpty from "./rules/preferIsEmpty.js";
 import preferKeysValues from "./rules/preferKeysValues.js";
 import preferObjOf from "./rules/preferObjOf.js";
+import preferReduceRight from "./rules/preferReduceRight.js";
 import preferSet from "./rules/preferSet.js";
 import preferSize from "./rules/preferSize.js";
 import preferVariadicPipe from "./rules/preferVariadicPipe.js";
@@ -143,6 +144,7 @@ export const rules = {
   "prefer-is-empty": preferIsEmpty,
   "prefer-keys-values": preferKeysValues,
   "prefer-obj-of": preferObjOf,
+  "prefer-reduce-right": preferReduceRight,
   "prefer-set": preferSet,
   "prefer-size": preferSize,
   "prefer-variadic-pipe": preferVariadicPipe,
@@ -152,7 +154,7 @@ export const rules = {
 const plugin = {
   meta: {
     name: "eslint-plugin-riocuru",
-    version: "0.58.0",
+    version: "0.60.0",
   },
   rules,
   configs: {},
@@ -258,6 +260,7 @@ export const configs = {
         "riocuru/prefer-is-empty": "error",
         "riocuru/prefer-keys-values": "error",
         "riocuru/prefer-obj-of": "error",
+        "riocuru/prefer-reduce-right": "error",
         "riocuru/prefer-set": "error",
         "riocuru/prefer-size": "error",
         "riocuru/prefer-variadic-pipe": "error",

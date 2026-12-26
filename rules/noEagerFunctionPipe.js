@@ -1,3 +1,4 @@
+import { reportTo } from "./report.js";
 import { and, eq, get, pipe, tap } from "riocuru";
 import { isPipeFunction, isPipe } from "./bindings.js";
 
@@ -18,12 +19,11 @@ export default {
         eq(get("arguments.1.type"), "ArrayExpression"),
         pipe(get("arguments.0"), isPipeFunction(context)),
       ),
-      (node) =>
-        context.report({
+      pipe((node) => ({
           node: node.arguments[0],
           message:
             "Eager pipe(fn, [...]) composes instead of running when the first argument is a function; use pipe(fn, ...)() or name the pipeline and call it.",
-        }),
+        }), reportTo(context)),
     ),
   }),
 };

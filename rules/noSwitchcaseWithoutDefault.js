@@ -1,3 +1,4 @@
+import { reportTo } from "./report.js";
 import { and, eq, get, identity, not, pipe, size, some, tap } from "riocuru";
 import { calls } from "./bindings.js";
 
@@ -22,7 +23,7 @@ export default {
   create: (context) => ({
     CallExpression: tap.if(
       and(calls(context)("switchCase"), pipe(get("arguments"), evenConditions)),
-      (node) => context.report({ node, messageId: "missing" }),
+      pipe((node) => ({ node, messageId: "missing" }), reportTo(context)),
     ),
   }),
 };

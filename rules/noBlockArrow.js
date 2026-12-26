@@ -1,3 +1,4 @@
+import { reportTo } from "./report.js";
 import { and, eq, every, get, not, isEmpty, pipe, tap } from "riocuru";
 
 // A block of statements run for their effects, such as asserts and logs, has nothing to compose.
@@ -12,11 +13,10 @@ export default {
     schema: [],
   },
   create: (context) => ({
-    'ArrowFunctionExpression[body.type="BlockStatement"]': tap.if(not(isEffectsOnly), (node) =>
-      context.report({
+    'ArrowFunctionExpression[body.type="BlockStatement"]': tap.if(not(isEffectsOnly), pipe((node) => ({
         node,
         message: "Use an expression body or extract stages instead of a block arrow function.",
-      }),
+      }), reportTo(context)),
     ),
   }),
 };

@@ -1,3 +1,4 @@
+import { reportTo } from "./report.js";
 import { isEagerPipe } from "./bindings.js";
 import { and, eq, get, not, pipe, tap } from "riocuru";
 import { hasStageReference, isSelfRecursive } from "./stageReferences.js";
@@ -31,13 +32,12 @@ export default {
         not(hasStageReference(context)),
         not(isSelfRecursive(context)),
       ),
-      (node) =>
-        context.report({
+      pipe((node) => ({
           node,
           message:
             "Replace ({ {{prop}} }) => pipe(...) with pipe(get('{{prop}}'), ...).",
           data: { prop: node.params[0].properties[0].key.name },
-        }),
+        }), reportTo(context)),
     ),
   }),
 };

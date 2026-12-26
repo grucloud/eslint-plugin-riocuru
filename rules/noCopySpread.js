@@ -1,3 +1,4 @@
+import { reportTo } from "./report.js";
 import { and, eq, get, identity, isIn, not, pipe, switchCase, tap } from "riocuru";
 import { combinatorName } from "./bindings.js";
 import { COMBINATORS } from "./combinators.js";
@@ -27,7 +28,7 @@ export default {
         eq(get("properties.0.type"), "SpreadElement"),
         pipe(get("properties.0.argument"), awaited, isFactoryCall(context)),
       ),
-      (node) => context.report({ node, messageId: "copy" }),
+      pipe((node) => ({ node, messageId: "copy" }), reportTo(context)),
     ),
   }),
 };

@@ -1,3 +1,4 @@
+import { reportTo } from "./report.js";
 import { get, not, pipe, tap } from "riocuru";
 import { definition } from "./bindings.js";
 
@@ -16,7 +17,7 @@ export default {
   create: (context) => ({
     "MemberExpression[computed=false][object.type='Identifier'][object.name='Object'][property.name=/^(keys|values)$/]": tap.if(
       globalObject(context),
-      (node) => context.report({ node, messageId: "member", data: { name: node.property.name } }),
+      pipe((node) => ({ node, messageId: "member", data: { name: node.property.name } }), reportTo(context)),
     ),
   }),
 };

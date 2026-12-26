@@ -1,3 +1,4 @@
+import { reportTo } from "./report.js";
 import { and, eq, forEach, get, pipe, tap } from "riocuru";
 import { isComputedArgument } from "./noComputedCallpropArgument.js";
 
@@ -22,8 +23,7 @@ const reportArguments = (context) => (arrow) =>
       pipe(
         get("arguments"),
         forEach(
-          tap.if(isComputedArgument, (node) =>
-            context.report({ node, messageId: "computed", data: { method: arrow.body.callee.property.name } }),
+          tap.if(isComputedArgument, pipe((node) => ({ node, messageId: "computed", data: { method: arrow.body.callee.property.name } }), reportTo(context)),
           ),
         ),
       ),

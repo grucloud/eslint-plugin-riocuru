@@ -1,3 +1,4 @@
+import { reportTo } from "./report.js";
 import { and, eq, get, isEmpty, last, or, pipe, tap } from "riocuru";
 import { calls } from "./bindings.js";
 
@@ -25,7 +26,7 @@ export default {
         or(eq(get("arguments.length"), 1), eq(get("arguments.length"), 2)),
         pipe(get("arguments"), last, emptyLiteral),
       ),
-      (node) => context.report({ node, messageId: "empty" }),
+      pipe((node) => ({ node, messageId: "empty" }), reportTo(context)),
     ),
   }),
 };

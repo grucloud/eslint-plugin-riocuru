@@ -1,4 +1,5 @@
-import { and, eq, get, tap } from "riocuru";
+import { reportTo } from "./report.js";
+import {and, eq, get, tap, pipe } from "riocuru";
 import { isEagerPipe } from "./bindings.js";
 
 const inBinary = eq(get("parent.type"), "BinaryExpression");
@@ -15,7 +16,7 @@ export default {
   create: (context) => ({
     CallExpression: tap.if(
       and(inBinary, isEagerPipe(context)),
-      (node) => context.report({ node, messageId: "noPipeInBinary" }),
+      pipe((node) => ({ node, messageId: "noPipeInBinary" }), reportTo(context)),
     ),
   }),
 };

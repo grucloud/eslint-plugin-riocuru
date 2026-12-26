@@ -1,3 +1,4 @@
+import { reportTo } from "./report.js";
 import { and, eq, get, not, or, pipe, tap } from "riocuru";
 import { FLIPPED, combinatorName, comparisons, isIdentity } from "./bindings.js";
 import { lengthComparison } from "./countSelectors.js";
@@ -12,12 +13,11 @@ const isAssertArgument = and(
 );
 
 const reportStrict = (context) => ({ op, call }) =>
-  tap.if(and(not(lengthComparison), not(isAssertArgument)), (node) =>
-    context.report({
+  tap.if(and(not(lengthComparison), not(isAssertArgument)), pipe((node) => ({
       node,
       message: "Avoid inline {{op}}; compare with riocuru {{call}}, a stage: with two values, call it, {{call}}().",
       data: { op, call },
-    }),
+    }), reportTo(context)),
   );
 
 // A single operand is the left one: eq(identity, x) is eq(x), and gte(identity, x) is lte(x).

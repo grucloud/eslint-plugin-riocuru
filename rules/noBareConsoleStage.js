@@ -1,3 +1,4 @@
+import { reportTo } from "./report.js";
 import { definition, isPipe, pipeStages } from "./bindings.js";
 import { and, eq, forEach, get, not, or, pipe, tap } from "riocuru";
 
@@ -38,13 +39,12 @@ export default {
       pipe(
         pipeStages,
         forEach(
-          tap.if(isBareConsole(context), (stage) =>
-            context.report({
+          tap.if(isBareConsole(context), pipe((stage) => ({
               node: stage,
               message:
                 "Wrap console.{{method}}(...) in tap(...) so the pipeline value passes through and the side effect is explicit.",
               data: { method: consoleMethod(stage).property.name },
-            }),
+            }), reportTo(context)),
           ),
         ),
       ),

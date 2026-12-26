@@ -1,3 +1,4 @@
+import { reportTo } from "./report.js";
 import { and, eq, every, filterOut, forEach, get, gt, isEmpty, lt, not, or, pipe, pluck, size, some, switchCase, tap } from "riocuru";
 import { isFunctionArg, isPipe, pipeStages } from "./bindings.js";
 import { selector, transform } from "./derivedInput.js";
@@ -72,7 +73,7 @@ export default {
   create: (context) => ({
     ArrowFunctionExpression: tap.if(
       and(candidate, projection(context)),
-      (node) => context.report({ node, messageId: "preferAll" }),
+      pipe((node) => ({ node, messageId: "preferAll" }), reportTo(context)),
     ),
     CallExpression: tap.if(
       isPipe(context),
@@ -80,7 +81,7 @@ export default {
         pipeStages,
         forEach(tap.if(
           zeroParamComputedObject(context),
-          (node) => context.report({ node, messageId: "preferAll" }),
+          pipe((node) => ({ node, messageId: "preferAll" }), reportTo(context)),
         )),
       ),
     ),

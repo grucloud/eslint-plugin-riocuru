@@ -1,3 +1,4 @@
+import { reportTo } from "./report.js";
 import { and, eq, get, pipe, tap } from "riocuru";
 import { calls, definition } from "./bindings.js";
 
@@ -26,8 +27,7 @@ const isResolverInput = (context) => and(
 );
 
 const reportWrite = (context) => (field) =>
-  tap.if(pipe(get(field), isResolverInput(context)), (node) =>
-    context.report({ node, messageId: "copy" }),
+  tap.if(pipe(get(field), isResolverInput(context)), pipe((node) => ({ node, messageId: "copy" }), reportTo(context)),
   );
 
 export default {

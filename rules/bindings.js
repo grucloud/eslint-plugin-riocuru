@@ -111,7 +111,7 @@ export const comparesInput = (context) => ({ name, bound }) => and(
   ),
 );
 
-const reductions = isIn(["reduce", "transform"]);
+const reductions = isIn(["reduce", "reduceRight", "transform"]);
 const threeArgs = isIn([
   "set",
   "tryCatch",

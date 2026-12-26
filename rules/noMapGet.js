@@ -1,3 +1,4 @@
+import { reportTo } from "./report.js";
 import { calls } from "./bindings.js";
 import { countPath } from "./countSelectors.js";
 import { and, eq, get, not, pipe, tap } from "riocuru";
@@ -19,11 +20,10 @@ export default {
         eq(get("arguments.0.arguments.length"), 1),
         pipe(get("arguments.0.arguments.0"), not(countPath)),
       ),
-      (node) =>
-        context.report({
+      pipe((node) => ({
           node,
           message: "Use pluck(...) from riocuru instead of map(get(...)).",
-        }),
+        }), reportTo(context)),
     ),
   }),
 };

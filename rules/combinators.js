@@ -39,6 +39,7 @@ export const COMBINATORS = [
   "pluck",
   "prepend",
   "reduce",
+  "reduceRight",
   "set",
   "some",
   "switchCase",

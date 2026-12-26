@@ -1,3 +1,4 @@
+import { reportTo } from "./report.js";
 import { and, callProp, eq, get, isEmpty, not, pipe, tap } from "riocuru";
 
 const isErrorConstructor = and(
@@ -26,12 +27,11 @@ export default {
         pipe(get("arguments"), not(isEmpty)),
         pipe(get("arguments.0"), not(isErrorConstructor)),
       ),
-      (node) =>
-        context.report({
+      pipe((node) => ({
           node,
           message:
             "Avoid in-place Object.assign mutation; use riocuru assign({ ... }) (keep Object.assign only for Error metadata).",
-        }),
+        }), reportTo(context)),
     ),
   }),
 };

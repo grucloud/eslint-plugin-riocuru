@@ -1,3 +1,4 @@
+import { reportTo } from "./report.js";
 import { and, callProp, eq, get, isString, or, pipe, some, tap } from "riocuru";
 import { calls, combinatorName } from "./bindings.js";
 
@@ -20,7 +21,7 @@ export default {
   create: (context) => ({
     CallExpression: tap.if(
       and(calls(context)("pipe"), pipe(get("arguments"), some(isTransducer(context)))),
-      (node) => context.report({ node, messageId: "pipe" }),
+      pipe((node) => ({ node, messageId: "pipe" }), reportTo(context)),
     ),
   }),
 };

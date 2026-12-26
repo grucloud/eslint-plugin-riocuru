@@ -1,3 +1,4 @@
+import { reportTo } from "./report.js";
 import { edgeAt } from "./preferFirstLast.js";
 import { and, eq, get, isIn, not, pipe, tap } from "riocuru";
 
@@ -38,12 +39,11 @@ export default {
         pipe(get("callee.property.name"), isTransformMethod),
         pipe(get("callee.object.type"), isChainedReceiver),
       ),
-      (node) =>
-        context.report({
+      pipe((node) => ({
           node,
           message: 'Use pipe(..., callProp("{{method}}", ...)) instead of chaining .{{method}}(...).',
           data: { method: node.callee.property.name },
-        }),
+        }), reportTo(context)),
     ),
   }),
 };

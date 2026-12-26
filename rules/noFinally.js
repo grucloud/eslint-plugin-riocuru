@@ -1,3 +1,4 @@
+import { reportTo } from "./report.js";
 import { and, eq, get, or, pipe, tap } from "riocuru";
 import { calls } from "./bindings.js";
 import { methodName } from "./noPipeChain.js";
@@ -21,8 +22,7 @@ export default {
     },
   },
   create: (context) => ({
-    CallExpression: tap.if(or(isFinallyCall, isFinallyStage(context)), (node) =>
-      context.report({ node, messageId: "finally" }),
+    CallExpression: tap.if(or(isFinallyCall, isFinallyStage(context)), pipe((node) => ({ node, messageId: "finally" }), reportTo(context)),
     ),
   }),
 };

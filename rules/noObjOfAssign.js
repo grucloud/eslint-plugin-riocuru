@@ -1,3 +1,4 @@
+import { reportTo } from "./report.js";
 import { and, callProp, eq, every, first, forEach, get, isEmpty, last, map, not, pipe, tap } from "riocuru";
 import { calls, isPipe, pipeStages } from "./bindings.js";
 import { plainField } from "./objectFields.js";
@@ -36,7 +37,7 @@ export default {
       adjacentPairs,
       forEach(tap.if(
         and(pipe(first, objOfStage(context)), pipe(last, assignStage(context))),
-        ([previous]) => context.report({ node: previous, messageId: "noObjOfAssign" }),
+        pipe(([previous]) => ({ node: previous, messageId: "noObjOfAssign" }), reportTo(context)),
       )),
     )),
   }),

@@ -1,3 +1,4 @@
+import { reportTo } from "./report.js";
 import { calls } from "./bindings.js";
 import { and, eq, get, or, pipe, tap } from "riocuru";
 
@@ -16,11 +17,10 @@ export default {
         eq(get("arguments.0.type"), "CallExpression"),
         pipe(get("arguments.0"), or(calls(context)("tap"), calls(context)("tap.if"))),
       ),
-      (node) =>
-        context.report({
+      pipe((node) => ({
           node,
           message: "Use forEach(run) from riocuru instead of map(tap(run)).",
-        }),
+        }), reportTo(context)),
     ),
   }),
 };

@@ -1,3 +1,4 @@
+import { reportTo } from "./report.js";
 import { and, eq, get, gt, isIn, last, or, pipe, some, switchCase, tap } from "riocuru";
 import { calls, combinatorName, stageArray } from "./bindings.js";
 import { COMBINATORS } from "./combinators.js";
@@ -48,6 +49,6 @@ export default {
   },
   create: (context) => ({
     CallExpression: tap.if(calls(context)("compose"), (node) =>
-      pipe(node, messageIdOf(context), tap.if(Boolean, (messageId) => context.report({ node, messageId })))),
+      pipe(node, messageIdOf(context), tap.if(Boolean, pipe((messageId) => ({ node, messageId }), reportTo(context))))),
   }),
 };

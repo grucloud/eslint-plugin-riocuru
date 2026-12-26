@@ -1,3 +1,4 @@
+import { reportTo } from "./report.js";
 import { all, and, callProp, eq, every, filter, filterOut, first, forEach, get, identity, isEmpty, map, not, or, pipe, pluck, some, switchCase, tap } from "riocuru";
 import { keyName, plainKey, plainField, distinctKeys, uniqueNames } from "./objectFields.js";
 import { hasRefInRange } from "./stageReferences.js";
@@ -214,8 +215,7 @@ export default {
         pipe(get("body.properties"), every(isIdentProp)),
         matchesSamePairs,
       ),
-      (node) =>
-        context.report({
+      pipe((node) => ({
           node,
           message:
             "Use riocuru pick([{{keys}}]) instead of manually destructuring and rebuilding the same keys.",
@@ -226,25 +226,23 @@ export default {
               callProp("join", ", "),
             ),
           },
-        }),
+        }), reportTo(context)),
     ),
-    "ArrowFunctionExpression[params.0.type='Identifier']": tap.if(memberObject, (node) =>
-      context.report({
+    "ArrowFunctionExpression[params.0.type='Identifier']": tap.if(memberObject, pipe((node) => ({
         node,
         message: "Use riocuru pick([{{keys}}]) instead of rebuilding an object from the same keys.",
         data: { keys: pipe(node, get("body.properties"), keysOf) },
-      }),
+      }), reportTo(context)),
     ),
     'CallExpression[arguments.length>0]': tap.if(
       isPipe(context),
       pipe(pipeStages, forEach((stage, index, stages) => checkPair(context)({ stage, index, stages }))),
     ),
-    CallExpression: tap.if(allOfGets(context), (node) =>
-      context.report({
+    CallExpression: tap.if(allOfGets(context), pipe((node) => ({
         node,
         message: "Use riocuru pick([{{keys}}]) instead of all({ key: get(key) }).",
         data: { keys: pipe(node, get("arguments.0.properties"), keysOf) },
-      }),
+      }), reportTo(context)),
     ),
   }),
 };

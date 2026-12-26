@@ -1,3 +1,4 @@
+import { reportTo } from "./report.js";
 import { distinctKeys, plainField } from "./objectFields.js";
 import { isPipe } from "./bindings.js";
 import { and, callProp, eq, every, filter, find, first, get, gt, isIn, map, not, pipe, some, switchCase, tap, when } from "riocuru";
@@ -80,16 +81,15 @@ export default {
   create: (context) => ({
     'ArrowFunctionExpression[params.0.type="Identifier"]': tap.if(
       spreadsInput,
-      (node) => context.report({ node, messageId: "spreadInput" }),
+      pipe((node) => ({ node, messageId: "spreadInput" }), reportTo(context)),
     ),
     "ArrowFunctionExpression[params.length=0]": tap.if(
       spreadsClosedOver(context),
-      (node) =>
-        context.report({
+      pipe((node) => ({
           node,
           messageId: "spreadClosedOver",
           data: { name: node.body.properties[0].argument.name },
-        }),
+        }), reportTo(context)),
     ),
     ArrowFunctionExpression: tap.if(
       and(
@@ -104,13 +104,12 @@ export default {
           ),
         writesBackDestructuredKeys,
       ),
-      (node) =>
-        context.report({
+      pipe((node) => ({
           node,
           message:
             "Use riocuru assign({ ... }) instead of destructuring ...{{rest}} and spreading it back into a new object.",
           data: { rest: findRestParam(node).argument.name },
-        }),
+        }), reportTo(context)),
     ),
   }),
 };

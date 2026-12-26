@@ -1,3 +1,4 @@
+import { reportTo } from "./report.js";
 import { and, eq, every, get, isEmpty, isIn, not, or, pipe, tap } from "riocuru";
 import { calls, combinatorName, comparisons, isFunctionArg } from "./bindings.js";
 
@@ -57,12 +58,11 @@ export default {
         pipe(get("arguments.2"), isSingleArgCall),
         sameBranchCallee,
       ),
-      (node) =>
-        context.report({
+      pipe((node) => ({
           node,
           messageId: "duplicate",
           data: { name: node.arguments[1].callee.name },
-        }),
+        }), reportTo(context)),
     ),
   }),
 };

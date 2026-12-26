@@ -1,3 +1,4 @@
+import { reportTo } from "./report.js";
 import { and, eq, get, or, pipe, tap } from "riocuru";
 
 export default {
@@ -24,12 +25,11 @@ export default {
           ),
         ),
       ),
-      (node) =>
-        context.report({
+      pipe((node) => ({
           node,
           message: "Use get([key]) instead of dynamic bracket lookup ({{param}}) => ...[...].",
           data: { param: node.params[0].name },
-        }),
+        }), reportTo(context)),
     ),
   }),
 };

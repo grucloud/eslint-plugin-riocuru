@@ -1,3 +1,4 @@
+import { reportTo } from "./report.js";
 import { isEagerPipe } from "./bindings.js";
 import { and, eq, every, get, isEmpty, not, or, pipe, some, tap } from "riocuru";
 import { hasStageReference, isSelfRecursive } from "./stageReferences.js";
@@ -61,12 +62,11 @@ export default {
         not(hasStageReference(context)),
         not(isSelfRecursive(context)),
       ),
-      (node) =>
-        context.report({
+      pipe((node) => ({
           node,
           message:
             "Return pipe(...) directly instead of forwarding the whole input unchanged into pipe(...).",
-        }),
+        }), reportTo(context)),
     ),
   }),
 };

@@ -104,7 +104,7 @@ const isTemporary = (context) =>
 // pipe(...)(), passed to a riocuru combinator that takes functions, a later stage of pipe, or a field of all or assign.
 const takesStages = isIn([
   "map", "map.series", "map.pool", "map.entries", "forEach", "forEach.series", "filter", "filterOut", "flatMap",
-  "reduce", "some", "every", "find", "findIndex", "groupBy", "maxBy", "switchCase", "when", "unless", "tap", "tap.if",
+  "reduce", "reduceRight", "some", "every", "find", "findIndex", "groupBy", "maxBy", "switchCase", "when", "unless", "tap", "tap.if",
   "tryCatch", "and", "or", "not", "compose", "transform",
 ]);
 const buildsFields = isIn(["all", "all.series", "assign"]);

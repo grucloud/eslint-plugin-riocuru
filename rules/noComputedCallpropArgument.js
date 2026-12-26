@@ -1,3 +1,4 @@
+import { reportTo } from "./report.js";
 import { and, eq, forEach, get, isIn, not, or, pipe, some, switchCase, tap } from "riocuru";
 import { calls } from "./bindings.js";
 
@@ -67,7 +68,7 @@ export default {
       pipe(
         get("arguments"),
         forEach(
-          tap.if(isComputedArgument, (node) => context.report({ node, messageId: "computed" })),
+          tap.if(isComputedArgument, pipe((node) => ({ node, messageId: "computed" }), reportTo(context))),
         ),
       ),
     ),

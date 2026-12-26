@@ -1,3 +1,4 @@
+import { reportTo } from "./report.js";
 import { and, every, get, or, pipe, pluck, some, tap } from "riocuru";
 import { positionalCall } from "./forwardedInput.js";
 import { selector, transform } from "./derivedInput.js";
@@ -24,8 +25,7 @@ export default {
     },
   },
   create: (context) => ({
-    ArrowFunctionExpression: tap.if(and(positionalCall(context), derivedArguments(context)), (node) =>
-      context.report({ node, messageId: "preferAllArguments", data: { callee: node.body.callee.name } }),
+    ArrowFunctionExpression: tap.if(and(positionalCall(context), derivedArguments(context)), pipe((node) => ({ node, messageId: "preferAllArguments", data: { callee: node.body.callee.name } }), reportTo(context)),
     ),
   }),
 };

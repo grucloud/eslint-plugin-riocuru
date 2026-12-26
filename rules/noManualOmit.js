@@ -1,3 +1,4 @@
+import { reportTo } from "./report.js";
 import { and, callProp, eq, every, get, gt, last, map, not, or, pipe, switchCase, tap } from "riocuru";
 
 const properties = get("params.0.properties");
@@ -46,7 +47,7 @@ export default {
         (node) => pipe(node, eq(restName, node.body.name)),
         pipe(excluded, every(simpleKey)),
       ),
-      (node) => context.report({ node, messageId: "manualOmit", data: { keys: keys(node) } }),
+      pipe((node) => ({ node, messageId: "manualOmit", data: { keys: keys(node) } }), reportTo(context)),
     ),
   }),
 };

@@ -1,3 +1,4 @@
+import { reportTo } from "./report.js";
 import { eq, get, isIn, pipe, switchCase, tap } from "riocuru";
 import { COMBINATORS } from "./combinators.js";
 import { combinatorName } from "./bindings.js";
@@ -19,8 +20,7 @@ export default {
       pipe(node,
         get("callee.callee"),
         combinatorName(context),
-        tap.if(isIn(COMBINATORS), (name) =>
-          context.report({ node, message: diagnostic(name), data: { name } }),
+        tap.if(isIn(COMBINATORS), pipe((name) => ({ node, message: diagnostic(name), data: { name } }), reportTo(context)),
         ),
       ),
   }),

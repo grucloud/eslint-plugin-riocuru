@@ -103,6 +103,12 @@ tester.run("no-inline-call-argument", plugin.rules["no-inline-call-argument"], {
     "const spec = { dependencyId: () => get('AcceleratorAttributes.FlowLogsS3Bucket') }",
     "const spec = { filterLive: () => pick(['a', 'b']) }",
     "const spec = { filterAll: () => omit(['id']) }",
+    "tap.if(cond, pipe(() => ({ specs, commandOptions }), downloadAssets))",
+    "tap.if(cond, () => log('done'))",
+    "tap.if(cond, () => exit(1))",
+    "tap.if(cond, () => console.log({ id }))",
+    "tap.if(...args, () => downloadAssets({ specs }))",
+    "import { tap } from 'other'; tap.if(cond, () => downloadAssets({ specs }))",
   ],
   invalid: [
     {
@@ -158,6 +164,13 @@ tester.run("no-inline-call-argument", plugin.rules["no-inline-call-argument"], {
       errors: [{ message: "Build the argument first, then call parseArgs in a separate stage." }],
     },
     { code: "pipe(x => send({x}))", errors },
+    {
+      code: "tap.if(cond, () => downloadAssets({ specs, commandOptions, programOptions }))",
+      errors: [{ messageId: "separate", type: "ObjectExpression", data: { callee: "downloadAssets" } }],
+      output: null,
+    },
+    { code: "riocuru.tap.if(cond, () => client.send({ x }))", errors },
+    { code: "tap.if(cond, x => client.send({ x }))", errors },
     { code: "pipe(rows, row => batch([row]))", errors },
     { code: "pipe(tap(x => save({x})), done)", errors },
     { code: "pipe([() => flush([])])", errors },

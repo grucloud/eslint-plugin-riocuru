@@ -1,4 +1,5 @@
-import { and, eq, get, isEmpty, isIn, not, or, pipe, switchCase, tap } from "riocuru";
+import { reportTo } from "./report.js";
+import { all, and, eq, get, isEmpty, isIn, not, or, pipe, switchCase, tap } from "riocuru";
 
 // Parentheses around an optional call introduce a ChainExpression.
 const callResult = or(
@@ -34,7 +35,7 @@ export default {
         pipe(get("callee.object"), callResult),
         pipe(methodName, isIn(["then", "catch"])),
       ),
-      (node) => context.report({ node: node.callee.property, messageId: methodName(node) }),
+      pipe(all({ node: get("callee.property"), messageId: methodName }), reportTo(context)),
     ),
   }),
 };

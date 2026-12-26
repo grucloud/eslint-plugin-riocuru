@@ -110,6 +110,7 @@ ln -s "$PWD/skills/riocuru" ~/.claude/skills/riocuru
 | [`riocuru/prefer-is-empty`](skills/riocuru/references/prefer-is-empty.md) | Test whether a collection is empty | `eq(size, 0)` / `gt(get("length"), 0)` / `eq(get("rows.length"), 0)` / `xs.length === 0` / `!xs.length` / `pipe(size, lt(0), Number)` | `isEmpty` / `not(isEmpty)` / `pipe(get("rows"), isEmpty)` / `isEmpty(xs)` / `pipe(not(isEmpty), Number)` |
 | [`riocuru/prefer-keys-values`](skills/riocuru/references/prefer-keys-values.md) | Read keys and values with riocuru | `Object.keys(o)` / `map(Object.values)` | `keys(o)` / `map(values)` |
 | [`riocuru/prefer-obj-of`](skills/riocuru/references/prefer-obj-of.md) | Wrap a value in a single-key object with `objOf` | `x => ({ x })` | `objOf("x")` |
+| `riocuru/prefer-reduce-right` | Prefer `reduceRight` over `.reduceRight(...)` or reversing before `reduce` | `xs.reduceRight(add, 0)` | `pipe(xs, reduceRight(add, 0))` |
 | [`riocuru/prefer-set`](skills/riocuru/references/prefer-set.md) | Update one field with `set`: a nested update, or a literal | `assign({ order: pipe(get("order"), assign({ status: () => s })) })` | `set("order.status", () => s)` |
 | [`riocuru/prefer-size`](skills/riocuru/references/prefer-size.md) | Use `size` to count a collection | `eq(get("length"), 1)` / `items => items.length` | `eq(size, 1)` / `size` |
 | [`riocuru/prefer-variadic-pipe`](skills/riocuru/references/prefer-variadic-pipe.md) | Pass stages, and the tests of `and` and `or`, as separate arguments | `pipe([f, g])` / `and([f, g])` | `pipe(f, g)` / `and(f, g)` |

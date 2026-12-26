@@ -1,3 +1,4 @@
+import { reportTo } from "./report.js";
 import { isPipe } from "./bindings.js";
 import { and, eq, get, gt, pipe, tap } from "riocuru";
 
@@ -23,13 +24,12 @@ export default {
         eq(get("body.arguments.0.elements.0.type"), "Identifier"),
         (node) => pipe(node, eq(get("body.arguments.0.elements.0.name"), node.params[0].name)),
       ),
-      (node) =>
-        context.report({
+      pipe((node) => ({
           node,
           message:
             "Avoid taking selector parameter {{param}} as the first stage of pipe(...); take the value directly and let the caller compose pipe(get(...), fn).",
           data: { param: node.params[0].name },
-        }),
+        }), reportTo(context)),
     ),
   }),
 };

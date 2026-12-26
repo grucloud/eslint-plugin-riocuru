@@ -2,7 +2,7 @@ import { isNestedCallArrow } from "./noNestedCallArrow.js";
 import { isNestedCurriedCall } from "./noNestedCurriedCall.js";
 import { visitBranches } from "./branches.js";
 import { and, eq, forEach, get, isEmpty, isIn, isString, not, or, pipe, tap } from "riocuru";
-import { combinatorName, isPipe, pipeStages, stageCallback } from "./bindings.js";
+import { calls, combinatorName, isPipe, pipeStages, stageCallback } from "./bindings.js";
 import { COMBINATORS } from "./combinators.js";
 import { hasRefInRange } from "./stageReferences.js";
 
@@ -68,13 +68,26 @@ const curriedStageCall = (context) => and(
   not(pipe(get("body"), isNestedCurriedCall(context))),
 );
 
+const reportSeparate = (context) => ({ body }) => context.report({
+  node: body.arguments[0],
+  messageId: "separate",
+  data: { callee: context.sourceCode.getText(body.callee) },
+});
+
 const inspect = (context) => tap.if(
   or(inlineRequest(context), curriedStageCall(context)),
-  ({ body }) => context.report({
-    node: body.arguments[0],
-    messageId: "separate",
-    data: { callee: context.sourceCode.getText(body.callee) },
-  }),
+  reportSeparate(context),
+);
+
+const isTapIf = (context) => and(
+  calls(context)("tap.if"),
+  eq(get("arguments.length"), 2),
+  not(eq(get("arguments.0.type"), "SpreadElement")),
+);
+
+const inspectTapIf = (context) => tap.if(
+  and(inlineRequest(context), eq(get("body.arguments.0.type"), "ObjectExpression")),
+  reportSeparate(context),
 );
 
 export default {
@@ -90,6 +103,7 @@ export default {
     'ObjectExpression > Property[kind="init"][method=false]': pipe(get("value"), inspect(context)),
     CallExpression: pipe(
       tap.if(isPipe(context), pipe(pipeStages, forEach(pipe(stageCallback(context), inspect(context))))),
+      tap.if(isTapIf(context), pipe(get("arguments.1"), inspectTapIf(context))),
       visitBranches(context)(() => tap.if(not(failureBranch), pipe(stageCallback(context), inspect(context)))),
     ),
   }),

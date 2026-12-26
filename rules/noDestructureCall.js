@@ -1,3 +1,4 @@
+import { reportTo } from "./report.js";
 import { and, callProp, eq, get, not, pipe, switchCase, tap } from "riocuru";
 
 const extractTailPath = (bindingName) => (arg) =>
@@ -55,8 +56,7 @@ export default {
         eq(get("body.arguments.length"), 1),
         getDestructuredCallPath,
       ),
-      (node) =>
-        context.report({
+      pipe((node) => ({
           node,
           message:
             "Replace ({ {{prop}} }) => {{fn}}(...) with pipe(get('{{path}}'), {{fn}}).",
@@ -65,7 +65,7 @@ export default {
             fn: node.body.callee.name,
             path: getDestructuredCallPath(node),
           },
-        }),
+        }), reportTo(context)),
     ),
   }),
 };

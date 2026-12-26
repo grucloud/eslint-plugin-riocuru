@@ -1,4 +1,5 @@
-import { and, callProp, eq, filter, get, gt, identity, isEmpty, isString, not, or, pipe, some, switchCase, tap } from "riocuru";
+import { reportTo } from "./report.js";
+import { all, and, callProp, eq, filter, get, gt, identity, isEmpty, isString, not, or, pipe, some, switchCase, tap } from "riocuru";
 import { calls, declaredValue, definition, isPipe, variableOf } from "./bindings.js";
 import { identifier } from "./forwardedInput.js";
 import { hasRefInRange } from "./stageReferences.js";
@@ -133,20 +134,23 @@ export default {
         undefined,
       ),
     ),
-    CallExpression: tap.if(isPipedArrayIncludes(context), (node) =>
-      context.report({
-        node,
-        message: pipe(
-          node,
-          get("arguments.0"),
-          arraySource,
-          switchCase(
-            eq(get("elements.length"), 1),
-            "Use eq(...) from riocuru instead of piping a single-element array into includes(...).",
-            "Use isIn([...]) from riocuru instead of piping a literal array into includes(...).",
+    CallExpression: tap.if(
+      isPipedArrayIncludes(context),
+      pipe(
+        all({
+          node: identity,
+          message: pipe(
+            get("arguments.0"),
+            arraySource,
+            switchCase(
+              eq(get("elements.length"), 1),
+              "Use eq(...) from riocuru instead of piping a single-element array into includes(...).",
+              "Use isIn([...]) from riocuru instead of piping a literal array into includes(...).",
+            ),
           ),
-        ),
-      }),
+        }),
+        reportTo(context),
+      ),
     ),
   }),
 };

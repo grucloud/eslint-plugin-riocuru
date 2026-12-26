@@ -1,3 +1,4 @@
+import { reportTo } from "./report.js";
 import { and, eq, get, pipe, tap } from "riocuru";
 
 export const isNestedCallArrow = and(
@@ -26,8 +27,7 @@ export default {
   create: (context) => ({
     ArrowFunctionExpression: tap.if(
       isNestedCallArrow,
-      (node) =>
-        context.report({
+      pipe((node) => ({
           node,
           message:
             "Use pipe({{inner}}, {{outer}}) instead of ({{param}}) => {{outer}}({{inner}}({{param}})).",
@@ -36,7 +36,7 @@ export default {
             inner: node.body.arguments[0].callee.name,
             outer: node.body.callee.name,
           },
-        }),
+        }), reportTo(context)),
     ),
   }),
 };

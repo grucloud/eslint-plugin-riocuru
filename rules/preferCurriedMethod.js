@@ -1,3 +1,4 @@
+import { reportTo } from "./report.js";
 import { and, eq, forEach, get, isIn, not, pipe, tap } from "riocuru";
 import { definition, isPipe, pipeStages, stageCallback } from "./bindings.js";
 import { identifier, forwardsInput } from "./forwardedInput.js";
@@ -23,12 +24,11 @@ const wrapper = (context) => and(
   (arrow) => pipe(arrow, get("body"), forwardsInput(arrow.params[0].name)),
 );
 
-const inspect = (context) => tap.if(wrapper(context), (node) =>
-  context.report({
+const inspect = (context) => tap.if(wrapper(context), pipe((node) => ({
     node,
     messageId: "curry",
     data: { method: node.body.callee.property.name, receiver: node.body.callee.object.name },
-  }),
+  }), reportTo(context)),
 );
 
 export default {

@@ -1,3 +1,4 @@
+import { reportTo } from "./report.js";
 import { and, eq, get, isIn, lte, not, or, pipe, switchCase, tap } from "riocuru";
 import { combinatorName } from "./bindings.js";
 import { COMBINATORS } from "./combinators.js";
@@ -56,12 +57,11 @@ export default {
     },
   },
   create: (context) => ({
-    CallExpression: tap.if(isNestedCurriedCall(context), (node) =>
-      context.report({
+    CallExpression: tap.if(isNestedCurriedCall(context), pipe((node) => ({
         node,
         messageId: pipe(node, switchCase(pipe(get("arguments.0"), isObject), "build", "nested")),
         data: { outer: node.callee.callee.name, inner: pipe(node, get("arguments.0.callee.name")) },
-      }),
+      }), reportTo(context)),
     ),
   }),
 };

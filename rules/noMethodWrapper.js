@@ -1,4 +1,5 @@
 import { edgeAt } from "./preferFirstLast.js";
+import { nativeReduceRight } from "./preferReduceRight.js";
 import { and, callProp, eq, get, identity, isEmpty, isIn, map, not, or, pipe, some, switchCase, tap } from "riocuru";
 import { combinatorName, comparisons, declaredValue } from "./bindings.js";
 import { isComputedArgument } from "./noComputedCallpropArgument.js";
@@ -46,6 +47,7 @@ const eligible = ({ context, arrow }) =>
   and(
     eq(get("type"), "CallExpression"),
     not(edgeAt),
+    not(nativeReduceRight),
     eq(get("callee.type"), "MemberExpression"),
     not(get("callee.computed")),
     eq(get("callee.object.type"), "Identifier"),

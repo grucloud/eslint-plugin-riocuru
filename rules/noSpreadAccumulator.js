@@ -1,3 +1,4 @@
+import { reportTo } from "./report.js";
 import { and, eq, first, get, isEmpty, not, or, pipe, switchCase, tap } from "riocuru";
 import { calls } from "./bindings.js";
 
@@ -70,6 +71,6 @@ export default {
   },
   create: (context) => ({
     CallExpression: tap.if(spreadReduce(context), (node) =>
-      pipe(node, formOf, tap.if(Boolean, (messageId) => context.report({ node, messageId })))),
+      pipe(node, formOf, tap.if(Boolean, pipe((messageId) => ({ node, messageId }), reportTo(context))))),
   }),
 };

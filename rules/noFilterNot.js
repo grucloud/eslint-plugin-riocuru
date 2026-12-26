@@ -1,3 +1,4 @@
+import { reportTo } from "./report.js";
 import { calls } from "./bindings.js";
 import { and, eq, get, pipe, tap } from "riocuru";
 
@@ -17,11 +18,10 @@ export default {
         pipe(get("arguments.0"), calls(context)("not")),
         eq(get("arguments.0.arguments.length"), 1),
       ),
-      (node) =>
-        context.report({
+      pipe((node) => ({
           node,
           message: "Use filterOut(f) from riocuru instead of filter(not(f)).",
-        }),
+        }), reportTo(context)),
     ),
   }),
 };
