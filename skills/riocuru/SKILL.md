@@ -57,7 +57,7 @@ export default [...riocuru.configs.recommended];
 | [`riocuru/no-object-assign-mutation`](references/no-object-assign-mutation.md) | `Object.assign(a, { b })` | `pipe(a, assign({ b: () => b }))` |
 | [`riocuru/no-assign-state-mutation`](references/no-assign-state-mutation.md) | `assign({ f: (s) => () => { s.a = 1; } })` | `assign({ f: ({ session }) => () => { session.a = 1; } })` |
 | [`riocuru/no-copy-spread`](references/no-copy-spread.md) | `(a) => ({ ...f(a) })` | `f` |
-| [`riocuru/no-passthrough-wrapper`](references/no-passthrough-wrapper.md) | `(a) => f(a)` / `(a) => a` | `f` / `identity` |
+| [`riocuru/no-passthrough-wrapper`](references/no-passthrough-wrapper.md) | `(a) => f(a)` / `(a) => a` / `tap(x => console.log(x))` | `f` / `identity` / `tap(console.log)` |
 | [`riocuru/no-finally`](references/no-finally.md) | `pipe(a, f).finally(clean)` | `pipe(a, tryCatch(f, undefined, clean))` |
 | [`riocuru/no-pipe-chain`](references/no-pipe-chain.md) | `f(a).then(g)` / `f(a).catch(g)` | `pipe(a, f, g)` / `pipe(a, tryCatch(f, g))` |
 | [`riocuru/no-pipe-in-binary`](references/no-pipe-in-binary.md) | `acc.n + pipe(x, f)` | compute in `all`/`assign`, then `acc.n + delta` |

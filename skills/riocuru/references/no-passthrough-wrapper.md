@@ -144,3 +144,25 @@ formatPrice;
 ```js
 identity;
 ```
+
+## Console methods inside tap
+
+| Bad | Good |
+| --- | --- |
+| `tap(x => console.method(x))` | `tap(console.method)` |
+
+**Bad**
+
+```js
+pipe(report, renderText, tap((text) => console.log(text)), saveReport);
+```
+
+**Good**
+
+```js
+pipe(report, renderText, tap(console.log), saveReport);
+```
+
+Here `tap` receives one string. Passing the global console method directly logs that string and lets `saveReport` receive it unchanged. The same applies to `console.error`, `console.warn` and `console.debug`.
+
+Keep `tap(x => console.log("received", x))` when the callback adds context. Also keep `map(tap(x => console.log(x)))` when only the item should appear in the log. In that position `tap` forwards the index and collection too.

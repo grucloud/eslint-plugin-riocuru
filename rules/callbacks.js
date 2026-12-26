@@ -1,5 +1,5 @@
 import { and, callProp, eq, every, get, gt, identity, isIn, isString, not, or, pipe, some, switchCase } from "riocuru";
-import { combinatorName, declaredValue, definition, isEagerPipe, isPipe } from "./bindings.js";
+import { calls, combinatorName, declaredValue, definition, isEagerPipe, isPipe } from "./bindings.js";
 
 // Collection callbacks receive more than the item. A rest parameter and
 // `arguments` can observe these arguments even without a second formal.
@@ -47,13 +47,32 @@ const forwardedStage = (context) => (node) =>
   ));
 const singleValue = (context) => or(laterPipeStage(context), forwardedStage(context));
 
+// tap forwards all arguments. Keep the adapter when a collection or another
+// caller can supply extra values that console would also print.
+const consoleTap = (context) =>
+  and(
+    eq(get("body.callee.object.name"), "console"),
+    pipe(
+      get("parent"),
+      and(
+        calls(context)("tap"),
+        eq(get("arguments.length"), 1),
+        or(
+          singleValue(context),
+          and(not(eq(get("parent.type"), "CallExpression")), not(usedAsCallback(context))),
+          (call) => pipe(call, and(eq(get("parent.callee"), call), eq(get("parent.arguments.length"), 1))),
+        ),
+      ),
+    ),
+  );
+
 // Keep opaque callbacks passed to other functions. Their caller may supply
 // an index, an error or additional resolver arguments.
 export const keepAdapter = (context) =>
   or(
     pipe(get("body.callee"), sensitiveBuiltin),
     pipe(get("body.callee"), declaredValue(context), usesExtraArgs),
-    and(eq(get("parent.type"), "CallExpression"), not(singleValue(context))),
+    and(eq(get("parent.type"), "CallExpression"), not(singleValue(context)), not(consoleTap(context))),
     eq(get("parent.type"), "NewExpression"),
     usedAsCallback(context),
   );

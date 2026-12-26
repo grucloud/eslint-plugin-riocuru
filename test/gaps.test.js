@@ -104,6 +104,17 @@ tester.run("pipe diagnostic", plugin.rules["no-data-last-combinator"], {
 check({
   name: "no-passthrough-wrapper",
   valid: [
+    "tap(console.log)",
+    "tap(text => console.log('received', text))",
+    "tap(text => console.log(text.trim()))",
+    "tap(() => console.log('ready'))",
+    "tap(x => logger.log(x))",
+    "tap(x => send(x))",
+    "const console = logger; tap(x => console.log(x))",
+    "import { tap } from 'other'; tap(x => console.log(x))",
+    "map(tap(x => console.log(x)))",
+    "const logItem = tap(x => console.log(x)); map(logItem)",
+    "tap(x => console.log(x))(value, index)",
     "const parse = x => unknown(x); map(parse)",
     "map(x => parseInt(x))",
     "items.map(x => parseInt(x))",
@@ -114,7 +125,14 @@ check({
     "function read(x) { return arguments.length } const f = x => read(x)",
     "new Task(x => work(x))",
   ],
-  invalid: ["const normalize = x => format(x)"],
+  invalid: [
+    "const normalize = x => format(x)",
+    "tap(text => console.log(text))",
+    "pipe(load, tap(err => console.error(err)))",
+    "import { tap as inspect } from 'riocuru'; inspect(x => console.warn(x))",
+    "import * as r from 'riocuru'; r.tap(x => console.debug(x))",
+    "tap(x => console.info(x))(value)",
+  ],
 });
 
 check({
