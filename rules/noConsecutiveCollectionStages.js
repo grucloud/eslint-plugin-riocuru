@@ -1,20 +1,38 @@
-import { canCombine } from "./callbacks.js";
+import { buildsValue, canCombine, usesItemAndIndex } from "./callbacks.js";
 import { calls, isPipe, pipeStages } from "./bindings.js";
-import { and, eq, forEach, get, identity, pipe, switchCase, tap } from "riocuru";
+import { and, eq, forEach, get, identity, or, pipe, switchCase, tap } from "riocuru";
 
-const isUnaryStage = (context) => (name) =>
+const isStageOf = ({ context, name, callback }) =>
   and(
     eq(get("type"), "CallExpression"),
     calls(context)(name),
     eq(get("arguments.length"), 1),
-    pipe(get("arguments.0"), canCombine(context)),
+    pipe(get("arguments.0"), callback),
   );
+
+const isUnaryStage = (context) => (name) =>
+  isStageOf({ context, name, callback: canCombine(context) });
 
 const isPair = (context) => ({ first, second }) =>
   and(
     pipe(get("prev"), isUnaryStage(context)(first)),
     pipe(get("next"), isUnaryStage(context)(second)),
   );
+
+// The callback of flatMap can do anything: that of map has no effect, and runs just before it.
+const isMapFlatMap = (context) =>
+  and(
+    pipe(get("prev"), isStageOf({ context, name: "map", callback: buildsValue(context) })),
+    pipe(get("next"), isStageOf({ context, name: "flatMap", callback: or(usesItemAndIndex, canCombine(context)) })),
+  );
+
+const reportFlatMap =
+  (context) =>
+  ({ next }) =>
+    context.report({
+      node: next,
+      message: "Combine consecutive map(f), flatMap(g) stages into flatMap(pipe(f, g)), or flatMap((x, i) => pipe(x, f, …)) when g uses the index.",
+    });
 
 const reportNext =
   (context) =>
@@ -35,6 +53,8 @@ const checkConsecutivePair = (context) =>
     reportNext(context)("map(f), some(g) stages into some(pipe(f, g))."),
     isPair(context)({ first: "map", second: "every" }),
     reportNext(context)("map(f), every(g) stages into every(pipe(f, g))."),
+    isMapFlatMap(context),
+    reportFlatMap(context),
     identity,
   );
 
@@ -43,7 +63,7 @@ export default {
     type: "suggestion",
     docs: {
       description:
-        "Combine adjacent map/filter/some/every stages in pipe(...) into single-pass pipelines",
+        "Combine adjacent map/filter/flatMap/some/every stages in pipe(...) into single-pass pipelines",
     },
     schema: [],
   },

@@ -148,3 +148,41 @@ export const canCombine = (context) =>
       ),
     ),
   );
+
+// An object, a list or a text made of values that are only read, such as { [names[0]]: key, value }
+const builtBody = (node) =>
+  pipe(node,
+    or(
+      simpleBody,
+      and(
+        eq(get("type"), "MemberExpression"),
+        pipe(get("object"), builtBody),
+        or(not(get("computed")), pipe(get("property"), simpleBody)),
+      ),
+      and(eq(get("type"), "ObjectExpression"), pipe(get("properties"), every(builtProperty))),
+      and(eq(get("type"), "ArrayExpression"), pipe(get("elements"), every(and(Boolean, builtBody)))),
+      and(eq(get("type"), "TemplateLiteral"), pipe(get("expressions"), every(builtBody))),
+    ),
+  );
+
+const builtProperty = and(
+  eq(get("type"), "Property"),
+  pipe(get("value"), builtBody),
+  or(not(get("computed")), pipe(get("key"), builtBody)),
+);
+
+const isArrow = and(eq(get("type"), "ArrowFunctionExpression"), not(get("async")));
+
+// A callback that only builds a value from the item: it can run just before the next one.
+export const buildsValue = (context) =>
+  or(
+    canCombine(context),
+    and(isArrow, not(usesExtraArgs), pipe(get("body"), builtBody)),
+  );
+
+// An inline callback of the item and its index, which map keeps. The collection is another one after map.
+export const usesItemAndIndex = and(
+  isArrow,
+  pipe(get("params.length"), isIn([1, 2])),
+  not(pipe(get("params"), some(eq(get("type"), "RestElement")))),
+);

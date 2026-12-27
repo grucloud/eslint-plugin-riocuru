@@ -30,7 +30,36 @@ Combining `map(save)` with `some(isOk)` can skip writes after the first success.
 
 The rule combines callbacks it can trust: names, `get`, `eq`, `lt`, `lte`, `gt` and `gte`, `callProp` of a string method such as `startsWith` or `trim`, and arrows that only read values, compute, and call string methods or `test` on a regex literal without the `g` or `y` flag. It skips arrows that call other functions, methods that write such as `push`, and a global regex, whose `test` moves its `lastIndex`.
 
-### 3. Inspect one row or the entire batch
+### 3. `map` followed by `flatMap`
+
+The callback of `map` must only build a value from the item: read fields, and make an object, a list or a text of them. It then runs just before the callback of `flatMap`, which can do anything.
+
+`map` keeps the index, so the callback of `flatMap` can use it. Keep the arrow, and start from the item:
+
+```js
+// Bad
+pipe(
+  Object.entries,
+  map(([key, value]) => ({ key, value })),
+  flatMap((entry, i) => fields({ path: `entry.${i + 1}` })(entry)),
+);
+
+// Good
+pipe(
+  Object.entries,
+  flatMap((entry, i) =>
+    pipe(
+      entry,
+      ([key, value]) => ({ key, value }),
+      fields({ path: `entry.${i + 1}` }),
+    ),
+  ),
+);
+```
+
+The rule skips a callback of `flatMap` that takes the collection as its third argument: without `map`, it is another collection. It also skips imported functions and configured calls such as `flatMap(createReader(options))`, which may use it.
+
+### 4. Inspect one row or the entire batch
 
 Inspect one parsed row at a time inside the mapper. To inspect the entire parsed batch, keep two maps and put the tap between them.
 
@@ -56,6 +85,18 @@ pipe(map(parseRow), map(normalizeRow));
 
 ```js
 map(pipe(parseRow, normalizeRow));
+```
+
+**Bad**
+
+```js
+pipe(map(get("orders")), flatMap(get("lines")));
+```
+
+**Good**
+
+```js
+flatMap(get("orders.lines"));
 ```
 
 **Bad**

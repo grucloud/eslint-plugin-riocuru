@@ -27,7 +27,7 @@ export default [...riocuru.configs.recommended];
 | [`riocuru/no-compose-data`](references/no-compose-data.md) | `compose(map(f), filter(p))` | `pipe(filter(p), map(f))` |
 | [`riocuru/no-computed-callprop-argument`](references/no-computed-callprop-argument.md) | `pipe(obj, callProp("send", f(a)))` | `pipe(a, f, send(obj))` |
 | [`riocuru/no-computed-method-argument`](references/no-computed-method-argument.md) | `(r) => r.send(f(a))` | `pipe(all({ r: identity, b: () => f(a) }), ({ r, b }) => r.send(b))` |
-| [`riocuru/no-consecutive-collection-stages`](references/no-consecutive-collection-stages.md) | `[map(f), map(g)]` / `[filter(f), filter(g)]` | `map(pipe(f, g))` / `filter(and(f, g))` |
+| [`riocuru/no-consecutive-collection-stages`](references/no-consecutive-collection-stages.md) | `[map(f), map(g)]` / `[map(f), flatMap(g)]` / `[filter(f), filter(g)]` | `map(pipe(f, g))` / `flatMap(pipe(f, g))` / `filter(and(f, g))` |
 | [`riocuru/no-data-last-combinator`](references/no-data-last-combinator.md) | `switchCase(f, g, h)(a)` | `pipe(a, switchCase(f, g, h))` |
 | [`riocuru/no-destructure-call`](references/no-destructure-call.md) | `({ a }) => f(a)` / `({ a }) => f(a.b)` | `pipe(get("a"), f)` / `pipe(get("a.b"), f)` |
 | [`riocuru/no-destructure-pipe-wrapper`](references/no-destructure-pipe-wrapper.md) | `({ a }) => pipe(a, f)` | `pipe(get("a"), f)` |
@@ -39,6 +39,7 @@ export default [...riocuru.configs.recommended];
 | [`riocuru/no-filter-not`](references/no-filter-not.md) | `filter(not(f))` | `filterOut(f)` |
 | [`riocuru/no-imperative-control-flow`](references/no-imperative-control-flow.md) | `async x => g(await f(x))` | `pipe(f, g)` |
 | [`riocuru/no-inline-call-argument`](references/no-inline-call-argument.md) | `pipe(() => read(4))`<br>`pipe(() => parseArgs({ allowPositionals: true }), main)()`<br>`pipe(id => JSON.stringify({ id }))` | `pipe(() => 4, read)`<br>`pipe({ allowPositionals: true }, parseArgs, main)`<br>`pipe(id => ({ id }), JSON.stringify)` |
+| [`riocuru/no-inline-config-call`](references/no-inline-config-call.md) | `f({ … })("x")` / `f({ … })(x)`, with the object over several lines | `pipe({ … }, f, applyTo("x"))` / `pipe(x, f({ … }))` |
 | [`riocuru/no-inline-negation`](references/no-inline-negation.md) | `() => !a` | `not(() => a)` |
 | [`riocuru/no-logical-operators`](references/no-logical-operators.md) | `x => f(x) && g(x)` / `x => f(x) \|\| g(x)` | `and(f, g)` / `or(f, g)` |
 | [`riocuru/no-manual-includes`](references/no-manual-includes.md) | `(x) => list.includes(x)` | `isIn(list)` |

@@ -1416,6 +1416,27 @@ tester.run(
       "pipe(keys, filter((key) => key[m]()), filter(callProp('endsWith', 'x')));",
       "pipe(keys, filter((key) => cache.add(key)), filter(callProp('endsWith', 'x')));",
       "pipe(keys, filter((key) => f(key).trim()), filter(callProp('endsWith', 'x')));",
+      "pipe(xs, flatMap(f), map(g));",
+      "pipe(xs, map(f), tap(log), flatMap(g));",
+      "pipe(xs, map.series(f), flatMap(g));",
+      // The callback of map has an effect, waits, or uses the index
+      "pipe(xs, map((x) => save(x)), flatMap((x) => read(x)));",
+      "pipe(xs, map((x) => ({ id: save(x) })), flatMap((x) => read(x)));",
+      "pipe(xs, map((x) => ({ [save(x)]: x })), flatMap((x) => read(x)));",
+      "pipe(xs, map((x) => ({ ...x })), flatMap((x) => read(x)));",
+      "pipe(xs, map((x) => [save(x)]), flatMap((x) => read(x)));",
+      "pipe(xs, map((x) => [, x]), flatMap((x) => read(x)));",
+      "pipe(xs, map((x) => `${save(x)}`), flatMap((x) => read(x)));",
+      "pipe(xs, map((x) => x[save(x)]), flatMap((x) => read(x)));",
+      "pipe(xs, map(async (x) => ({ x })), flatMap((x) => read(x)));",
+      "pipe(xs, map((x, i) => ({ x, i })), flatMap((x) => read(x)));",
+      // The callback of flatMap gets the collection, or is unknown
+      "pipe(xs, map((x) => ({ x })), flatMap((x, i, list) => list[i]));",
+      "pipe(xs, map((x) => ({ x })), flatMap((...args) => args));",
+      "pipe(xs, map((x) => ({ x })), flatMap((x, ...rest) => rest));",
+      "pipe(xs, map((x) => ({ x })), flatMap(() => next()));",
+      "pipe(xs, map((x) => ({ x })), flatMap(createReader(options)));",
+      "import read from 'reader'; pipe(xs, map((x) => ({ x })), flatMap(read));",
     ],
     invalid: [
       {
@@ -1436,6 +1457,16 @@ tester.run(
         code: "pipe(params, keys, filter(callProp('startsWith', prefix + '.')), filter(callProp('endsWith', suffix)), filter((key) => /^\\d+$/.test(key.slice(prefix.length + 1, key.length - suffix.length))));",
         errors: 2,
       },
+      {
+        code: "pipe(xs, map(f), flatMap(g));",
+        errors: [{ message: "Combine consecutive map(f), flatMap(g) stages into flatMap(pipe(f, g)), or flatMap((x, i) => pipe(x, f, …)) when g uses the index." }],
+      },
+      {
+        code: "pipe(input, map(([key, value]) => ({ [shape[0]]: key, [shape[1]]: value })), flatMap((entry, i) => pipe(entry, fields({ path: i }))));",
+        errors: 1,
+      },
+      { code: "pipe(xs, map((x) => [x.id, `n-${x.name}`, 'a' + x.b]), flatMap((x) => read(x)));", errors: 1 },
+      { code: "pipe(xs, map((x) => ({ x }).x.y), flatMap(async (x) => read(x)), map(get('id')), flatMap(get('list')));", errors: 1 },
       { code: "pipe(names, [filter((name) => name.trim().toLowerCase().includes(q)), filter(Boolean)]);", errors: 1 },
       {
         code: "pipe([map(f), every(g)]);",

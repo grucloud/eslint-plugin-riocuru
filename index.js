@@ -23,6 +23,7 @@ import noEmptyDefaultsDeep from "./rules/noEmptyDefaultsDeep.js";
 import noFilterNot from "./rules/noFilterNot.js";
 import noImperativeControlFlow from "./rules/noImperativeControlFlow.js";
 import noInlineCallArgument from "./rules/noInlineCallArgument.js";
+import noInlineConfigCall from "./rules/noInlineConfigCall.js";
 import noInlineNegation from "./rules/noInlineNegation.js";
 import noLogicalOperators from "./rules/noLogicalOperators.js";
 import noManualIncludes from "./rules/noManualIncludes.js";
@@ -97,6 +98,7 @@ export const rules = {
   "no-filter-not": noFilterNot,
   "no-imperative-control-flow": noImperativeControlFlow,
   "no-inline-call-argument": noInlineCallArgument,
+  "no-inline-config-call": noInlineConfigCall,
   "no-inline-negation": noInlineNegation,
   "no-logical-operators": noLogicalOperators,
   "no-manual-includes": noManualIncludes,
@@ -154,7 +156,7 @@ export const rules = {
 const plugin = {
   meta: {
     name: "eslint-plugin-riocuru",
-    version: "0.60.0",
+    version: "0.61.0",
   },
   rules,
   configs: {},
@@ -213,6 +215,7 @@ export const configs = {
         "riocuru/no-filter-not": "error",
         "riocuru/no-imperative-control-flow": "error",
         "riocuru/no-inline-call-argument": "error",
+        "riocuru/no-inline-config-call": "error",
         "riocuru/no-inline-negation": "error",
         "riocuru/no-logical-operators": "error",
         "riocuru/no-manual-includes": "error",
