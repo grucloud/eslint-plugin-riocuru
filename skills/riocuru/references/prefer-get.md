@@ -131,6 +131,7 @@ A `console` call is the exception: `(x) => console.log(x.a.b)` gives `pipe(get("
 It leaves alone:
 
 - `.length`, reported by `riocuru/prefer-size`, and number indexes, reported by `riocuru/prefer-first-last`;
+- a path with `constructor`, `x?.constructor?.name`: `get` reads the entries of a `Map`, not its properties, so `get("constructor.name")` gives `undefined` for a `Map`;
 - `x.a ?? fallback`;
 - a method of the parameter, `x.a()`, which needs its object;
 - a call with other arguments, `(x) => assert.equal(x.status, "valid")`: the stage after `get` would be a longer arrow, `(value) => assert.equal(value, "valid")`;

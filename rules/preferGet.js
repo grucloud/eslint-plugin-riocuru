@@ -1,4 +1,4 @@
-import { all, and, callProp, eq, first, forEach, get, identity, isEmpty, isString, last, lt, map, not, or, pipe, pluck, some, switchCase, tap, when } from "riocuru";
+import { all, and, callProp, eq, first, forEach, get, identity, includes, isEmpty, isString, last, lt, map, not, or, pipe, pluck, some, switchCase, tap, when } from "riocuru";
 import { calls, definition, isPipe, pipeStages } from "./bindings.js";
 
 // A key read by name or by a string literal: a.b, a["b-c"]
@@ -77,7 +77,10 @@ const arrowKeys = switchCase(
   ),
 );
 
-const readsFields = and(Array.isArray, not(isEmpty), notLength);
+// get reads the entries of a Map, not its properties: get("constructor.name") finds nothing in a Map.
+const notConstructor = not(includes("constructor"));
+
+const readsFields = and(Array.isArray, not(isEmpty), notLength, notConstructor);
 
 const unchain = when(eq(get("type"), "ChainExpression"), get("expression"));
 
