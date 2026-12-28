@@ -10,6 +10,8 @@ const selector = (path) => ({ messageId: "selector", data: { path } });
 const call = ({ path, callee }) => ({ messageId: "call", data: { path, callee } });
 const wrap = ({ path, call, name = "value" }) => ({ messageId: "wrap", data: { path, name, call } });
 const logs = ({ path, callee }) => ({ messageId: "console", data: { path, callee } });
+const fallback = ({ path, fallback }) => ({ messageId: "fallback", data: { path, fallback } });
+const named = ({ path, fallback }) => ({ messageId: "name", data: { path, fallback } });
 const merge = (path) => ({ messageId: "merge", data: { path } });
 const tester = new RuleTester({ languageOptions: { ecmaVersion: "latest", sourceType: "module" } });
 tester.run(name, plugin.rules[name], {
@@ -26,7 +28,15 @@ tester.run(name, plugin.rules[name], {
     "(x) => x[key]",
     "(x) => x.a()",
     "(x) => y.a",
-    "(x) => x.a ?? fallback",
+    // get("a", undefined) returns a null as is
+    "(x) => x.a ?? undefined",
+    "(x) => x ?? 1",
+    "(x) => x.length ?? 1",
+    "(x) => x.f() ?? 1",
+    "(x) => x.a ?? x.b ?? 1",
+    "(x) => x.a || 1",
+    "(x) => x.a + 1",
+    "async (x) => x.a ?? 1",
     "(x, index) => x.a",
     "async (x) => x.a",
     "function f(x) { return x.a }",
@@ -69,6 +79,24 @@ tester.run(name, plugin.rules[name], {
     { code: '(x) => x["a-b"]', errors: [selector('"a-b"')] },
     { code: '(x) => x["a.b"]', errors: [selector('["a.b"]')] },
     { code: '(x) => x.a["b[0]"]', errors: [selector('["a","b[0]"]')] },
+    { code: "(x) => x.a?.b ?? 1", errors: [fallback({ path: '"a.b"', fallback: "1" })] },
+    { code: "(x) => x.a ?? -1", errors: [fallback({ path: '"a"', fallback: "-1" })] },
+    { code: "(x) => x.a ?? []", errors: [fallback({ path: '"a"', fallback: "[]" })] },
+    { code: "(x) => x.a ?? {}", errors: [fallback({ path: '"a"', fallback: "{}" })] },
+    { code: "(x) => x.a ?? `b`", errors: [fallback({ path: '"a"', fallback: "`b`" })] },
+    { code: "({ a }) => a ?? null", errors: [fallback({ path: '"a"', fallback: "null" })] },
+    // Computed at each call, as with ??
+    { code: "(x) => x.a ?? now()", errors: [fallback({ path: '"a"', fallback: "() => now()" })] },
+    { code: "(x) => x.a ?? [b]", errors: [fallback({ path: '"a"', fallback: "() => [b]" })] },
+    { code: "(x) => x.a ?? o.b", errors: [fallback({ path: '"a"', fallback: "() => o.b" })] },
+    { code: "(x) => x.a ?? x.b", errors: [fallback({ path: '"a"', fallback: "(x) => x.b" })] },
+    { code: "(x) => x.a ?? x", errors: [fallback({ path: '"a"', fallback: "(x) => x" })] },
+    { code: '(m) => m.traits?.["a.b"] ?? upper(wire(key)(m))', errors: [fallback({ path: '["traits","a.b"]', fallback: "(m) => upper(wire(key)(m))" })] },
+    // The variable has another value, or none yet, when the stage is built
+    { code: "let d = 1; const f = (x) => x.a ?? d; d = 2;", errors: [fallback({ path: '"a"', fallback: "() => d" })] },
+    { code: "const f = (x) => x.a ?? d; const d = 1;", errors: [fallback({ path: '"a"', fallback: "() => d" })] },
+    { code: "(d) => (x) => x.a ?? d", errors: [named({ path: '"a"', fallback: "d" })] },
+    { code: "const d = 1; const f = (x) => x.a ?? d;", errors: [named({ path: '"a"', fallback: "d" })] },
     { code: "({ a }) => a", errors: [selector('"a"')] },
     { code: '({ "a": b }) => b', errors: [selector('"a"')] },
     { code: "({ a: { b: { c } } }) => c", errors: [selector('"a.b.c"')] },

@@ -1,8 +1,8 @@
 import { reportTo } from "./report.js";
 import { definition, isPipe, pipeStages } from "./bindings.js";
-import { and, eq, forEach, get, not, or, pipe, tap } from "riocuru";
+import { and, eq, forEach, get, identity, not, or, pipe, tap } from "riocuru";
 
-const consoleMethod = (node) => node.body?.callee ?? node;
+const consoleMethod = get("body.callee", identity);
 
 const isBareConsole = (context) =>
   and(

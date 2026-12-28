@@ -10,6 +10,8 @@
 | `(x) => x?.a?.b` | `get("a.b")` |
 | `(x) => x["a.b"]` | `get(["a.b"])` |
 | `({ a: { b } }) => b` | `get("a.b")` |
+| `(x) => x.a?.b ?? 1` | `get("a.b", 1)` |
+| `(x) => x.a ?? f(x)` | `get("a", f)` |
 | `(x) => f(x.a.b)` | `pipe(get("a.b"), f)` |
 | `(x) => o.f(x.a.b)` | `pipe(get("a.b"), (value) => o.f(value))` |
 | `(x) => console.log(x.a.b)` | `pipe(get("a.b"), tap(console.log))` |
@@ -32,6 +34,34 @@ const newAccountUrl = (directory) => directory.newAccount;
 ```js
 const newAccountUrl = get("newAccount");
 ```
+
+## Name of a member, with a default
+
+`get(path, fallback)` uses the fallback for `undefined` and `null`, like `??`. A function gets the input of the stage, and runs only when it is needed.
+
+**Bad**
+
+```js
+const wire = (fallback) => (member) => member.traits?.["smithy.api#xmlName"] ?? fallback;
+
+const requestName = (key) => (member) =>
+  member.traits?.["aws.protocols#ec2QueryName"] ?? upper(wire(key)(member));
+```
+
+**Good**
+
+```js
+const wire = (fallback) => get(["traits", "smithy.api#xmlName"], fallback);
+
+const requestName = (key) =>
+  get(["traits", "aws.protocols#ec2QueryName"], pipe(wire(key), upper));
+```
+
+The two forms differ in when they read the fallback, and in what they do with a function:
+
+- `get` computes its fallback once, when the stage is built. For `x.a ?? now()` the rule suggests `get("a", () => now())`, which computes it at each call. It does the same for a variable which changes, or which is declared further down.
+- `get` calls a fallback which is a function, where `??` returns it. When the variable holds a function, write `() => fallback`.
+- `get("items", [])` returns the same array each time. When a caller changes it, write `() => []`.
 
 ## Domains of the presented challenges
 
@@ -132,7 +162,8 @@ It leaves alone:
 
 - `.length`, reported by `riocuru/prefer-size`, and number indexes, reported by `riocuru/prefer-first-last`;
 - a path with `constructor`, `x?.constructor?.name`: `get` reads the entries of a `Map`, not its properties, so `get("constructor.name")` gives `undefined` for a `Map`;
-- `x.a ?? fallback`;
+- `x.a ?? undefined`, which turns `null` into `undefined`: `get("a", undefined)` returns the `null`;
+- a chain of defaults, `x.a ?? x.b ?? 1`;
 - a method of the parameter, `x.a()`, which needs its object;
 - a call with other arguments, `(x) => assert.equal(x.status, "valid")`: the stage after `get` would be a longer arrow, `(value) => assert.equal(value, "valid")`;
 - a call using the parameter more than once, `x.f(x.a)`: after `get`, the next stage has the field, not the parameter;

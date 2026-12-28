@@ -1,5 +1,5 @@
-import { all, and, callProp, eq, first, forEach, get, identity, includes, isEmpty, isString, last, lt, map, not, or, pipe, pluck, some, switchCase, tap, when } from "riocuru";
-import { calls, definition, isPipe, pipeStages } from "./bindings.js";
+import { all, and, callProp, eq, first, forEach, get, gt, identity, includes, isEmpty, isString, last, lt, map, not, or, pipe, pluck, some, switchCase, tap, when } from "riocuru";
+import { calls, definition, isDefinedLater, isPipe, pipeStages, variableOf } from "./bindings.js";
 
 // A key read by name or by a string literal: a.b, a["b-c"]
 const memberKey = switchCase(
@@ -144,6 +144,65 @@ const isConsoleCall = pipe(bodyCall, get("callee"), and(
   eq(get("object.name"), "console"),
 ));
 
+// x.a?.b ?? fallback, a read with a default
+const isDefault = and(eq(get("body.type"), "LogicalExpression"), eq(get("body.operator"), "??"));
+
+const defaultKeys = pipe(all({ params: get("params"), body: get("body.left") }), arrowKeys);
+
+const isUndefinedName = and(eq(get("type"), "Identifier"), eq(get("name"), "undefined"));
+
+// x.a ?? undefined turns null into undefined: get("a", undefined) does not
+const readsDefault = and(
+  selectorKeys,
+  isDefault,
+  pipe(defaultKeys, readsFields),
+  not(pipe(get("body.right"), isUndefinedName)),
+);
+
+const isEmptyLiteral = or(
+  and(eq(get("type"), "ArrayExpression"), pipe(get("elements"), isEmpty)),
+  and(eq(get("type"), "ObjectExpression"), pipe(get("properties"), isEmpty)),
+  and(eq(get("type"), "TemplateLiteral"), pipe(get("expressions"), isEmpty)),
+);
+
+const isConstantValue = or(
+  eq(get("type"), "Literal"),
+  isEmptyLiteral,
+  and(eq(get("type"), "UnaryExpression"), eq(get("argument.type"), "Literal")),
+);
+
+const isAssignedAgain = pipe(get("references", []), some(and(callProp("isWrite"), not(get("init")))));
+
+// A name whose value is the same when the stage is built: not the parameter, nor a variable set later
+const isFixedName = (context) => and(
+  eq(get("body.right.type"), "Identifier"),
+  (arrow) => pipe(arrow, get("body.right"), definition(context), not(eq(get("node"), arrow))),
+  not(isDefinedLater(context)("body.right")),
+  pipe(get("body.right"), variableOf(context), not(isAssignedAgain)),
+);
+
+// The left side reads the parameter once: a second reference is in the fallback
+const usesParameter = (context) => pipe(
+  (arrow) => context.sourceCode.getDeclaredVariables(arrow),
+  gt(get("0.references.length"), 1),
+);
+
+const textOf = (context) => (node) => context.sourceCode.getText(node);
+
+const lazyText = (context) => pipe(
+  all({
+    parameter: switchCase(usesParameter(context), pipe(get("params.0"), textOf(context)), ""),
+    fallback: pipe(get("body.right"), textOf(context)),
+  }),
+  ({ parameter, fallback }) => `(${parameter}) => ${fallback}`,
+);
+
+const fallbackText = (context) => switchCase(
+  or(pipe(get("body.right"), isConstantValue), isFixedName(context)),
+  pipe(get("body.right"), textOf(context)),
+  lazyText(context),
+);
+
 // A path get reads: "a.b", or ["a", "b.c"] when a key holds a separator
 const pathText = switchCase(
   some(or(callProp("includes", "."), callProp("includes", "["), callProp("includes", "]"))),
@@ -158,8 +217,8 @@ const stringGet = (context) => and(
   pipe(get("arguments.0.value"), isString),
 );
 
-const report = (context) => ({ node, path, messageId, callee, name, call }) =>
-  context.report({ node, messageId, data: { path, callee, name, call } });
+const report = (context) => ({ node, path, messageId, callee, name, call, fallback }) =>
+  context.report({ node, messageId, data: { path, callee, name, call, fallback } });
 
 export default {
   meta: {
@@ -168,6 +227,8 @@ export default {
     schema: [],
     messages: {
       selector: "Use get({{path}}) instead of the selector arrow.",
+      fallback: "Use get({{path}}, {{fallback}}) instead of the selector arrow.",
+      name: "Use get({{path}}, {{fallback}}) instead of the selector arrow. get calls a function: if {{fallback}} is one, use () => {{fallback}}.",
       call: "Use pipe(get({{path}}), {{callee}}) instead of the selector arrow.",
       wrap: "Use pipe(get({{path}}), ({{name}}) => {{call}}) instead of the selector arrow.",
       console: "Use pipe(get({{path}}), tap({{callee}})) instead of the selector arrow.",
@@ -179,6 +240,18 @@ export default {
       tap.if(
         and(selectorKeys, pipe(arrowKeys, readsFields)),
         pipe(all({ node: identity, path: pipe(arrowKeys, pathText), messageId: "selector" }), report(context)),
+      ),
+      tap.if(
+        readsDefault,
+        pipe(
+          all({
+            node: identity,
+            path: pipe(defaultKeys, pathText),
+            fallback: fallbackText(context),
+            messageId: switchCase(isFixedName(context), "name", "fallback"),
+          }),
+          report(context),
+        ),
       ),
       tap.if(
         and(selectorKeys, fieldCall(context)),
