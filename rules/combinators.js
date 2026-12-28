@@ -40,6 +40,7 @@ export const COMBINATORS = [
   "prepend",
   "reduce",
   "reduceRight",
+  "scan",
   "set",
   "some",
   "switchCase",
