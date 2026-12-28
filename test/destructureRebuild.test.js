@@ -36,6 +36,8 @@ tester.run("no-destructure-rebuild", plugin.rules["no-destructure-rebuild"], {
     "const f = ({ a }) => pipe(a, () => ({ a }), next);",
     // No updated fields (just passing through / applying defaults)
     "const f = ({ a, b = 1 }) => ({ data: { a, b } });",
+    // Adds new fields to a smaller config object (different shape)
+    "const f = ({ a, b }) => pipe(a, (c) => ({ a, b, c }), next);",
   ],
   invalid: [
     {

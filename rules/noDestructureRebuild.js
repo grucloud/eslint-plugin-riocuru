@@ -74,6 +74,7 @@ const rebuildsParam = (properties) =>
   pipe(
     destructuredFields,
     and(
+      pipe(size, eq(properties.length)),
       every(hasKey(properties)),
       pipe(filter(hasPassthrough(properties)), size, lt(1)),
       hasUpdate(properties),

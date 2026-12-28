@@ -36,8 +36,8 @@ Listing every unchanged destructured binding in a nested object literal duplicat
 
 Reports an `ObjectExpression` nested inside a single-parameter function whose parameter is an `ObjectPattern` when:
 
-- every destructured key is present in the object literal,
+- the object literal has the exact same set of keys as the destructured parameter,
 - at least two destructured bindings are passed through unchanged, and
-- at least one field in the object literal is updated or added.
+- at least one field in the object literal is updated.
 
 Direct arrow returns (`({ a, b }) => ({ a, b: b + 1 })`) are skipped here and left to `no-manual-pick` and `prefer-all`. Subset projections (`({ a, b, c }) => pipe(a, () => ({ a, b }), next)`) are allowed.
