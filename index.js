@@ -14,6 +14,7 @@ import noCopySpread from "./rules/noCopySpread.js";
 import noDataLastCombinator from "./rules/noDataLastCombinator.js";
 import noDestructureCall from "./rules/noDestructureCall.js";
 import noDestructurePipeWrapper from "./rules/noDestructurePipeWrapper.js";
+import noDestructureRebuild from "./rules/noDestructureRebuild.js";
 import noDuplicateSwitchcaseCall from "./rules/noDuplicateSwitchcaseCall.js";
 import noDynamicBracketLookup from "./rules/noDynamicBracketLookup.js";
 import noEagerCombinator from "./rules/noEagerCombinator.js";
@@ -89,6 +90,7 @@ export const rules = {
   "no-data-last-combinator": noDataLastCombinator,
   "no-destructure-call": noDestructureCall,
   "no-destructure-pipe-wrapper": noDestructurePipeWrapper,
+  "no-destructure-rebuild": noDestructureRebuild,
   "no-duplicate-switchcase-call": noDuplicateSwitchcaseCall,
   "no-dynamic-bracket-lookup": noDynamicBracketLookup,
   "no-eager-combinator": noEagerCombinator,
@@ -206,6 +208,7 @@ export const configs = {
         "riocuru/no-data-last-combinator": "error",
         "riocuru/no-destructure-call": "error",
         "riocuru/no-destructure-pipe-wrapper": "error",
+        "riocuru/no-destructure-rebuild": "error",
         "riocuru/no-duplicate-switchcase-call": "error",
         "riocuru/no-dynamic-bracket-lookup": "error",
         "riocuru/no-eager-combinator": "error",

@@ -31,6 +31,7 @@ export default [...riocuru.configs.recommended];
 | [`riocuru/no-data-last-combinator`](references/no-data-last-combinator.md) | `switchCase(f, g, h)(a)` | `pipe(a, switchCase(f, g, h))` |
 | [`riocuru/no-destructure-call`](references/no-destructure-call.md) | `({ a }) => f(a)` / `({ a }) => f(a.b)` | `pipe(get("a"), f)` / `pipe(get("a.b"), f)` |
 | [`riocuru/no-destructure-pipe-wrapper`](references/no-destructure-pipe-wrapper.md) | `({ a }) => pipe(a, f)` | `pipe(get("a"), f)` |
+| [`riocuru/no-destructure-rebuild`](references/no-destructure-rebuild.md) | `({ a, b, c }) => pipe(a, () => ({ a, b, c: c + 1 }), f)` | `(state) => pipe(state, set("c", state.c + 1), f)` |
 | [`riocuru/no-dynamic-bracket-lookup`](references/no-dynamic-bracket-lookup.md) | `(b) => a[b]` / `(a) => a[b]` | `(b) => pipe(a, get([b]))` / `get([b])` |
 | [`riocuru/no-eager-combinator`](references/no-eager-combinator.md) | `map(rows, f)` | `pipe(rows, map(f))` |
 | [`riocuru/no-eager-computed-pipe`](references/no-eager-computed-pipe.md) | `pipe(f(a), g)` / `pipe(a.b, f)` | `pipe(a, f, g)` / `pipe(a, get("b"), f)` |
@@ -134,6 +135,7 @@ export default [...riocuru.configs.recommended];
   - Bad: `({ a }) => f(a)` → Good: `pipe(get("a"), f)`
   - Bad: `({ a }) => f(a.b)` → Good: `pipe(get("a.b"), f)`
 - **No destructure-and-pipe (`riocuru/no-destructure-pipe-wrapper`):** unless a stage closes over `a`, compose `get("a")` directly.
+- **No destructure-and-rebuild (`riocuru/no-destructure-rebuild`):** keep a parameter as one object and update fields with `set`/`assign` instead of rebuilding all destructured keys in a nested stage.
   - Bad: `({ a }) => pipe(a, f, g)` → Good: `pipe(get("a"), f, g)`
 - **No redundant pipe forwarding (`riocuru/no-redundant-pipe-forward`):** return `pipe(...)` directly when stages do not close over the parameter or recurse on it.
   - Bad: `(a) => pipe(a, f, g)` → Good: `pipe(f, g)`
