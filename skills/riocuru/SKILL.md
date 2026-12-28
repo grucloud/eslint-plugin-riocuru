@@ -148,7 +148,7 @@ export default [...riocuru.configs.recommended];
   - `joinIn` (fixed file name vs. piped directory):
     - Bad: `const joinPath = (dir, file) => join(dir, file);` called as `assign({ path: ({ dir }) => joinPath(dir, "account.json") });`
     - Good: `const joinIn = (file) => (dir) => join(dir, file);` called as `assign({ path: pipe(get("dir"), joinIn("account.json")) });`
-- **Single parameter or options object ([`riocuru/no-multiple-params`](references/no-multiple-params.md)):** prefer `(a) => ...` or `({ a, b }) => ...` over positional `(a, b) => ...`, and take dependencies as parameters rather than reading module globals. Curried outer functions such as `(a, b) => ({ c, d }) => pipe(...)` and positional callbacks passed to calls are allowed.
+- **Single parameter or options object ([`riocuru/no-multiple-params`](references/no-multiple-params.md)):** prefer `(a) => ...` or `({ a, b }) => ...` over positional `(a, b) => ...`, and take dependencies as parameters rather than reading module globals. Curried outer functions such as `(a, b) => ({ c, d }) => pipe(...)` and positional callbacks passed to calls are allowed, also a named function used only as the callback of `reduce`, `reduceRight` or `scan`, or as the recovery of `tryCatch`.
 - **No selector parameters (`riocuru/no-selector-param`):** take the value directly and let the caller compose `pipe(get("a"), g)`.
   - Bad: `const f = (g) => pipe(g, h); const run = f(get("a"));` → Good: `const run = pipe(get("a"), h);`
 - **Function wrappers take an options object:** pass a wrapped handler inside the options object rather than data-last currying `f(a)(g)`.

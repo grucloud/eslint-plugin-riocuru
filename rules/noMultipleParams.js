@@ -1,4 +1,5 @@
-import { and, callProp, eq, get, gt, isIn, not, pipe, tap } from "riocuru";
+import { and, callProp, eq, every, filterOut, first, get, gt, identity, isEmpty, isIn, not, or, pipe, switchCase, tap } from "riocuru";
+import { calls } from "./bindings.js";
 
 const isCurriedOuter = pipe(get("body.type"), isIn(["ArrowFunctionExpression", "FunctionExpression"]));
 
@@ -31,11 +32,56 @@ const isProxyTrap = and(
   pipe(get("parent.key.name"), proxyTraps),
 );
 
-const shouldReport = and(
+const argumentAt = (index) => (id) => Object.is(id.parent.arguments[index], id);
+
+const isFold = (context) => or(calls(context)("reduce"), calls(context)("reduceRight"), calls(context)("scan"));
+
+// reduce(addLine, []) and tryCatch(read, recover): riocuru passes two arguments
+const isTwoArgumentCallback = (context) => and(
+  eq(get("parent.type"), "CallExpression"),
+  or(
+    and(pipe(get("parent"), isFold(context)), argumentAt(0)),
+    and(pipe(get("parent"), calls(context)("tryCatch")), argumentAt(1)),
+  ),
+);
+
+// The declaration which names the function: none for a function inside another one
+const declarationOf = switchCase(
+  eq(get("type"), "FunctionDeclaration"),
+  identity,
+  eq(get("parent.type"), "VariableDeclarator"),
+  get("parent"),
+  undefined,
+);
+
+const isExported = or(
+  pipe(get("parent.type"), isIn(["ExportNamedDeclaration", "ExportDefaultDeclaration"])),
+  eq(get("parent.parent.type"), "ExportNamedDeclaration"),
+);
+
+const usesOf = (context) => pipe(
+  (declaration) => context.sourceCode.getDeclaredVariables(declaration),
+  first,
+  get("references"),
+  filterOut(get("init")),
+);
+
+// A function with a name, which is only a callback
+const isNamedCallback = (context) => pipe(
+  declarationOf,
+  and(
+    Boolean,
+    not(isExported),
+    pipe(usesOf(context), and(not(isEmpty), every(pipe(get("identifier"), isTwoArgumentCallback(context))))),
+  ),
+);
+
+const shouldReport = (context) => and(
   gt(get("params.length"), 1),
   not(isCurriedOuter),
   not(isCallbackArg),
   not(isProxyTrap),
+  not(isNamedCallback(context)),
 );
 
 const report = (context) => (node) => context.report({ node, messageId: "multipleParams" });
@@ -52,8 +98,8 @@ export default {
     },
   },
   create: (context) => ({
-    ArrowFunctionExpression: tap.if(shouldReport, report(context)),
-    FunctionExpression: tap.if(shouldReport, report(context)),
-    FunctionDeclaration: tap.if(shouldReport, report(context)),
+    ArrowFunctionExpression: tap.if(shouldReport(context), report(context)),
+    FunctionExpression: tap.if(shouldReport(context), report(context)),
+    FunctionDeclaration: tap.if(shouldReport(context), report(context)),
   }),
 };
