@@ -1,4 +1,4 @@
-import { and, append, eq, get, gt, identity, isFunction, isIn, isString, keys, last, lt, not, or, pipe, switchCase } from "riocuru";
+import { all, and, append, eq, get, gt, identity, isFunction, isIn, isString, keys, last, lt, not, or, pipe, switchCase } from "riocuru";
 import { COMBINATORS } from "./combinators.js";
 
 const findVariable = (name) => (scope) =>
@@ -16,6 +16,23 @@ export const variableOf = (context) => (id) =>
   pipe(id, (node) => context.sourceCode.getScope(node), findVariable(id.name));
 
 export const definition = (context) => pipe(variableOf(context), get("defs.0"));
+
+const variableScope = (context) => (node) => context.sourceCode.getScope(node).variableScope;
+
+// const poll = pipe(wait, (x) => poll(x)): without the arrow, the function at this path of it is read before it has
+// a value. An enclosing function reads it later, when it runs.
+export const isDefinedLater = (context) => (path) => pipe(
+  all({
+    wrapper: identity,
+    scope: pipe(get("parent"), variableScope(context)),
+    variable: pipe(get(path), switchCase(eq(get("type"), "Identifier"), variableOf(context), undefined)),
+  }),
+  and(
+    eq(get("variable.defs.0.type"), "Variable"),
+    eq(get("variable.scope.variableScope"), get("scope")),
+    gt(get("variable.defs.0.node.range.1"), get("wrapper.range.0")),
+  ),
+);
 
 // Keep unbound names for global riocuru helpers and standalone examples.
 // A local declaration or an import from another package takes precedence.

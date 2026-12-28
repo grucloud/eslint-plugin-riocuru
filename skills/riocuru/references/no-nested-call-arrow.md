@@ -45,3 +45,15 @@ pipe(parseJSON, validateConfig);
 ```js
 pipe(loadCart, calculateTotal);
 ```
+
+## Allowed: a function defined further down
+
+`pipe(A, B)` reads both functions when the pipeline is built. When one of them is a `const`, `let` or `var` which gets its value later, as in a recursion, `pipe` fails with a `ReferenceError`. The arrow waits for the call, and stays:
+
+```js
+const resolveSource = (context) => resolve(toSource(context));
+
+const resolve = switchCase(hasSource, resolveSource, readKeys);
+```
+
+Inside a function, the names are read when the function runs, so the rule still reports the arrow there.

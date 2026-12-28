@@ -1,7 +1,7 @@
 import { reportTo } from "./report.js";
 import { keepAdapter } from "./callbacks.js";
 import { and, eq, get, identity, isEmpty, not, or, pipe, switchCase, when } from "riocuru";
-import { combinatorName, comparisons, isFunctionArg, isPipe, stageMember } from "./bindings.js";
+import { combinatorName, comparisons, isDefinedLater, isFunctionArg, isPipe, stageMember } from "./bindings.js";
 
 const isIdentityWrapper = and(
   eq(get("params.length"), 1),
@@ -118,7 +118,7 @@ export default {
         }),
         reportTo(context),
       ),
-      and(isUnaryCallWrapper(context), not(keepAdapter(context))),
+      and(isUnaryCallWrapper(context), not(keepAdapter(context)), not(isDefinedLater(context)("body.callee"))),
       (node) =>
         pipe(node,
           get("body.callee"),

@@ -20,6 +20,20 @@ A;
 
 An extra arrow gives the reader another call to check and the debugger another frame to step through. Keep a wrapper when it binds a receiver, discards arguments or adapts a callback signature.
 
+### Allowed: a function defined further down
+
+A stage is read when its pipeline is built. When the function is a `const`, `let` or `var` which gets its value later, as in a recursive pipeline, passing it directly fails with a `ReferenceError`. The arrow waits for the call, and stays:
+
+```js
+const poll = pipe(
+  wait,
+  ask,
+  switchCase(isDone, identity, (context) => poll(context)),
+);
+```
+
+Inside a function, the name is read when the function runs, so the rule still reports the wrapper there.
+
 ### Built-ins that need no receiver
 
 `Array.from`, `JSON.parse`, `Math.abs` and the other functions of `JSON`, `console`, `Math`, `Object`, `Array`, `Number`, `String` and `Buffer` work detached, so the rule reports their wrappers too. A method of another object, such as `(x) => Promise.resolve(x)` or `(x) => client.send(x)`, may need its receiver and stays.

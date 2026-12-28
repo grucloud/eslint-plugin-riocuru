@@ -284,6 +284,11 @@ tester.run("riocuru/no-block-arrow", plugin.rules["no-block-arrow"], {
 
 tester.run("riocuru/no-passthrough-wrapper", plugin.rules["no-passthrough-wrapper"], {
   valid: [
+    // The function has no value yet when the pipeline is built
+    "const poll = pipe(wait, (context) => poll(context));",
+    "const start = pipe(wait, (context) => poll(context)); const poll = pipe(ask, start);",
+    "let poll = pipe(wait, (context) => poll(context));",
+    "const create = () => { const poll = pipe(wait, (context) => poll(context)); return poll; };",
     "(name) => list.has(name);",
     "(x) => fn(y);",
     "(x) => y;",
@@ -342,6 +347,21 @@ tester.run("riocuru/no-passthrough-wrapper", plugin.rules["no-passthrough-wrappe
     "import { pipe } from 'other'; () => pipe(() => x, parse)();",
   ],
   invalid: [
+    // Defined before
+    {
+      code: "const poll = pipe(ask); const start = pipe(wait, (context) => poll(context));",
+      errors: [{ message: "Pass poll directly instead of (context) => poll(context)." }],
+    },
+    // Read when start runs, after poll has its value
+    {
+      code: "const start = (options) => pipe(options, wait, (context) => poll(context)); const poll = pipe(ask);",
+      errors: [{ message: "Pass poll directly instead of (context) => poll(context)." }],
+    },
+    // A parameter
+    {
+      code: "const create = (poll) => pipe(wait, (context) => poll(context));",
+      errors: [{ message: "Pass poll directly instead of (context) => poll(context)." }],
+    },
     {
       code: "(value) => value;",
       errors: [{ message: "Use identity from riocuru instead of (x) => x." }],
@@ -1326,6 +1346,10 @@ tester.run("riocuru/no-selector-param", plugin.rules["no-selector-param"], {
 
 tester.run("riocuru/no-nested-call-arrow", plugin.rules["no-nested-call-arrow"], {
   valid: [
+    // The function has no value yet when the pipeline is built
+    "const resolveSource = (context) => resolve(toSource(context)); const resolve = pipe(read, resolveSource);",
+    "const start = (context) => ask(toSource(context)); const toSource = pipe(read);",
+    "const walk = (node) => walk(next(node));",
     "pipe([inner, outer]);",
     "(x) => outer(x);",
     "(x) => outer(obj.inner(x));",
@@ -1335,6 +1359,16 @@ tester.run("riocuru/no-nested-call-arrow", plugin.rules["no-nested-call-arrow"],
     "({ x }) => outer(inner(x));",
   ],
   invalid: [
+    // Defined before
+    {
+      code: "const inner = pipe(a); const outer = pipe(b); const run = (x) => outer(inner(x));",
+      errors: [{ message: "Use pipe(inner, outer) instead of (x) => outer(inner(x))." }],
+    },
+    // Read when create runs, after outer has its value
+    {
+      code: "const create = () => pipe(a, (x) => outer(inner(x))); const outer = pipe(b);",
+      errors: [{ message: "Use pipe(inner, outer) instead of (x) => outer(inner(x))." }],
+    },
     {
       code: "(x) => outer(inner(x));",
       errors: [{ message: "Use pipe(inner, outer) instead of (x) => outer(inner(x))." }],

@@ -1,5 +1,6 @@
 import { reportTo } from "./report.js";
-import { and, eq, get, pipe, tap } from "riocuru";
+import { isDefinedLater } from "./bindings.js";
+import { and, eq, get, not, pipe, tap } from "riocuru";
 
 export const isNestedCallArrow = and(
   eq(get("params.length"), 1),
@@ -26,7 +27,11 @@ export default {
   },
   create: (context) => ({
     ArrowFunctionExpression: tap.if(
-      isNestedCallArrow,
+      and(
+        isNestedCallArrow,
+        not(isDefinedLater(context)("body.callee")),
+        not(isDefinedLater(context)("body.arguments.0.callee")),
+      ),
       pipe((node) => ({
           node,
           message:

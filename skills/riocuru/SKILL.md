@@ -128,7 +128,7 @@ export default [...riocuru.configs.recommended];
   - Bad: `filter(f)(a)` → Good: `pipe(a, filter(f))`
 - **No nested curried calls ([`riocuru/no-nested-curried-call`](references/no-nested-curried-call.md)):** pipe the result of a call, or an object built from the input, into a configured function: `pipe(all({ status: 200, body: identity }), sendJson(res))`, not `(body) => sendJson(res)({ status: 200, body })`.
   - Bad: `respond(res, 500)(errorXml(error))` → Good: `pipe(error, errorXml, respond(res, 500))`
-- **No nested call arrows (`riocuru/no-nested-call-arrow`):** write stages left-to-right instead of inside-out `g(f(a))`.
+- **No nested call arrows (`riocuru/no-nested-call-arrow`):** write stages left-to-right instead of inside-out `g(f(a))`. Keep the arrow when the `const f` or `const g` is defined further down.
   - Bad: `(a) => g(f(a))` → Good: `pipe(f, g)`
 - **No destructure-and-call (`riocuru/no-destructure-call`):** extract with `get` and pipe directly into `f`.
   - Bad: `({ a }) => f(a)` → Good: `pipe(get("a"), f)`
@@ -179,7 +179,7 @@ export default [...riocuru.configs.recommended];
 
 ## 4. Stages & lookups
 
-- **Drop redundant wrappers (`riocuru/no-passthrough-wrapper`):** pass functions directly when extra arguments are harmless. Keep `map(x => parseInt(x))` to discard the index, `(a) => b.f(a)` when `this` binding matters, and `() => f()` when discarding the stage input. The first stage of `pipe(...)()` gets no input, so pass it directly there, and start the pipe with a constant it was called with. Stages that already ignore their input (`eq(a, b)` with two values, `pipe(() => x, ...)`) need no `() => ...()` wrapper.
+- **Drop redundant wrappers (`riocuru/no-passthrough-wrapper`):** pass functions directly when extra arguments are harmless. Keep `map(x => parseInt(x))` to discard the index, `(a) => b.f(a)` when `this` binding matters, `(a) => f(a)` when the `const f` is defined further down, and `() => f()` when discarding the stage input. The first stage of `pipe(...)()` gets no input, so pass it directly there, and start the pipe with a constant it was called with. Stages that already ignore their input (`eq(a, b)` with two values, `pipe(() => x, ...)`) need no `() => ...()` wrapper.
   - Bad: `pipe(() => createServer(), listen)()` → Good: `pipe(createServer, listen)()`
   - Bad: `pipe(() => randomBytes(9), hex)()` → Good: `pipe(9, randomBytes, hex)`
   - Bad: `(a) => a` → Good: `identity`
