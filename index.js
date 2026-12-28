@@ -156,7 +156,7 @@ export const rules = {
 const plugin = {
   meta: {
     name: "eslint-plugin-riocuru",
-    version: "0.64.0",
+    version: "0.65.0",
   },
   rules,
   configs: {},
