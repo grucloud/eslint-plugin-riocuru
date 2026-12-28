@@ -45,3 +45,27 @@ pipe(readTitle, callProp("trim"), callProp("toLowerCase"));
 ```js
 pipe(normalize, callProp("split", "/"), callProp("join", "-"));
 ```
+
+**Bad**
+
+```js
+(data) => Object.entries(data).find(hasValue);
+```
+
+**Good**
+
+```js
+pipe(Object.entries, find(hasValue));
+```
+
+## Collection methods
+
+The rule reports `map`, `filter`, `flatMap`, `forEach`, `find`, `findIndex`, `some`, `every`, `reduce` and `reduceRight` on the result of a call. It accepts `items.map(f)`, a query such as `collection("users").find({ name })`, and a `thisArg`, which riocuru does not have.
+
+There is no automatic fix, because some results differ:
+
+- riocuru waits for the promises that a callback returns. `f(x).map(load)` gives an array of promises, and `pipe(x, f, map(load))` gives a promise of an array.
+- riocuru `forEach` returns its input, not `undefined`.
+- The iterator of `map.values()` stays lazy with its own methods. riocuru reads all of it.
+
+In code which runs for every value of a large input, the native method is faster. Keep it there, with an exemption which gives the reason.

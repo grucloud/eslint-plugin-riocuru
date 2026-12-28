@@ -1,6 +1,6 @@
 import { reportTo } from "./report.js";
 import { edgeAt } from "./preferFirstLast.js";
-import { and, eq, get, isIn, not, pipe, tap } from "riocuru";
+import { and, eq, get, isIn, not, or, pipe, switchCase, tap } from "riocuru";
 
 const isTransformMethod = isIn([
   "split",
@@ -20,14 +20,45 @@ const isTransformMethod = isIn([
 
 const isChainedReceiver = isIn(["CallExpression", "ArrayExpression"]);
 
+const isFold = isIn(["reduce", "reduceRight"]);
+
+const isSearchOrMap = isIn(["map", "filter", "flatMap", "forEach", "find", "findIndex", "some", "every"]);
+
+// A query such as collection("users").find({ name }) is not a method of an array
+const takesCallback = pipe(
+  get("arguments.0.type", "None"),
+  not(isIn(["None", "ObjectExpression", "ArrayExpression", "Literal", "TemplateLiteral", "SpreadElement"])),
+);
+
+// riocuru has no thisArg: only the initial value of a fold follows the callback
+const isCollectionCall = and(
+  eq(get("callee.object.type"), "CallExpression"),
+  takesCallback,
+  or(
+    pipe(get("callee.property.name"), isFold),
+    and(pipe(get("callee.property.name"), isSearchOrMap), eq(get("arguments.length"), 1)),
+  ),
+);
+
+const isTransformCall = and(
+  pipe(get("callee.property.name"), isTransformMethod),
+  pipe(get("callee.object.type"), isChainedReceiver),
+);
+
+const messageOf = switchCase(isTransformCall, "transform", "collection");
+
 export default {
   meta: {
     type: "suggestion",
     docs: {
       description:
-        "Prefer pipe(..., callProp('method', ...)) over chained string/array transform methods",
+        "Prefer pipe(..., callProp('method', ...)) over chained string/array transform methods, and riocuru collection functions over chained collection methods",
     },
     schema: [],
+    messages: {
+      transform: 'Use pipe(..., callProp("{{method}}", ...)) instead of chaining .{{method}}(...).',
+      collection: "Use pipe(..., {{method}}(...)) with riocuru {{method}} instead of chaining .{{method}}(...).",
+    },
   },
   create: (context) => ({
     CallExpression: tap.if(
@@ -36,12 +67,11 @@ export default {
         eq(get("callee.type"), "MemberExpression"),
         not(get("callee.computed")),
         eq(get("callee.property.type"), "Identifier"),
-        pipe(get("callee.property.name"), isTransformMethod),
-        pipe(get("callee.object.type"), isChainedReceiver),
+        or(isTransformCall, isCollectionCall),
       ),
       pipe((node) => ({
           node,
-          message: 'Use pipe(..., callProp("{{method}}", ...)) instead of chaining .{{method}}(...).',
+          messageId: messageOf(node),
           data: { method: node.callee.property.name },
         }), reportTo(context)),
     ),

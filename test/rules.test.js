@@ -1548,8 +1548,49 @@ tester.run("riocuru/no-method-chain", plugin.rules["no-method-chain"], {
     "Buffer.concat([a, b]);",
     "res.writeHead(200, headers).end(body);",
     'a["join"](",");',
+    // A variable or a field is not a chain
+    "items.map(f);",
+    "context.items.filter(f);",
+    // Not a method of an array
+    'collection("users").find({ name });',
+    'open(db).find("name");',
+    "query(a).find();",
+    "query(a).find(...tests);",
+    // riocuru has no thisArg
+    "f(a).map(g, self);",
+    "pipe(a, f, map(g), find(h));",
   ],
   invalid: [
+    {
+      code: "Object.entries(data).find(hasValue);",
+      errors: [
+        { message: "Use pipe(..., find(...)) with riocuru find instead of chaining .find(...)." },
+      ],
+    },
+    {
+      code: "items.filter(f).map((x) => x.id);",
+      errors: [
+        { message: "Use pipe(..., map(...)) with riocuru map instead of chaining .map(...)." },
+      ],
+    },
+    {
+      code: "f(a)?.some(g);",
+      errors: [
+        { message: "Use pipe(..., some(...)) with riocuru some instead of chaining .some(...)." },
+      ],
+    },
+    {
+      code: "f(a).reduce(add, 0);",
+      errors: [
+        { message: "Use pipe(..., reduce(...)) with riocuru reduce instead of chaining .reduce(...)." },
+      ],
+    },
+    {
+      code: "f(a).reduceRight(add);",
+      errors: [
+        { message: "Use pipe(..., reduceRight(...)) with riocuru reduceRight instead of chaining .reduceRight(...)." },
+      ],
+    },
     {
       code: 'f(a).split("/").join("-");',
       errors: [
