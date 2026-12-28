@@ -81,8 +81,8 @@ run({
   name: "no-typeof",
   invalid: [
     {
-      code: `${riocuru("pipe")}(x) => typeof x;`,
-      errors: [{ message: "Avoid typeof; use type predicates from riocuru (isString, isFunction, isObject, etc.)." }],
+      code: `${riocuru("pipe")}(x) => typeof x === "string";`,
+      errors: [{ message: `Use riocuru isString instead of typeof === "string".` }],
     },
   ],
 });

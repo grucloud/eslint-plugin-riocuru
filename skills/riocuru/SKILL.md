@@ -255,7 +255,7 @@ export default [...riocuru.configs.recommended];
   - Bad: `(a) => !f(a)` / `() => !a` → Good: `not(f)` / `not(() => a)`
 - **Type and emptiness checks (`riocuru/no-typeof`):**
   - Bad: `typeof a === "string"` → Good: `isString(a)` (also `isFunction`, `isObject`, `isEmpty`)
-  - Bad: `(a) => typeof a !== "object"` → Good: `not(isObject)`. `isObject` rejects `null` and accepts functions; `isString` accepts boxed strings.
+  - Bad: `(a) => typeof a !== "object"` → Good: `not(isObject)`. `isObject` rejects `null` and accepts functions; `isString` accepts boxed strings. The types without a predicate, such as `typeof a === "bigint"`, are allowed.
 - **Membership checks (`riocuru/no-manual-includes`):** keep the container an array or `Set` (`isIn` matches substrings on strings).
   - Bad: `(x) => [a, b].includes(x)` → Good: `isIn([a, b])`
   - Bad: `({ list, x }) => list.includes(x)` → Good: `({ list, x }) => pipe(x, isIn(list))`

@@ -11,7 +11,7 @@ Use an existing predicate such as `isString` or `isFunction` when its accepted v
 | `(x) => typeof x === "object"` | `isObject` |
 | `(x) => typeof x !== "string"` | `not(isString)` |
 
-The rule names the predicate for a comparison with `"string"`, `"function"` or `"object"`, written with `==`, `===`, `!=` or `!==`, on either side. It reports any other `typeof` with a general message.
+The rule names the predicate for a comparison with `"string"`, `"function"` or `"object"`, written with `==`, `===`, `!=` or `!==`, on either side. Any other `typeof` is allowed.
 
 ## Why this rule exists
 
@@ -65,4 +65,12 @@ The predicates do not match `typeof` exactly. Check the values your code receive
 | `isObject` | rejects `null`, which `typeof` calls `"object"`, and accepts a function |
 | `isFunction` | none |
 
-riocuru has no predicate for `"number"`, `"boolean"`, `"undefined"`, `"bigint"` or `"symbol"`: name the check in one helper and keep `typeof` there.
+## Allowed: a type without a predicate
+
+riocuru has no predicate for `"number"`, `"boolean"`, `"undefined"`, `"bigint"` or `"symbol"`. Name the check in one helper. [`no-strict-equality`](no-strict-equality.md) also leaves a comparison of `typeof` alone.
+
+```js
+const isBigInt = (value) => typeof value === "bigint";
+```
+
+A type which is not written in the comparison is allowed too: `typeof value === type`.

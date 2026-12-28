@@ -589,7 +589,19 @@ tester.run("riocuru/no-sync", plugin.rules["no-sync"], {
 });
 
 tester.run("riocuru/no-typeof", plugin.rules["no-typeof"], {
-  valid: ["isString(x);", "isFunction(cb);", "pipe(x, not(isString));"],
+  valid: [
+    // No predicate for these ones
+    `typeof x === "number";`,
+    `typeof x;`,
+    `typeof x === y;`,
+    `typeof x < "string";`,
+    `typeof x === \`string\`;`,
+    `typeof x === "constructor";`,
+    `typeof x === "bigint";`,
+    "isString(x);",
+    "isFunction(cb);",
+    "pipe(x, not(isString));",
+  ],
   invalid: [
     {
       code: `typeof x === "string";`,
@@ -611,30 +623,6 @@ tester.run("riocuru/no-typeof", plugin.rules["no-typeof"], {
       code: `typeof x != "object";`,
       errors: [{ message: `Use riocuru not(isObject) instead of typeof != "object".` }],
     },
-    {
-      code: `typeof x === "number";`,
-      errors: [{ message: "Avoid typeof; use type predicates from riocuru (isString, isFunction, isObject, etc.)." }],
-    },
-    {
-      code: `typeof x;`,
-      errors: [{ message: "Avoid typeof; use type predicates from riocuru (isString, isFunction, isObject, etc.)." }],
-    },
-    {
-      code: `typeof x === y;`,
-      errors: [{ message: "Avoid typeof; use type predicates from riocuru (isString, isFunction, isObject, etc.)." }],
-    },
-    {
-      code: `typeof x < "string";`,
-      errors: [{ message: "Avoid typeof; use type predicates from riocuru (isString, isFunction, isObject, etc.)." }],
-    },
-    {
-      code: `typeof x === \`string\`;`,
-      errors: [{ message: "Avoid typeof; use type predicates from riocuru (isString, isFunction, isObject, etc.)." }],
-    },
-    {
-      code: `typeof x === "constructor";`,
-      errors: [{ message: "Avoid typeof; use type predicates from riocuru (isString, isFunction, isObject, etc.)." }],
-    },
   ],
 });
 
@@ -650,6 +638,10 @@ tester.run("riocuru/no-ternary", plugin.rules["no-ternary"], {
 
 tester.run("riocuru/no-strict-equality", plugin.rules["no-strict-equality"], {
   valid: [
+    // no-typeof reports the types which have a predicate
+    `const isBigInt = (x) => typeof x === "bigint";`,
+    `"number" !== typeof x;`,
+    `const typeIs = (type) => (x) => typeof x === type;`,
     "assert(index >= 0);",
     'assert(index > 0, `${ip} below ${cidr}`);',
     "assert.ok(left === right);",

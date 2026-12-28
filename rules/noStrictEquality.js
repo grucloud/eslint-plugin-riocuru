@@ -12,8 +12,13 @@ const isAssertArgument = and(
   or(eq(get("parent.callee.name"), "assert"), eq(get("parent.callee.object.name"), "assert")),
 );
 
+// typeof x === "number" is a predicate already: no-typeof reports the types which have one in riocuru.
+const isTypeof = eq(get("operator"), "typeof");
+
+const comparesType = or(pipe(get("left"), isTypeof), pipe(get("right"), isTypeof));
+
 const reportStrict = (context) => ({ op, call }) =>
-  tap.if(and(not(lengthComparison), not(isAssertArgument)), pipe((node) => ({
+  tap.if(and(not(lengthComparison), not(isAssertArgument), not(comparesType)), pipe((node) => ({
       node,
       message: "Avoid inline {{op}}; compare with riocuru {{call}}, a stage: with two values, call it, {{call}}().",
       data: { op, call },

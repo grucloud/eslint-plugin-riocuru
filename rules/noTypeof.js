@@ -1,14 +1,12 @@
 import { lookup } from "./lookup.js";
 import { reportTo } from "./report.js";
-import { all, identity, and, eq, get, isIn, pipe, switchCase, when } from "riocuru";
+import { and, eq, get, isIn, pipe, switchCase, tap, when } from "riocuru";
 
 const PREDICATES = new Map([
   ["string", "isString"],
   ["function", "isFunction"],
   ["object", "isObject"],
 ]);
-
-const GENERIC = "Avoid typeof; use type predicates from riocuru (isString, isFunction, isObject, etc.).";
 
 const hasPredicate = (value) => PREDICATES.has(value);
 
@@ -20,7 +18,8 @@ const comparedType = (node) =>
     switchCase(and(eq(get("type"), "Literal"), pipe(get("value"), hasPredicate)), get("value"), undefined),
   );
 
-const isTypeComparison = and(
+// The other types, such as "number" and "bigint", have no predicate.
+const hasNamedPredicate = and(
   eq(get("parent.type"), "BinaryExpression"),
   pipe(get("parent.operator"), isIn(["==", "===", "!=", "!=="])),
   comparedType,
@@ -46,14 +45,11 @@ export default {
   meta: {
     type: "suggestion",
     docs: {
-      description: "Disallow typeof checks; use riocuru type predicates (isString, isFunction, isObject, etc.)",
+      description: "Disallow comparing typeof with \"string\", \"function\" or \"object\"; use riocuru isString, isFunction or isObject",
     },
     schema: [],
   },
   create: (context) => ({
-    'UnaryExpression[operator="typeof"]': pipe(
-      switchCase(isTypeComparison, typeReport, all({ node: identity, message: GENERIC })),
-      reportTo(context),
-    ),
+    'UnaryExpression[operator="typeof"]': tap.if(hasNamedPredicate, pipe(typeReport, reportTo(context))),
   }),
 };

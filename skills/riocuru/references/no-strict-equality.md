@@ -28,6 +28,10 @@ eq(A);
 lte(f, A);
 ```
 
+## Allowed: the type of a value
+
+`typeof x === "bigint"` is a predicate already. [`no-typeof`](no-typeof.md) reports the types which have one in riocuru.
+
 ## Why this rule exists
 
 A predicate such as `eq(get("status"), 204)` can be shared by a filter and a branch. Pass a single value to compare the entire input: `eq("ready")`. That value is the **left** operand, so order comparisons read from the value to the input. The rule reports `identity` on the left and suggests the flipped operator:
