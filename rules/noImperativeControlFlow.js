@@ -1,5 +1,6 @@
-import { all, assign, callProp, forEach, get, identity, map, not, pipe, switchCase, tap } from "riocuru";
+import { all, and, assign, callProp, forEach, get, identity, map, not, pipe, switchCase, tap } from "riocuru";
 import { isFunctionType } from "./bindings.js";
+import { isThrowOnly } from "./throwOnly.js";
 
 const tryMessage = switchCase(
   not(get("finalizer")),
@@ -15,6 +16,12 @@ const reportControlFlow = (context) => (message) => (node) =>
   context.report({ node, message });
 
 const isFunction = pipe(get("type"), isFunctionType);
+
+// A function which only throws is a named failure, for switchCase or tap.if.
+const isNamedFailure = and(
+  pipe(get("parent"), isThrowOnly),
+  pipe(get("parent.parent"), isFunction),
+);
 
 // The nodes between a yield and its generator
 const nodesAroundYield = (context) => pipe(
@@ -61,9 +68,9 @@ export default {
       "Avoid switch statements; use switchCase instead.",
     ),
     TryStatement: pipe(all({ node: identity, message: tryMessage }), report(context)),
-    ThrowStatement: reportControlFlow(context)(
-      "Avoid throw statements; reject promises or use tryCatch.",
-    ),
+    ThrowStatement: tap.if(not(isNamedFailure), reportControlFlow(context)(
+      "Avoid throw statements; reject promises or use tryCatch, or move the throw into a function of its own.",
+    )),
     AwaitExpression: reportControlFlow(context)(
       "Avoid await; return promises directly from pipeline stages.",
     ),

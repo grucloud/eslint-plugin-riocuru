@@ -40,6 +40,16 @@ pipe(
 
 An empty block, a `return`, a declaration or any other statement is still reported.
 
+## Allowed: a single throw
+
+`throw` is a statement, so an arrow which only throws needs a block. See [no-imperative-control-flow](no-imperative-control-flow.md#fail-with-a-function-which-only-throws).
+
+```js
+const refuseAge = ({ age }) => {
+  throw new RangeError(`Wrong age: ${age}`);
+};
+```
+
 ## Real-world example
 
 **Bad**

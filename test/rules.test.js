@@ -158,6 +158,10 @@ tester.run("riocuru/no-object-assign-mutation", plugin.rules["no-object-assign-m
 
 tester.run("riocuru/no-imperative-control-flow", plugin.rules["no-imperative-control-flow"], {
   valid: [
+    // A function which only throws names a failure
+    "const fail = (message) => () => { throw new Error(message); };",
+    "function fail(error) { throw error; }",
+    "const api = { fail(error) { throw error; } };",
     "const ok = pipe([switchCase(Boolean, identity, rejectBad)]);",
     // A loop that yields produces a sequence
     "function* iterate({ state, next }) { while (state) { yield state; state = next(state); } }",
@@ -187,7 +191,12 @@ tester.run("riocuru/no-imperative-control-flow", plugin.rules["no-imperative-con
     { code: "try { go(); } catch (e) {}", errors: [{ message: "Avoid try/catch statements; use tryCatch instead." }] },
     { code: "try { go(); } finally { clean(); }", errors: [{ message: "Avoid try/finally statements; use tryCatch(attempt, undefined, cleanup) instead." }] },
     { code: "try { go(); } catch (e) {} finally { clean(); }", errors: [{ message: "Avoid try/catch/finally statements; use tryCatch(attempt, recover, cleanup) instead." }] },
-    { code: "throw new Error('x');", errors: [{ message: "Avoid throw statements; reject promises or use tryCatch." }] },
+    { code: "throw new Error('x');", errors: [{ message: "Avoid throw statements; reject promises or use tryCatch, or move the throw into a function of its own." }] },
+    // A block which is not the body of a function
+    { code: "{ throw new Error('x'); }", errors: [{ message: "Avoid throw statements; reject promises or use tryCatch, or move the throw into a function of its own." }] },
+    { code: "const f = (x) => { if (x) { throw x; } };", errors: [{ message: "Avoid if statements; use switchCase or tap.if instead." }, { message: "Avoid throw statements; reject promises or use tryCatch, or move the throw into a function of its own." }] },
+    { code: "const f = (x) => { log(x); throw x; };", errors: [{ message: "Avoid throw statements; reject promises or use tryCatch, or move the throw into a function of its own." }] },
+    { code: "const f = async (x) => { throw x; };", errors: [{ message: "Avoid async functions; let pipe sequence returned promises." }] },
     { code: "const f = async () => await go();", errors: [{ message: "Avoid async functions; let pipe sequence returned promises." }, { message: "Avoid await; return promises directly from pipeline stages." }] },
     { code: "const f = async function() { return 1; };", errors: [{ message: "Avoid async functions; let pipe sequence returned promises." }] },
     { code: "async function f() { return 1; }", errors: [{ message: "Avoid async functions; let pipe sequence returned promises." }] },
@@ -204,8 +213,15 @@ tester.run("riocuru/no-block-arrow", plugin.rules["no-block-arrow"], {
     "pipe(load, tap(() => { assert(config); }));",
     "pipe(load, tap((params) => { assert(params.id); logger.debug(`load ${params.id}`); }));",
     "forEach((item) => { console.log(item); });",
+    // A throw has no form without a block
+    "const fail = (message) => () => { throw new Error(message); };",
   ],
   invalid: [
+    {
+      // A throw after an effect
+      code: "const f = (x) => { log(x); throw x; };",
+      errors: [{ message: "Use an expression body or extract stages instead of a block arrow function." }],
+    },
     {
       // An empty block
       code: "pipe(load, tap(() => {}));",

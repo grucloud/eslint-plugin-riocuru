@@ -95,6 +95,31 @@ pipe(A, B);
 
 When `A` returns a promise, `pipe` waits for it to resolve before passing the result to `B`. If both stages are synchronous, the pipeline returns a plain value. Check whether the caller requires a promise.
 
+### Fail with a function which only throws
+
+Prefer `reject` in a pipeline which may be asynchronous. An API which must throw at once, such as a synchronous one, cannot use it: `reject` returns a promise. A `throw` is allowed when it is the only statement of a function. The function names the failure, and `switchCase` or `tap.if` choose when it runs.
+
+**Bad**
+
+```js
+const checkAge = (user) => {
+  if (user.age < 0) throw new RangeError(`Wrong age: ${user.age}`);
+  return user;
+};
+```
+
+**Good**
+
+```js
+const refuseAge = ({ age }) => {
+  throw new RangeError(`Wrong age: ${age}`);
+};
+
+const checkAge = tap.if(pipe(get("age"), gt(0)), refuseAge);
+```
+
+A `throw` after another statement, in an `if`, or outside a function is still reported.
+
 ### Produce a sequence with a generator
 
 A `while`, `do..while`, `for` or `for..of` loop that contains a `yield` is allowed. It computes each value only when the caller asks for it, which `map` and `reduce` cannot do. Keep the generator small and process its values in a pipeline.
