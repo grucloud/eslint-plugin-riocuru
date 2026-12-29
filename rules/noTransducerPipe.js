@@ -1,9 +1,9 @@
 import { reportTo } from "./report.js";
-import { and, callProp, eq, get, isString, or, pipe, some, tap } from "riocuru";
+import { and, eq, get, isString, or, pipe, some, tap, startsWith } from "riocuru";
 import { calls, combinatorName } from "./bindings.js";
 
 // Transducer.map(f), Transducer.tryCatch(t, c)..., or Transducer.passthrough alone.
-const isTransducerName = and(isString, callProp("startsWith", "Transducer."));
+const isTransducerName = and(isString, startsWith("Transducer."));
 const isTransducer = (context) => or(
   and(eq(get("type"), "CallExpression"), pipe(get("callee"), combinatorName(context), isTransducerName)),
   pipe(combinatorName(context), eq("Transducer.passthrough")),

@@ -1,5 +1,5 @@
 import { reportTo } from "./report.js";
-import { and, callProp, eq, get, not, pipe, switchCase, tap } from "riocuru";
+import { and, eq, get, not, pipe, switchCase, tap, join } from "riocuru";
 
 const extractTailPath = (bindingName) => (arg) =>
   pipe(arg,
@@ -27,7 +27,7 @@ const getDestructuredCallPath = (node) =>
     extractTailPath(node.params[0].properties[0].value.name),
     switchCase(
       Boolean,
-      pipe((tail) => [node.params[0].properties[0].key.name, ...tail], callProp("join", ".")),
+      pipe((tail) => [node.params[0].properties[0].key.name, ...tail], join(".")),
       undefined,
     ),
   );

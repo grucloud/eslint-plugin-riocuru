@@ -1,5 +1,5 @@
 import { reportTo } from "./report.js";
-import { and, callProp, eq, get, isEmpty, map, not, or, pipe, tap } from "riocuru";
+import { and, eq, get, isEmpty, map, not, or, pipe, tap, join } from "riocuru";
 import { hasRefInRange } from "./stageReferences.js";
 
 const isNonRegexLiteral = and(eq(get("type"), "Literal"), not(get("regex")));
@@ -48,7 +48,7 @@ const report = (context) => (node) => pipe(
   node,
   get("body.arguments"),
   map((arg) => context.sourceCode.getText(arg)),
-  callProp("join", ", "),
+  join(", "),
   (arg) => ({ node, messageId: "preferApplyTo", data: { arg } }),
   reportTo(context),
 );

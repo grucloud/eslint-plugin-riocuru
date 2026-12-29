@@ -1,10 +1,10 @@
 import { reportTo } from "./report.js";
-import { and, callProp, eq, get, isEmpty, not, pipe, tap } from "riocuru";
+import { and, eq, get, isEmpty, not, pipe, tap, endsWith } from "riocuru";
 
 const isErrorConstructor = and(
   eq(get("type"), "NewExpression"),
   eq(get("callee.type"), "Identifier"),
-  pipe(get("callee.name"), callProp("endsWith", "Error")),
+  pipe(get("callee.name"), endsWith("Error")),
 );
 
 export default {

@@ -1,7 +1,7 @@
 import { reportTo } from "./report.js";
 import { distinctKeys, plainField } from "./objectFields.js";
 import { isPipe } from "./bindings.js";
-import { and, callProp, eq, every, filter, find, first, get, gt, isIn, map, not, pipe, some, switchCase, tap, when } from "riocuru";
+import { and, eq, every, filter, find, first, get, gt, isIn, map, not, pipe, some, switchCase, tap, when, slice } from "riocuru";
 
 const findRestParam = pipe(
   get("params.0.properties"),
@@ -45,7 +45,7 @@ const hasLeadSpreadUpdates = and(
     eq(get("type"), "SpreadElement"),
     eq(get("argument.type"), "Identifier"),
   )),
-  pipe(get("body.properties"), callProp("slice", 1), and(every(plainField), distinctKeys)),
+  pipe(get("body.properties"), slice(1), and(every(plainField), distinctKeys)),
 );
 
 const spreadsInput = and(

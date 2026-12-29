@@ -1,5 +1,5 @@
 import { reportTo } from "./report.js";
-import { and, callProp, eq, get, isEmpty, isIn, or, pipe, switchCase, tap, when } from "riocuru";
+import { and, eq, get, isEmpty, isIn, or, pipe, switchCase, tap, when, slice } from "riocuru";
 import { calls, combinatorName } from "./bindings.js";
 
 // [] or () => []: transform collects into an array.
@@ -17,7 +17,7 @@ const emptyArrayInitial = or(
 const singleCall = isIn(["Transducer.map", "Transducer.filter", "Transducer.flatMap"]);
 const kindOf = (context) => switchCase(
   and(eq(get("type"), "CallExpression"), eq(get("arguments.length"), 1), pipe(get("callee"), combinatorName(context), singleCall)),
-  pipe(get("callee"), combinatorName(context), callProp("slice", "Transducer.".length)),
+  pipe(get("callee"), combinatorName(context), slice("Transducer.".length)),
   pipe(combinatorName(context), eq("Transducer.passthrough")),
   "passthrough",
   undefined,

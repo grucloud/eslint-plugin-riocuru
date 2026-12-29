@@ -1,5 +1,5 @@
 import { reportTo } from "./report.js";
-import { all, and, append, callProp, eq, every, filter, first, get, gt, identity, lt, map, not, or, pipe, size, switchCase, tap, when } from "riocuru";
+import { all, and, append, callProp, eq, every, filter, first, get, gt, identity, lt, map, not, or, pipe, size, switchCase, tap, when, join, slice, split, toUpperCase, trim } from "riocuru";
 import {
   calls, combinatorName, definition, isEagerPipe, isPipe, isPipeFunction, pipeStages, variableOf,
 } from "./bindings.js";
@@ -15,7 +15,7 @@ const isPipeStage = (context) => (node) => pipe(node, pipeCallOf, and(
 ));
 
 // An imported name may be a value: CONSTANT_CASE ones are taken for values.
-const constantCase = pipe(get("name"), all([identity, callProp("toUpperCase")]), ([name, upper]) => eq(name, upper)());
+const constantCase = pipe(get("name"), all([identity, toUpperCase]), ([name, upper]) => eq(name, upper)());
 const isImport = (context) => pipe(definition(context), eq(get("type"), "ImportBinding"));
 const anyFunction = (context) => or(
   isPipeFunction(context),
@@ -49,7 +49,7 @@ const matches = (context) => and(
       Array.isArray,
       eq(size, 3),
       pipe(all([pipe(first, predicateOf(context)), get(1), get(2)]), every(fits(context)(node))),
-      pipe(callProp("slice", 1), filter(isIdentity(context)), eq(size, 1)),
+      pipe(slice(1), filter(isIdentity(context)), eq(size, 1)),
     ),
   ),
 );
@@ -64,10 +64,10 @@ const transformOf = (context) => switchCase(pipe(get(1), isIdentity(context)), g
 // The source on one line, cut after 40 characters: a branch can span many lines.
 const text = (context) => pipe(
   (node) => context.sourceCode.getText(node),
-  callProp("split", "\n"),
-  map(callProp("trim")),
-  callProp("join", " "),
-  when(gt(size, 40), pipe(callProp("slice", 0, 39), append("…"))),
+  split("\n"),
+  map(trim),
+  join(" "),
+  when(gt(size, 40), pipe(slice(0, 39), append("…"))),
 );
 
 const report = (context) => (node) => pipe(node,

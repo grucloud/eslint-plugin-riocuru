@@ -1,4 +1,4 @@
-import { all, and, callProp, eq, first, forEach, get, identity, isIn, last, map, not, or, pipe, switchCase, tap } from "riocuru";
+import { all, and, eq, first, forEach, get, identity, isIn, last, map, not, or, pipe, switchCase, tap, at, slice } from "riocuru";
 import { calls, comparesInput, isPipe, pipeStages } from "./bindings.js";
 
 const isZero = and(eq(get("type"), "Literal"), eq(get("value"), 0));
@@ -86,7 +86,7 @@ export default {
     ),
     "CallExpression:exit": tap.if(isPipe(context), pipe(
       pipeStages,
-      (stages) => pipe(stages, callProp("slice", 1), map((stage, index) => [pipe(stages, callProp("at", index)), stage])),
+      (stages) => pipe(stages, slice(1), map((stage, index) => [pipe(stages, at(index)), stage])),
       forEach(tap.if(
         ([previous, stage]) => pipe(previous, and(
           findIndexStage(context),

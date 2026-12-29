@@ -1,6 +1,6 @@
 import { edgeAt } from "./preferFirstLast.js";
 import { nativeReduceRight } from "./preferReduceRight.js";
-import { and, callProp, eq, get, identity, isEmpty, isIn, map, not, or, pipe, some, switchCase, tap } from "riocuru";
+import { and, eq, get, identity, isEmpty, isIn, map, not, or, pipe, some, switchCase, tap, join } from "riocuru";
 import { combinatorName, comparisons, declaredValue } from "./bindings.js";
 import { isComputedArgument } from "./noComputedCallpropArgument.js";
 import { hasRefInRange } from "./stageReferences.js";
@@ -70,7 +70,7 @@ const methodText = (context) => (call) =>
     get("arguments"),
     map((arg) => context.sourceCode.getText(arg)),
     (args) => [JSON.stringify(call.callee.property.name), ...args],
-    callProp("join", ", "),
+    join(", "),
     (args) => `callProp(${args})`,
   );
 
@@ -88,7 +88,7 @@ const reportComparison = (context, node) => (call) =>
           methodText(context),
           (arg) => context.sourceCode.getText(arg),
         )),
-        callProp("join", ", "),
+        join(", "),
       ),
     },
   });

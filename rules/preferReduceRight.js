@@ -1,6 +1,5 @@
 import {
   and,
-  callProp,
   eq,
   first,
   forEach,
@@ -15,6 +14,8 @@ import {
   pipe,
   size,
   tap,
+  at,
+  slice,
 } from "riocuru";
 import { calls, isFunctionType, isPipe, pipeStages } from "./bindings.js";
 import { reportWith } from "./report.js";
@@ -70,8 +71,8 @@ const reduceStage = (context) => and(
 
 const adjacentPairs = (stages) => pipe(
   stages,
-  callProp("slice", 1),
-  map((stage, index) => [pipe(stages, callProp("at", index)), stage]),
+  slice(1),
+  map((stage, index) => [pipe(stages, at(index)), stage]),
 );
 
 export default {

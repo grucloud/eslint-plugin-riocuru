@@ -1,5 +1,5 @@
 import { reportTo } from "./report.js";
-import { all, and, callProp, eq, every, filter, filterOut, first, forEach, get, identity, isEmpty, map, not, or, pipe, pluck, some, switchCase, tap } from "riocuru";
+import { all, and, eq, every, filter, filterOut, first, forEach, get, identity, isEmpty, map, not, or, pipe, pluck, some, switchCase, tap, join } from "riocuru";
 import { keyName, plainKey, plainField, distinctKeys, uniqueNames } from "./objectFields.js";
 import { hasRefInRange } from "./stageReferences.js";
 import { calls, isFunctionArg, isPipe, pipeStages } from "./bindings.js";
@@ -28,7 +28,7 @@ const matchesSamePairs = (node) =>
   );
 
 const keyedProperty = and(plainField, not(get("shorthand")));
-const keysOf = pipe(map(pipe(get("key"), keyName, JSON.stringify)), callProp("join", ", "));
+const keysOf = pipe(map(pipe(get("key"), keyName, JSON.stringify)), join(", "));
 
 // (x) => ({ a: x.a }): the value reads its own key from the parameter
 const readsOwnKey = (name) => and(
@@ -111,7 +111,7 @@ const reportAll = (context) => ({ node, keys, key, value }) =>
     node,
     messageId: "useAll",
     data: {
-      getters: pipe(keys, map(getterText), callProp("join", ", ")),
+      getters: pipe(keys, map(getterText), join(", ")),
       addition: additionText({ key, value: context.sourceCode.getText(value) }),
     },
   });
@@ -223,7 +223,7 @@ export default {
             keys: pipe(node,
               get("params.0.properties"),
               map((p) => `"${p.key.name}"`),
-              callProp("join", ", "),
+              join(", "),
             ),
           },
         }), reportTo(context)),

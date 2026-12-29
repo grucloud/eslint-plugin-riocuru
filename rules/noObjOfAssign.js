@@ -1,5 +1,5 @@
 import { reportTo } from "./report.js";
-import { and, callProp, eq, every, first, forEach, get, isEmpty, last, map, not, pipe, tap } from "riocuru";
+import { and, eq, every, first, forEach, get, isEmpty, last, map, not, pipe, tap, at, slice } from "riocuru";
 import { calls, isPipe, pipeStages } from "./bindings.js";
 import { plainField } from "./objectFields.js";
 
@@ -20,7 +20,7 @@ const assignStage = (context) => and(
 );
 
 const adjacentPairs = (stages) =>
-  pipe(stages, callProp("slice", 1), map((stage, index) => [pipe(stages, callProp("at", index)), stage]));
+  pipe(stages, slice(1), map((stage, index) => [pipe(stages, at(index)), stage]));
 
 export default {
   meta: {

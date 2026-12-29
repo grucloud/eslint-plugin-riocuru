@@ -141,7 +141,25 @@ const threeArgs = isIn([
   "lt",
   "lte",
 ]);
-const configurationOnly = isIn(["callProp", "pipe", "filterOut", "append", "prepend", "find", "when", "unless"]);
+const configurationOnly = isIn([
+  "callProp",
+  "pipe",
+  "filterOut",
+  "append",
+  "prepend",
+  "find",
+  "when",
+  "unless",
+  "at",
+  "endsWith",
+  "join",
+  "match",
+  "replace",
+  "replaceAll",
+  "slice",
+  "split",
+  "startsWith",
+]);
 export const comparisons = isIn(["eq", "gt", "gte", "lt", "lte"]);
 export const declaredValue = (context) =>
   pipe(
@@ -234,6 +252,9 @@ const builtins = isIn([
   "isObject",
   "isEmpty",
   "isFunction",
+  "toLowerCase",
+  "toUpperCase",
+  "trim",
 ]);
 
 const isStageFactory = isIn(COMBINATORS);

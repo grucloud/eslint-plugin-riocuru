@@ -1,8 +1,8 @@
 import { reportTo } from "./report.js";
-import { and, callProp, eq, every, get, gt, last, map, not, or, pipe, switchCase, tap } from "riocuru";
+import { and, eq, every, get, gt, last, map, not, or, pipe, switchCase, tap, join, slice } from "riocuru";
 
 const properties = get("params.0.properties");
-const excluded = pipe(properties, callProp("slice", 0, -1));
+const excluded = pipe(properties, slice(0, -1));
 const rest = pipe(properties, last);
 const restName = pipe(rest, get("argument.name"));
 
@@ -26,7 +26,7 @@ const quotedKey = pipe(
   String,
   JSON.stringify,
 );
-const keys = pipe(excluded, map(quotedKey), callProp("join", ", "));
+const keys = pipe(excluded, map(quotedKey), join(", "));
 
 export default {
   meta: {

@@ -1,5 +1,5 @@
 import { lookup } from "./lookup.js";
-import { and, callProp, eq, get, gt, includes, isIn, isString, last, map, not, or, pipe, switchCase, when } from "riocuru";
+import { and, eq, get, gt, includes, isIn, isString, last, map, not, or, pipe, switchCase, when, join, slice } from "riocuru";
 import { calls, comparesInput, definition, isPipe, pipeStages } from "./bindings.js";
 
 const lengthKey = eq(get("value"), "length");
@@ -54,9 +54,9 @@ export const collectionPath = (context) => pipe(
     pipe(({ value }) => NESTED_LENGTH.exec(value)[1], JSON.stringify),
     pipe(
       get("elements"),
-      callProp("slice", 0, -1),
+      slice(0, -1),
       map((element) => context.sourceCode.getText(element)),
-      callProp("join", ", "),
+      join(", "),
       (path) => `[${path}]`,
     ),
   ),

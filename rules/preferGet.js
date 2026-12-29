@@ -1,4 +1,4 @@
-import { all, and, callProp, eq, first, forEach, get, gt, identity, includes, isEmpty, isString, last, lt, map, not, or, pipe, pluck, some, switchCase, tap, when } from "riocuru";
+import { all, and, callProp, eq, first, forEach, get, gt, identity, includes, isEmpty, isString, last, lt, map, not, or, pipe, pluck, some, switchCase, tap, when, at, join, slice } from "riocuru";
 import { calls, definition, isDefinedLater, isPipe, pipeStages, variableOf } from "./bindings.js";
 
 // A key read by name or by a string literal: a.b, a["b-c"]
@@ -133,7 +133,7 @@ const callText = ({ context, name }) => pipe(
     name,
     context.sourceCode.text.slice(argument.range[1], body.range[1]),
   ],
-  callProp("join", ""),
+  join(""),
 );
 
 // console.error(x.message): riocuru/no-bare-console-stage wants a console call in its own tap, and Node binds
@@ -207,7 +207,7 @@ const fallbackText = (context) => switchCase(
 const pathText = switchCase(
   some(or(callProp("includes", "."), callProp("includes", "["), callProp("includes", "]"))),
   JSON.stringify,
-  pipe(callProp("join", "."), JSON.stringify),
+  pipe(join("."), JSON.stringify),
 );
 
 const stringGet = (context) => and(
@@ -283,14 +283,14 @@ export default {
     ),
     CallExpression: tap.if(isPipe(context), pipe(
       pipeStages,
-      (stages) => pipe(stages, callProp("slice", 1), map((stage, index) => [pipe(stages, callProp("at", index)), stage])),
+      (stages) => pipe(stages, slice(1), map((stage, index) => [pipe(stages, at(index)), stage])),
       forEach(tap.if(
         ([previous, stage]) => pipe(previous, and(stringGet(context), () => stringGet(context)(stage))),
         pipe(
           all({
             node: first,
             // Two string paths join into one: get("a") then get("b.c") is get("a.b.c")
-            path: pipe(pluck("arguments.0.value"), callProp("join", "."), JSON.stringify),
+            path: pipe(pluck("arguments.0.value"), join("."), JSON.stringify),
             messageId: "merge",
           }),
           report(context),
