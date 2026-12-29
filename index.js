@@ -74,6 +74,7 @@ import preferObjOf from "./rules/preferObjOf.js";
 import preferReduceRight from "./rules/preferReduceRight.js";
 import preferSet from "./rules/preferSet.js";
 import preferSize from "./rules/preferSize.js";
+import preferSortKeys from "./rules/preferSortKeys.js";
 import preferVariadicPipe from "./rules/preferVariadicPipe.js";
 import preferWhenUnless from "./rules/preferWhenUnless.js";
 
@@ -153,6 +154,7 @@ export const rules = {
   "prefer-reduce-right": preferReduceRight,
   "prefer-set": preferSet,
   "prefer-size": preferSize,
+  "prefer-sort-keys": preferSortKeys,
   "prefer-variadic-pipe": preferVariadicPipe,
   "prefer-when-unless": preferWhenUnless,
 };
@@ -160,7 +162,7 @@ export const rules = {
 const plugin = {
   meta: {
     name: "eslint-plugin-riocuru",
-    version: "0.67.1",
+    version: "0.68.0",
   },
   rules,
   configs: {},
@@ -272,6 +274,7 @@ export const configs = {
         "riocuru/prefer-reduce-right": "error",
         "riocuru/prefer-set": "error",
         "riocuru/prefer-size": "error",
+        "riocuru/prefer-sort-keys": "error",
         "riocuru/prefer-variadic-pipe": "error",
         "riocuru/prefer-when-unless": "error",
       },

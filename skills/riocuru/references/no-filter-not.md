@@ -8,12 +8,14 @@ Use `filterOut` with a predicate that identifies the items to discard.
 
 ```js
 filter(not(A));
+filter.deep(not(A));
 ```
 
 **Good**
 
 ```js
 filterOut(A);
+filterOut.deep(A);
 ```
 
 ## Why this rule exists
@@ -33,3 +35,21 @@ filter(not(isArchived));
 ```js
 filterOut(isArchived);
 ```
+
+## Nested records
+
+Use `filterOut.deep` to remove matching leaf properties throughout nested objects. The predicate receives the value, key and original parent.
+
+**Bad**
+
+```js
+pipe(profile, filter.deep(not(isEmpty)));
+```
+
+**Good**
+
+```js
+pipe(profile, filterOut.deep(isEmpty));
+```
+
+This suggestion requires a predicate. Riocuru also accepts constants in `not`, while `filterOut.deep` requires a function.

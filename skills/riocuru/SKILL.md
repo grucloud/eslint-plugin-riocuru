@@ -38,7 +38,7 @@ export default [...riocuru.configs.recommended];
 | [`riocuru/no-eager-computed-pipe`](references/no-eager-computed-pipe.md) | `pipe(f(a), g)` / `pipe(a.b, f)` | `pipe(a, f, g)` / `pipe(a, get("b"), f)` |
 | [`riocuru/no-eager-function-pipe`](references/no-eager-function-pipe.md) | `pipe(f, [g])` | `pipe(f, g)()` / `g(f)` |
 | [`riocuru/no-empty-defaults-deep`](references/no-empty-defaults-deep.md) | `pipe(f, defaultsDeep({}), g)` | `pipe(f, g)` |
-| [`riocuru/no-filter-not`](references/no-filter-not.md) | `filter(not(f))` | `filterOut(f)` |
+| [`riocuru/no-filter-not`](references/no-filter-not.md) | `filter(not(f))`, `filter.deep(not(f))` | `filterOut(f)`, `filterOut.deep(f)` |
 | [`riocuru/no-imperative-control-flow`](references/no-imperative-control-flow.md) | `async x => g(await f(x))` | `pipe(f, g)` |
 | [`riocuru/no-inline-call-argument`](references/no-inline-call-argument.md) | `pipe(() => read(4))`<br>`pipe(() => parseArgs({ allowPositionals: true }), main)()`<br>`pipe(id => JSON.stringify({ id }))` | `pipe(() => 4, read)`<br>`pipe({ allowPositionals: true }, parseArgs, main)`<br>`pipe(id => ({ id }), JSON.stringify)` |
 | [`riocuru/no-inline-config-call`](references/no-inline-config-call.md) | `f({ … })("x")` / `f({ … })(x)`, with the object over several lines | `pipe({ … }, f, applyTo("x"))` / `pipe(x, f({ … }))` |
@@ -92,6 +92,7 @@ export default [...riocuru.configs.recommended];
 | [`riocuru/prefer-obj-of`](references/prefer-obj-of.md) | `x => ({ x })` | `objOf("x")` |
 | [`riocuru/prefer-set`](references/prefer-set.md) | `assign({ a: pipe(get("a"), assign({ b: () => c })) })` / `assign({ b: () => "x" })` | `set("a.b", () => c)` / `set("b", "x")` |
 | [`riocuru/prefer-size`](references/prefer-size.md) | `eq(get("length"), 1)`, `items => items.length` | `eq(size, 1)`, `size` |
+| [`riocuru/prefer-sort-keys`](references/prefer-sort-keys.md) | `Object.fromEntries(Object.entries(row).sort(([a], [b]) => a.localeCompare(b)))` | `pipe(row, sortKeys)` |
 | [`riocuru/prefer-variadic-pipe`](references/prefer-variadic-pipe.md) | `pipe([f, g])` / `pipe(data, [f, g])` / `and([f, g])` | `pipe(f, g)` / `pipe(data, f, g)` / `and(f, g)` |
 | [`riocuru/prefer-when-unless`](references/prefer-when-unless.md) | `switchCase(f, g, identity)` / `switchCase(f, identity, g)` | `when(f, g)` / `unless(f, g)` |
 
@@ -236,6 +237,7 @@ export default [...riocuru.configs.recommended];
   - Bad: `reduce((acc, x) => ({ ...acc, [x.k]: x.v }), {})` → Good: `pipe(map((x) => [x.k, x.v]), Object.fromEntries)`
 - **Inverse filter (`riocuru/no-filter-not`):**
   - Bad: `filter(not(f))` → Good: `filterOut(f)`
+  - Use `filterOut.deep(f)` for nested leaf properties instead of `filter.deep(not(f))`.
 - **Flatten one level (`flatten`, `flatMap`):** like `Array.prototype.flat`, they spread array items only and keep a string, an object or a set whole. To gather the arrays under a field, write `flatMap(get("resources"))`.
 - **When to use `scan`.** `scan(fn, initial)`, since riocuru 0.13.0, takes the arguments of `reduce` and returns an array with the accumulator of each item, for running totals: `scan((sum, n) => sum + n, 0)([1, 2, 3])` is `[1, 3, 6]`. The initial value is not in it.
 - **When to use `transform` ([`riocuru/no-simple-transform`](references/no-simple-transform.md)).** `transform(transducer, initial)` sends one item at a time through every step, then adds it to a copy of `initial`, which sets the result: an array, a string, a set, a typed array, an object, or a sink with `write` such as a stream. Chain the steps with `compose(Transducer.filter(p), Transducer.map(f))`, never `pipe` ([`riocuru/no-transducer-pipe`](references/no-transducer-pipe.md)): a transducer wraps the reducer, so in `compose` the first one sees each item first, and in `pipe` the last one does. An array item adds its items to an array, a set or a typed array, like `concat`.
