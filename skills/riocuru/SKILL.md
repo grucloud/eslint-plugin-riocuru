@@ -23,6 +23,7 @@ export default [...riocuru.configs.recommended];
 | [`riocuru/no-class`](references/no-class.md) | `class Encoder { encode(x) { return g(f(x)); } }` | `const encode = pipe(f, g);` |
 | [`riocuru/no-function-declaration`](references/no-function-declaration.md) | `function h(x) { return g(f(x)); }` | `const h = pipe(f, g);` |
 | [`riocuru/no-callprop-collection`](references/no-callprop-collection.md) | `callProp("map", f)` | `map(f)` |
+| [`riocuru/no-callprop-method`](references/no-callprop-method.md) | `callProp("split", ":")` / `callProp("trim")` | `split(":")` / `trim` |
 | [`riocuru/no-nested-curried-call`](references/no-nested-curried-call.md) | `f(a)(g(x))` / `(x) => f(a)({ b: x })` | `pipe(x, g, f(a))` / `pipe(all({ b: identity }), f(a))` |
 | [`riocuru/no-compose-data`](references/no-compose-data.md) | `compose(map(f), filter(p))` | `pipe(filter(p), map(f))` |
 | [`riocuru/no-computed-callprop-argument`](references/no-computed-callprop-argument.md) | `pipe(obj, callProp("send", f(a)))` | `pipe(a, f, send(obj))` |
@@ -214,6 +215,7 @@ export default [...riocuru.configs.recommended];
 - **Side effects per item (`riocuru/no-map-tap`):**
   - Bad: `map(tap(f))` → Good: `forEach(f)`
 - **Use the collection combinators (`riocuru/no-callprop-collection`):** use `map`, `filter`, `every`, `some`, `forEach`, `flatMap`, `reduce` directly instead of `callProp(...)`.
+- **Use string and sequence helpers (`riocuru/no-callprop-method`):** use `at`, `endsWith`, `join`, `match`, `replace`, `replaceAll`, `slice`, `split`, `startsWith`, `toLowerCase`, `toUpperCase`, `trim` directly instead of `callProp(...)`.
   - Bad: `callProp("map", f)` → Good: `map(f)`
 - **Fuse safe adjacent collection stages (`riocuru/no-consecutive-collection-stages`):** combine only pure unary callbacks. Keep separate stages when callbacks use the index or collection, or when execution order matters. Leave stages separated by `tap(...)` or `[map(f), filter(g)]` untouched (`map` + `filter` returns `f(x)`, while `filter(pipe(f, g))` returns `x`).
   - Bad: `[map(f), map(g)]` → Good: `[map(pipe(f, g))]`

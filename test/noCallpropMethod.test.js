@@ -1,0 +1,66 @@
+import assert from "node:assert/strict";
+import { describe, it, test } from "node:test";
+import { Linter, RuleTester } from "eslint";
+import { callProp, pipe, pluck } from "riocuru";
+import plugin from "../index.js";
+
+RuleTester.describe = describe;
+RuleTester.it = it;
+const tester = new RuleTester({
+  languageOptions: { ecmaVersion: "latest", sourceType: "module" },
+});
+
+tester.run("no-callprop-method", plugin.rules["no-callprop-method"], {
+  valid: [
+    'callProp("close")',
+    'callProp("split", ...args)',
+    'callProp("split", ",", 2, extra)',
+    'callProp("trim", extra)',
+    'callProp("at", 0)',
+    'callProp("at", -1)',
+    "callProp(method)",
+    "callProp()",
+    'import { callProp } from "other"; callProp("split", ",")',
+  ],
+  invalid: [
+    { code: 'callProp("trim")', errors: [{ messageId: "unary" }] },
+    { code: 'callProp("toLowerCase")', errors: [{ messageId: "unary" }] },
+    { code: 'callProp("toUpperCase")', errors: [{ messageId: "unary" }] },
+    { code: 'callProp("at", -2)', errors: [{ messageId: "curried" }] },
+    { code: 'callProp("at", 2)', errors: [{ messageId: "curried" }] },
+    { code: 'callProp("endsWith", ".js")', errors: [{ messageId: "curried" }] },
+    { code: 'callProp("join", "/")', errors: [{ messageId: "curried" }] },
+    { code: 'callProp("join")', errors: [{ messageId: "curried" }] },
+    { code: 'callProp("match", /\\d+/)', errors: [{ messageId: "curried" }] },
+    { code: 'callProp("replace", "-", "_")', errors: [{ messageId: "curried" }] },
+    { code: 'callProp("replaceAll", "-", "_")', errors: [{ messageId: "curried" }] },
+    { code: 'callProp("slice", 1, -1)', errors: [{ messageId: "curried" }] },
+    { code: 'callProp("split", ":")', errors: [{ messageId: "curried" }] },
+    { code: 'callProp("split", ":", 2)', errors: [{ messageId: "curried" }] },
+    { code: 'callProp("startsWith", "arn:")', errors: [{ messageId: "curried" }] },
+  ],
+});
+
+const linter = new Linter();
+const verifyRules = (code) =>
+  pipe(
+    linter,
+    callProp("verify", code, plugin.configs.recommended),
+    pluck("ruleId"),
+  );
+
+test("recommended config reports callProp split once", () =>
+  assert.deepEqual(
+    verifyRules(
+      "import { callProp, pipe } from 'riocuru';\nexport const run = pipe(callProp('split', ':'));\n",
+    ),
+    ["riocuru/no-callprop-method"],
+  ));
+
+test("recommended config defers callProp at(-1) to prefer-first-last", () =>
+  assert.deepEqual(
+    verifyRules(
+      "import { callProp, pipe } from 'riocuru';\nexport const run = pipe(callProp('at', -1));\n",
+    ),
+    ["riocuru/prefer-first-last"],
+  ));

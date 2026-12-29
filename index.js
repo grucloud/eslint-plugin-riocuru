@@ -5,6 +5,7 @@ import noBlockArrow from "./rules/noBlockArrow.js";
 import noClass from "./rules/noClass.js";
 import noFunctionDeclaration from "./rules/noFunctionDeclaration.js";
 import noCallpropCollection from "./rules/noCallpropCollection.js";
+import noCallpropMethod from "./rules/noCallpropMethod.js";
 import noComposeData from "./rules/noComposeData.js";
 import noNestedCurriedCall from "./rules/noNestedCurriedCall.js";
 import noComputedCallpropArgument from "./rules/noComputedCallpropArgument.js";
@@ -82,6 +83,7 @@ export const rules = {
   "no-class": noClass,
   "no-function-declaration": noFunctionDeclaration,
   "no-callprop-collection": noCallpropCollection,
+  "no-callprop-method": noCallpropMethod,
   "no-compose-data": noComposeData,
   "no-nested-curried-call": noNestedCurriedCall,
   "no-computed-callprop-argument": noComputedCallpropArgument,
@@ -200,6 +202,7 @@ export const configs = {
         "riocuru/no-class": "error",
         "riocuru/no-function-declaration": "error",
         "riocuru/no-callprop-collection": "error",
+        "riocuru/no-callprop-method": "error",
         "riocuru/no-compose-data": "error",
         "riocuru/no-nested-curried-call": "error",
         "riocuru/no-computed-callprop-argument": "error",
