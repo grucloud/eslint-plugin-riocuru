@@ -47,6 +47,7 @@ import noFinally from "./rules/noFinally.js";
 import noPipeChain from "./rules/noPipeChain.js";
 import noPipeInBinary from "./rules/noPipeInBinary.js";
 import noRedundantPipeForward from "./rules/noRedundantPipeForward.js";
+import noRedundantPromiseAll from "./rules/noRedundantPromiseAll.js";
 import noSelectorParam from "./rules/noSelectorParam.js";
 import noSimpleTransform from "./rules/noSimpleTransform.js";
 import noSpreadAccumulator from "./rules/noSpreadAccumulator.js";
@@ -127,6 +128,7 @@ export const rules = {
   "no-pipe-chain": noPipeChain,
   "no-pipe-in-binary": noPipeInBinary,
   "no-redundant-pipe-forward": noRedundantPipeForward,
+  "no-redundant-promise-all": noRedundantPromiseAll,
   "no-selector-param": noSelectorParam,
   "no-simple-transform": noSimpleTransform,
   "no-spread-accumulator": noSpreadAccumulator,
@@ -247,6 +249,7 @@ export const configs = {
         "riocuru/no-pipe-chain": "error",
         "riocuru/no-pipe-in-binary": "error",
         "riocuru/no-redundant-pipe-forward": "error",
+        "riocuru/no-redundant-promise-all": "error",
         "riocuru/no-selector-param": "error",
         "riocuru/no-simple-transform": "error",
         "riocuru/no-spread-accumulator": "error",

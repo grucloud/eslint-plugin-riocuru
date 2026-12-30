@@ -70,10 +70,35 @@ tap(({ server }) => once(server, "listening"))
 tap(pipe(get("server"), waitFor("listening")))
 ```
 
+## Pass fixed options to a collection callback
+
+**Bad**
+
+```js
+const compareOne = ({ client, region }) => checkEndpoint(client, region);
+pipe(regions, forEach(region => compareOne({ ...options, region })));
+```
+
+**Good**
+
+```js
+const compareOne = ({ client }) => region => checkEndpoint(client, region);
+pipe(regions, forEach(compareOne(options)));
+```
+
+The outer call captures the client once. The returned function receives each
+region from `forEach`. A direct caller now uses `compareOne(options)(region)`.
+
+The same pattern applies to `map(id => load({ ...config, id }))` and
+`filter(item => matches({ ...criteria, item }))`. The rule requires exactly
+one spread of a fixed identifier followed by the callback parameter as a
+shorthand property. It skips renamed or computed fields, additional properties,
+spreads derived from the item, and native array methods.
+
 ## Scope
 
-The rule checks synchronous expression arrows in variadic or array pipelines and direct `tap` callbacks. A named function must receive the input exactly once as a positional argument. The remaining arguments must be identifiers or literals. The input may appear in any position. The arrow may also destructure one property of the input, `({ server }) => once(server, "listening")`. It is left alone when it destructures several properties, a default, or a nested pattern.
+For positional arguments, the rule checks synchronous expression arrows in variadic or array pipelines and their direct `tap` callbacks. A named function must receive the input exactly once as a positional argument. The remaining arguments must be identifiers or literals. The input may appear in any position. The arrow may also destructure one property of the input, `({ server }) => once(server, "listening")`. It is left alone when it destructures several properties, a default, or a nested pattern.
 
-The rule skips optional calls, spreads, transformed inputs and recognized Riocuru combinators. It leaves standalone adapters alone. See [`prefer-curried-method`](prefer-curried-method.md) for captured receivers and [`prefer-all-arguments`](prefer-all-arguments.md) for multiple arguments derived from the same input.
+The rule skips optional calls, positional spreads, transformed inputs and recognized Riocuru combinators. It leaves standalone adapters alone. See [`prefer-curried-method`](prefer-curried-method.md) for captured receivers and [`prefer-all-arguments`](prefer-all-arguments.md) for multiple arguments derived from the same input.
 
 There is no automatic fix. Confirm that captured values are stable when the stage is configured. Moving a read of a mutable binding outside a callback can change the value it observes.

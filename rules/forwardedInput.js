@@ -12,15 +12,19 @@ export const forwardsInput = (name) => pipe(
   ),
 );
 
-// x => f(x, y): a unary arrow around a named function that takes several arguments
-export const namedCall = (context) => and(
+export const callsNamedFunction = (context) => and(
+  eq(get("type"), "ArrowFunctionExpression"),
   not(get("async")),
   eq(get("params.length"), 1),
   eq(get("body.type"), "CallExpression"),
   not(get("body.optional")),
-  gt(get("body.arguments.length"), 1),
   eq(get("body.callee.type"), "Identifier"),
   pipe(get("body.callee"), combinatorName(context), not(isIn(COMBINATORS))),
+);
+
+export const namedCall = (context) => and(
+  callsNamedFunction(context),
+  gt(get("body.arguments.length"), 1),
 );
 
 export const positionalCall = (context) => and(

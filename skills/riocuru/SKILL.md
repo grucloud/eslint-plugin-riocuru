@@ -65,6 +65,7 @@ export default [...riocuru.configs.recommended];
 | [`riocuru/no-pipe-chain`](references/no-pipe-chain.md) | `f(a).then(g)` / `f(a).catch(g)` | `pipe(a, f, g)` / `pipe(a, tryCatch(f, g))` |
 | [`riocuru/no-pipe-in-binary`](references/no-pipe-in-binary.md) | `acc.n + pipe(x, f)` | compute in `all`/`assign`, then `acc.n + delta` |
 | [`riocuru/no-redundant-pipe-forward`](references/no-redundant-pipe-forward.md) | `(a) => pipe(a, f, g)` | `pipe(f, g)` |
+| [`riocuru/no-redundant-promise-all`](references/no-redundant-promise-all.md) | `pipe(ids, map(load), rows => Promise.all(rows))` | `pipe(ids, map(load))` |
 | [`riocuru/no-selector-param`](references/no-selector-param.md) | `(f) => pipe(f, g)` | `pipe(get("a"), g)` |
 | [`riocuru/no-simple-transform`](references/no-simple-transform.md) | `transform(Transducer.map(f), [])` | `map(f)` / `flatMap(f)` |
 | [`riocuru/no-spread-accumulator`](references/no-spread-accumulator.md) | `reduce((acc, x) => [...acc, f(x)], [])` | `map(f)` |
@@ -79,7 +80,7 @@ export default [...riocuru.configs.recommended];
 | [`riocuru/no-typeof`](references/no-typeof.md) | `typeof a === "string"` / `(a) => typeof a !== "object"` | `isString(a)` / `not(isObject)` |
 | [`riocuru/prefer-all`](references/prefer-all.md) | `x => ({ x, hash: digest(x) })` | `all({ x: identity, hash: digest })` |
 | [`riocuru/prefer-all-arguments`](references/prefer-all-arguments.md) | `x => f(x, g(x))` | `pipe(all({ x: identity, y: g }), f)` with `f({ x, y })` |
-| [`riocuru/prefer-curried-function`](references/prefer-curried-function.md) | `pipe(x => f(x, y))` / `pipe(({ a }) => f(a, y))` | `pipe(f(y))` / `pipe(get("a"), f(y))` after currying `f` |
+| [`riocuru/prefer-curried-function`](references/prefer-curried-function.md) | `pipe(x => f(x, y))` / `pipe(({ a }) => f(a, y))` / `map(id => load({ ...config, id }))` | `pipe(f(y))` / `pipe(get("a"), f(y))` / `map(load(config))` after currying |
 | [`riocuru/prefer-curried-method`](references/prefer-curried-method.md) | `pipe(start, n => bytes.readUInt32BE(n))` | `pipe(start, readUInt32BE(bytes))` |
 | [`riocuru/prefer-apply-to`](references/prefer-apply-to.md) | `handler => handler(x)` / `(f) => f()` | `applyTo(x)` / `applyTo()` |
 | [`riocuru/prefer-constant-branch`](references/prefer-constant-branch.md) | `switchCase(f, () => "a", () => "b")` / `unless(Boolean, () => "")` | `switchCase(f, "a", "b")` / `unless(Boolean, "")` |

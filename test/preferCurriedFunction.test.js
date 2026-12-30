@@ -12,6 +12,23 @@ const errors = [{ messageId: "curry" }];
 
 new RuleTester().run(name, plugin.rules[name], {
   valid: [
+    "forEach(compareOne(options))",
+    "map(item => save({ ...item, item }))",
+    "map(item => save({ ...options, other }))",
+    "map(item => save({ ...options, name: item }))",
+    "map(item => save({ ...options, item, extra }))",
+    "map(item => save({ item, ...options }))",
+    "map(item => save({ ...config.options, item }))",
+    "map(item => save({ ...read(), item }))",
+    "map(item => save({ ...options, item }, extra))",
+    "map(item => item({ ...options, item }))",
+    "map(item => get({ ...options, item }))",
+    "map(async item => save({ ...options, item }))",
+    "map((item, index) => save({ ...options, item }))",
+    "map(function(item) { return save({ ...options, item }); })",
+    "rows.map(item => save({ ...options, item }))",
+    "import { map } from 'other'; map(item => save({ ...options, item }))",
+    "const filter = custom; filter(item => save({ ...options, item }))",
     "pipe(f(y))",
     "pipe(input, readWithEncoding('utf8'))",
     "const readWithEncoding = encoding => path => readFile(path, encoding)",
@@ -59,6 +76,14 @@ new RuleTester().run(name, plugin.rules[name], {
     "import {tap} from 'other'; pipe(tap(x => f(x, y)))",
   ],
   invalid: [
+    {
+      code: "pipe(regions, forEach(region => compareOne({ ...options, region })))",
+      errors: [{ messageId: "curryOptions", data: { callee: "compareOne", options: "options", item: "region" } }],
+      output: null,
+    },
+    { code: "map(id => fetchUser({ ...config, id }))", errors: [{ messageId: "curryOptions" }] },
+    { code: "import { filter as select } from 'riocuru'; select(item => matches({ ...criteria, item }))", errors: [{ messageId: "curryOptions" }] },
+    { code: "import * as r from 'riocuru'; r.forEach(file => save({ ...settings, file }))", errors: [{ messageId: "curryOptions" }] },
     {
       code: "pipe(x => f(x, y))",
       errors: [{ messageId: "curry", data: { callee: "f" } }],
