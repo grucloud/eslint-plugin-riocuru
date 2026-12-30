@@ -90,14 +90,41 @@ The outer call captures the client once. The returned function receives each
 region from `forEach`. A direct caller now uses `compareOne(options)(region)`.
 
 The same pattern applies to `map(id => load({ ...config, id }))` and
-`filter(item => matches({ ...criteria, item }))`. The rule requires exactly
-one spread of a fixed identifier followed by the callback parameter as a
-shorthand property. It skips renamed or computed fields, additional properties,
-spreads derived from the item, and native array methods.
+`filter(item => matches({ ...criteria, item }))`. When the spread is fixed,
+the second property must be the callback parameter in shorthand form.
+
+## Pass a fixed value to each branch of all
+
+**Bad**
+
+```js
+const run = ({ send, ...request }) => send(request);
+pipe(request, all([
+  common => run({ ...common, send: ours }),
+  common => run({ ...common, send: theirs }),
+]));
+```
+
+**Good**
+
+```js
+const run = send => request => send(request);
+pipe(request, all([run(ours), run(theirs)]));
+```
+
+Each branch receives the same request. The first argument selects the
+sender. For named results, use `all({ actual: run(ours), expected: run(theirs) })`.
 
 ## Scope
 
-For positional arguments, the rule checks synchronous expression arrows in variadic or array pipelines and their direct `tap` callbacks. A named function must receive the input exactly once as a positional argument. The remaining arguments must be identifiers or literals. The input may appear in any position. The arrow may also destructure one property of the input, `({ server }) => once(server, "listening")`. It is left alone when it destructures several properties, a default, or a nested pattern.
+The rule inspects synchronous expression arrows in array and object literals
+passed to Riocuru `all`. It checks both spread patterns there and in `map`,
+`filter` and `forEach`. When the spread is the callback parameter, the second
+property must have a static key and a fixed identifier or literal value.
+It skips computed keys, extra properties, expressions such as `send: input.send`,
+native array methods and `Promise.all`.
+
+For positional arguments, the rule checks synchronous expression arrows in variadic or array pipelines and their direct `tap` callbacks, as well as callbacks in `all`. A named function must receive the input exactly once as a positional argument. The remaining arguments must be identifiers or literals. The input may appear in any position. The arrow may also destructure one property of the input, `({ server }) => once(server, "listening")`. It is left alone when it destructures several properties, a default, or a nested pattern.
 
 The rule skips optional calls, positional spreads, transformed inputs and recognized Riocuru combinators. It leaves standalone adapters alone. See [`prefer-curried-method`](prefer-curried-method.md) for captured receivers and [`prefer-all-arguments`](prefer-all-arguments.md) for multiple arguments derived from the same input.
 

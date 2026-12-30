@@ -1,5 +1,6 @@
-import { and, eq, forEach, get, isIn, not, pipe, size, switchCase, tap } from "riocuru";
-import { combinatorName, isPipe, pipeStages, stageCallback } from "./bindings.js";
+import { and, eq, forEach, get, isIn, not, or, pipe, pluck, size, switchCase, tap } from "riocuru";
+import { calls, combinatorName, isPipe, pipeStages, stageCallback } from "./bindings.js";
+import { plainField } from "./objectFields.js";
 import { reportTo } from "./report.js";
 import { callsNamedFunction, forwardsInput, identifier, namedCall, positionalCall } from "./forwardedInput.js";
 
@@ -29,7 +30,7 @@ const propertyWrapper = (context) => and(
   forwardsProperty,
 );
 
-// region => compareOne({ ...options, region })
+// A single spread followed by a static property. Either can carry the input.
 const properties = get("body.arguments.0.properties");
 const spreadName = pipe(properties, get("0.argument.name"));
 const itemName = get("params.0.name");
@@ -44,10 +45,23 @@ const optionsWrapper = (context) => and(
     eq(size, 2),
     eq(get("0.type"), "SpreadElement"),
     pipe(get("0.argument"), identifier),
-    get("1.shorthand"),
+    pipe(get(1), plainField),
   )),
+);
+
+// region => compareOne({ ...options, region })
+const fixedOptions = and(
+  pipe(properties, get("1.shorthand")),
   not(eq(itemName, spreadName)),
   eq(itemName, pipe(properties, get("1.value.name"))),
+);
+
+// common => run({ ...common, send: ours })
+const fixedValue = pipe(properties, get("1.value"));
+const fixedField = and(
+  eq(itemName, spreadName),
+  pipe(fixedValue, or(identifier, eq(get("type"), "Literal"))),
+  not(eq(itemName, pipe(fixedValue, get("name")))),
 );
 
 const collectionCall = (context) => and(
@@ -55,14 +69,26 @@ const collectionCall = (context) => and(
   pipe(get("callee"), combinatorName(context), isIn(["forEach", "map", "filter"])),
 );
 
-const inspectOptions = (context) => tap.if(optionsWrapper(context), pipe(
+const reportOptions = (context) => (options) => pipe(
   (node) => ({
     node,
     messageId: "curryOptions",
-    data: { callee: node.body.callee.name, options: spreadName(node), item: itemName(node) },
+    data: { callee: node.body.callee.name, options: options(node), item: itemName(node) },
   }),
   reportTo(context),
+);
+
+const inspectOptions = (context) => tap.if(optionsWrapper(context), switchCase(
+  fixedOptions, reportOptions(context)(spreadName),
+  fixedField, reportOptions(context)((node) => context.sourceCode.getText(fixedValue(node))),
+  undefined,
 ));
+
+const allCallbacks = switchCase(
+  eq(get("type"), "ArrayExpression"), get("elements"),
+  eq(get("type"), "ObjectExpression"), pipe(get("properties"), pluck("value")),
+  [],
+);
 
 const inspect = (context) => tap(switchCase(
   wrapper(context),
@@ -96,6 +122,9 @@ export default {
   create: (context) => ({
     CallExpression: switchCase(
       isPipe(context), pipe(pipeStages, forEach(pipe(stageCallback(context), inspect(context)))),
+      and(calls(context)("all"), eq(get("arguments.length"), 1)), pipe(
+        get("arguments.0"), allCallbacks, forEach(pipe(inspectOptions(context), inspect(context))),
+      ),
       collectionCall(context), pipe(get("arguments.0"), inspectOptions(context)),
       undefined,
     ),
