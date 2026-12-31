@@ -36,6 +36,24 @@ with the original arguments. For other methods, spreads or extra arguments,
 Keep arguments independent of the receiver. Use a [separate stage to resolve
 computed arguments](no-computed-callprop-argument.md) before configuring the method.
 
+## Sorting a copy
+
+**Bad**
+
+```js
+pipe(names, items => items.sort());
+```
+
+**Good**
+
+```js
+pipe(names, sort());
+```
+
+Use `sort(compare)` for a fixed comparator. The Riocuru stage returns a sorted
+copy. The rule leaves the decision to you because the original method mutates
+its receiver.
+
 ## Comparisons
 
 A riocuru comparison can call one function with the current input. Passing the method as that function removes the forwarding arrow and keeps the comparison visible in the pipeline.

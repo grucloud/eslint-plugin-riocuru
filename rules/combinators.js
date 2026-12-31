@@ -50,6 +50,7 @@ export const COMBINATORS = [
   "scan",
   "set",
   "slice",
+  "sort",
   "some",
   "split",
   "startsWith",

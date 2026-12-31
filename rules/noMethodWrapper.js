@@ -1,5 +1,5 @@
 import { reportTo } from "./report.js";
-import { shortcutKind } from "./noCallpropMethod.js";
+import { shortcutKind, sortNotice } from "./noCallpropMethod.js";
 import { edgeAt } from "./preferFirstLast.js";
 import { nativeReduceRight } from "./preferReduceRight.js";
 import { all, and, assign, eq, get, identity, isEmpty, isIn, map, not, or, pipe, prepend, some, switchCase, tap, join } from "riocuru";
@@ -90,6 +90,8 @@ const report = (context, node) => (call) =>
       message: pipe(
         helper,
         switchCase(
+          eq("sort"),
+          `Use {{text}} from riocuru instead of wrapping .sort() in an arrow. ${sortNotice}`,
           eq("callProp"),
           'Use callProp("{{method}}"...) from riocuru instead of ({{param}}) => {{param}}.{{method}}(...).',
           "Use {{text}} from riocuru instead of ({{param}}) => {{param}}.{{method}}(...).",
@@ -106,7 +108,14 @@ const reportComparison = (context, node) => (call) =>
     methodText(context),
     ({ helper, text }) => ({
       node,
-      message: "Use {{op}}({{operands}}) with {{helper}} from riocuru instead of wrapping the comparison in an arrow.",
+      message: pipe(
+        helper,
+        switchCase(
+          eq("sort"),
+          `Use {{op}}({{operands}}) with sort from riocuru. ${sortNotice}`,
+          "Use {{op}}({{operands}}) with {{helper}} from riocuru instead of wrapping the comparison in an arrow.",
+        ),
+      ),
       data: {
         helper,
         op: context.sourceCode.getText(node.body.callee),

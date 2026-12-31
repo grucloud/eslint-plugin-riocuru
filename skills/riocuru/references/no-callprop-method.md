@@ -19,7 +19,25 @@ pipe(arn, trim, split(":"), at(-2));
 ## Covered helpers
 
 - **Unary stages (pass without calling):** `trim`, `toLowerCase`, `toUpperCase`
-- **Curried stages:** `at`, `endsWith`, `join`, `match`, `replace`, `replaceAll`, `slice`, `split`, `startsWith`
+- **Curried stages:** `at`, `endsWith`, `join`, `match`, `replace`, `replaceAll`, `slice`, `sort`, `split`, `startsWith`
+
+## Sorting a copy
+
+**Bad**
+
+```js
+pipe(prices, callProp("sort", comparePrices));
+```
+
+**Good**
+
+```js
+pipe(prices, sort(comparePrices));
+```
+
+Use `sort()` for the native default order. Both forms return a sorted copy.
+Keep the original call when the input must change in place. The rule gives
+advice without an automatic fix.
 
 ## Scope and semantics
 

@@ -13,6 +13,9 @@ const tester = new RuleTester({
 tester.run("no-callprop-method", plugin.rules["no-callprop-method"], {
   valid: [
     'callProp("close")',
+    'callProp("sort", ...args)',
+    'callProp("sort", compare, extra)',
+    'import {callProp} from "other"; callProp("sort")',
     'callProp("split", ...args)',
     'callProp("split", ",", 2, extra)',
     'callProp("trim", extra)',
@@ -23,6 +26,9 @@ tester.run("no-callprop-method", plugin.rules["no-callprop-method"], {
     'import { callProp } from "other"; callProp("split", ",")',
   ],
   invalid: [
+    { code: 'callProp("sort")', output: null, errors: [{ messageId: "sort", data: { stage: "sort()" } }] },
+    { code: 'callProp("sort", compare)', output: null, errors: [{ messageId: "sort", data: { stage: "sort(compare)" } }] },
+    { code: 'import {callProp as invoke} from "riocuru"; invoke("sort", (a, b) => b - a)', output: null, errors: [{ messageId: "sort", data: { stage: "sort((a, b) => b - a)" } }] },
     { code: 'callProp("trim")', errors: [{ messageId: "unary" }] },
     { code: 'callProp("toLowerCase")', errors: [{ messageId: "unary" }] },
     { code: 'callProp("toUpperCase")', errors: [{ messageId: "unary" }] },

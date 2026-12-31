@@ -157,6 +157,7 @@ const configurationOnly = isIn([
   "replace",
   "replaceAll",
   "slice",
+  "sort",
   "split",
   "startsWith",
 ]);

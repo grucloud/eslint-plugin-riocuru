@@ -6,6 +6,8 @@ import {
   gte,
   isEmpty,
   isIn,
+  join,
+  map,
   not,
   or,
   pipe,
@@ -17,6 +19,8 @@ import {
 import { calls } from "./bindings.js";
 import { reportTo } from "./report.js";
 
+export const sortNotice = "It returns a sorted copy. Keep the original call if the input must be mutated.";
+
 const UNARY = ["toLowerCase", "toUpperCase", "trim"];
 
 const CURRIED = {
@@ -27,6 +31,7 @@ const CURRIED = {
   replace: 2,
   replaceAll: 2,
   slice: 2,
+  sort: 1,
   split: 2,
   startsWith: 2,
 };
@@ -70,10 +75,11 @@ export default {
     type: "suggestion",
     docs: {
       description:
-        "Prefer riocuru string and sequence helpers (at, endsWith, join, match, replace, replaceAll, slice, split, startsWith, toLowerCase, toUpperCase, trim) over callProp(...)",
+        "Prefer riocuru string and sequence helpers (at, endsWith, join, match, replace, replaceAll, slice, sort, split, startsWith, toLowerCase, toUpperCase, trim) over callProp(...)",
     },
     schema: [],
     messages: {
+      sort: `Use {{stage}} from riocuru instead of callProp("sort", ...). ${sortNotice}`,
       unary: 'Use riocuru {{method}} instead of callProp("{{method}}").',
       curried:
         'Use riocuru {{method}}(...) instead of callProp("{{method}}", ...).',
@@ -88,7 +94,15 @@ export default {
         tap.if(
           get("messageId"),
           pipe(
-            ({ node, method, messageId }) => ({ node, messageId, data: { method } }),
+            switchCase(
+              eq(get("method"), "sort"),
+              ({ node, args }) => ({
+                node,
+                messageId: "sort",
+                data: { stage: `sort(${pipe(args, map((arg) => context.sourceCode.getText(arg)), join(", "))})` },
+              }),
+              ({ node, method, messageId }) => ({ node, messageId, data: { method } }),
+            ),
             reportTo(context),
           ),
         ),
