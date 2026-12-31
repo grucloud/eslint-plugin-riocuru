@@ -75,6 +75,7 @@ import preferFirstLast from "./rules/preferFirstLast.js";
 import preferGet from "./rules/preferGet.js";
 import preferIsEmpty from "./rules/preferIsEmpty.js";
 import preferKeysValues from "./rules/preferKeysValues.js";
+import preferEvolve from "./rules/preferEvolve.js";
 import preferLazy from "./rules/preferLazy.js";
 import preferObjOf from "./rules/preferObjOf.js";
 import preferReduceRight from "./rules/preferReduceRight.js";
@@ -161,6 +162,7 @@ export const rules = {
   "prefer-get": preferGet,
   "prefer-is-empty": preferIsEmpty,
   "prefer-keys-values": preferKeysValues,
+  "prefer-evolve": preferEvolve,
   "prefer-lazy": preferLazy,
   "prefer-obj-of": preferObjOf,
   "prefer-reduce-right": preferReduceRight,

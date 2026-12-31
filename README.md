@@ -125,18 +125,22 @@ ln -s "$PWD/skills/riocuru" ~/.claude/skills/riocuru
 | [`riocuru/prefer-variadic-pipe`](skills/riocuru/references/prefer-variadic-pipe.md) | Pass stages, and the tests of `and` and `or`, as separate arguments | `pipe([f, g])` / `and([f, g])` | `pipe(f, g)` / `and(f, g)` |
 | [`riocuru/prefer-when-unless`](skills/riocuru/references/prefer-when-unless.md) | Transform a value on one branch and pass it through on the other | `switchCase([isString, trim, identity])` | `when(isString, trim)` |
 
-## Optional rule
+## Optional rules
 
-`recommended` does not enable this rule. Lazy evaluation is only faster when a search stops early in a large collection, or when the callbacks are costly: on short lists, it is several times slower.
+`recommended` does not enable these rules, which have no autofix.
+
+- **`prefer-evolve`:** `evolve` skips a missing field, while `assign` adds it. It needs a version of riocuru that exports `evolve`, the first one after 0.23.0.
+- **`prefer-lazy`:** lazy evaluation is only faster when a search stops early in a large collection, or when the callbacks are costly: on short lists, it is several times slower.
 
 | Rule | Description | Bad | Good |
 | --- | --- | --- | --- |
-| [`riocuru/prefer-lazy`](skills/riocuru/references/prefer-lazy.md) | Consider lazy iteration before an early exit (no autofix) | `pipe(rows, map(f), find(p))` | `pipe(rows, lazy, map(f), find(p))` |
+| [`riocuru/prefer-evolve`](skills/riocuru/references/prefer-evolve.md) | Update fields from their own value with `evolve` | `assign({ name: pipe(get("name"), trim) })` | `evolve({ name: trim })` |
+| [`riocuru/prefer-lazy`](skills/riocuru/references/prefer-lazy.md) | Consider lazy iteration before an early exit | `pipe(rows, map(f), find(p))` | `pipe(rows, lazy, map(f), find(p))` |
 
 ```js
 export default [
   ...riocuru.configs.recommended,
-  { rules: { "riocuru/prefer-lazy": "warn" } },
+  { rules: { "riocuru/prefer-evolve": "warn", "riocuru/prefer-lazy": "warn" } },
 ];
 ```
 

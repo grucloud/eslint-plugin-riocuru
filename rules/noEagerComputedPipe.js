@@ -101,13 +101,13 @@ const isTemporary = (context) =>
   );
 
 // A pipe that must return a function composes: its first argument is a stage, whatever computes it. It is called,
-// pipe(...)(), passed to a riocuru combinator that takes functions, a later stage of pipe, or a field of all or assign.
+// pipe(...)(), passed to a riocuru combinator that takes functions, a later stage of pipe, or a field of all, assign or evolve.
 const takesStages = isIn([
   "map", "map.series", "map.pool", "map.entries", "forEach", "forEach.series", "filter", "filterOut", "flatMap",
   "reduce", "reduceRight", "scan", "some", "every", "find", "findIndex", "groupBy", "maxBy", "switchCase", "when", "unless", "tap", "tap.if",
   "tryCatch", "and", "or", "not", "compose", "transform",
 ]);
-const buildsFields = isIn(["all", "all.series", "assign"]);
+const buildsFields = isIn(["all", "all.series", "assign", "evolve"]);
 const calleeIs = (context) => (names) => pipe(get("callee"), combinatorName(context), names);
 const inStagePosition = (context) => (node) =>
   pipe(node,

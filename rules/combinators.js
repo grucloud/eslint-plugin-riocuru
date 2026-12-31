@@ -13,6 +13,7 @@ export const COMBINATORS = [
   "endsWith",
   "eq",
   "every",
+  "evolve",
   "filter",
   "filterOut",
   "find",

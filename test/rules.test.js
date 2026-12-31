@@ -21,6 +21,7 @@ tester.run("riocuru/no-eager-computed-pipe", plugin.rules["no-eager-computed-pip
     "pipe(planQuery({ providers }), defaultsDeep({ start }))();",
     "all({ lives: pipe(listLives({ providers }), get('results')) });",
     "assign({ names: pipe(namesOf({ lives }), uniq) });",
+    "evolve({ names: pipe(namesOf({ lives }), uniq) });",
     "all([pipe(left({ a }), size), pipe(right({ a }), size)]);",
     "pipe(load, pipe(nameOf({ lives }), callProp('trim')));",
     "riocuru.map(pipe(format({ unit }), append('!')));",

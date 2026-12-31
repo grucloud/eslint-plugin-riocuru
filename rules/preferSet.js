@@ -84,6 +84,12 @@ const valueText = (context) => switchCase(
   (value) => context.sourceCode.getText(value),
 );
 
+// The assign calls which prefer-set replaces, the ones inside a nested update included
+export const isSetUpdate = (context) => and(
+  soleProperty(context),
+  pipe(updateOf(context), and(Boolean, worthIt)),
+);
+
 const report = (context) => (node) => pipe(node,
   updateOf(context),
   (update) => ({
@@ -104,8 +110,7 @@ export default {
   create: (context) => ({
     CallExpression: tap.if(
       and(
-        soleProperty(context),
-        pipe(updateOf(context), and(Boolean, worthIt)),
+        isSetUpdate(context),
         not(isNested(context)),
       ),
       report(context),
