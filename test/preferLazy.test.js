@@ -22,6 +22,11 @@ test("prefer-lazy is optional and has no automatic edit", () => {
 
 new RuleTester().run(name, rule, {
   valid: [
+    "const transform=pipe(lazyAsync,map(f)); pipe(rows,transform,map(g),first)",
+    "const transform=pipe(lazy,map(f)); pipe(rows,transform,map(g),first)",
+    "pipe([,2], filterOut(() => false), first)",
+    "const rows = [1,,3]; pipe(rows, filter(p), find(q))",
+    "pipe([,2], tap(log), filter(p), some(q))",
     "async function* pages(){} pipe(pages(),take(1),tap(size),first)",
     "async function* pages(){} pipe(pages(),drop(1),tap.if(p,not(isEmpty)),map(f),first)",
     "async function* pages(){} pipe(pages(),take(1),tap(Array.from),map(f),first)",

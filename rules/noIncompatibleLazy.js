@@ -36,7 +36,7 @@ const factories = isIn([
   "values.deep",
 ]);
 // These ones only read a synchronous iterator: Array.from gives an empty array for an async one
-const syncReaders = isIn(["Array.from", "uniq"]);
+const syncReaders = isIn(["Array.from", "Object.fromEntries", "uniq"]);
 const syncFactories = isIn(["map.entries"]);
 
 const report =

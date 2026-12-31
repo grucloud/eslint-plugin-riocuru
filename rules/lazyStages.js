@@ -12,6 +12,12 @@ export const stageOf = (context) =>
     name: pipe(switchCase(isCall, get("callee"), identity), combinatorName(context)),
   });
 
+// Array iterators yield undefined for holes that eager filters skip.
+export const sparseArray = and(
+  eq(get("type"), "ArrayExpression"),
+  pipe(get("elements"), some(eq(null))),
+);
+
 export const transformation = pipe(get("name"), transforms);
 export const terminal = or(
   and(eq(get("name"), "first"), not(pipe(get("node"), isCall))),
@@ -102,11 +108,12 @@ const earlierValue = (context) =>
   );
 
 // A composed pipe is a function until it is invoked.
-const lazyPipe = (context) =>
+const lazyPipe = ({ context, asStage = false }) =>
   pipe(
     earlierValue(context),
     switchCase(
-      isEagerPipe(context),
+      // pipe(rows, transform, size) invokes transform just as transform(rows) does.
+      or(isEagerPipe(context), and(() => asStage, isPipe(context), isComposition(context))),
       identity,
       isCall,
       pipe(
@@ -130,7 +137,10 @@ const lazyPipe = (context) =>
 
 // "lazy", "lazyAsync", or undefined for another value
 export const lazyMode = (context) =>
-  switchCase(lazyCall(context), lazyCall(context), lazyPipe(context));
+  switchCase(lazyCall(context), lazyCall(context), lazyPipe({ context }));
+
+export const isLazyStage = (context) =>
+  or(lazyCall(context), lazyPipe({ context, asStage: true }));
 
 export const asyncStage = (context) =>
   and(transformation, not(eq(get("name"), "pluck")), pipe(get("node.arguments.0"), asyncCallback(context)));
@@ -152,7 +162,7 @@ const advance = (context) =>
   pipe(
     assign({ started: startsLazy(context) }),
     assign({
-      piped: switchCase(get("started"), undefined, pipe(get("node"), lazyPipe(context))),
+      piped: switchCase(get("started"), undefined, pipe(get("node"), lazyPipe({ context, asStage: true }))),
     }),
     nextState(context),
   );

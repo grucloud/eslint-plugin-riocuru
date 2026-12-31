@@ -1,6 +1,6 @@
 import { all, and, eq, every, get, gt, identity, isIn, not, or, pipe, switchCase, tap, when } from "riocuru";
 import { combinatorName } from "./bindings.js";
-import { isCall, lazyMode, lazyModes, readsCollection, resolve, terminal, visitLazy } from "./lazyStages.js";
+import { isCall, lazyMode, lazyModes, readsCollection, resolve, sparseArray, terminal, visitLazy } from "./lazyStages.js";
 import { reportTo } from "./report.js";
 
 const direct = and(eq(get("state.count"), 0), not(get("state.keep")));
@@ -27,8 +27,12 @@ const literalArray = and(
 );
 
 // A const binding does not prevent later mutations of the array.
-const knownIterable = (context) =>
-  or(literalArray, pipe(resolve(context), and(isCall, isGenerator(context))));
+const knownIterable = (context) => (mode) =>
+  or(
+    and(eq(mode, "lazy"), pipe(resolve(context), eq(get("type"), "ArrayExpression"))),
+    literalArray,
+    pipe(resolve(context), and(isCall, isGenerator(context))),
+  );
 
 const typedSource = isIn(["ObjectExpression", "Literal", "TemplateLiteral", "NewExpression"]);
 
@@ -46,7 +50,7 @@ const transformsEverything = (context) =>
     readsEverything(context),
     pipe(
       get("state.source"),
-      not(or(isGenerator(context), pipe(resolve(context), get("type"), typedSource))),
+      not(or(isGenerator(context), pipe(resolve(context), or(sparseArray, pipe(get("type"), typedSource))))),
     ),
   );
 
@@ -67,7 +71,7 @@ const inspect = (context) =>
       reportTo(context),
     ),
     and(get("state.explicit"), or(
-      and(direct, materializes, or(isSync, pipe(get("state.source"), knownIterable(context)))),
+      and(direct, materializes, ({ state }) => knownIterable(context)(state.mode)(state.source)),
       transformsEverything(context),
     )),
     pipe(
@@ -96,7 +100,7 @@ const wrapped = (context) =>
         eq(get("node.arguments.length"), 1),
         pipe(get("inner"), isCall),
         pipe(get("inner.callee"), combinatorName(context), lazyModes),
-        or(eq(get("mode"), "lazy"), pipe(get("inner.arguments.0"), knownIterable(context))),
+        ({ mode, inner }) => knownIterable(context)(mode)(inner.arguments[0]),
       ),
       pipe(
         ({ inner, mode }) => ({ node: inner, messageId: "unnecessary", data: { name: mode } }),

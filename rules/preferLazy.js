@@ -6,11 +6,12 @@ import {
   asyncCallback,
   isAsyncGenerator,
   isCall,
-  lazyMode,
+  isLazyStage,
   lazyModes,
   readsCollection,
   resolve,
   returnsAsyncGenerator,
+  sparseArray,
   stageOf,
   terminal,
   transformation,
@@ -59,7 +60,8 @@ const unsuitableSource = (context) =>
         get("type"),
         isIn(["ObjectExpression", "Literal", "TemplateLiteral", "NewExpression"]),
       ),
-      lazyMode(context),
+      pipe(resolve(context), sparseArray),
+      isLazyStage(context),
     ),
   );
 

@@ -31,7 +31,7 @@ saves memory, not time.
 
 | Bad | Good |
 | --- | --- |
-| `pipe(rows, lazy, Array.from)` | `Array.from(rows)` |
+| `pipe([1, 2], lazy, Array.from)` | `Array.from([1, 2])` |
 | `pipe(rows, lazy, filter(active), Array.from)` | `pipe(rows, filter(active))` |
 | `pipe(rows, lazy, map(f), filter(p), Array.from)` | `pipe(rows, map(f), filter(p))` |
 | `pipe(rows, lazy, map(f), reduce(add, 0))` | `pipe(rows, map(f), reduce(add, 0))` |
@@ -48,6 +48,12 @@ before `Array.from` or `reduce`. It skips a source known to be a generator, asyn
 callbacks and callbacks which receive the collection. It also checks `first`, `find`,
 `some` and `every` directly after `lazy` for array literals and local constants
 initialized with array literals: these searches already stop early on an array.
+
+For immediate `Array.from`, the rule suggests removing `lazy` only for known arrays
+or generator calls. A bare cursor may have `next()` without `Symbol.iterator`, in
+which case `Array.from(cursor)` can silently discard every item. The rule also
+skips transformations on known sparse arrays because eager filters skip holes
+while array iterators yield `undefined`.
 
 For `lazyAsync`, it only checks repeated wrappers and immediate materialization with
 `Array.fromAsync`. For immediate materialization, the rule checks generator calls

@@ -81,6 +81,11 @@ const rows = pages();
 await pipe(rows, lazyAsync, map(get("id")), first);
 ```
 
+A locally composed stage such as `const transform = pipe(lazyAsync, map(f))`
+already produces a lazy iterator when invoked in `pipe(rows, transform, ...)`.
+The rule also skips inputs known to be sparse arrays. An iterator yields
+`undefined` for holes that an eager filter would skip.
+
 The rule skips explicit lazy runs, known async callbacks, and callbacks declaring
 a third parameter, the one of the search included. An async function called through
 `pipe(...)` or imported from another file is not recognized. It cannot infer the input type or the behavior of arbitrary

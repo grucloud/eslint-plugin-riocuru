@@ -83,8 +83,9 @@ It also flags a lazy iterator passed to an operation which needs the whole colle
   `JSON.stringify` gives `"{}"`.
 
 After `lazyAsync`, async callbacks are allowed, and the same operations are flagged. So are
-`Array.from` and `map.entries`, which give an empty result without an error, and `uniq` and
-`lazy`, which throw.
+`Array.from` and `map.entries`, which give an empty result without an error, and `uniq`,
+`Object.fromEntries` and `lazy`, which throw. For async key-value pairs, use
+`pipe(rows, lazyAsync, Array.fromAsync, Object.fromEntries)`.
 
 After `lazy`, a `flatMap` callback which is a local async generator, or which calls one, is
 flagged: the generator itself becomes an item, without an error. `lazyAsync` adds what it yields.
@@ -99,7 +100,7 @@ The rule tracks lazy stages through supported transformations, `take`,
 `drop`, `identity` and taps, and through a `const` initialized with `lazy(rows)` or
 `pipe(rows, lazy, ...)`. It also follows calls to locally composed pipelines.
 Given `const transform = pipe(lazyAsync, map(f))`, the rule flags
-`size(transform(rows))`. The function itself is safe to pass around.
+both `size(transform(rows))` and `pipe(rows, transform, size)`. The function itself is safe to pass around.
 Materialization or an unknown stage ends tracking.
 It cannot infer arbitrary return types or promise-valued properties.
 Search predicates and reducers may be asynchronous. `first` accepts an iterator.
