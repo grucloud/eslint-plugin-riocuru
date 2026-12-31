@@ -1,5 +1,6 @@
 import {
   and,
+  assign,
   eq,
   get,
   gte,
@@ -8,6 +9,7 @@ import {
   not,
   or,
   pipe,
+  size,
   some,
   switchCase,
   tap,
@@ -43,21 +45,17 @@ const isEdgeAt = and(
   ),
 );
 
-const isUnaryShortcut = and(
-  eq(get("arguments.length"), 1),
-  pipe(get("arguments.0.value"), isIn(UNARY)),
-);
-
-const isCurriedShortcut = and(
-  (node) => Object.hasOwn(CURRIED, node.arguments[0].value),
-  (node) =>
-    pipe(
-      node,
-      get("arguments.length"),
-      gte(CURRIED[node.arguments[0].value] + 1),
-    ),
-  pipe(get("arguments"), not(some(isSpread))),
-  not(isEdgeAt),
+// Both wrapper rules use the same receiver-free argument list.
+export const shortcutKind = switchCase(
+  and(pipe(get("args"), isEmpty), pipe(get("method"), isIn(UNARY))),
+  "unary",
+  and(
+    ({ method }) => Object.hasOwn(CURRIED, method),
+    ({ method, args }) => pipe(args, size, gte(CURRIED[method])),
+    pipe(get("args"), not(some(isSpread))),
+  ),
+  "curried",
+  undefined,
 );
 
 const isCallPropLiteral = (context) =>
@@ -83,27 +81,17 @@ export default {
   },
   create: (context) => ({
     CallExpression: tap.if(
-      isCallPropLiteral(context),
-      switchCase(
-        isUnaryShortcut,
-        pipe(
-          (node) => ({
-            node,
-            messageId: "unary",
-            data: { method: node.arguments[0].value },
-          }),
-          reportTo(context),
+      and(isCallPropLiteral(context), not(isEdgeAt)),
+      pipe(
+        (node) => ({ node, method: node.arguments[0].value, args: node.arguments.slice(1) }),
+        assign({ messageId: shortcutKind }),
+        tap.if(
+          get("messageId"),
+          pipe(
+            ({ node, method, messageId }) => ({ node, messageId, data: { method } }),
+            reportTo(context),
+          ),
         ),
-        isCurriedShortcut,
-        pipe(
-          (node) => ({
-            node,
-            messageId: "curried",
-            data: { method: node.arguments[0].value },
-          }),
-          reportTo(context),
-        ),
-        undefined,
       ),
     ),
   }),

@@ -1,6 +1,8 @@
+import { reportTo } from "./report.js";
+import { shortcutKind } from "./noCallpropMethod.js";
 import { edgeAt } from "./preferFirstLast.js";
 import { nativeReduceRight } from "./preferReduceRight.js";
-import { and, eq, get, identity, isEmpty, isIn, map, not, or, pipe, some, switchCase, tap, join } from "riocuru";
+import { all, and, assign, eq, get, identity, isEmpty, isIn, map, not, or, pipe, prepend, some, switchCase, tap, join } from "riocuru";
 import { combinatorName, comparisons, declaredValue } from "./bindings.js";
 import { isComputedArgument } from "./noComputedCallpropArgument.js";
 import { hasRefInRange } from "./stageReferences.js";
@@ -56,48 +58,74 @@ const eligible = ({ context, arrow }) =>
     pipe(get("arguments"), not(some(isComputedArgument))),
   );
 
-const report = (context, node) => (call) =>
-  context.report({
-    node,
-    message:
-      'Use callProp("{{method}}"...) from riocuru instead of ({{param}}) => {{param}}.{{method}}(...).',
-    data: { param: node.params[0].name, method: call.callee.property.name },
-  });
+const methodText = (context) =>
+  pipe(
+    all({ method: get("callee.property.name"), args: get("arguments") }),
+    assign({
+      kind: switchCase(
+        and(eq(get("method"), "includes"), eq(get("args.length"), 1), not(eq(get("args.0.type"), "SpreadElement"))),
+        "curried",
+        shortcutKind,
+      ),
+      parts: pipe(get("args"), map((arg) => context.sourceCode.getText(arg))),
+    }),
+    switchCase(
+      eq(get("kind"), "unary"),
+      all({ helper: get("method"), text: get("method") }),
+      eq(get("kind"), "curried"),
+      ({ method, parts }) => ({ helper: method, text: `${method}(${parts.join(", ")})` }),
+      ({ method, parts }) => ({
+        helper: "callProp",
+        text: `callProp(${pipe(parts, prepend(JSON.stringify(method)), join(", "))})`,
+      }),
+    ),
+  );
 
-const methodText = (context) => (call) =>
+const report = (context, node) => (call) =>
   pipe(
     call,
-    get("arguments"),
-    map((arg) => context.sourceCode.getText(arg)),
-    (args) => [JSON.stringify(call.callee.property.name), ...args],
-    join(", "),
-    (args) => `callProp(${args})`,
+    methodText(context),
+    ({ helper, text }) => ({
+      node,
+      message: pipe(
+        helper,
+        switchCase(
+          eq("callProp"),
+          'Use callProp("{{method}}"...) from riocuru instead of ({{param}}) => {{param}}.{{method}}(...).',
+          "Use {{text}} from riocuru instead of ({{param}}) => {{param}}.{{method}}(...).",
+        ),
+      ),
+      data: { text, param: node.params[0].name, method: call.callee.property.name },
+    }),
+    reportTo(context),
   );
 
 const reportComparison = (context, node) => (call) =>
-  context.report({
-    node,
-    message: "Use {{op}}({{operands}}) with callProp from riocuru instead of wrapping the comparison in an arrow.",
-    data: {
-      op: context.sourceCode.getText(node.body.callee),
-      operands: pipe(
-        node,
-        get("body.arguments"),
-        map(switchCase(
-          eq(call),
-          methodText(context),
-          (arg) => context.sourceCode.getText(arg),
-        )),
-        join(", "),
-      ),
-    },
-  });
+  pipe(
+    call,
+    methodText(context),
+    ({ helper, text }) => ({
+      node,
+      message: "Use {{op}}({{operands}}) with {{helper}} from riocuru instead of wrapping the comparison in an arrow.",
+      data: {
+        helper,
+        op: context.sourceCode.getText(node.body.callee),
+        operands: pipe(
+          node,
+          get("body.arguments"),
+          map(switchCase(eq(call), text, (arg) => context.sourceCode.getText(arg))),
+          join(", "),
+        ),
+      },
+    }),
+    reportTo(context),
+  );
 
 export default {
   meta: {
     type: "suggestion",
     docs: {
-      description: "Prefer callProp for method wrappers and method calls compared with fixed values",
+      description: "Prefer a matching riocuru helper or callProp for method wrappers and comparisons",
     },
     schema: [],
   },

@@ -1,48 +1,58 @@
 # Call a method on the current value (`riocuru/no-method-wrapper`)
 
-Configure `callProp` with the method name and any fixed arguments.
-
-## Formal patterns
+Use the matching Riocuru helper when the pipeline supplies the receiver.
+The diagnostic shows the configured stage, including its fixed arguments.
 
 **Bad**
 
 ```js
-(x) => x.A(B);
-(x) => compare(x.A(B), value);
-(x) => compare(value, x.A(B));
+pipe(rows, xs => xs.slice(1));
 ```
 
 **Good**
 
 ```js
-callProp("A", B);
-compare(callProp("A", B), value);
-compare(value, callProp("A", B));
+pipe(rows, slice(1));
 ```
 
-Here `compare` stands for riocuru’s `eq`, `gt`, `gte`, `lt` or `lte`. The method arguments and the comparison value must be independent of `x`.
+## Choosing the stage
 
-## Why this rule exists
+| Wrapper | Stage |
+| --- | --- |
+| `text => text.trim()` | `trim` |
+| `xs => xs.slice(0, -1)` | `slice(0, -1)` |
+| `text => text.split(":", 2)` | `split(":", 2)` |
+| `xs => xs.includes(id)` | `includes(id)` |
+| `xs => xs.includes(id, start)` | `callProp("includes", id, start)` |
+| `reader => reader.cancel()` | `callProp("cancel")` |
 
-The arrow in `x => x.slice(1)` exists only to name the receiver. `callProp("slice", 1)` keeps the receiver implicit and calls its method with the correct `this`. Use a [separate stage to resolve computed arguments](no-computed-callprop-argument.md) before configuring the method.
+The [helper list](no-callprop-method.md#covered-helpers) is shared with
+`no-callprop-method`. This rule also recognizes `includes(item)` with a single
+argument. Use unary stages directly and configure curried stages
+with the original arguments. For other methods, spreads or extra arguments,
+`callProp` preserves the receiver and forwards the arguments.
+[`prefer-first-last`](prefer-first-last.md) handles `.at(0)` and `.at(-1)`.
 
-## Real-world examples
-
-**Bad**
-
-```js
-(x) => x.slice(1);
-```
-
-**Good**
-
-```js
-callProp("slice", 1);
-```
+Keep arguments independent of the receiver. Use a [separate stage to resolve
+computed arguments](no-computed-callprop-argument.md) before configuring the method.
 
 ## Comparisons
 
 A riocuru comparison can call one function with the current input. Passing the method as that function removes the forwarding arrow and keeps the comparison visible in the pipeline.
+
+### Compare a method result with a fixed value
+
+**Bad**
+
+```js
+const isReady = text => eq(text.trim(), "ready");
+```
+
+**Good**
+
+```js
+const isReady = eq(trim, "ready");
+```
 
 ### Route an AWS Query request by version
 

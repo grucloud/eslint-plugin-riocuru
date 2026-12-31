@@ -885,7 +885,7 @@ tester.run("riocuru/no-method-wrapper", plugin.rules["no-method-wrapper"], {
       errors: [
         {
           message:
-            'Use callProp("split"...) from riocuru instead of (text) => text.split(...).',
+            'Use split("\\n") from riocuru instead of (text) => text.split(...).',
         },
       ],
     },

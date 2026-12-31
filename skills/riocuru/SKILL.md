@@ -194,11 +194,11 @@ export default [...riocuru.configs.recommended];
   - Bad: `(a) => a` → Good: `identity`
   - Bad: `(a) => f(a)` → Good: `f`
   - Bad: `pipe(a, (b) => Array.from(b))` → Good: `pipe(a, Array.from)`, for the functions of `JSON`, `Math`, `Object`, `Array`, `Number`, `String` and `Buffer`
-- **Method calls on the piped value (`riocuru/no-method-wrapper`):**
+- **Method calls on the piped value ([`riocuru/no-method-wrapper`](references/no-method-wrapper.md)).** Use the matching Riocuru stage directly. Replace `xs => xs.slice(1)` with `slice(1)` and `text => text.trim()` with `trim`. Use `callProp` for other methods.
 - **Configure fixed arguments first ([`riocuru/prefer-curried-function`](references/prefer-curried-function.md)).** Replace `path => readFile(path, "utf8")` in a pipeline with `readWithEncoding("utf8")`, where `const readWithEncoding = encoding => path => readFile(path, encoding)`.
 - **Capture the receiver ([`riocuru/prefer-curried-method`](references/prefer-curried-method.md)).** When the pipeline supplies a method argument, capture the receiver and fixed arguments first. Define `const writeHead = (res, code) => headers => res.writeHead(code, headers)` and pass `writeHead(res, 200)` as the stage.
   - Bad: `(a) => a.f(b)` → Good: `callProp("f", b)`
-  - In `eq`, `gt`, `gte`, `lt` and `lte`, use `callProp` on the same side as the original method call when the other operand is a fixed value. See the [comparison examples](references/no-method-wrapper.md#comparisons).
+  - In `eq`, `gt`, `gte`, `lt` and `lte`, keep the helper or `callProp` on the same side as the original method call when the other operand is a fixed value. See the [comparison examples](references/no-method-wrapper.md#comparisons).
   - Bad: `p => eq(p.get("DryRun"), "true")` → Good: `eq(callProp("get", "DryRun"), "true")`
 - **Resolve method arguments first ([`riocuru/no-computed-callprop-argument`](references/no-computed-callprop-argument.md)).** Keep simple arithmetic such as `offset + 1` and `-suffix.length` inline, and templates or `RegExp`s built from values such as `` `efs://${config.region}.` ``. Move calls into preceding stages, including calls nested in arithmetic, options or arrays. When the pipeline supplies a method argument, capture the receiver in a named stage such as `const end = (res) => (body) => res.end(body)`. When the pipeline supplies the receiver instead, compute the argument in a stage too, gathered with `all`, rather than inside `(client) => client.deleteBlob(getBlobName(name))`: there it cannot be tapped ([`riocuru/no-computed-method-argument`](references/no-computed-method-argument.md)).
   - Bad: `pipe(res, callProp("end", serialize(body)))` → Good: `pipe(body, serialize, end(res))`
