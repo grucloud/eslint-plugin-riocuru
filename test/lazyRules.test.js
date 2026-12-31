@@ -193,6 +193,9 @@ tester.run(incompatible, plugin.rules[incompatible], {
     "const run=pipe(lazy,map(f)); size(run)",
     "let rows=pipe(xs,lazy); size(rows)",
     "pipe(xs,lazy,not(other))",
+    "pipe(xs,lazyAsync,tap(log),first)",
+    "pipe(xs,lazyAsync,tap.if(p,log),first)",
+    "function f(tap){return pipe(xs,lazyAsync,tap(size))}",
     "pipe(xs,lazy,not(isIn(list)))",
     "pipe(xs,lazy,not)",
     "pipe(xs,lazy,not())",
@@ -284,6 +287,12 @@ tester.run(incompatible, plugin.rules[incompatible], {
     ...pipe(
       [
         "pipe(gen(),lazyAsync,size)",
+        "pipe(xs,lazyAsync,tap(size),first)",
+        "pipe(xs,lazyAsync,tap.if(() => true, size),first)",
+        "pipe(xs,lazyAsync,tap.if(isEmpty,log),first)",
+        "tap.if(p,not(isEmpty))(lazyAsync(xs))",
+        "pipe(xs,lazyAsync,tap(not(isEmpty)))",
+        "tap(Array.from)(lazyAsync(xs))",
         "pipe(gen(),lazyAsync,map(async x=>x),isEmpty)",
         "pipe(gen(),lazyAsync,take(2),includes(item))",
         "pipe(gen(),lazyAsync,not(isEmpty))",

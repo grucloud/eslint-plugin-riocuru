@@ -54,7 +54,6 @@ const unsuitableSource = (context) =>
         isIn(["ObjectExpression", "Literal", "TemplateLiteral", "NewExpression"]),
       ),
       lazyMode(context),
-      isAsyncGenerator(context),
     ),
   );
 
@@ -66,11 +65,22 @@ const scan = (context) =>
     switchCase(
       or(alreadyLazy, unsuitableSource(context)),
       () => blocked,
+      pipe(get("node"), isAsyncGenerator(context)),
+      () => ({ messageId: "preferAsync" }),
+      and(
+        eq(get("state.messageId"), "preferAsync"),
+        not(get("state.start")),
+        pipe(get("name"), isIn(["tap", "tap.if", "identity"])),
+      ),
+      get("state"),
+      // Only lazyAsync flattens async iterables returned by the mapper.
+      and(eq(get("state.messageId"), "preferAsync"), eq(get("name"), "flatMap")),
+      () => blocked,
       transformation,
       switchCase(
         or(get("state.blocked"), unsuitable(context)),
         () => blocked,
-        ({ state, node, name }) => ({ start: state.start ?? node, previous: name }),
+        ({ state, node, name }) => ({ start: state.start ?? node, previous: name, messageId: state.messageId ?? "prefer" }),
       ),
       and(
         terminal,
@@ -81,7 +91,7 @@ const scan = (context) =>
       pipe(
         tap(
           pipe(
-            ({ state, name }) => ({ node: state.start, messageId: "prefer", data: { terminal: name } }),
+            ({ state, name }) => ({ node: state.start, messageId: state.messageId, data: { terminal: name } }),
             reportTo(context),
           ),
         ),
@@ -97,6 +107,8 @@ export default {
     docs: { description: "Prefer lazy before transformations consumed by a short-circuiting search" },
     schema: [],
     messages: {
+      preferAsync:
+        "Consider lazyAsync before this stage so {{terminal}} can stop early on the async generator. Use it only when callbacks can run sequentially and skip later items.",
       prefer:
         "Consider lazy before this stage so {{terminal}} can stop early. Use it only for synchronous, side-effect-free transformations on iterable data.",
     },

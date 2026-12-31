@@ -22,6 +22,9 @@ test("prefer-lazy is optional and has no automatic edit", () => {
 
 new RuleTester().run(name, rule, {
   valid: [
+    "async function* pages(){} async function* expand(n){yield n} pipe(pages(), flatMap(expand), first)",
+    "async function* pages(){} pipe(pages(), map(f), flatMap(expand), map(g), first)",
+    "async function* pages(){} pipe(pages(), flatMap(x => expand(x)), first)",
     "pipe(items, map(fetch), first)",
     "pipe(items, map(tap(log)), first)",
     "pipe(items, map(x => x.count++), first)",
@@ -56,8 +59,6 @@ new RuleTester().run(name, rule, {
     "pipe(items, map(f), find)",
     "pipe(items, map(f), some(p, q))",
     "pipe(items, lazyAsync, map(f), find(p))",
-    "async function* pages() {} pipe(pages(), map(f), find(p))",
-    "const pages = async function* () {}; const all = pages(); pipe(all, flatMap(f), some(p))",
     "const input = pipe(xs, lazyAsync); pipe(input, map(f), first)",
     "pipe(lazyAsync(items), take(9), map(f), find(p))",
     "pipe(items, map(f), find((x, i, all) => all.length > 1))",
@@ -79,6 +80,26 @@ new RuleTester().run(name, rule, {
     'import { lazy as defer } from "riocuru"; pipe(xs, defer, map(f), first)',
   ],
   invalid: [
+    {
+      code: "async function* pages(){} pipe(pages(), tap(log), tap.if(p, log), identity, map(f), first)",
+      output: null,
+      errors: [{ messageId: "preferAsync", data: { terminal: "first" } }],
+    },
+    {
+      code: "async function* pages() {} const rows = pages(); pipe(rows, map(f), first)",
+      output: null,
+      errors: [{ messageId: "preferAsync", data: { terminal: "first" } }],
+    },
+    {
+      code: "const pages = async function* () {}; const all = pages(); pipe(all, map(f), some(p))",
+      output: null,
+      errors: [{ messageId: "preferAsync", data: { terminal: "some" } }],
+    },
+    {
+      code: "async function* pages() {} pipe(pages(), map(f), find(p))",
+      output: null,
+      errors: [{ messageId: "preferAsync", data: { terminal: "find" } }],
+    },
     {
       code: "pipe(items, flatMap(f), filterOut(isEmpty), every(p))",
       output: null,

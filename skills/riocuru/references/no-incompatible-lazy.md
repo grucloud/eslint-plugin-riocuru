@@ -81,7 +81,9 @@ It also flags a lazy iterator passed to an operation which needs the whole colle
 After `lazyAsync`, async callbacks are allowed, and the same operations are flagged. So are
 `Array.from`, which gives an empty array without an error, and `uniq` and `lazy`, which throw.
 
-The rule also looks inside `not(...)`, as in `not(isEmpty)`. With `isIn`, the first argument is the
+The rule checks callbacks inside `not(...)` and `tap(...)`, plus both the predicate
+and the effect of `tap.if(predicate, effect)`. For example,
+`tap(size)` passes the iterator directly to `size`, which throws. With `isIn`, the first argument is the
 collection. The rule flags `pipe(ids, lazyAsync, isIn)` because the iterator becomes the
 collection. In `isIn(list)`, the collection is already bound. With `includes`, the pipeline supplies the collection.
 

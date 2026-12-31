@@ -1,4 +1,4 @@
-import { all, and, eq, get, isIn, not, or, pipe, switchCase, tap, when } from "riocuru";
+import { all, and, eq, forEach, get, isIn, not, or, pipe, slice, switchCase, tap } from "riocuru";
 import { asyncStage, isCall, lazyMode, stageOf, visitLazy } from "./lazyStages.js";
 
 const readers = isIn(["size", "isEmpty", "last", "keys", "values", "sortKeys", "isIn"]);
@@ -30,16 +30,15 @@ const report =
   ({ node, name }) =>
     context.report({ node, messageId, data: { name } });
 
-// not(isEmpty) reads the iterator as isEmpty does
-const negated = (context) =>
-  when(
-    and(eq(get("name"), "not"), pipe(get("node"), isCall)),
+// tap.if passes the same iterator to both the predicate and the effect.
+const inspectCallbacks = (context) =>
+  ({ state, node, name }) =>
     pipe(
-      all({ state: get("state"), inner: pipe(get("node.arguments.0"), stageOf(context)) }),
-      ({ state, inner }) => ({ state, ...inner }),
-      (stage) => negated(context)(stage),
-    ),
-  );
+      node,
+      get("arguments"),
+      slice(0, pipe(name, switchCase(eq("tap.if"), 2, 1))),
+      forEach(pipe(stageOf(context), (stage) => ({ state, ...stage }), inspect(context))),
+    );
 
 const isAsync = eq(get("state.mode"), "lazyAsync");
 
@@ -50,19 +49,18 @@ const needsCollection = switchCase(
 );
 
 const inspect = (context) =>
-  pipe(
-    negated(context),
-    switchCase(
-      and(not(isAsync), asyncStage(context)),
-      report(context)("async"),
-      and(isAsync, eq(get("name"), "lazy")),
-      report(context)("mixed"),
-      and(isAsync, or(needsCollection, and(not(pipe(get("node"), isCall)), pipe(get("name"), syncReaders)))),
-      report(context)("asyncReader"),
-      needsCollection,
-      report(context)("reader"),
-      undefined,
-    ),
+  switchCase(
+    and(pipe(get("name"), isIn(["not", "tap", "tap.if"])), pipe(get("node"), isCall)),
+    inspectCallbacks(context),
+    and(not(isAsync), asyncStage(context)),
+    report(context)("async"),
+    and(isAsync, eq(get("name"), "lazy")),
+    report(context)("mixed"),
+    and(isAsync, or(needsCollection, and(not(pipe(get("node"), isCall)), pipe(get("name"), syncReaders)))),
+    report(context)("asyncReader"),
+    needsCollection,
+    report(context)("reader"),
+    undefined,
   );
 
 // Bare isIn receives the collection. isIn(list) already has one.

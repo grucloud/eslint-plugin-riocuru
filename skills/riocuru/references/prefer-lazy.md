@@ -53,16 +53,37 @@ The rule reports the first transformation in a consecutive run of `map`,
 pipelines, named imports, aliases and namespace imports.
 [`prefer-find`](prefer-find.md) handles `filter(p), first`.
 
+For a locally declared async generator, the rule suggests `lazyAsync`. It recognizes
+both a direct call and a result assigned to a local constant. It tracks the source
+through `tap`, `tap.if` and `identity` before the first transformation.
+It skips runs containing `flatMap` on that source because `lazyAsync` flattens
+async iterables returned by the mapper and eager `flatMap` keeps them as items.
+
+**Bad**
+
+```js
+async function* pages() { yield { id: 1 }; }
+const rows = pages();
+await pipe(rows, map(get("id")), first);
+```
+
+**Good**
+
+```js
+async function* pages() { yield { id: 1 }; }
+const rows = pages();
+await pipe(rows, lazyAsync, map(get("id")), first);
+```
+
 The rule skips explicit lazy runs, known async callbacks, and callbacks declaring
 a third parameter, the one of the search included. An async function called through
 `pipe(...)` or imported from another file is not recognized. It cannot infer the input type or the behavior of arbitrary
 functions. Check these conditions before applying the warning.
 
-- Use synchronous iterables. Plain records cannot be passed to `lazy`. A lazy
+- Use synchronous iterables with `lazy`. Plain records cannot be passed to `lazy`. A lazy
   Map yields key-value pairs, and a Set uses numeric iteration indexes.
-- Transformations must be synchronous, including values selected by `pluck`.
-  Use `lazyAsync` for asynchronous ones: the rule does not suggest it, as the
-  callbacks then run one by one.
+- With `lazy`, transformations must be synchronous, including values selected by `pluck`.
+  With `lazyAsync`, callbacks run one by one and may return promises.
 - `lazy` throws when its input is `undefined` or `null`, whereas an eager `map`
   returns it. Give a default value to an optional field: `get("items", [])`.
   Search predicates may be asynchronous.
