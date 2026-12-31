@@ -86,8 +86,8 @@ already produces a lazy iterator when invoked in `pipe(rows, transform, ...)`.
 The rule also skips inputs known to be sparse arrays. An iterator yields
 `undefined` for holes that an eager filter would skip.
 
-The rule skips explicit lazy runs, known async callbacks, and callbacks declaring
-a third parameter, the one of the search included. An async function called through
+The rule skips explicit lazy runs, known async callbacks, and callbacks which
+can read a third argument, through a parameter, `...args` or `arguments`, the one of the search included. An async function called through
 `pipe(...)` or imported from another file is not recognized. It cannot infer the input type or the behavior of arbitrary
 functions. Check these conditions before applying the warning.
 

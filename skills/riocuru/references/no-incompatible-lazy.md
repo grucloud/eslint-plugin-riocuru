@@ -101,6 +101,9 @@ The rule tracks lazy stages through supported transformations, `take`,
 `pipe(rows, lazy, ...)`. It also follows calls to locally composed pipelines.
 Given `const transform = pipe(lazyAsync, map(f))`, the rule flags
 both `size(transform(rows))` and `pipe(rows, transform, size)`. The function itself is safe to pass around.
+A composed pipeline which only transforms its input keeps the laziness of this input: given
+`const clean = pipe(map(f), filter(p))`, the rule flags `pipe(rows, lazy, clean, size)`. It does
+not check the operations inside `clean` against the iterator which a caller passes to it.
 Materialization or an unknown stage ends tracking.
 It cannot infer arbitrary return types or promise-valued properties.
 Search predicates and reducers may be asynchronous. `first` accepts an iterator.

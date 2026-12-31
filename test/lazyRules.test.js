@@ -12,6 +12,12 @@ const LEVELS = pipe(
   (size) => Array.from(size, (_, i) => ` const a${i + 1} = pipe(a${i}, map(f));`),
   join(""),
 );
+// const f1 = pipe(f0, f0); const f2 = pipe(f1, f1); ... It hangs when a composition is read at each use.
+const REUSED = pipe(
+  { length: 30 },
+  (size) => Array.from(size, (_, i) => ` const f${i + 1} = pipe(f${i}, f${i});`),
+  join(""),
+);
 const unnecessary = "no-unnecessary-lazy";
 const incompatible = "no-incompatible-lazy";
 // const a0 = pipe(xs, lazy); const a1 = pipe(a0, map(f)); ... It hangs when each level doubles the work.
@@ -41,6 +47,18 @@ tester.run(unnecessary, plugin.rules[unnecessary], {
     "pipe(xs, lazy, map(f), take(2), filter(p), Array.from)",
     "pipe(xs, lazy, map(f), filter(p), first)",
     "pipe(xs, lazy, map(f), reduce((acc, x, i, source) => source, 0))",
+    "pipe(xs, lazy, map(f), reduce((...args) => args[3], 0))",
+    "pipe(xs, lazy, map((x, ...args) => args[1]), Array.from)",
+    "pipe(xs, lazy, map(function (x) { return arguments[2]; }), Array.from)",
+    "pipe(xs, lazy, map(function named(x) { return arguments[2]; }), Array.from)",
+    "function g(x) { return arguments[2]; } pipe(xs, lazy, map(g), Array.from)",
+    "pipe(xs, lazy, map(pipe((x, i, source) => source, f)), Array.from)",
+    "const h = (x, ...args) => args; const g = pipe(h, f); pipe(xs, lazy, map(g), Array.from)",
+    "pipe([1], lazy, map(f), reduce(add, source => source.length))",
+    "const start = (source) => source.length; pipe(xs, lazy, map(f), reduce(add, start))",
+    "pipe(xs, lazy, map(f), reduce(add, size))",
+    "pipe(xs, lazy, map(f), reduce(add, get('length')))",
+    "pipe(xs, lazy, map(f), reduce(add, function () { return arguments[0]; }))",
     "pipe(xs, lazy, map(f), take(2), reduce(add, 0))",
     "pipe(new Set(xs), lazy, map(f), reduce(add, 0))",
     "function* rows() {} pipe(rows(), lazy, map(f), filter(p), Array.from)",
@@ -102,6 +120,11 @@ tester.run(unnecessary, plugin.rules[unnecessary], {
       [
         "pipe([1,2],lazy,Array.from)",
         "pipe(xs,lazy,map(f),Array.from)",
+        "pipe(xs,lazy,map(f),reduce(add,() => 0))",
+        "pipe(xs,lazy,map(f),reduce(add,seed))",
+        "pipe(xs,lazy,map(function (x) { return x; }),Array.from)",
+        "pipe(xs,lazy,map(pipe(x => x, f)),Array.from)",
+        "const g = pipe(g, f); pipe(xs,lazy,map(g),Array.from)",
         "pipe(xs,lazy,filter(p),Array.from)",
         "pipe(xs,lazy,filterOut(p),Array.from)",
         "pipe(xs,lazy,flatMap(f),Array.from)",
@@ -221,6 +244,13 @@ tester.run(incompatible, plugin.rules[incompatible], {
     "pipe(xs,lazy,not(isIn(list)))",
     "pipe(xs,lazy,map.entries(f))",
     "pipe(xs,lazy,Array.from,JSON.stringify)",
+    "const clean=pipe(map(f),filter(p)); pipe(xs,clean,size)",
+    "const clean=pipe(map(f),filter(p)); size(clean(xs))",
+    "const clean=pipe(map(f),filter(p)); pipe(xs,lazy,clean,Array.from,size)",
+    "const all=pipe(map(f),Array.from); pipe(xs,lazy,all,size)",
+    "const all=pipe(map(f),other); size(all(lazy(xs)))",
+    "const clean=pipe(clean,map(f)); pipe(xs,lazy,clean,size)",
+    "const clean=pipe(map(f)); size(clean())",
     "pipe(xs,lazy,Object.fromEntries)",
     "Object.fromEntries(lazy(xs))",
     "function f(Object){return pipe(xs,lazyAsync,Object.fromEntries)}",
@@ -241,6 +271,7 @@ tester.run(incompatible, plugin.rules[incompatible], {
   ],
   invalid: [
     pipe({ source: "pipe(xs, lazyAsync)", end: "size" }, chain, invalid("asyncReader")),
+    invalid("asyncReader")(`const f0 = pipe(lazyAsync, map(fn));${REUSED} size(f30(xs))`),
     ...pipe(
       [
         "pipe(xs,lazy,size)",
@@ -276,6 +307,11 @@ tester.run(incompatible, plugin.rules[incompatible], {
         "const run=pipe(lazy,filter(p)); size(run(xs))",
         "pipe(xs,lazy,isIn)",
         "pipe(xs,lazy,JSON.stringify)",
+        "const clean=pipe(map(f),filter(p)); pipe(xs,lazy,clean,size)",
+        "const clean=pipe(map(f),take(2)); pipe(xs,lazy,clean,clean,size)",
+        "const clean=pipe([map(f),filter(p)]); size(clean(lazy(xs)))",
+        "pipe(xs,lazy,pipe(map(f),filter(p)),last)",
+        "const clean=pipe(map(f)); size(clean(xs)); pipe(xs,clean,size); pipe(xs,lazy,clean,size)",
         "JSON.stringify(lazy(xs),null,2)",
         "pipe(xs,lazy,tap(JSON.stringify),first)",
         "pipe(xs,lazy,Object.entries)",
@@ -344,6 +380,8 @@ tester.run(incompatible, plugin.rules[incompatible], {
         "pipe(gen(),lazyAsync,map(f),Array.from)",
         "pipe(gen(),lazyAsync,uniq)",
         "pipe(gen(),lazyAsync,map.entries(f))",
+        "const clean=pipe(map(f),filter(p)); pipe(xs,lazyAsync,clean,size)",
+        "const clean=pipe(map(f)); const rows=clean(lazyAsync(xs)); last(rows)",
         "pipe(gen(),lazyAsync,JSON.stringify)",
         "pipe(gen(),lazyAsync,Object.keys)",
         "String(lazyAsync(gen()))",

@@ -1,5 +1,5 @@
-import { all, and, assign, eq, filter, get, gt, identity, isIn, lt, map, not, or, pipe, pluck, reduce, some, switchCase, tap, when } from "riocuru";
-import { combinatorName, declaredValue, isComposition, isEagerPipe, isPipe, pipeStages } from "./bindings.js";
+import { all, and, assign, eq, filter, first, get, gt, identity, isEmpty, isIn, last, lt, map, not, or, pick, pipe, pluck, reduce, some, switchCase, tap, when } from "riocuru";
+import { combinatorName, declaredValue, isComposition, isEagerPipe, isFunctionType, isPipe, isPipeFunction, pipeStages } from "./bindings.js";
 
 const transforms = isIn(["map", "map.call", "filter", "filterOut", "flatMap", "pluck"]);
 const searches = isIn(["find", "some", "every"]);
@@ -107,47 +107,103 @@ const earlierValue = (context) =>
     ),
   );
 
-// A composed pipe is a function until it is invoked.
-const lazyPipe = ({ context, asStage = false }) =>
+const composed = (context) => and(isPipe(context), isComposition(context));
+
+// The mode after the stages of a pipe, for an input with this mode
+const modeAfter = (context) => ({ mode, value }) =>
   pipe(
-    earlierValue(context),
-    switchCase(
-      // pipe(rows, transform, size) invokes transform just as transform(rows) does.
-      or(isEagerPipe(context), and(() => asStage, isPipe(context), isComposition(context))),
-      identity,
-      isCall,
-      pipe(
-        get("callee"),
-        earlierValue(context),
-        switchCase(and(isPipe(context), isComposition(context)), identity, undefined),
-      ),
-      undefined,
+    value,
+    pipeStages,
+    map(stageOf(context)),
+    reduce((state, stage) => advance(context)({ state, ...stage }), { origin: mode, mode }),
+    get("mode"),
+  );
+
+// The result only depends on the pipe and on the mode of its input. Without this cache, each level of
+// const f1 = pipe(f0, f0) doubles the work. The nodes belong to one file: they are released with it.
+const results = { eager: new WeakMap(), lazy: new WeakMap(), lazyAsync: new WeakMap() };
+const cached = (compute) =>
+  pipe(
+    assign({ cache: ({ mode }) => results[mode ?? "eager"] }),
+    tap.if(
+      not(({ cache, value }) => cache.has(value)),
+      (input) => input.cache.set(input.value, compute(input)),
     ),
+    ({ cache, value }) => cache.get(value),
+  );
+
+const invoked = (context) => pipe(get("value.callee"), earlierValue(context));
+
+// The mode of the argument of a call. The arrow delays this recursion until there is a call.
+const inputMode = (context) => pipe(get("value.arguments.0"), (input) => lazyMode(context)(input));
+
+// A composed pipe is a function until it is invoked: pipe(rows, transform) does it as transform(rows) does.
+const lazyStage = (context) =>
+  pipe(
+    all({ value: pipe(get("node"), earlierValue(context)), mode: get("mode"), asStage: get("asStage") }),
     switchCase(
-      identity,
-      pipe(
-        pipeStages,
-        map(stageOf(context)),
-        reduce((state, stage) => advance(context)({ state, ...stage }), {}),
-        get("mode"),
-      ),
+      and(get("asStage"), pipe(get("value"), composed(context))),
+      cached(modeAfter(context)),
+      pipe(get("value"), isEagerPipe(context)),
+      pipe(pick(["value"]), cached(modeAfter(context))),
+      and(pipe(get("value"), isCall), pipe(invoked(context), composed(context))),
+      pipe(all({ value: invoked(context), mode: inputMode(context) }), cached(modeAfter(context))),
       undefined,
     ),
   );
 
 // "lazy", "lazyAsync", or undefined for another value
 export const lazyMode = (context) =>
-  switchCase(lazyCall(context), lazyCall(context), lazyPipe({ context }));
+  switchCase(lazyCall(context), lazyCall(context), pipe(all({ node: identity }), lazyStage(context)));
 
 export const isLazyStage = (context) =>
-  or(lazyCall(context), lazyPipe({ context, asStage: true }));
+  or(lazyCall(context), pipe(all({ node: identity, asStage: () => true }), lazyStage(context)));
 
 export const asyncStage = (context) =>
   and(transformation, not(eq(get("name"), "pluck")), pipe(get("node.arguments.0"), asyncCallback(context)));
 
+// function () { return arguments[2]; }: an arrow has no arguments of its own
+const usesArguments = (context) =>
+  and(
+    pipe(get("type"), isIn(["FunctionDeclaration", "FunctionExpression"])),
+    pipe(
+      (node) => context.sourceCode.getScope(node),
+      ({ set }) => set.get("arguments"),
+      get("references"),
+      not(isEmpty),
+    ),
+  );
+
+// Whether a function can read an argument after the first ones: (x, i, source), (x, ...args) or arguments
+export const readsAfter = ({ context, params }) =>
+  pipe(
+    resolve(context),
+    or(
+      gt(get("params.length"), params),
+      pipe(get("params"), last, eq(get("type"), "RestElement")),
+      usesArguments(context),
+      // The first function of a composed pipe receives all the arguments
+      and(
+        composed(context),
+        pipe(pipeStages, first, earlierValue(context), (stage) => readsAfter({ context, params })(stage)),
+      ),
+    ),
+  );
+
 // The callback of a stage which has the parameter of the collection: it is not the same one without lazy
 export const readsCollection = (context) => (params) =>
-  pipe(get("node.arguments.0"), resolve(context), gt(get("params.length"), params));
+  pipe(get("node.arguments.0"), readsAfter({ context, params }));
+
+// reduce(add, (source) => source.length) and reduce(add, size): the initializer receives the collection
+export const initializerReadsCollection = (context) =>
+  pipe(
+    get("node.arguments.1"),
+    switchCase(
+      pipe(resolve(context), get("type"), isFunctionType),
+      readsAfter({ context, params: 0 }),
+      isPipeFunction(context),
+    ),
+  );
 
 const startsLazy = (context) =>
   switchCase(pipe(get("name"), lazyModes), get("name"), pipe(get("node"), lazyCall(context)));
@@ -157,12 +213,15 @@ const hasUnsafeCallback = (context) => or(asyncStage(context), readsCollection(c
 
 // Keep the originating lazy stage until an unknown stage or a consumer changes the value.
 // A tap or a sequence helper preserves laziness but makes removal unsafe.
-// Resolve a nested pipe once: each more time doubles the cost of every level of a chain.
 const advance = (context) =>
   pipe(
     assign({ started: startsLazy(context) }),
     assign({
-      piped: switchCase(get("started"), undefined, pipe(get("node"), lazyPipe({ context, asStage: true }))),
+      piped: switchCase(
+        get("started"),
+        undefined,
+        pipe(all({ node: get("node"), mode: get("state.mode"), asStage: () => true }), lazyStage(context)),
+      ),
     }),
     nextState(context),
   );

@@ -1,4 +1,4 @@
-import { and, eq, get, gt, isIn, map, not, or, pipe, reduce, switchCase, tap } from "riocuru";
+import { and, eq, get, isIn, map, not, or, pipe, reduce, switchCase, tap } from "riocuru";
 import { combinatorName, isPipe, pipeStages } from "./bindings.js";
 import { incompatibleAsync } from "./noIncompatibleLazy.js";
 import { reportTo } from "./report.js";
@@ -8,6 +8,7 @@ import {
   isCall,
   isLazyStage,
   lazyModes,
+  readsAfter,
   readsCollection,
   resolve,
   returnsAsyncGenerator,
@@ -24,13 +25,8 @@ const unsafeCallback = (context) =>
     or(
       asyncCallback(context),
       pipe(get("callee"), combinatorName(context), eq("tap")),
-      pipe(
-        resolve(context),
-        or(
-          gt(get("params.length"), 2),
-          pipe(get("body.type"), isIn(["AssignmentExpression", "UpdateExpression"])),
-        ),
-      ),
+      readsAfter({ context, params: 2 }),
+      pipe(resolve(context), get("body.type"), isIn(["AssignmentExpression", "UpdateExpression"])),
     ),
   );
 

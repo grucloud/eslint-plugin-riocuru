@@ -45,7 +45,8 @@ saves memory, not time.
 The rule checks repeated wrappers, immediate materialization with `Array.from`, and
 any number of `map`, `map.call`, `flatMap`, `filter`, `filterOut` or `pluck` stages
 before `Array.from` or `reduce`. It skips a source known to be a generator, async
-callbacks and callbacks which receive the collection. It also checks `first`, `find`,
+callbacks and callbacks which can read the collection, through a parameter, `...args`,
+`arguments` or a function given to `reduce` as the initial value. It also checks `first`, `find`,
 `some` and `every` directly after `lazy` for array literals and local constants
 initialized with array literals: these searches already stop early on an array.
 

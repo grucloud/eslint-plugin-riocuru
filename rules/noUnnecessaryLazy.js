@@ -1,6 +1,6 @@
 import { all, and, eq, every, get, gt, identity, isIn, not, or, pipe, switchCase, tap, when } from "riocuru";
 import { combinatorName } from "./bindings.js";
-import { isCall, lazyMode, lazyModes, readsCollection, resolve, sparseArray, terminal, visitLazy } from "./lazyStages.js";
+import { initializerReadsCollection, isCall, lazyMode, lazyModes, readsCollection, resolve, sparseArray, terminal, visitLazy } from "./lazyStages.js";
 import { reportTo } from "./report.js";
 
 const direct = and(eq(get("state.count"), 0), not(get("state.keep")));
@@ -37,7 +37,11 @@ const knownIterable = (context) => (mode) =>
 const typedSource = isIn(["ObjectExpression", "Literal", "TemplateLiteral", "NewExpression"]);
 
 const readsEverything = (context) =>
-  or(materializes, and(eq(get("name"), "reduce"), not(readsCollection(context)(3))));
+  or(materializes, and(
+    eq(get("name"), "reduce"),
+    not(readsCollection(context)(3)),
+    not(initializerReadsCollection(context)),
+  ));
 
 // Eager stages give the same items, and are faster when all of them are read
 const transformsEverything = (context) =>
