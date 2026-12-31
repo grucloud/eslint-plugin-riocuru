@@ -1,4 +1,4 @@
-import { all, and, eq, get, gt, identity, isIn, not, or, pipe, switchCase, tap, when } from "riocuru";
+import { all, and, eq, every, get, gt, identity, isIn, not, or, pipe, switchCase, tap, when } from "riocuru";
 import { combinatorName } from "./bindings.js";
 import { isCall, lazyMode, lazyModes, readsCollection, resolve, terminal, visitLazy } from "./lazyStages.js";
 import { reportTo } from "./report.js";
@@ -19,12 +19,16 @@ const isGenerator = (context) =>
     get("generator"),
   );
 
-// Array.fromAsync silently drops the items of a bare iterator.
+// Array.fromAsync stops observing an array at the first rejection. Keep
+// lazyAsync if later entries might be promises, or the source a bare iterator.
+const literalArray = and(
+  eq(get("type"), "ArrayExpression"),
+  pipe(get("elements"), every(eq(get("type"), "Literal"))),
+);
+
+// A const binding does not prevent later mutations of the array.
 const knownIterable = (context) =>
-  pipe(
-    resolve(context),
-    or(eq(get("type"), "ArrayExpression"), and(isCall, isGenerator(context))),
-  );
+  or(literalArray, pipe(resolve(context), and(isCall, isGenerator(context))));
 
 const typedSource = isIn(["ObjectExpression", "Literal", "TemplateLiteral", "NewExpression"]);
 

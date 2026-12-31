@@ -59,6 +59,7 @@ is already available, removing `lazy` may be simpler.
 | `pipe(xs, lazy, take(5), includes(id))` | `pipe(xs, lazy, take(5), Array.from, includes(id))` |
 | `pipe(xs, lazy, map(f), join(","))` | `pipe(xs, map(f), join(","))` |
 | `isIn(lazy(ids))` | `isIn(ids)` |
+| `pipe(rows, lazy, take(5), JSON.stringify)` | `pipe(rows, lazy, take(5), Array.from, JSON.stringify)` |
 | `pipe(tables, lazy, flatMap(scan), first)`, with `async function* scan` | `pipe(tables, lazyAsync, flatMap(scan), first)` |
 | `pipe(pages, lazyAsync, map(f), Array.from)` | `pipe(pages, lazyAsync, map(f), Array.fromAsync)` |
 | `pipe(pages, lazyAsync, take(5), size)` | `pipe(pages, lazyAsync, take(5), Array.fromAsync, size)` |
@@ -73,14 +74,17 @@ the like, a `.then(...)` or `.finally(...)` chain, or a call of a local async fu
 
 It also flags a lazy iterator passed to an operation which needs the whole collection:
 
-- `size`, `isEmpty`, `last`, `includes`, `isIn`, `append` and `prepend` throw.
+- `size`, `isEmpty`, `last`, `includes`, `isIn`, `append`, `prepend` and `differenceWith` throw.
 - `at`, `join` and `slice` throw, as an iterator does not have these methods.
 - `get`, `has`, `keys`, `values`, `pick`, `omit`, `sortKeys`, `sortKeys.with`, `sortKeys.deep`,
   `map.deep`, `filter.deep`, `filterOut.deep`, `pluck.deep` and `values.deep` read the
   iterator as an object, and give a wrong result without an error.
+- `JSON.stringify`, `Object.keys`, `Object.values`, `Object.entries` and `String` do the same:
+  `JSON.stringify` gives `"{}"`.
 
 After `lazyAsync`, async callbacks are allowed, and the same operations are flagged. So are
-`Array.from`, which gives an empty array without an error, and `uniq` and `lazy`, which throw.
+`Array.from` and `map.entries`, which give an empty result without an error, and `uniq` and
+`lazy`, which throw.
 
 After `lazy`, a `flatMap` callback which is a local async generator, or which calls one, is
 flagged: the generator itself becomes an item, without an error. `lazyAsync` adds what it yields.
@@ -93,7 +97,10 @@ collection. In `isIn(list)`, the collection is already bound. With `includes`, t
 
 The rule tracks lazy stages through supported transformations, `take`,
 `drop`, `identity` and taps, and through a `const` initialized with `lazy(rows)` or
-`pipe(rows, lazy, ...)`. Materialization or an unknown stage ends tracking.
+`pipe(rows, lazy, ...)`. It also follows calls to locally composed pipelines.
+Given `const transform = pipe(lazyAsync, map(f))`, the rule flags
+`size(transform(rows))`. The function itself is safe to pass around.
+Materialization or an unknown stage ends tracking.
 It cannot infer arbitrary return types or promise-valued properties.
 Search predicates and reducers may be asynchronous. `first` accepts an iterator.
 

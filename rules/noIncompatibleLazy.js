@@ -1,10 +1,24 @@
-import { all, and, eq, forEach, get, isIn, not, or, pipe, slice, switchCase, tap } from "riocuru";
+import { all, and, eq, forEach, get, isIn, not, or, pipe, slice, some, switchCase, tap } from "riocuru";
 import { asyncStage, isCall, lazyMode, returnsAsyncGenerator, stageOf, visitLazy } from "./lazyStages.js";
 
-const readers = isIn(["size", "isEmpty", "last", "keys", "values", "sortKeys", "isIn"]);
+const readers = isIn([
+  "size",
+  "isEmpty",
+  "last",
+  "keys",
+  "values",
+  "sortKeys",
+  "isIn",
+  "JSON.stringify",
+  "Object.entries",
+  "Object.keys",
+  "Object.values",
+  "String",
+]);
 const factories = isIn([
   "append",
   "at",
+  "differenceWith",
   "filter.deep",
   "filterOut.deep",
   "get",
@@ -23,6 +37,7 @@ const factories = isIn([
 ]);
 // These ones only read a synchronous iterator: Array.from gives an empty array for an async one
 const syncReaders = isIn(["Array.from", "uniq"]);
+const syncFactories = isIn(["map.entries"]);
 
 const report =
   (context) =>
@@ -31,13 +46,16 @@ const report =
     context.report({ node, messageId, data: { name } });
 
 // tap.if passes the same iterator to both the predicate and the effect.
+const wrapper = and(pipe(get("name"), isIn(["not", "tap", "tap.if"])), pipe(get("node"), isCall));
+const callbacks = ({ node, name }) =>
+  pipe(node, get("arguments"), slice(0, pipe(name, switchCase(eq("tap.if"), 2, 1))));
+
 const inspectCallbacks = (context) =>
-  ({ state, node, name }) =>
+  (stage) =>
     pipe(
-      node,
-      get("arguments"),
-      slice(0, pipe(name, switchCase(eq("tap.if"), 2, 1))),
-      forEach(pipe(stageOf(context), (stage) => ({ state, ...stage }), inspect(context))),
+      stage,
+      callbacks,
+      forEach(pipe(stageOf(context), (inner) => ({ state: stage.state, ...inner }), inspect(context))),
     );
 
 const isAsync = eq(get("state.mode"), "lazyAsync");
@@ -48,9 +66,26 @@ const needsCollection = switchCase(
   pipe(get("name"), readers),
 );
 
+const asyncReader = or(
+  needsCollection,
+  switchCase(
+    pipe(get("node"), isCall),
+    pipe(get("name"), syncFactories),
+    pipe(get("name"), syncReaders),
+  ),
+);
+
+// Check a proposed lazyAsync insertion without reporting diagnostics for it.
+export const incompatibleAsync = (context) =>
+  switchCase(
+    wrapper,
+    pipe(callbacks, some(pipe(stageOf(context), (inner) => incompatibleAsync(context)(inner)))),
+    or(eq(get("name"), "lazy"), asyncReader),
+  );
+
 const inspect = (context) =>
   switchCase(
-    and(pipe(get("name"), isIn(["not", "tap", "tap.if"])), pipe(get("node"), isCall)),
+    wrapper,
     inspectCallbacks(context),
     and(not(isAsync), asyncStage(context)),
     report(context)("async"),
@@ -62,7 +97,7 @@ const inspect = (context) =>
     report(context)("generator"),
     and(isAsync, eq(get("name"), "lazy")),
     report(context)("mixed"),
-    and(isAsync, or(needsCollection, and(not(pipe(get("node"), isCall)), pipe(get("name"), syncReaders)))),
+    and(isAsync, asyncReader),
     report(context)("asyncReader"),
     needsCollection,
     report(context)("reader"),

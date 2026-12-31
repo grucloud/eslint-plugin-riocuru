@@ -1,5 +1,6 @@
 import { and, eq, get, gt, isIn, map, not, or, pipe, reduce, switchCase, tap } from "riocuru";
 import { combinatorName, isPipe, pipeStages } from "./bindings.js";
+import { incompatibleAsync } from "./noIncompatibleLazy.js";
 import { reportTo } from "./report.js";
 import {
   asyncCallback,
@@ -9,6 +10,7 @@ import {
   lazyModes,
   readsCollection,
   resolve,
+  returnsAsyncGenerator,
   stageOf,
   terminal,
   transformation,
@@ -71,21 +73,25 @@ const scan = (context) =>
       () => blocked,
       pipe(get("node"), isAsyncGenerator(context)),
       () => ({ messageId: "preferAsync" }),
+      and(eq(get("state.messageId"), "preferAsync"), get("state.start"), incompatibleAsync(context)),
+      () => blocked,
+      // Keep the first sequence stage as the insertion point until a
+      // transformation changes the source seen by subsequent stages.
       and(
         eq(get("state.messageId"), "preferAsync"),
-        not(get("state.start")),
-        pipe(get("name"), isIn(["tap", "tap.if", "identity"])),
+        or(not(get("state.start")), pipe(get("state.previous"), isIn(["take", "drop"]))),
+        pipe(get("name"), isIn(["tap", "tap.if", "identity", "take", "drop"])),
       ),
-      get("state"),
-      // take and drop throw for an async generator, without lazyAsync before them
-      and(
-        eq(get("state.messageId"), "preferAsync"),
-        not(get("state.start")),
+      switchCase(
         pipe(get("name"), isIn(["take", "drop"])),
+        ({ state, node, name }) => ({ ...state, start: state.start ?? node, previous: name }),
+        get("state"),
       ),
-      ({ state, node, name }) => ({ ...state, start: node, previous: name }),
       // Only lazyAsync flattens async iterables returned by the mapper.
-      and(eq(get("state.messageId"), "preferAsync"), eq(get("name"), "flatMap")),
+      and(
+        eq(get("name"), "flatMap"),
+        or(eq(get("state.messageId"), "preferAsync"), pipe(get("node.arguments.0"), returnsAsyncGenerator(context))),
+      ),
       () => blocked,
       transformation,
       switchCase(

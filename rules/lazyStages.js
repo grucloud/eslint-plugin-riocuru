@@ -1,5 +1,5 @@
 import { all, and, assign, eq, filter, get, gt, identity, isIn, lt, map, not, or, pipe, pluck, reduce, some, switchCase, tap, when } from "riocuru";
-import { combinatorName, declaredValue, isEagerPipe, isPipe, pipeStages } from "./bindings.js";
+import { combinatorName, declaredValue, isComposition, isEagerPipe, isPipe, pipeStages } from "./bindings.js";
 
 const transforms = isIn(["map", "map.call", "filter", "filterOut", "flatMap", "pluck"]);
 const searches = isIn(["find", "some", "every"]);
@@ -90,19 +90,35 @@ const lazyCall = (context) =>
     ),
   );
 
-// pipe(rows, lazy, filter(p)) is a lazy iterator too. Only follow earlier
-// initializers, so cyclic references terminate.
-const lazyPipe = (context) =>
+// Follow earlier initializers only, including a composed pipe used as a callee.
+const earlierValue = (context) =>
   pipe(
     all({ node: identity, value: resolve(context) }),
     switchCase(
-      and(
-        get("value"),
-        ({ node, value }) => or(eq(value, node), lt(value.range[1], node.range[0]))(),
-        pipe(get("value"), isEagerPipe(context)),
-      ),
+      and(get("value"), ({ node, value }) => or(eq(value, node), lt(value.range[1], node.range[0]))()),
+      get("value"),
+      undefined,
+    ),
+  );
+
+// A composed pipe is a function until it is invoked.
+const lazyPipe = (context) =>
+  pipe(
+    earlierValue(context),
+    switchCase(
+      isEagerPipe(context),
+      identity,
+      isCall,
       pipe(
-        get("value"),
+        get("callee"),
+        earlierValue(context),
+        switchCase(and(isPipe(context), isComposition(context)), identity, undefined),
+      ),
+      undefined,
+    ),
+    switchCase(
+      identity,
+      pipe(
         pipeStages,
         map(stageOf(context)),
         reduce((state, stage) => advance(context)({ state, ...stage }), {}),

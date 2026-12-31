@@ -362,7 +362,7 @@ export const stageMember = (context) => and(
 export const isPipeFunction = (context) =>
   or(isFunctionArg(context), stageMember(context), returnsStage(context));
 
-const isComposition = (context) => or(
+export const isComposition = (context) => or(
   eq(get("arguments.length"), 1),
   pipe(get("arguments.0"), isPipeFunction(context)),
 );

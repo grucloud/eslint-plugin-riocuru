@@ -56,9 +56,14 @@ pipelines, named imports, aliases and namespace imports.
 For a locally declared async generator, the rule suggests `lazyAsync`. It recognizes
 both a direct call and a result assigned to a local constant. It tracks the source
 through `tap`, `tap.if` and `identity` before the first transformation, and suggests
-`lazyAsync` before `take` and `drop`, which throw for an async generator.
+`lazyAsync` before the first `take` or `drop` in a chain. Both require the wrapper
+when their input is an async generator. The rule skips the suggestion if a
+later callback such as `tap(size)` would receive an incompatible async iterator.
 It skips runs containing `flatMap` on that source because `lazyAsync` flattens
 async iterables returned by the mapper and eager `flatMap` keeps them as items.
+For synchronous sources, the rule also skips `flatMap` when its mapper is known
+to return an async generator. This avoids suggesting a pipeline flagged by
+[`no-incompatible-lazy`](no-incompatible-lazy.md).
 
 **Bad**
 

@@ -50,8 +50,12 @@ callbacks and callbacks which receive the collection. It also checks `first`, `f
 initialized with array literals: these searches already stop early on an array.
 
 For `lazyAsync`, it only checks repeated wrappers and immediate materialization with
-`Array.fromAsync`. For immediate materialization, the source must be a known array or
-generator call. A bare iterator with only `next()` needs the wrapper because
+`Array.fromAsync`. For immediate materialization, the rule checks generator calls
+and inline arrays containing only literal values. Even a `const` array can gain
+promises through `push`, so the rule skips named arrays. It also skips arrays with calls,
+identifiers or spreads because they may contain promises. If the first promise
+rejects, `Array.fromAsync` alone can leave later rejections unhandled.
+A bare iterator with only `next()` needs the wrapper because
 `Array.fromAsync` would otherwise return an empty array.
 
 Before other stages, `lazyAsync` runs the callbacks one by one, whereas

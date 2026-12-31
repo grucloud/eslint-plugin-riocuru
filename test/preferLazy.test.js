@@ -22,6 +22,11 @@ test("prefer-lazy is optional and has no automatic edit", () => {
 
 new RuleTester().run(name, rule, {
   valid: [
+    "async function* pages(){} pipe(pages(),take(1),tap(size),first)",
+    "async function* pages(){} pipe(pages(),drop(1),tap.if(p,not(isEmpty)),map(f),first)",
+    "async function* pages(){} pipe(pages(),take(1),tap(Array.from),map(f),first)",
+    "async function* expand(n) { yield n } pipe([1], flatMap(expand), first)",
+    "async function* expand(n) { yield n } pipe(xs, map(f), flatMap(n => expand(n)), first)",
     "async function* pages(){} async function* expand(n){yield n} pipe(pages(), flatMap(expand), first)",
     "async function* pages(){} pipe(pages(), map(f), flatMap(expand), map(g), first)",
     "async function* pages(){} pipe(pages(), flatMap(x => expand(x)), first)",
@@ -80,6 +85,21 @@ new RuleTester().run(name, rule, {
     'import { lazy as defer } from "riocuru"; pipe(xs, defer, map(f), first)',
   ],
   invalid: [
+    {
+      code: "async function* pages() {} pipe(pages(), drop(1), tap.if(p, log), identity, take(2), map(f), first)",
+      output: null,
+      errors: [{ messageId: "preferAsync", data: { terminal: "first" }, column: 42 }],
+    },
+    {
+      code: "async function* pages() {} pipe(pages(), take(2), tap(log), map(f), first)",
+      output: null,
+      errors: [{ messageId: "preferAsync", data: { terminal: "first" }, column: 42 }],
+    },
+    {
+      code: "async function* pages() {} pipe(pages(), take(2), drop(1), map(f), first)",
+      output: null,
+      errors: [{ messageId: "preferAsync", data: { terminal: "first" }, column: 42 }],
+    },
     {
       code: "async function* pages(){} pipe(pages(), tap(log), tap.if(p, log), identity, map(f), first)",
       output: null,
