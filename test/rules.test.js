@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it, test } from "node:test";
 import { Linter, RuleTester } from "eslint";
-import { callProp, pipe, pluck, tap } from "riocuru";
+import { append, callProp, pipe, pluck, tap } from "riocuru";
 import plugin from "../index.js";
 
 RuleTester.describe = describe;
@@ -568,7 +568,7 @@ const fsMessage = ({ name, stem }) => `${blocks(name)} Return the promise of ${s
 const existsMessage = `${blocks("existsSync")} Return the promise of access from node:fs/promises instead: it rejects when the path is missing.`;
 const callbackMessage = ({ name, stem }) =>
   `${blocks(name)} Return the promise of promisify(${stem}) instead, with promisify from node:util.`;
-const otherMessage = (name) => `${blocks(name)} Return the promise of an asynchronous version instead.`;
+const otherMessage = pipe(blocks, append(" Return the promise of an asynchronous version instead."));
 
 tester.run("riocuru/no-sync", plugin.rules["no-sync"], {
   valid: [

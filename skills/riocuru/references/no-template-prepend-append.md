@@ -46,7 +46,7 @@ pipe(key, digestBase64, prepend("SHA256:"));
 append("/agent");
 ```
 
-The rule looks for a nonempty string literal, a template, or a constant initialized with one of those forms. It also handles chains such as `id => base + "/" + id` and `id => id + "/" + suffix`. Use `prepend(base + "/")` and `append("/" + suffix)` when the captured values stay fixed.
+The rule looks for a nonempty string literal, a template, or a constant initialized with one of those forms. It also handles chains such as `id => base + "/" + id` and `id => id + "/" + suffix`. Use ``prepend(`${base}/`)`` and ``append(`/${suffix}`)`` when the captured values stay fixed. [`riocuru/no-string-concat`](no-string-concat.md) reports the other concatenations.
 
 JavaScript evaluates `+` from left to right. In `x => x + 1 + "px"`, adding one may be arithmetic. Replacing the arrow with `append("1px")` would turn `2` into `"21px"` instead of `"3px"`. The rule leaves this case, ambiguous additions like `x => x + y`, and empty-string coercions alone. Calls, assignments and updates must retain their evaluation time.
 

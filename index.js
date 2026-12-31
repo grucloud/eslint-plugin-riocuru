@@ -4,6 +4,7 @@ import noBareConsoleStage from "./rules/noBareConsoleStage.js";
 import noBlockArrow from "./rules/noBlockArrow.js";
 import noClass from "./rules/noClass.js";
 import noFunctionDeclaration from "./rules/noFunctionDeclaration.js";
+import noCallInTemplate from "./rules/noCallInTemplate.js";
 import noCallpropCollection from "./rules/noCallpropCollection.js";
 import noCallpropMethod from "./rules/noCallpropMethod.js";
 import noComposeData from "./rules/noComposeData.js";
@@ -54,6 +55,7 @@ import noSpreadAccumulator from "./rules/noSpreadAccumulator.js";
 import noStrictEquality from "./rules/noStrictEquality.js";
 import noTemplatePrependAppend from "./rules/noTemplatePrependAppend.js";
 import noTernary from "./rules/noTernary.js";
+import noStringConcat from "./rules/noStringConcat.js";
 import noSwitchcaseThunks from "./rules/noSwitchcaseThunks.js";
 import noSwitchcaseWithoutDefault from "./rules/noSwitchcaseWithoutDefault.js";
 import noSync from "./rules/noSync.js";
@@ -133,6 +135,8 @@ export const rules = {
   "no-simple-transform": noSimpleTransform,
   "no-spread-accumulator": noSpreadAccumulator,
   "no-strict-equality": noStrictEquality,
+  "no-string-concat": noStringConcat,
+  "no-call-in-template": noCallInTemplate,
   "no-template-prepend-append": noTemplatePrependAppend,
   "no-ternary": noTernary,
   "no-switchcase-thunks": noSwitchcaseThunks,
@@ -254,6 +258,8 @@ export const configs = {
         "riocuru/no-simple-transform": "error",
         "riocuru/no-spread-accumulator": "error",
         "riocuru/no-strict-equality": "error",
+        "riocuru/no-string-concat": "error",
+        "riocuru/no-call-in-template": "error",
         "riocuru/no-template-prepend-append": "error",
         "riocuru/no-ternary": "error",
         "riocuru/no-switchcase-thunks": "error",
