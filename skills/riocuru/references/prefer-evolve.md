@@ -2,7 +2,7 @@
 
 `evolve({ key: f })` returns a copy of an object where each function receives the value of its own field. `assign` gives every function the whole object, so an update names the field twice.
 
-This rule is **optional**: the recommended configuration does not enable it. It has **no autofix**. Use it with a version of Riocuru that exports `evolve`, the first one after 0.23.0:
+This rule is **optional**: the recommended configuration does not enable it. It has **no autofix**. Use it with a version of Riocuru that exports `evolve`, 0.24.0 or later:
 
 ```js
 export default [

@@ -129,7 +129,7 @@ ln -s "$PWD/skills/riocuru" ~/.claude/skills/riocuru
 
 `recommended` does not enable these rules, which have no autofix.
 
-- **`prefer-evolve`:** `evolve` skips a missing field, while `assign` adds it. It needs a version of riocuru that exports `evolve`, the first one after 0.23.0.
+- **`prefer-evolve`:** `evolve` skips a missing field, while `assign` adds it. It needs a version of riocuru that exports `evolve`, 0.24.0 or later.
 - **`prefer-lazy`:** lazy evaluation is only faster when a search stops early in a large collection, or when the callbacks are costly: on short lists, it is several times slower.
 
 | Rule | Description | Bad | Good |
