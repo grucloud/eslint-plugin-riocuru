@@ -252,6 +252,7 @@ const builtins = isIn([
   "isObject",
   "isEmpty",
   "isFunction",
+  "lazy",
   "toLowerCase",
   "toUpperCase",
   "trim",

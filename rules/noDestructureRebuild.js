@@ -5,7 +5,6 @@ import {
   eq,
   every,
   filter,
-  filterOut,
   get,
   lt,
   map,
@@ -91,8 +90,7 @@ const matchesAncestor = (context) => (node) =>
   pipe(
     node,
     (target) => context.sourceCode.getAncestors(target),
-    filterOut(eq(node.parent)),
-    some(and(destructuringFn, rebuildsParam(node.properties))),
+    some(and(not(eq(node.parent)), destructuringFn, rebuildsParam(node.properties))),
   );
 
 export default {

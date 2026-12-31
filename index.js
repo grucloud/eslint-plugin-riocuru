@@ -25,6 +25,7 @@ import noEagerFunctionPipe from "./rules/noEagerFunctionPipe.js";
 import noEmptyDefaultsDeep from "./rules/noEmptyDefaultsDeep.js";
 import noFilterNot from "./rules/noFilterNot.js";
 import noImperativeControlFlow from "./rules/noImperativeControlFlow.js";
+import noIncompatibleLazy from "./rules/noIncompatibleLazy.js";
 import noInlineCallArgument from "./rules/noInlineCallArgument.js";
 import noInlineConfigCall from "./rules/noInlineConfigCall.js";
 import noInlineNegation from "./rules/noInlineNegation.js";
@@ -59,6 +60,7 @@ import noStringConcat from "./rules/noStringConcat.js";
 import noSwitchcaseThunks from "./rules/noSwitchcaseThunks.js";
 import noSwitchcaseWithoutDefault from "./rules/noSwitchcaseWithoutDefault.js";
 import noSync from "./rules/noSync.js";
+import noUnnecessaryLazy from "./rules/noUnnecessaryLazy.js";
 import noTransducerPipe from "./rules/noTransducerPipe.js";
 import noTypeof from "./rules/noTypeof.js";
 import preferAllArguments from "./rules/preferAllArguments.js";
@@ -73,6 +75,7 @@ import preferFirstLast from "./rules/preferFirstLast.js";
 import preferGet from "./rules/preferGet.js";
 import preferIsEmpty from "./rules/preferIsEmpty.js";
 import preferKeysValues from "./rules/preferKeysValues.js";
+import preferLazy from "./rules/preferLazy.js";
 import preferObjOf from "./rules/preferObjOf.js";
 import preferReduceRight from "./rules/preferReduceRight.js";
 import preferSet from "./rules/preferSet.js";
@@ -105,6 +108,7 @@ export const rules = {
   "no-empty-defaults-deep": noEmptyDefaultsDeep,
   "no-filter-not": noFilterNot,
   "no-imperative-control-flow": noImperativeControlFlow,
+  "no-incompatible-lazy": noIncompatibleLazy,
   "no-inline-call-argument": noInlineCallArgument,
   "no-inline-config-call": noInlineConfigCall,
   "no-inline-negation": noInlineNegation,
@@ -142,6 +146,7 @@ export const rules = {
   "no-switchcase-thunks": noSwitchcaseThunks,
   "no-switchcase-without-default": noSwitchcaseWithoutDefault,
   "no-sync": noSync,
+  "no-unnecessary-lazy": noUnnecessaryLazy,
   "no-transducer-pipe": noTransducerPipe,
   "no-typeof": noTypeof,
   "prefer-all": preferAll,
@@ -156,6 +161,7 @@ export const rules = {
   "prefer-get": preferGet,
   "prefer-is-empty": preferIsEmpty,
   "prefer-keys-values": preferKeysValues,
+  "prefer-lazy": preferLazy,
   "prefer-obj-of": preferObjOf,
   "prefer-reduce-right": preferReduceRight,
   "prefer-set": preferSet,
@@ -228,6 +234,7 @@ export const configs = {
         "riocuru/no-empty-defaults-deep": "error",
         "riocuru/no-filter-not": "error",
         "riocuru/no-imperative-control-flow": "error",
+        "riocuru/no-incompatible-lazy": "error",
         "riocuru/no-inline-call-argument": "error",
         "riocuru/no-inline-config-call": "error",
         "riocuru/no-inline-negation": "error",
@@ -265,6 +272,7 @@ export const configs = {
         "riocuru/no-switchcase-thunks": "error",
         "riocuru/no-switchcase-without-default": "error",
         "riocuru/no-sync": "error",
+        "riocuru/no-unnecessary-lazy": "warn",
         "riocuru/no-transducer-pipe": "error",
         "riocuru/no-typeof": "error",
         "riocuru/prefer-all": "error",

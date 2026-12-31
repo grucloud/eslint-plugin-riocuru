@@ -1,0 +1,79 @@
+# Use compatible lazy operations (`riocuru/no-incompatible-lazy`)
+
+The recommended configuration reports an **error** with **no autofix**.
+Use this rule with a Riocuru version that exports `lazy`.
+
+## Asynchronous transformations
+
+**Bad**
+
+```js
+import { lazy, map, pipe } from "riocuru";
+
+const profiles = pipe(ids, lazy, map(async (id) => loadProfile(id)));
+```
+
+**Good**
+
+```js
+import { map, pipe } from "riocuru";
+
+const profiles = await pipe(ids, map(loadProfile));
+```
+
+Lazy transformations run synchronously on each pull. A promise returned by
+a mapper or filter causes a TypeError during consumption. Eager `map` awaits
+the results. Use `map.pool` to limit concurrency on finite input.
+
+## Operations that require a collection
+
+**Bad**
+
+```js
+const count = pipe(rows, lazy, filter(active), take(10), size);
+```
+
+**Good**
+
+```js
+const count = pipe(rows, lazy, filter(active), take(10), Array.from, size);
+```
+
+Bound an unbounded stream before materializing it. If the entire collection
+is already available, removing `lazy` may be simpler.
+
+## Formal patterns
+
+| Bad | Good |
+| --- | --- |
+| `pipe(xs, lazy, filter(asyncPredicate))` | `pipe(xs, filter(asyncPredicate))` |
+| `pipe(xs, lazy, take(5), last)` | `pipe(xs, lazy, take(5), Array.from, last)` |
+| `pipe(xs, lazy, take(5), includes(id))` | `pipe(xs, lazy, take(5), Array.from, includes(id))` |
+| `pipe(xs, lazy, map(f), join(","))` | `pipe(xs, map(f), join(","))` |
+| `isIn(lazy(ids))` | `isIn(ids)` |
+
+## Scope
+
+The rule checks `map`, `map.call`, `filter`, `filterOut` and `flatMap` for
+recognizable async callbacks: `async` functions, including local declarations, and
+the ones which directly return `fetch(...)`, `new Promise(...)`, `Promise.all(...)` and
+the like, a `.then(...)` or `.finally(...)` chain, or a call of a local async function.
+
+It also flags a lazy iterator passed to an operation which needs the whole collection:
+
+- `size`, `isEmpty`, `last`, `includes`, `isIn`, `append` and `prepend` throw.
+- `at`, `join` and `slice` throw, as an iterator does not have these methods.
+- `get`, `has`, `keys`, `values`, `pick`, `omit`, `sortKeys`, `sortKeys.with`, `sortKeys.deep`,
+  `map.deep`, `filter.deep`, `filterOut.deep`, `pluck.deep` and `values.deep` read the
+  iterator as an object, and give a wrong result without an error.
+
+The rule also looks inside `not(...)`, as in `not(isEmpty)`. With `isIn`, the first argument is the
+collection. With `includes`, the pipeline supplies the collection.
+
+The rule tracks lazy stages through supported transformations, `take`,
+`drop`, `identity` and taps, and through a `const` initialized with `lazy(rows)` or
+`pipe(rows, lazy, ...)`. Materialization or an unknown stage ends tracking.
+It cannot infer arbitrary return types or promise-valued properties.
+Search predicates and reducers may be asynchronous. `first` accepts an iterator.
+
+See [prefer-lazy](prefer-lazy.md) and [no-unnecessary-lazy](no-unnecessary-lazy.md).

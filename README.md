@@ -50,6 +50,7 @@ ln -s "$PWD/skills/riocuru" ~/.claude/skills/riocuru
 | [`riocuru/no-copy-spread`](skills/riocuru/references/no-copy-spread.md) | Disallow an object that only spreads the result of a call: the copy freezes its getters | `(state) => ({ ...createProvider(state) })` | `createProvider` |
 | [`riocuru/no-obj-of-assign`](skills/riocuru/references/no-obj-of-assign.md) | Prefer `all({...})` over `objOf(...)` followed by `assign({...})` | `pipe(objOf("x"), assign({ y }))` | `pipe(all({ x: identity, y }))` |
 | `riocuru/no-imperative-control-flow` | Disallow `if`, `switch`, `try/catch/finally`, `for`, `while`, `throw`, `async`, and `await`, except loops that `yield` and functions that only `throw` | `if (ok) return x;` / `try { ... } catch (e) {}` | `switchCase` / `tap.if` / `tryCatch` / returned promises |
+| [`riocuru/no-incompatible-lazy`](skills/riocuru/references/no-incompatible-lazy.md) | Reject async transformations and incompatible consumers of lazy iterators (error) | `pipe(rows, lazy, take(5), size)` | `pipe(rows, lazy, take(5), Array.from, size)` |
 | [`riocuru/no-inline-call-argument`](skills/riocuru/references/no-inline-call-argument.md) | Separate nested calls and inline arguments in pipelines, conditional branches and object callbacks | `pipe(() => read(4))`<br>`pipe(() => parseArgs({ allowPositionals: true }), main)()`<br>`pipe(id => JSON.stringify({ id }))` | `pipe(() => 4, read)`<br>`pipe({ allowPositionals: true }, parseArgs, main)`<br>`pipe(id => ({ id }), JSON.stringify)` |
 | [`riocuru/no-inline-config-call`](skills/riocuru/references/no-inline-config-call.md) | Disallow calling a function on data after an inline object over several lines | `iam({ … })("ListUsers")`<br>`fields({ … })(value)` | `pipe({ … }, iam, applyTo("ListUsers"))`<br>`pipe(value, fields({ … }))` |
 | `riocuru/no-inline-negation` | Disallow inline negation arrows (`=> !...`) | `() => !allowedOrigin` | `not(() => allowedOrigin)` |
@@ -89,6 +90,7 @@ ln -s "$PWD/skills/riocuru" ~/.claude/skills/riocuru
 | [`riocuru/no-simple-transform`](skills/riocuru/references/no-simple-transform.md) | Use `map`, `filter`, `flatMap` or `flatten` for a `transform` into an empty array with one transducer | `transform(Transducer.filter(isOdd), [])` | `filter(isOdd)` |
 | [`riocuru/no-spread-accumulator`](skills/riocuru/references/no-spread-accumulator.md) | Disallow reduce rebuilding a spread accumulator | `reduce((acc, x) => [...acc, f(x)], [])` / `reduce((acc, x) => ({ ...acc, [x.k]: x.v }), {})` | `map(f)` / `pipe(map((x) => [x.k, x.v]), Object.fromEntries)` |
 | [`riocuru/no-transducer-pipe`](skills/riocuru/references/no-transducer-pipe.md) | Chain transducers with `compose`: in `pipe` they run right to left | `pipe(Transducer.map(f), Transducer.filter(p))` | `compose(Transducer.map(f), Transducer.filter(p))` |
+| [`riocuru/no-unnecessary-lazy`](skills/riocuru/references/no-unnecessary-lazy.md) | Avoid `lazy` when it is repeated or when every item is read (warning) | `pipe(rows, lazy, map(f), Array.from)` | `pipe(rows, map(f))` |
 | `riocuru/no-nested-call-arrow` | Disallow `(x) => outer(inner(x))` nested call arrows, except with a function defined further down | `(x) => outer(inner(x))` | `pipe(inner, outer)` |
 | [`riocuru/no-multi-arg-callback`](skills/riocuru/references/no-multi-arg-callback.md) | Disallow `parseInt`, `fetch` and `structuredClone` as a callback that also receives the index | `["1", "2", "3"].map(parseInt)` / `map(fetch)` | `map(Number)` / `map((url) => fetch(url))` |
 | [`riocuru/no-multiple-params`](skills/riocuru/references/no-multiple-params.md) | Take a single options object instead of multiple positional parameters (allows curried outer functions and callbacks, a named one of `reduce`, `scan` or `tryCatch` included) | `const readField = (bytes, cursor) => pipe(a, f)` | `const readField = ({ bytes, cursor }) => pipe(a, f)` |
@@ -122,6 +124,21 @@ ln -s "$PWD/skills/riocuru" ~/.claude/skills/riocuru
 | [`riocuru/prefer-sort-keys`](skills/riocuru/references/prefer-sort-keys.md) | Use `sortKeys` for alphabetical key order | `Object.fromEntries(Object.entries(row).sort(([a], [b]) => a.localeCompare(b)))` | `pipe(row, sortKeys)` |
 | [`riocuru/prefer-variadic-pipe`](skills/riocuru/references/prefer-variadic-pipe.md) | Pass stages, and the tests of `and` and `or`, as separate arguments | `pipe([f, g])` / `and([f, g])` | `pipe(f, g)` / `and(f, g)` |
 | [`riocuru/prefer-when-unless`](skills/riocuru/references/prefer-when-unless.md) | Transform a value on one branch and pass it through on the other | `switchCase([isString, trim, identity])` | `when(isString, trim)` |
+
+## Optional rule
+
+`recommended` does not enable this rule. Lazy evaluation is only faster when a search stops early in a large collection, or when the callbacks are costly: on short lists, it is several times slower.
+
+| Rule | Description | Bad | Good |
+| --- | --- | --- | --- |
+| [`riocuru/prefer-lazy`](skills/riocuru/references/prefer-lazy.md) | Consider lazy iteration before an early exit (no autofix) | `pipe(rows, map(f), find(p))` | `pipe(rows, lazy, map(f), find(p))` |
+
+```js
+export default [
+  ...riocuru.configs.recommended,
+  { rules: { "riocuru/prefer-lazy": "warn" } },
+];
+```
 
 ## riocuru
 

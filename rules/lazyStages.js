@@ -1,0 +1,144 @@
+import { all, and, eq, filter, get, gt, identity, isIn, lt, map, not, or, pipe, pluck, reduce, some, switchCase, tap } from "riocuru";
+import { combinatorName, declaredValue, isEagerPipe, isPipe, pipeStages } from "./bindings.js";
+
+const transforms = isIn(["map", "map.call", "filter", "filterOut", "flatMap", "pluck"]);
+const searches = isIn(["find", "some", "every"]);
+export const isCall = eq(get("type"), "CallExpression");
+export const unary = eq(get("arguments.length"), 1);
+
+export const stageOf = (context) =>
+  all({
+    node: identity,
+    name: pipe(switchCase(isCall, get("callee"), identity), combinatorName(context)),
+  });
+
+export const transformation = pipe(get("name"), transforms);
+export const terminal = or(
+  and(eq(get("name"), "first"), not(pipe(get("node"), isCall))),
+  and(pipe(get("name"), searches), pipe(get("node"), and(isCall, unary))),
+);
+
+export const resolve = (context) =>
+  switchCase(eq(get("type"), "Identifier"), declaredValue(context), identity);
+const asyncCalls = isIn([
+  "Promise.resolve",
+  "Promise.reject",
+  "Promise.all",
+  "Promise.allSettled",
+  "Promise.any",
+  "Promise.race",
+  "fetch",
+]);
+
+// Not .catch(...), which the schema libraries also have
+const chainsPromise = and(isCall, pipe(get("callee.property.name"), isIn(["then", "finally"])));
+
+const isAsync = and(get("async"), not(get("generator")));
+
+const returnsPromise = (context) =>
+  or(
+    and(isCall, pipe(get("callee"), resolve(context), isAsync)),
+    pipe(get("callee"), combinatorName(context), asyncCalls),
+    eq(get("callee.name"), "Promise"),
+    chainsPromise,
+  );
+
+// The value of a concise arrow, and the ones returned directly by a block
+const returnedValues = switchCase(
+  eq(get("body.type"), "BlockStatement"),
+  pipe(get("body.body"), filter(eq(get("type"), "ReturnStatement")), pluck("argument")),
+  pipe(get("body"), (body) => [body]),
+);
+
+export const asyncCallback = (context) =>
+  or(
+    pipe(combinatorName(context), asyncCalls),
+    pipe(
+      resolve(context),
+      or(
+        isAsync,
+        pipe(returnedValues, some(returnsPromise(context))),
+      ),
+    ),
+  );
+
+const lazyCall = (context) =>
+  pipe(resolve(context), and(isCall, pipe(get("callee"), combinatorName(context), eq("lazy"))));
+
+// pipe(rows, lazy, filter(p)) is a lazy iterator too. Only follow earlier
+// initializers, so cyclic references terminate.
+const lazyPipe = (context) =>
+  pipe(
+    all({ node: identity, value: resolve(context) }),
+    and(
+      get("value"),
+      ({ node, value }) => or(eq(value, node), lt(value.range[1], node.range[0]))(),
+      pipe(
+        get("value"),
+        and(
+          isEagerPipe(context),
+          pipe(
+            pipeStages,
+            map(stageOf(context)),
+            reduce((state, stage) => advance(context)({ state, ...stage }), {}),
+            get("origin"),
+          ),
+        ),
+      ),
+    ),
+  );
+
+export const lazyValue = (context) => or(lazyCall(context), lazyPipe(context));
+
+export const asyncStage = (context) =>
+  and(transformation, not(eq(get("name"), "pluck")), pipe(get("node.arguments.0"), asyncCallback(context)));
+
+// The callback of a stage which has the parameter of the collection: it is not the same one without lazy
+export const readsCollection = (context) => (params) =>
+  pipe(get("node.arguments.0"), resolve(context), gt(get("params.length"), params));
+
+const startsLazy = (context) => or(eq(get("name"), "lazy"), pipe(get("node"), lazyCall(context)));
+const preserves = pipe(get("name"), isIn(["take", "drop", "tap", "tap.if", "identity"]));
+
+const hasUnsafeCallback = (context) => or(asyncStage(context), readsCollection(context)(2));
+
+// Keep the originating lazy stage until an unknown stage or a consumer changes the value.
+// A tap or a sequence helper preserves laziness but makes removal unsafe.
+const advance = (context) =>
+  switchCase(
+    startsLazy(context),
+    ({ state, node, name }) => ({
+      origin: node,
+      explicit: eq(name, "lazy")(),
+      source: node.arguments?.[0] ?? state.previous,
+      count: 0,
+    }),
+    pipe(get("node"), lazyPipe(context)),
+    all({ origin: get("node"), count: () => 0, keep: () => true }),
+    and(get("state.origin"), transformation),
+    (stage) => ({
+      ...stage.state,
+      count: stage.state.count + 1,
+      unsafe: pipe(stage, or(get("state.unsafe"), hasUnsafeCallback(context))),
+    }),
+    and(get("state.origin"), preserves),
+    ({ state }) => ({ ...state, keep: true }),
+    ({ node }) => ({ previous: node }),
+  );
+
+export const visitLazy = ({ context, inspect }) =>
+  tap.if(
+    isPipe(context),
+    pipe(
+      pipeStages,
+      map(stageOf(context)),
+      reduce(
+        pipe(
+          (...[state, stage]) => ({ state, ...stage }),
+          tap.if(get("state.origin"), inspect(context)),
+          advance(context),
+        ),
+        {},
+      ),
+    ),
+  );
