@@ -1,7 +1,7 @@
-import { and, eq, get, isIn, not, or, pipe, switchCase, tap, when } from "riocuru";
-import { asyncStage, isCall, lazyValue, stageOf, visitLazy } from "./lazyStages.js";
+import { all, and, eq, get, isIn, not, or, pipe, switchCase, tap, when } from "riocuru";
+import { asyncStage, isCall, lazyMode, stageOf, visitLazy } from "./lazyStages.js";
 
-const readers = isIn(["size", "isEmpty", "last", "keys", "values", "sortKeys"]);
+const readers = isIn(["size", "isEmpty", "last", "keys", "values", "sortKeys", "isIn"]);
 const factories = isIn([
   "append",
   "at",
@@ -21,6 +21,9 @@ const factories = isIn([
   "sortKeys.with",
   "values.deep",
 ]);
+// These ones only read a synchronous iterator: Array.from gives an empty array for an async one
+const syncReaders = isIn(["Array.from", "uniq"]);
+
 const report =
   (context) =>
   (messageId) =>
@@ -31,39 +34,48 @@ const report =
 const negated = (context) =>
   when(
     and(eq(get("name"), "not"), pipe(get("node"), isCall)),
-    pipe(get("node.arguments.0"), stageOf(context), (stage) => negated(context)(stage)),
+    pipe(
+      all({ state: get("state"), inner: pipe(get("node.arguments.0"), stageOf(context)) }),
+      ({ state, inner }) => ({ state, ...inner }),
+      (stage) => negated(context)(stage),
+    ),
   );
+
+const isAsync = eq(get("state.mode"), "lazyAsync");
+
+const needsCollection = switchCase(
+  pipe(get("node"), isCall),
+  pipe(get("name"), factories),
+  pipe(get("name"), readers),
+);
 
 const inspect = (context) =>
   pipe(
     negated(context),
     switchCase(
-      asyncStage(context),
+      and(not(isAsync), asyncStage(context)),
       report(context)("async"),
-      or(
-        and(not(pipe(get("node"), isCall)), pipe(get("name"), readers)),
-        and(pipe(get("node"), isCall), pipe(get("name"), factories)),
-      ),
+      and(isAsync, eq(get("name"), "lazy")),
+      report(context)("mixed"),
+      and(isAsync, or(needsCollection, and(not(pipe(get("node"), isCall)), pipe(get("name"), syncReaders)))),
+      report(context)("asyncReader"),
+      needsCollection,
       report(context)("reader"),
       undefined,
     ),
   );
 
-// In isIn(collection) the collection is bound first. In includes(item) it arrives last.
+// Bare isIn receives the collection. isIn(list) already has one.
 const direct = (context) =>
   tap.if(
-    pipe(get("arguments.0"), lazyValue(context)),
+    pipe(get("arguments.0"), lazyMode(context)),
     pipe(
-      get("callee"),
-      stageOf(context),
-      negated(context),
-      switchCase(
-        and(not(pipe(get("node"), isCall)), or(pipe(get("name"), readers), eq(get("name"), "isIn"))),
-        report(context)("reader"),
-        pipe(get("node"), isCall),
-        inspect(context),
-        undefined,
-      ),
+      all({
+        state: all({ mode: pipe(get("arguments.0"), lazyMode(context)) }),
+        stage: pipe(get("callee"), stageOf(context)),
+      }),
+      ({ state, stage }) => ({ state, ...stage }),
+      inspect(context),
     ),
   );
 
@@ -73,7 +85,11 @@ export default {
     schema: [],
     docs: { description: "Reject asynchronous lazy transformations and incompatible iterator consumers" },
     messages: {
-      async: "{{name}} cannot await a lazy callback. Use an eager transformation or a synchronous callback.",
+      async:
+        "{{name}} cannot await a lazy callback. Use lazyAsync, an eager transformation or a synchronous callback.",
+      asyncReader:
+        "{{name}} cannot read a lazy async iterator. Materialize finite input with Array.fromAsync first.",
+      mixed: "lazy needs a synchronous source, and lazyAsync gives an async iterator. Keep only lazyAsync.",
       reader: "{{name}} cannot read a lazy iterator. Materialize finite input with Array.from first.",
     },
   },

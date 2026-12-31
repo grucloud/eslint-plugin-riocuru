@@ -1,7 +1,7 @@
-import { and, eq, get, gt, isIn, map, not, or, pipe, reduce, switchCase, tap } from "riocuru";
+import { and, eq, get, gt, isIn, map, not, or, pipe, reduce, switchCase, tap, when } from "riocuru";
 import { combinatorName, isPipe, pipeStages } from "./bindings.js";
 import { reportTo } from "./report.js";
-import { asyncCallback, isCall, resolve, lazyValue, readsCollection, stageOf, terminal, transformation, unary } from "./lazyStages.js";
+import { asyncCallback, isCall, resolve, lazyMode, lazyModes, readsCollection, stageOf, terminal, transformation, unary } from "./lazyStages.js";
 
 const unsafeCallback = (context) =>
   pipe(
@@ -20,7 +20,7 @@ const unsafeCallback = (context) =>
   );
 
 const alreadyLazy = or(
-  eq(get("name"), "lazy"),
+  pipe(get("name"), lazyModes),
   and(pipe(get("name"), isIn(["take", "drop", "tap", "tap.if", "identity"])), get("state.blocked")),
 );
 
@@ -34,6 +34,14 @@ const unsuitable = (context) =>
     pipe(get("node"), unsafeCallback(context)),
   );
 
+// lazy throws for an async iterable
+const isAsyncGenerator = (context) =>
+  pipe(
+    resolve(context),
+    when(isCall, pipe(get("callee"), resolve(context))),
+    and(get("async"), get("generator")),
+  );
+
 const blocked = { blocked: true };
 const reset = () => ({});
 const unsuitableSource = (context) =>
@@ -45,7 +53,8 @@ const unsuitableSource = (context) =>
         get("type"),
         isIn(["ObjectExpression", "Literal", "TemplateLiteral", "NewExpression"]),
       ),
-      lazyValue(context),
+      lazyMode(context),
+      isAsyncGenerator(context),
     ),
   );
 

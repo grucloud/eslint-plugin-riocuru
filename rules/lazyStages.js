@@ -1,4 +1,4 @@
-import { all, and, eq, filter, get, gt, identity, isIn, lt, map, not, or, pipe, pluck, reduce, some, switchCase, tap } from "riocuru";
+import { all, and, assign, eq, filter, get, gt, identity, isIn, lt, map, not, or, pipe, pluck, reduce, some, switchCase, tap } from "riocuru";
 import { combinatorName, declaredValue, isEagerPipe, isPipe, pipeStages } from "./bindings.js";
 
 const transforms = isIn(["map", "map.call", "filter", "filterOut", "flatMap", "pluck"]);
@@ -62,33 +62,44 @@ export const asyncCallback = (context) =>
     ),
   );
 
+// The mode of a lazy iterator is the name of the function which gives it
+export const lazyModes = isIn(["lazy", "lazyAsync"]);
+
 const lazyCall = (context) =>
-  pipe(resolve(context), and(isCall, pipe(get("callee"), combinatorName(context), eq("lazy"))));
+  pipe(
+    resolve(context),
+    switchCase(
+      isCall,
+      pipe(get("callee"), combinatorName(context), switchCase(lazyModes, identity, undefined)),
+      undefined,
+    ),
+  );
 
 // pipe(rows, lazy, filter(p)) is a lazy iterator too. Only follow earlier
 // initializers, so cyclic references terminate.
 const lazyPipe = (context) =>
   pipe(
     all({ node: identity, value: resolve(context) }),
-    and(
-      get("value"),
-      ({ node, value }) => or(eq(value, node), lt(value.range[1], node.range[0]))(),
+    switchCase(
+      and(
+        get("value"),
+        ({ node, value }) => or(eq(value, node), lt(value.range[1], node.range[0]))(),
+        pipe(get("value"), isEagerPipe(context)),
+      ),
       pipe(
         get("value"),
-        and(
-          isEagerPipe(context),
-          pipe(
-            pipeStages,
-            map(stageOf(context)),
-            reduce((state, stage) => advance(context)({ state, ...stage }), {}),
-            get("origin"),
-          ),
-        ),
+        pipeStages,
+        map(stageOf(context)),
+        reduce((state, stage) => advance(context)({ state, ...stage }), {}),
+        get("mode"),
       ),
+      undefined,
     ),
   );
 
-export const lazyValue = (context) => or(lazyCall(context), lazyPipe(context));
+// "lazy", "lazyAsync", or undefined for another value
+export const lazyMode = (context) =>
+  switchCase(lazyCall(context), lazyCall(context), lazyPipe(context));
 
 export const asyncStage = (context) =>
   and(transformation, not(eq(get("name"), "pluck")), pipe(get("node.arguments.0"), asyncCallback(context)));
@@ -97,24 +108,41 @@ export const asyncStage = (context) =>
 export const readsCollection = (context) => (params) =>
   pipe(get("node.arguments.0"), resolve(context), gt(get("params.length"), params));
 
-const startsLazy = (context) => or(eq(get("name"), "lazy"), pipe(get("node"), lazyCall(context)));
+const startsLazy = (context) =>
+  switchCase(pipe(get("name"), lazyModes), get("name"), pipe(get("node"), lazyCall(context)));
 const preserves = pipe(get("name"), isIn(["take", "drop", "tap", "tap.if", "identity"]));
 
 const hasUnsafeCallback = (context) => or(asyncStage(context), readsCollection(context)(2));
 
 // Keep the originating lazy stage until an unknown stage or a consumer changes the value.
 // A tap or a sequence helper preserves laziness but makes removal unsafe.
+// Resolve a nested pipe once: each more time doubles the cost of every level of a chain.
 const advance = (context) =>
-  switchCase(
-    startsLazy(context),
-    ({ state, node, name }) => ({
-      origin: node,
-      explicit: eq(name, "lazy")(),
-      source: node.arguments?.[0] ?? state.previous,
-      count: 0,
+  pipe(
+    assign({ started: startsLazy(context) }),
+    assign({
+      piped: switchCase(get("started"), undefined, pipe(get("node"), lazyPipe(context))),
     }),
-    pipe(get("node"), lazyPipe(context)),
-    all({ origin: get("node"), count: () => 0, keep: () => true }),
+    nextState(context),
+  );
+
+const nextState = (context) =>
+  switchCase(
+    get("started"),
+    all({
+      origin: get("node"),
+      mode: get("started"),
+      explicit: pipe(get("name"), lazyModes),
+      source: ({ state, node }) => node.arguments?.[0] ?? state.previous,
+      count: () => 0,
+    }),
+    get("piped"),
+    all({
+      origin: get("node"),
+      mode: get("piped"),
+      count: () => 0,
+      keep: () => true,
+    }),
     and(get("state.origin"), transformation),
     (stage) => ({
       ...stage.state,

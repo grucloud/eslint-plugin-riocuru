@@ -37,6 +37,8 @@ saves memory, not time.
 | `pipe(rows, lazy, map(f), reduce(add, 0))` | `pipe(rows, map(f), reduce(add, 0))` |
 | `pipe(rows, lazy, lazy, find(p))` | `pipe(rows, lazy, find(p))` |
 | `pipe([a, b], lazy, some(p))` | `pipe([a, b], some(p))` |
+| `pipe([1, 2], lazyAsync, Array.fromAsync)` | `Array.fromAsync([1, 2])` |
+| `pipe(pages, lazyAsync, map(f), lazyAsync, first)` | `pipe(pages, lazyAsync, map(f), first)` |
 
 ## Scope
 
@@ -46,6 +48,14 @@ before `Array.from` or `reduce`. It skips a source known to be a generator, asyn
 callbacks and callbacks which receive the collection. It also checks `first`, `find`,
 `some` and `every` directly after `lazy` for array literals and local constants
 initialized with array literals: these searches already stop early on an array.
+
+For `lazyAsync`, it only checks repeated wrappers and immediate materialization with
+`Array.fromAsync`. For immediate materialization, the source must be a known array or
+generator call. A bare iterator with only `next()` needs the wrapper because
+`Array.fromAsync` would otherwise return an empty array.
+
+Before other stages, `lazyAsync` runs the callbacks one by one, whereas
+an eager `map` starts them together. It also awaits the promises of an array.
 
 Check the actual input and callback behavior before removing a wrapper.
 Eager operators may preserve a collection's type, while `Array.from` returns

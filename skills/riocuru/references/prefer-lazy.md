@@ -61,6 +61,10 @@ functions. Check these conditions before applying the warning.
 - Use synchronous iterables. Plain records cannot be passed to `lazy`. A lazy
   Map yields key-value pairs, and a Set uses numeric iteration indexes.
 - Transformations must be synchronous, including values selected by `pluck`.
+  Use `lazyAsync` for asynchronous ones: the rule does not suggest it, as the
+  callbacks then run one by one.
+- `lazy` throws when its input is `undefined` or `null`, whereas an eager `map`
+  returns it. Give a default value to an optional field: `get("items", [])`.
   Search predicates may be asynchronous.
 - Lazy evaluation interleaves callbacks and skips later items. Keep eager
   evaluation when every callback must run, when order matters, or when a

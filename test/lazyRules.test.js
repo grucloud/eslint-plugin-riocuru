@@ -1,14 +1,21 @@
 import assert from "node:assert/strict";
 import { describe, it, test } from "node:test";
 import { RuleTester } from "eslint";
-import { map, pipe } from "riocuru";
+import { join, map, pipe } from "riocuru";
 import plugin from "../index.js";
 
 RuleTester.describe = describe;
 RuleTester.it = it;
 const tester = new RuleTester();
+const LEVELS = pipe(
+  { length: 30 },
+  (size) => Array.from(size, (_, i) => ` const a${i + 1} = pipe(a${i}, map(f));`),
+  join(""),
+);
 const unnecessary = "no-unnecessary-lazy";
 const incompatible = "no-incompatible-lazy";
+// const a0 = pipe(xs, lazy); const a1 = pipe(a0, map(f)); ... It hangs when each level doubles the work.
+const chain = ({ source, end }) => `const a0 = ${source};${LEVELS} pipe(a30, ${end})`;
 const invalid = (messageId) => (code) => ({ code, output: null, errors: [{ messageId }] });
 
 test("lazy diagnostics have recommended severities and no fixes", () => {
@@ -51,6 +58,21 @@ tester.run(unnecessary, plugin.rules[unnecessary], {
     "pipe([1],lazy,reduce(f,0))",
     "pipe(xs, lazy, map(f))",
     "Array.from(lazy(xs),f)",
+    "Array.fromAsync(lazyAsync({ next: () => ({ done: true }) }))",
+    "const cursor = { next: read }; pipe(cursor, lazyAsync, Array.fromAsync)",
+    "pipe(gen(),lazyAsync,Array.fromAsync)",
+    "Array.fromAsync(lazyAsync(gen()))",
+    "pipe(lazyAsync, Array.fromAsync)",
+    "pipe(gen(),lazyAsync,map(f),Array.fromAsync)",
+    "pipe(gen(),lazyAsync,map(f),reduce(add,0))",
+    "pipe(gen(),lazyAsync,take(2),Array.fromAsync)",
+    "pipe([a(),b()],lazyAsync,find(p))",
+    "pipe(xs,lazy,lazyAsync,map(async x=>x),find(p))",
+    "pipe(xs,lazy,Array.fromAsync)",
+    "Array.fromAsync(lazyAsync(gen()),f)",
+    "Array.fromAsync(lazy(xs))",
+    "const items=lazyAsync(gen()); Array.fromAsync(items)",
+    "function f(lazyAsync){return pipe(gen(),lazyAsync,lazyAsync)}",
     "Array.from(pipe(xs,lazy,take(2)))",
     "const items=pipe(xs,lazy,take(2)); pipe(items,Array.from)",
     "pipe(pipe([1],lazy,map(f)),first)",
@@ -62,6 +84,7 @@ tester.run(unnecessary, plugin.rules[unnecessary], {
     "pipe(xs,lazy,other.lazy,first)",
   ],
   invalid: [
+    pipe({ source: "pipe(xs, lazy)", end: "lazy" }, chain, invalid("duplicate")),
     ...pipe(
       [
         "pipe(xs,lazy,Array.from)",
@@ -79,6 +102,9 @@ tester.run(unnecessary, plugin.rules[unnecessary], {
         "function rows() {} pipe(rows(), lazy, map(f), Array.from)",
         "pipe(input, get('rows'), lazy, map(f), Array.from)",
         "Array.from(lazy(items))",
+        "async function* gen() {} pipe(gen(),lazyAsync,Array.fromAsync)",
+        "const rows = [1]; Array.fromAsync(lazyAsync(rows))",
+        'import {lazyAsync as later,pipe as run} from "riocuru"; run([1],later,Array.fromAsync)',
         'import {lazy as defer,pipe as run} from "riocuru"; run(xs,defer,Array.from)',
         'import * as r from "riocuru"; r.pipe(xs,r.lazy,r.map(f),Array.from)',
       ],
@@ -98,6 +124,9 @@ tester.run(unnecessary, plugin.rules[unnecessary], {
       [
         "pipe(xs, lazy, lazy, find(p))",
         "lazy(lazy(xs))",
+        "lazyAsync(lazyAsync(xs))",
+        "pipe(xs,lazyAsync,map(f),lazyAsync,first)",
+        "lazyAsync(pipe(xs,lazyAsync,map(f)))",
         "pipe(lazy(xs), lazy, first)",
         "pipe(xs,lazy,filter(p),lazy,first)",
         "const items=lazy(xs); lazy(items)",
@@ -121,6 +150,7 @@ tester.run(incompatible, plugin.rules[incompatible], {
     "pipe(xs,lazy,other,size)",
     "pipe(xs,lazy,...rest,last)",
     "pipe(xs,lazy,isIn(list))",
+    "pipe(xs,lazyAsync,isIn(list))",
     "includes(lazy(xs))(list)",
     "append(lazy(xs))(list)",
     "pipe(xs,lazy,first)",
@@ -135,7 +165,6 @@ tester.run(incompatible, plugin.rules[incompatible], {
     "pipe(xs,lazy,find(p),size)",
     "pipe(xs,lazy,first,get('id'))",
     "pipe(xs,lazy,take(2),Array.from,join(','))",
-    "pipe(xs,lazy,uniq)",
     "pipe(xs,lazy,sortBy(f))",
     "pipe(xs,lazy,map(get('id')),first)",
     "pick(lazy(xs))",
@@ -146,6 +175,19 @@ tester.run(incompatible, plugin.rules[incompatible], {
     "function f(Promise){return pipe(xs,lazy,map(x=>Promise.all(x)))}",
     "function f(fetch){return pipe(xs,lazy,map(fetch))}",
     "const rows=pipe(xs,lazy,Array.from); size(rows)",
+    "pipe(gen(),lazyAsync,map(async x=>x),find(p))",
+    "pipe(gen(),lazyAsync,filter(x=>fetch(x)),take(2),Array.fromAsync,size)",
+    "pipe(gen(),lazyAsync,flatMap(x=>load(x).then(f)),first)",
+    "map(async x=>x)(lazyAsync(xs))",
+    "const rows=pipe(gen(),lazyAsync); pipe(rows,map(async x=>x),first)",
+    "pipe(xs,lazy,lazyAsync,map(async x=>x),first)",
+    "pipe(gen(),lazyAsync,groupBy(f))",
+    "pipe(gen(),lazyAsync,sortBy(f))",
+    "pipe(xs,lazy,uniq)",
+    "pipe(xs,lazy,Array.from)",
+    "const run=pipe(lazyAsync,map(f)); size(run)",
+    "function f(lazyAsync){return pipe(gen(),lazyAsync,size)}",
+    'import {lazyAsync} from "other"; pipe(gen(),lazyAsync,size)',
     "const rows=pipe(xs,lazy,other); size(rows)",
     "const a=pipe(b,map(f)), b=pipe(a,lazy); size(a)",
     "const run=pipe(lazy,map(f)); size(run)",
@@ -162,6 +204,7 @@ tester.run(incompatible, plugin.rules[incompatible], {
     "async function load(x){} pipe(xs,lazy,map(x=>load),first)",
   ],
   invalid: [
+    pipe({ source: "pipe(xs, lazyAsync)", end: "size" }, chain, invalid("asyncReader")),
     ...pipe(
       [
         "pipe(xs,lazy,size)",
@@ -193,6 +236,7 @@ tester.run(incompatible, plugin.rules[incompatible], {
         "last(lazy(xs))",
         "isEmpty(lazy(xs))",
         "isIn(lazy(xs))",
+        "pipe(xs,lazy,isIn)",
         "includes(item)(lazy(xs))",
         "prepend(item)(lazy(xs))",
         "const rows=lazy(xs);pipe(rows, size)",
@@ -236,6 +280,32 @@ tester.run(incompatible, plugin.rules[incompatible], {
         "pipe(xs,lazy,filter(p),take(1),map(async x=>x))",
       ],
       map(invalid("async")),
+    ),
+    ...pipe(
+      [
+        "pipe(gen(),lazyAsync,size)",
+        "pipe(gen(),lazyAsync,map(async x=>x),isEmpty)",
+        "pipe(gen(),lazyAsync,take(2),includes(item))",
+        "pipe(gen(),lazyAsync,not(isEmpty))",
+        "pipe(gen(),lazyAsync,get(0))",
+        "pipe(gen(),lazyAsync,map(f),Array.from)",
+        "pipe(gen(),lazyAsync,uniq)",
+        "Array.from(lazyAsync(gen()))",
+        "size(lazyAsync(gen()))",
+        "isIn(lazyAsync(gen()))",
+        "pipe(xs,lazyAsync,isIn)",
+        "pipe(xs,lazyAsync,map(f),isIn)",
+        "not(isEmpty)(lazyAsync(gen()))",
+        "includes(item)(lazyAsync(gen()))",
+        "const rows=pipe(gen(),lazyAsync,map(f)); pipe(rows,last)",
+        "pipe(xs,lazy,lazyAsync,size)",
+        'import * as r from "riocuru"; r.pipe(gen(),r.lazyAsync,r.size)',
+      ],
+      map(invalid("asyncReader")),
+    ),
+    ...pipe(
+      ["pipe(gen(),lazyAsync,lazy,first)", "lazy(lazyAsync(gen()))", "pipe(gen(),lazyAsync,map(f),lazy,first)"],
+      map(invalid("mixed")),
     ),
     {
       code: "pipe(xs, lazy, map(async x=>x), size)",

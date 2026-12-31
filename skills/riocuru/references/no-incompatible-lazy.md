@@ -25,6 +25,14 @@ Lazy transformations run synchronously on each pull. A promise returned by
 a mapper or filter causes a TypeError during consumption. Eager `map` awaits
 the results. Use `map.pool` to limit concurrency on finite input.
 
+Use `lazyAsync` to load the items one by one, and to stop at the first match:
+
+```js
+import { find, get, lazyAsync, map, pipe } from "riocuru";
+
+const profile = await pipe(ids, lazyAsync, map(loadProfile), find(get("active")));
+```
+
 ## Operations that require a collection
 
 **Bad**
@@ -51,6 +59,9 @@ is already available, removing `lazy` may be simpler.
 | `pipe(xs, lazy, take(5), includes(id))` | `pipe(xs, lazy, take(5), Array.from, includes(id))` |
 | `pipe(xs, lazy, map(f), join(","))` | `pipe(xs, map(f), join(","))` |
 | `isIn(lazy(ids))` | `isIn(ids)` |
+| `pipe(pages, lazyAsync, map(f), Array.from)` | `pipe(pages, lazyAsync, map(f), Array.fromAsync)` |
+| `pipe(pages, lazyAsync, take(5), size)` | `pipe(pages, lazyAsync, take(5), Array.fromAsync, size)` |
+| `pipe(pages, lazyAsync, lazy, first)` | `pipe(pages, lazyAsync, first)` |
 
 ## Scope
 
@@ -67,8 +78,12 @@ It also flags a lazy iterator passed to an operation which needs the whole colle
   `map.deep`, `filter.deep`, `filterOut.deep`, `pluck.deep` and `values.deep` read the
   iterator as an object, and give a wrong result without an error.
 
+After `lazyAsync`, async callbacks are allowed, and the same operations are flagged. So are
+`Array.from`, which gives an empty array without an error, and `uniq` and `lazy`, which throw.
+
 The rule also looks inside `not(...)`, as in `not(isEmpty)`. With `isIn`, the first argument is the
-collection. With `includes`, the pipeline supplies the collection.
+collection. The rule flags `pipe(ids, lazyAsync, isIn)` because the iterator becomes the
+collection. In `isIn(list)`, the collection is already bound. With `includes`, the pipeline supplies the collection.
 
 The rule tracks lazy stages through supported transformations, `take`,
 `drop`, `identity` and taps, and through a `const` initialized with `lazy(rows)` or
