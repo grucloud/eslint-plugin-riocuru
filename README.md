@@ -111,6 +111,7 @@ ln -s "$PWD/skills/riocuru" ~/.claude/skills/riocuru
 | [`riocuru/prefer-curried-method`](skills/riocuru/references/prefer-curried-method.md) | Capture the receiver in a curried helper | `pipe(start, n => bytes.readUInt32BE(n))` | `pipe(start, readUInt32BE(bytes))` |
 | [`riocuru/prefer-apply-to`](skills/riocuru/references/prefer-apply-to.md) | Pass a value to a received handler with `applyTo`, or call it with none | `handler => handler(x)` / `when(isFunction, (f) => f())` | `applyTo(x)` / `when(isFunction, applyTo())` |
 | [`riocuru/prefer-constant-branch`](skills/riocuru/references/prefer-constant-branch.md) | Pass a constant branch of `switchCase`, `when`, or `unless` as the value itself (auto-fix) | `switchCase(isUp, () => "UP", () => "DOWN")` / `unless(Boolean, () => "")` | `switchCase(isUp, "UP", "DOWN")` / `unless(Boolean, "")` |
+| [`riocuru/prefer-evolve`](skills/riocuru/references/prefer-evolve.md) | Update fields from their own value with `evolve`, riocuru 0.24.0 or later (warning, no autofix) | `assign({ name: pipe(get("name"), trim) })` | `evolve({ name: trim })` |
 | [`riocuru/prefer-find`](skills/riocuru/references/prefer-find.md) | Take the first match with `find` | `pipe(filter(p), first)` / `xs.filter(p)[0]` | `find(p)` |
 | [`riocuru/prefer-find-index`](skills/riocuru/references/prefer-find-index.md) | Use `findIndex` for an index, and `some` for a `findIndex` compared with `-1` | `xs.findIndex(p) !== -1` | `pipe(xs, some(p))` |
 | [`riocuru/prefer-first-last`](skills/riocuru/references/prefer-first-last.md) | Select the first or last element with a named stage | `get(0)` / `callProp("at", -1)` | `first` / `last` |
@@ -125,22 +126,18 @@ ln -s "$PWD/skills/riocuru" ~/.claude/skills/riocuru
 | [`riocuru/prefer-variadic-pipe`](skills/riocuru/references/prefer-variadic-pipe.md) | Pass stages, and the tests of `and` and `or`, as separate arguments | `pipe([f, g])` / `and([f, g])` | `pipe(f, g)` / `and(f, g)` |
 | [`riocuru/prefer-when-unless`](skills/riocuru/references/prefer-when-unless.md) | Transform a value on one branch and pass it through on the other | `switchCase([isString, trim, identity])` | `when(isString, trim)` |
 
-## Optional rules
+## Optional rule
 
-`recommended` does not enable these rules, which have no autofix.
-
-- **`prefer-evolve`:** `evolve` skips a missing field, while `assign` adds it. It needs a version of riocuru that exports `evolve`, 0.24.0 or later.
-- **`prefer-lazy`:** lazy evaluation is only faster when a search stops early in a large collection, or when the callbacks are costly: on short lists, it is several times slower.
+`recommended` does not enable this rule. Lazy evaluation is only faster when a search stops early in a large collection, or when the callbacks are costly: on short lists, it is several times slower.
 
 | Rule | Description | Bad | Good |
 | --- | --- | --- | --- |
-| [`riocuru/prefer-evolve`](skills/riocuru/references/prefer-evolve.md) | Update fields from their own value with `evolve` | `assign({ name: pipe(get("name"), trim) })` | `evolve({ name: trim })` |
-| [`riocuru/prefer-lazy`](skills/riocuru/references/prefer-lazy.md) | Consider lazy iteration before an early exit | `pipe(rows, map(f), find(p))` | `pipe(rows, lazy, map(f), find(p))` |
+| [`riocuru/prefer-lazy`](skills/riocuru/references/prefer-lazy.md) | Consider lazy iteration before an early exit (no autofix) | `pipe(rows, map(f), find(p))` | `pipe(rows, lazy, map(f), find(p))` |
 
 ```js
 export default [
   ...riocuru.configs.recommended,
-  { rules: { "riocuru/prefer-evolve": "warn", "riocuru/prefer-lazy": "warn" } },
+  { rules: { "riocuru/prefer-lazy": "warn" } },
 ];
 ```
 

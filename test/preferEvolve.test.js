@@ -14,8 +14,8 @@ const example = ({ code, fields }) => ({
   errors: [{ messageId: "prefer", data: { fields } }],
 });
 
-test("prefer-evolve is optional and has no automatic edit", () => {
-  assert.equal(plugin.configs.recommended[0].rules["riocuru/prefer-evolve"], undefined);
+test("prefer-evolve is a recommended warning without an automatic edit", () => {
+  assert.equal(plugin.configs.recommended[0].rules["riocuru/prefer-evolve"], "warn");
   assert.equal(rule.meta.fixable, undefined);
 });
 

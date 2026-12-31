@@ -283,6 +283,7 @@ export const configs = {
         "riocuru/prefer-curried-method": "error",
         "riocuru/prefer-apply-to": "error",
         "riocuru/prefer-constant-branch": "error",
+        "riocuru/prefer-evolve": "warn",
         "riocuru/prefer-find": "error",
         "riocuru/prefer-find-index": "error",
         "riocuru/prefer-first-last": "error",

@@ -2,14 +2,7 @@
 
 `evolve({ key: f })` returns a copy of an object where each function receives the value of its own field. `assign` gives every function the whole object, so an update names the field twice.
 
-This rule is **optional**: the recommended configuration does not enable it. It has **no autofix**. Use it with a version of Riocuru that exports `evolve`, 0.24.0 or later:
-
-```js
-export default [
-  ...riocuru.configs.recommended,
-  { rules: { "riocuru/prefer-evolve": "warn" } },
-];
-```
+The recommended configuration reports a warning. The rule has **no autofix**, as `evolve` skips a missing field and `assign` adds it. `evolve` needs Riocuru 0.24.0 or later: with an older version, turn the rule off with `"riocuru/prefer-evolve": "off"`.
 
 ## Formal patterns
 

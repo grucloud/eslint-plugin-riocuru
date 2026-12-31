@@ -1,4 +1,4 @@
-import { and, assign, callProp, eq, first, get, isEmpty, isString, last, not, or, pipe, prepend, size, switchCase, tap, when } from "riocuru";
+import { and, callProp, eq, evolve, first, get, isEmpty, isString, last, not, or, pipe, prepend, size, switchCase, tap, when } from "riocuru";
 import { calls, isPipe, pipeStages } from "./bindings.js";
 
 // A key set can address: a name, or a string without the path separators.
@@ -61,7 +61,7 @@ const updateOf = (context) => (node) => pipe(node,
       pipeStages,
       last,
       updateOf(context),
-      when(Boolean, assign({ path: pipe(get("path"), prepend(`${keyOf(node)}.`)) })),
+      when(Boolean, evolve({ path: prepend(`${keyOf(node)}.`) })),
     ),
     undefined,
   ),
