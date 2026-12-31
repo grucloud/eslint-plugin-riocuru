@@ -1,7 +1,19 @@
-import { and, eq, get, gt, isIn, map, not, or, pipe, reduce, switchCase, tap, when } from "riocuru";
+import { and, eq, get, gt, isIn, map, not, or, pipe, reduce, switchCase, tap } from "riocuru";
 import { combinatorName, isPipe, pipeStages } from "./bindings.js";
 import { reportTo } from "./report.js";
-import { asyncCallback, isCall, resolve, lazyMode, lazyModes, readsCollection, stageOf, terminal, transformation, unary } from "./lazyStages.js";
+import {
+  asyncCallback,
+  isAsyncGenerator,
+  isCall,
+  lazyMode,
+  lazyModes,
+  readsCollection,
+  resolve,
+  stageOf,
+  terminal,
+  transformation,
+  unary,
+} from "./lazyStages.js";
 
 const unsafeCallback = (context) =>
   pipe(
@@ -32,14 +44,6 @@ const unsuitable = (context) =>
     ),
     pipe(get("node.arguments.0.type"), eq("SpreadElement")),
     pipe(get("node"), unsafeCallback(context)),
-  );
-
-// lazy throws for an async iterable
-const isAsyncGenerator = (context) =>
-  pipe(
-    resolve(context),
-    when(isCall, pipe(get("callee"), resolve(context))),
-    and(get("async"), get("generator")),
   );
 
 const blocked = { blocked: true };
@@ -73,6 +77,13 @@ const scan = (context) =>
         pipe(get("name"), isIn(["tap", "tap.if", "identity"])),
       ),
       get("state"),
+      // take and drop throw for an async generator, without lazyAsync before them
+      and(
+        eq(get("state.messageId"), "preferAsync"),
+        not(get("state.start")),
+        pipe(get("name"), isIn(["take", "drop"])),
+      ),
+      ({ state, node, name }) => ({ ...state, start: node, previous: name }),
       // Only lazyAsync flattens async iterables returned by the mapper.
       and(eq(get("state.messageId"), "preferAsync"), eq(get("name"), "flatMap")),
       () => blocked,

@@ -182,6 +182,10 @@ tester.run(incompatible, plugin.rules[incompatible], {
     "const rows=pipe(gen(),lazyAsync); pipe(rows,map(async x=>x),first)",
     "pipe(xs,lazy,lazyAsync,map(async x=>x),first)",
     "pipe(gen(),lazyAsync,groupBy(f))",
+    "async function* scan(){} pipe(xs,lazyAsync,flatMap(scan),first)",
+    "async function* scan(){} pipe(xs,lazy,map(scan),first)",
+    "async function* scan(){} pipe(xs,lazy,flatMap(x=>scan),first)",
+    "function* scan(){} pipe(xs,lazy,flatMap(scan),first)",
     "pipe(gen(),lazyAsync,sortBy(f))",
     "pipe(xs,lazy,uniq)",
     "pipe(xs,lazy,Array.from)",
@@ -311,6 +315,15 @@ tester.run(incompatible, plugin.rules[incompatible], {
         'import * as r from "riocuru"; r.pipe(gen(),r.lazyAsync,r.size)',
       ],
       map(invalid("asyncReader")),
+    ),
+    ...pipe(
+      [
+        "async function* scan(){} pipe(xs,lazy,flatMap(scan),first)",
+        "pipe(xs,lazy,filter(p),flatMap(async function* (x){ yield x; }),first)",
+        "async function* scan(){} pipe(xs,lazy,flatMap(x=>scan(x)),first)",
+        "async function* scan(){} flatMap(scan)(lazy(xs))",
+      ],
+      map(invalid("generator")),
     ),
     ...pipe(
       ["pipe(gen(),lazyAsync,lazy,first)", "lazy(lazyAsync(gen()))", "pipe(gen(),lazyAsync,map(f),lazy,first)"],

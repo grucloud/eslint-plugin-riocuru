@@ -55,7 +55,8 @@ pipelines, named imports, aliases and namespace imports.
 
 For a locally declared async generator, the rule suggests `lazyAsync`. It recognizes
 both a direct call and a result assigned to a local constant. It tracks the source
-through `tap`, `tap.if` and `identity` before the first transformation.
+through `tap`, `tap.if` and `identity` before the first transformation, and suggests
+`lazyAsync` before `take` and `drop`, which throw for an async generator.
 It skips runs containing `flatMap` on that source because `lazyAsync` flattens
 async iterables returned by the mapper and eager `flatMap` keeps them as items.
 

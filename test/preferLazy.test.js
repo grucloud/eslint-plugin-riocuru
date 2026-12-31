@@ -96,6 +96,11 @@ new RuleTester().run(name, rule, {
       errors: [{ messageId: "preferAsync", data: { terminal: "some" } }],
     },
     {
+      code: "async function* pages() {} pipe(pages(), take(2), map(f), first)",
+      output: null,
+      errors: [{ messageId: "preferAsync", data: { terminal: "first" }, column: 42 }],
+    },
+    {
       code: "async function* pages() {} pipe(pages(), map(f), find(p))",
       output: null,
       errors: [{ messageId: "preferAsync", data: { terminal: "find" } }],

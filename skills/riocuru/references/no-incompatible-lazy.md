@@ -59,6 +59,7 @@ is already available, removing `lazy` may be simpler.
 | `pipe(xs, lazy, take(5), includes(id))` | `pipe(xs, lazy, take(5), Array.from, includes(id))` |
 | `pipe(xs, lazy, map(f), join(","))` | `pipe(xs, map(f), join(","))` |
 | `isIn(lazy(ids))` | `isIn(ids)` |
+| `pipe(tables, lazy, flatMap(scan), first)`, with `async function* scan` | `pipe(tables, lazyAsync, flatMap(scan), first)` |
 | `pipe(pages, lazyAsync, map(f), Array.from)` | `pipe(pages, lazyAsync, map(f), Array.fromAsync)` |
 | `pipe(pages, lazyAsync, take(5), size)` | `pipe(pages, lazyAsync, take(5), Array.fromAsync, size)` |
 | `pipe(pages, lazyAsync, lazy, first)` | `pipe(pages, lazyAsync, first)` |
@@ -80,6 +81,9 @@ It also flags a lazy iterator passed to an operation which needs the whole colle
 
 After `lazyAsync`, async callbacks are allowed, and the same operations are flagged. So are
 `Array.from`, which gives an empty array without an error, and `uniq` and `lazy`, which throw.
+
+After `lazy`, a `flatMap` callback which is a local async generator, or which calls one, is
+flagged: the generator itself becomes an item, without an error. `lazyAsync` adds what it yields.
 
 The rule checks callbacks inside `not(...)` and `tap(...)`, plus both the predicate
 and the effect of `tap.if(predicate, effect)`. For example,

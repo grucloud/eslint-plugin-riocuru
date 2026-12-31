@@ -1,4 +1,4 @@
-import { all, and, assign, eq, filter, get, gt, identity, isIn, lt, map, not, or, pipe, pluck, reduce, some, switchCase, tap } from "riocuru";
+import { all, and, assign, eq, filter, get, gt, identity, isIn, lt, map, not, or, pipe, pluck, reduce, some, switchCase, tap, when } from "riocuru";
 import { combinatorName, declaredValue, isEagerPipe, isPipe, pipeStages } from "./bindings.js";
 
 const transforms = isIn(["map", "map.call", "filter", "filterOut", "flatMap", "pluck"]);
@@ -49,6 +49,21 @@ const returnedValues = switchCase(
   pipe(get("body.body"), filter(eq(get("type"), "ReturnStatement")), pluck("argument")),
   pipe(get("body"), (body) => [body]),
 );
+
+// scan and scan(table), for async function* scan() {}
+export const isAsyncGenerator = (context) =>
+  pipe(
+    resolve(context),
+    when(isCall, pipe(get("callee"), resolve(context))),
+    and(get("async"), get("generator")),
+  );
+
+// scan and (table) => scan(table)
+export const returnsAsyncGenerator = (context) =>
+  or(
+    isAsyncGenerator(context),
+    pipe(resolve(context), returnedValues, some(and(isCall, isAsyncGenerator(context)))),
+  );
 
 export const asyncCallback = (context) =>
   or(

@@ -1,5 +1,5 @@
 import { all, and, eq, forEach, get, isIn, not, or, pipe, slice, switchCase, tap } from "riocuru";
-import { asyncStage, isCall, lazyMode, stageOf, visitLazy } from "./lazyStages.js";
+import { asyncStage, isCall, lazyMode, returnsAsyncGenerator, stageOf, visitLazy } from "./lazyStages.js";
 
 const readers = isIn(["size", "isEmpty", "last", "keys", "values", "sortKeys", "isIn"]);
 const factories = isIn([
@@ -54,6 +54,12 @@ const inspect = (context) =>
     inspectCallbacks(context),
     and(not(isAsync), asyncStage(context)),
     report(context)("async"),
+    and(
+      not(isAsync),
+      eq(get("name"), "flatMap"),
+      pipe(get("node.arguments.0"), returnsAsyncGenerator(context)),
+    ),
+    report(context)("generator"),
     and(isAsync, eq(get("name"), "lazy")),
     report(context)("mixed"),
     and(isAsync, or(needsCollection, and(not(pipe(get("node"), isCall)), pipe(get("name"), syncReaders)))),
@@ -87,6 +93,8 @@ export default {
         "{{name}} cannot await a lazy callback. Use lazyAsync, an eager transformation or a synchronous callback.",
       asyncReader:
         "{{name}} cannot read a lazy async iterator. Materialize finite input with Array.fromAsync first.",
+      generator:
+        "After lazy, {{name}} adds the async generator as one item, not what it yields. Use lazyAsync.",
       mixed: "lazy needs a synchronous source, and lazyAsync gives an async iterator. Keep only lazyAsync.",
       reader: "{{name}} cannot read a lazy iterator. Materialize finite input with Array.from first.",
     },
