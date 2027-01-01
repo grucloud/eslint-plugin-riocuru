@@ -1,4 +1,4 @@
-import { all, and, append, eq, get, gt, identity, isFunction, isIn, isString, keys, last, lt, not, or, pipe, switchCase } from "riocuru";
+import { all, and, append, at, eq, get, gt, identity, isFunction, isIn, isString, keys, last, lt, map, not, or, pipe, slice, switchCase } from "riocuru";
 import { COMBINATORS } from "./combinators.js";
 
 const findVariable = (name) => (scope) =>
@@ -155,6 +155,7 @@ const configurationOnly = isIn([
   "indexOf",
   "join",
   "match",
+  "matchAll",
   "replace",
   "replaceAll",
   "slice",
@@ -317,6 +318,9 @@ export const pipeStages = switchCase(
   pipe(stageArray, get("elements")),
   get("arguments"),
 );
+
+export const adjacentPairs = (stages) =>
+  pipe(stages, slice(1), map((stage, index) => [pipe(stages, at(index)), stage]));
 
 // A direct tap callback receives the same input as the surrounding stage.
 export const stageCallback = (context) => switchCase(

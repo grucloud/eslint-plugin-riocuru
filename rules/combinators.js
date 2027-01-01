@@ -36,6 +36,7 @@ export const COMBINATORS = [
   "map.pool",
   "map.series",
   "match",
+  "matchAll",
   "not",
   "objOf",
   "omit",

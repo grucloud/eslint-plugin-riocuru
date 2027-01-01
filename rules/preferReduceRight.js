@@ -8,16 +8,13 @@ import {
   isEmpty,
   isIn,
   lte,
-  map,
   not,
   or,
   pipe,
   size,
   tap,
-  at,
-  slice,
 } from "riocuru";
-import { calls, isFunctionType, isPipe, pipeStages } from "./bindings.js";
+import { adjacentPairs, calls, isFunctionType, isPipe, pipeStages } from "./bindings.js";
 import { reportWith } from "./report.js";
 
 const isOneOrTwo = and(gte(size, 1), lte(size, 2));
@@ -67,12 +64,6 @@ const reduceStage = (context) => and(
   calls(context)("reduce"),
   pipe(get("arguments"), isOneOrTwo),
   not(pipe(get("arguments.0"), usesIndex)),
-);
-
-const adjacentPairs = (stages) => pipe(
-  stages,
-  slice(1),
-  map((stage, index) => [pipe(stages, at(index)), stage]),
 );
 
 export default {

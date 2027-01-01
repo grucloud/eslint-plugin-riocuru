@@ -1,5 +1,5 @@
-import { and, at, eq, first, forEach, get, isIn, last, map, not, or, pipe, slice, switchCase, tap } from "riocuru";
-import { combinatorName, definition, isPipe, pipeStages } from "./bindings.js";
+import { and, eq, first, forEach, get, isIn, last, not, or, pipe, switchCase, tap } from "riocuru";
+import { adjacentPairs, combinatorName, definition, isPipe, pipeStages } from "./bindings.js";
 import { reportWith } from "./report.js";
 
 const mapped = (context) => and(
@@ -35,9 +35,6 @@ const forwardsToAll = (context) => and(
   )),
   eq(get("params.0.name"), pipe(result, get("arguments.0.name"))),
 );
-
-const adjacentPairs = (stages) =>
-  pipe(stages, slice(1), map((stage, index) => [pipe(stages, at(index)), stage]));
 
 export default {
   meta: {

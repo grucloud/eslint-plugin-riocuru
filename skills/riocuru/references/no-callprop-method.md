@@ -19,7 +19,7 @@ pipe(arn, trim, split(":"), at(-2));
 ## Covered helpers
 
 - **Unary stages (pass without calling):** `trim`, `toLowerCase`, `toUpperCase`
-- **Curried stages:** `at`, `endsWith`, `includes`, `indexOf`, `join`, `match`, `replace`, `replaceAll`, `slice`, `sort`, `split`, `startsWith`
+- **Curried stages:** `at`, `endsWith`, `includes`, `indexOf`, `join`, `match`, `matchAll`, `replace`, `replaceAll`, `slice`, `sort`, `split`, `startsWith`
 
 ## Looking for an item
 
@@ -52,6 +52,24 @@ pipe(filePath, callProp("indexOf", "/", 4));
 ```js
 pipe(filePath, indexOf("/", 4));
 ```
+
+## Listing every match
+
+`matchAll(pattern)`, since riocuru 0.26.0, returns an array, so the conversion goes away.
+
+**Bad**
+
+```js
+pipe(route, callProp("matchAll", /\{(\w+)\}/g), Array.from, map(get(1)));
+```
+
+**Good**
+
+```js
+pipe(route, matchAll(/\{(\w+)\}/g), map(get(1)));
+```
+
+The rule only reports `callProp("matchAll", ...)` when the next stage is `Array.from` or `(matches) => [...matches]`. Before `reduce`, it finds one match at a time, which saves memory on a large text.
 
 ## Sorting a copy
 

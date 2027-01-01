@@ -2,11 +2,14 @@ import {
   and,
   assign,
   eq,
+  first,
+  forEach,
   get,
   gte,
   isEmpty,
   isIn,
   join,
+  last,
   map,
   not,
   or,
@@ -16,8 +19,8 @@ import {
   switchCase,
   tap,
 } from "riocuru";
-import { calls } from "./bindings.js";
-import { reportTo } from "./report.js";
+import { adjacentPairs, calls, combinatorName, isPipe, pipeStages } from "./bindings.js";
+import { reportTo, reportWith } from "./report.js";
 
 export const sortNotice = "It returns a sorted copy. Keep the original call if the input must be mutated.";
 
@@ -77,44 +80,77 @@ const isCallPropLiteral = (context) =>
     eq(get("arguments.0.type"), "Literal"),
   );
 
+// matchAll returns an array: alone, callProp("matchAll", ...) finds one match at a time and stays.
+const isMatchAll = (context) => and(
+  isCallPropLiteral(context),
+  eq(get("arguments.0.value"), "matchAll"),
+  eq(get("arguments.length"), 2),
+  not(eq(get("arguments.1.type"), "SpreadElement")),
+);
+
+// Array.from, or (matches) => [...matches]
+const collects = (context) => or(
+  eq(combinatorName(context), "Array.from"),
+  and(
+    eq(get("type"), "ArrowFunctionExpression"),
+    eq(get("params.length"), 1),
+    eq(get("body.type"), "ArrayExpression"),
+    eq(get("body.elements.length"), 1),
+    eq(get("body.elements.0.type"), "SpreadElement"),
+    eq(get("body.elements.0.argument.type"), "Identifier"),
+    eq(get("body.elements.0.argument.name"), get("params.0.name")),
+  ),
+);
+
 export default {
   meta: {
     type: "suggestion",
     docs: {
       description:
-        "Prefer riocuru string and sequence helpers (at, endsWith, includes, indexOf, join, match, replace, replaceAll, slice, sort, split, startsWith, toLowerCase, toUpperCase, trim) over callProp(...)",
+        "Prefer riocuru string and sequence helpers (at, endsWith, includes, indexOf, join, match, matchAll, replace, replaceAll, slice, sort, split, startsWith, toLowerCase, toUpperCase, trim) over callProp(...)",
     },
     schema: [],
     messages: {
       sort: `Use {{stage}} from riocuru instead of callProp("sort", ...). ${sortNotice}`,
       toSorted: 'Use {{stage}} from riocuru instead of callProp("toSorted", ...).',
+      matchAll: 'Use matchAll(...) from riocuru, which returns an array, instead of callProp("matchAll", ...) and this conversion.',
       unary: 'Use riocuru {{method}} instead of callProp("{{method}}").',
       curried:
         'Use riocuru {{method}}(...) instead of callProp("{{method}}", ...).',
     },
   },
   create: (context) => ({
-    CallExpression: tap.if(
-      and(isCallPropLiteral(context), not(isEdgeAt)),
-      pipe(
-        (node) => ({ node, method: node.arguments[0].value, args: node.arguments.slice(1) }),
-        assign({ messageId: shortcutKind }),
-        tap.if(
-          get("messageId"),
-          pipe(
-            switchCase(
-              pipe(get("method"), isIn(["sort", "toSorted"])),
-              ({ node, method, args }) => ({
-                node,
-                messageId: method,
-                data: { stage: `sort(${pipe(args, map((arg) => context.sourceCode.getText(arg)), join(", "))})` },
-              }),
-              ({ node, method, messageId }) => ({ node, messageId, data: { method } }),
+    CallExpression: pipe(
+      tap.if(
+        and(isCallPropLiteral(context), not(isEdgeAt)),
+        pipe(
+          (node) => ({ node, method: node.arguments[0].value, args: node.arguments.slice(1) }),
+          assign({ messageId: shortcutKind }),
+          tap.if(
+            get("messageId"),
+            pipe(
+              switchCase(
+                pipe(get("method"), isIn(["sort", "toSorted"])),
+                ({ node, method, args }) => ({
+                  node,
+                  messageId: method,
+                  data: { stage: `sort(${pipe(args, map((arg) => context.sourceCode.getText(arg)), join(", "))})` },
+                }),
+                ({ node, method, messageId }) => ({ node, messageId, data: { method } }),
+              ),
+              reportTo(context),
             ),
-            reportTo(context),
           ),
         ),
       ),
+      tap.if(isPipe(context), pipe(
+        pipeStages,
+        adjacentPairs,
+        forEach(tap.if(
+          and(pipe(first, isMatchAll(context)), pipe(last, collects(context))),
+          pipe(first, reportWith(context)({ messageId: "matchAll" })),
+        )),
+      )),
     ),
   }),
 };

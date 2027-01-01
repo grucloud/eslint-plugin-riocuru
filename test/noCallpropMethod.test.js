@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it, test } from "node:test";
 import { Linter, RuleTester } from "eslint";
-import { callProp, pipe, pluck } from "riocuru";
+import { callProp, map, pipe, pluck } from "riocuru";
 import plugin from "../index.js";
 
 RuleTester.describe = describe;
@@ -16,6 +16,17 @@ tester.run("no-callprop-method", plugin.rules["no-callprop-method"], {
     'callProp("toSorted", compare, extra)',
     'callProp("toReversed")',
     'import { callProp } from "other"; callProp("toSorted")',
+    // One match at a time
+    'callProp("matchAll", TOKEN)',
+    'pipe(text, callProp("matchAll", TOKEN), reduce(advance, []))',
+    'pipe(text, callProp("matchAll"), Array.from)',
+    'pipe(text, callProp("matchAll", ...args), Array.from)',
+    'pipe(text, callProp("match", ...args), Array.from)',
+    'pipe(text, callProp("matchAll", TOKEN), (matches) => [...matches, last])',
+    'pipe(text, callProp("matchAll", TOKEN), (matches) => [...others])',
+    'pipe(text, callProp("matchAll", TOKEN), (matches) => [matches])',
+    'pipe(text, callProp("matchAll", TOKEN), (matches) => size(matches))',
+    'import { callProp } from "other"; pipe(text, callProp("matchAll", TOKEN), Array.from)',
     'callProp("includes")',
     'callProp("includes", ...args)',
     'callProp("includes", item, 2)',
@@ -38,6 +49,16 @@ tester.run("no-callprop-method", plugin.rules["no-callprop-method"], {
     'import { callProp } from "other"; callProp("split", ",")',
   ],
   invalid: [
+    ...pipe(
+      [
+        'pipe(text, callProp("matchAll", TOKEN), Array.from, map(get(1)))',
+        'pipe(callProp("matchAll", /a/g), Array.from)',
+        'pipe(text, callProp("matchAll", TOKEN), (matches) => [...matches])',
+        'pipe([callProp("matchAll", TOKEN), Array.from])',
+        'import { callProp as invoke, pipe } from "riocuru"; pipe(invoke("matchAll", TOKEN), Array.from)',
+      ],
+      map((code) => ({ code, output: null, errors: [{ messageId: "matchAll" }] })),
+    ),
     { code: 'callProp("toSorted")', output: null, errors: [{ messageId: "toSorted", data: { stage: "sort()" } }] },
     { code: 'import { callProp as invoke } from "riocuru"; invoke("toSorted", (a, b) => a - b)', output: null, errors: [{ messageId: "toSorted", data: { stage: "sort((a, b) => a - b)" } }] },
     { code: 'callProp("includes", ":")', output: null, errors: [{ messageId: "curried", data: { method: "includes" } }] },

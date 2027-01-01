@@ -1,6 +1,6 @@
 import { reportTo } from "./report.js";
-import { and, eq, every, first, forEach, get, isEmpty, last, map, not, pipe, tap, at, slice } from "riocuru";
-import { calls, isPipe, pipeStages } from "./bindings.js";
+import { and, eq, every, first, forEach, get, isEmpty, last, not, pipe, tap } from "riocuru";
+import { adjacentPairs, calls, isPipe, pipeStages } from "./bindings.js";
 import { plainField } from "./objectFields.js";
 
 const objOfStage = (context) => and(
@@ -18,9 +18,6 @@ const assignStage = (context) => and(
   pipe(get("arguments.0.properties"), not(isEmpty)),
   pipe(get("arguments.0.properties"), every(plainField)),
 );
-
-const adjacentPairs = (stages) =>
-  pipe(stages, slice(1), map((stage, index) => [pipe(stages, at(index)), stage]));
 
 export default {
   meta: {
