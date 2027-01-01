@@ -14,6 +14,24 @@ pipe(names, map(trim), filter(Boolean));
 pipe(names, filterMap(trim));
 ```
 
+## Mapped strings
+
+A string is empty exactly when it is falsy, so `filterMap` also replaces `filterOut(isEmpty)` after a mapper that returns a string.
+
+**Bad**
+
+```js
+pipe(log, lines, map(trim), filterOut(isEmpty));
+```
+
+**Good**
+
+```js
+pipe(log, lines, filterMap(trim));
+```
+
+The rule recognizes `trim`, `toLowerCase`, `toUpperCase`, `String`, `join`, `replace`, `replaceAll`, `prepend` and `append` with a string, and a `pipe` that ends with one of them. Keep `filterOut(isEmpty)` after any other mapper: `filterMap` keeps `[]` and `{}`, and removes `0` and `false`.
+
 ## Native arrays
 
 **Bad**

@@ -1,5 +1,5 @@
-import { and, eq, first, forEach, get, last, not, pipe, tap } from "riocuru";
-import { adjacentPairs, calls, definition, isPipe, pipeStages } from "./bindings.js";
+import { and, eq, first, forEach, get, isIn, isString, last, not, or, pipe, tap, when } from "riocuru";
+import { adjacentPairs, calls, combinatorName, definition, isPipe, pipeStages } from "./bindings.js";
 import { method, oneArgument } from "./collectionPatterns.js";
 import { reportTo } from "./report.js";
 
@@ -21,6 +21,38 @@ const stage = (context) => (name) => and(
   not(get("optional")),
   oneArgument,
   calls(context)(name),
+);
+
+const isText = or(
+  eq(get("type"), "TemplateLiteral"),
+  and(eq(get("type"), "Literal"), pipe(get("value"), isString)),
+);
+
+// The mappers whose result is always a string: for a string, empty and falsy are the same.
+const returnsString = (context) => or(
+  pipe(combinatorName(context), isIn(["trim", "toLowerCase", "toUpperCase"])),
+  and(eq(get("type"), "Identifier"), eq(get("name"), "String"), not(definition(context))),
+  and(
+    eq(get("type"), "CallExpression"),
+    or(
+      pipe(get("callee"), combinatorName(context), isIn(["join", "replace", "replaceAll"])),
+      and(
+        pipe(get("callee"), combinatorName(context), isIn(["append", "prepend"])),
+        pipe(get("arguments.0"), isText),
+      ),
+    ),
+  ),
+);
+
+// The stage that gives the result of a mapper: the last one of a pipe
+const resultStage = (context) => when(
+  and(eq(get("type"), "CallExpression"), isPipe(context)),
+  pipe(pipeStages, last),
+);
+
+const removesEmpty = (context) => and(
+  stage(context)("filterOut"),
+  pipe(get("arguments.0"), combinatorName(context), eq("isEmpty")),
 );
 
 const report = (context) => pipe(
@@ -47,7 +79,13 @@ export default {
       forEach(tap.if(
         and(
           pipe(first, stage(context)("map")),
-          pipe(last, and(stage(context)("filter"), keepsTruthy(context))),
+          or(
+            pipe(last, and(stage(context)("filter"), keepsTruthy(context))),
+            and(
+              pipe(first, get("arguments.0"), resultStage(context), returnsString(context)),
+              pipe(last, removesEmpty(context)),
+            ),
+          ),
         ),
         pipe(first, report(context)),
       )),
