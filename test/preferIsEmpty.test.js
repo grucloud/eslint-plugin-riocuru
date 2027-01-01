@@ -9,6 +9,8 @@ RuleTester.it = it;
 const tester = new RuleTester({ languageOptions: { ecmaVersion: "latest", sourceType: "module" } });
 const empty = [{ messageId: "empty" }];
 const nonempty = [{ messageId: "nonempty" }];
+const noMatch = [{ messageId: "noMatch" }];
+const anyMatch = [{ messageId: "anyMatch" }];
 const nested = ({ messageId, path }) => [{ messageId, data: { path } }];
 
 tester.run("prefer-is-empty", plugin.rules["prefer-is-empty"], {
@@ -100,6 +102,16 @@ tester.run("prefer-is-empty", plugin.rules["prefer-is-empty"], {
     { code: 'pipe(get("items.length"), Boolean)', errors: nested({ messageId: "nonemptyPath", path: '"items"' }) },
     { code: "pipe(size, gt(identity, 0), Number)", errors: nonempty },
     { code: "pipe(size, eq(identity, 0))", errors: empty },
+    { code: "xs.filter(test).length === 0", errors: noMatch },
+    { code: "!xs.filter(test).length", errors: noMatch },
+    { code: "0 < xs.filter(test).length", errors: anyMatch },
+    { code: "!!xs.filter(test).length", errors: anyMatch },
+    { code: "pipe(xs, filter(test), size, eq(0))", errors: noMatch },
+    { code: "pipe([filter(test), size, Boolean])", errors: anyMatch },
+    { code: "pipe(filter(test), eq(size, 0))", errors: noMatch },
+    { code: "pipe(filter(test), gt(size, 0))", errors: anyMatch },
+    { code: "pipe(filter(async (x) => check(x)), gt(size, 0))", errors: nonempty },
+    { code: "pipe(filter(test), map(fn), gt(size, 0))", errors: nonempty },
     { code: "pipe(size, eq(0))", errors: empty },
     { code: "pipe(size, lt(0), Number)", errors: nonempty },
     { code: "pipe(size, Boolean)", errors: nonempty },

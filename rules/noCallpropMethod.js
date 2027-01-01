@@ -47,6 +47,7 @@ const CURRIED = {
   endsWith: 2,
   includes: 1,
   indexOf: 2,
+  lastIndexOf: 2,
   join: 1,
   match: 1,
   replace: 2,
@@ -59,7 +60,7 @@ const CURRIED = {
 };
 
 // Without an item, they look for undefined
-const needsItem = isIn(["includes", "indexOf"]);
+const needsItem = isIn(["includes", "indexOf", "lastIndexOf"]);
 
 const isSpread = eq(get("type"), "SpreadElement");
 
@@ -131,7 +132,7 @@ export default {
     type: "suggestion",
     docs: {
       description:
-        "Prefer riocuru string and sequence helpers (at, endsWith, flatten, includes, indexOf, join, match, matchAll, replace, replaceAll, reverse, slice, sort, split, startsWith, toLowerCase, toUpperCase, trim) over callProp(...)",
+        "Prefer riocuru string and sequence helpers (at, endsWith, flatten, includes, indexOf, lastIndexOf, join, match, matchAll, replace, replaceAll, reverse, slice, sort, split, startsWith, toLowerCase, toUpperCase, trim) over callProp(...)",
     },
     schema: [],
     messages: {

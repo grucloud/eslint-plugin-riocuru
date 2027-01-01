@@ -30,6 +30,8 @@ export const COMBINATORS = [
   "gte",
   "includes",
   "indexOf",
+  "lastIndexOf",
+  "count",
   "isIn",
   "join",
   "lt",

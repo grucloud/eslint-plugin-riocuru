@@ -20,6 +20,8 @@ import { get, isEmpty, not, pipe } from "riocuru";
 | `eq(get("rows.length"), 0)` | `pipe(get("rows"), isEmpty)` |
 | `gt(get("rows.length"), 0)` | `pipe(get("rows"), not(isEmpty))` |
 | `eq(items => items.length, 0)` | `isEmpty` |
+| `pipe(filter(p), gt(size, 0))` / `xs.filter(p).length > 0` | `some(p)` |
+| `pipe(filter(p), eq(size, 0))` / `!xs.filter(p).length` | `not(some(p))` |
 | `xs.length === 0` / `!xs.length` | `isEmpty(xs)` |
 | `xs.length > 0` / `xs.length !== 0` / `!!xs.length` | `pipe(xs, not(isEmpty))`, or `not(isEmpty)` as a stage |
 
@@ -67,12 +69,14 @@ const providerDelta = pipe(not(isEmpty), Number);
 
 ### Check the result of a filter
 
+`some` stops at the first match, and `not(some(isOpen))` checks that there is none. With an async predicate, the rule keeps `filter`, which tests the items together.
+
 ```js
 // Bad
 const hasOpenOrders = pipe(orders, filter(isOpen), size, Boolean);
 
 // Good
-const hasOpenOrders = pipe(orders, filter(isOpen), not(isEmpty));
+const hasOpenOrders = pipe(orders, some(isOpen));
 ```
 
 ## Scope and semantics
@@ -82,5 +86,5 @@ const hasOpenOrders = pipe(orders, filter(isOpen), not(isEmpty));
 
 - The rule recognizes direct `length` selectors, including `get(["length"])` and `xs => xs["length"]`. It also recognizes a nested path, `get("rows.length")` or `get(["rows", "length"])`, and names the path of the collection in its message. It leaves `get("size")` and getters with explicit defaults unchanged.
 - Native checks: `xs.length` compared with `0` using `===`, `==`, `!==`, `!=`, `>` or `<=`, or with `1` using `<` or `>=`, on either side, and `!xs.length` and `!!xs.length`. `riocuru/no-strict-equality` leaves these comparisons to this rule. `xs?.length`, `xs.size` and computed keys other than `"length"` are left alone.
-- Only a numeric literal `0` in the second argument of `eq` or `gt` triggers this rule. For exactly one element, use `eq(size, 1)` as described in [`riocuru/prefer-size`](prefer-size.md).
+- Only a numeric literal `0` in the second argument of `eq` or `gt` triggers this rule. For exactly one element, use `size, eq(1)` as described in [`riocuru/prefer-size`](prefer-size.md).
 - `isEmpty(null)` and `isEmpty(undefined)` return `true`. A missing `length` yields `undefined` with `get` and direct access can throw. So when `rows` is missing, `eq(get("rows.length"), 0)` is `false` and `pipe(get("rows"), isEmpty)` is `true`. If missing data has a distinct meaning, handle it before testing emptiness. The rule cannot infer the input type and offers no automatic fix.

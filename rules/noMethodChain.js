@@ -1,3 +1,5 @@
+import { nativeLines } from "./preferLines.js";
+import { nativeCount } from "./filteredCounts.js";
 import { nativeFilterMap } from "./preferFilterMap.js";
 import { nativeLastSlice } from "./preferLastSlice.js";
 import { sumsValues } from "./preferSum.js";
@@ -73,6 +75,8 @@ export default {
         eq(get("callee.property.type"), "Identifier"),
         or(isTransformCall, isCollectionCall),
         not(nativePairwise(context)),
+        not(nativeLines),
+        not(nativeCount),
         not(nativeLastSlice),
         not(and(eq(get("callee.property.name"), "reduce"), sumsValues)),
         not(nativeFilterMap(context)),

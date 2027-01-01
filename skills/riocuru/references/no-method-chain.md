@@ -2,6 +2,8 @@
 
 Use a separate `callProp` stage for each transformation in a method chain.
 
+[prefer-count](prefer-count.md) handles filtered array lengths. [prefer-lines](prefer-lines.md) handles LF and CRLF splitting so the same expression gets one recommendation.
+
 ## Formal patterns
 
 **Bad**

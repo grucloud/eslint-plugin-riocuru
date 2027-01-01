@@ -1,9 +1,11 @@
+import { lookup } from "./lookup.js";
 import { reportTo } from "./report.js";
 import { all, and, eq, forEach, get, isString, not, or, pipe, switchCase, tap, when } from "riocuru";
 import { calls, combinatorName, isPipe, pipeStages } from "./bindings.js";
 import {
   collectionPath, comparesZero, countSelector, lengthComparison, lengthGet, lengthNegation, nestedLengthGet, pipelineComparison,
 } from "./countSelectors.js";
+import { followsFilter, testsNativeCount } from "./filteredCounts.js";
 
 const count = (context) => or(
   pipe(combinatorName(context), eq("size")),
@@ -27,8 +29,15 @@ const reportNestedStage = (context) => (selector) => pipe(
   when(isString, pipe((kind) => ({ context, selector, kind }), reportNested)),
 );
 
-const reportKind = ({ context, kindOf }) => (node) =>
-  pipe(node, kindOf, when(isString, pipe((messageId) => ({ node, messageId }), reportTo(context))));
+// A filter tested for emptiness asks whether an item matches: some stops at the first one.
+const MATCH_MESSAGES = new Map([["empty", "noMatch"], ["nonempty", "anyMatch"]]);
+
+const reportKind = ({ context, kindOf, countsMatches }) => (node) =>
+  pipe(node, kindOf, when(isString, pipe(
+    when(() => countsMatches(node), lookup(MATCH_MESSAGES)),
+    (messageId) => ({ node, messageId }),
+    reportTo(context),
+  )));
 
 export default {
   meta: {
@@ -36,6 +45,8 @@ export default {
     docs: { description: "Prefer isEmpty and not(isEmpty) for direct and piped emptiness checks" },
     schema: [],
     messages: {
+      noMatch: "Use not(some(predicate)) from riocuru to check that no item matches. It stops at the first match.",
+      anyMatch: "Use some(predicate) from riocuru to check that an item matches. It stops at the first match.",
       empty: "Use isEmpty from riocuru to check for an empty collection.",
       nonempty: "Use not(isEmpty) with isEmpty from riocuru to check for a nonempty collection.",
       emptyPath: "Use pipe(get({{path}}), isEmpty) to check for an empty collection.",
@@ -46,7 +57,7 @@ export default {
     CallExpression: tap.if(
       isPipe(context),
       pipe(pipeStages, forEach(switchCase(
-        count(context), reportKind({ context, kindOf: pipelineComparison(context) }),
+        count(context), reportKind({ context, kindOf: pipelineComparison(context), countsMatches: followsFilter(context) }),
         nestedLengthGet(context), reportNestedStage(context),
         undefined,
       ))),
@@ -60,14 +71,14 @@ export default {
         reportNested,
       ),
       pipe(get("arguments.0"), count(context)),
-      switchCase(
-        calls(context)("eq"),
-        pipe((node) => ({ node, messageId: "empty" }), reportTo(context)),
-        pipe((node) => ({ node, messageId: "nonempty" }), reportTo(context)),
-      ),
+      reportKind({
+        context,
+        kindOf: switchCase(calls(context)("eq"), "empty", "nonempty"),
+        countsMatches: followsFilter(context),
+      }),
       undefined,
     ),
-    BinaryExpression: reportKind({ context, kindOf: lengthComparison }),
-    'UnaryExpression[operator="!"]': reportKind({ context, kindOf: lengthNegation }),
+    BinaryExpression: reportKind({ context, kindOf: lengthComparison, countsMatches: testsNativeCount }),
+    'UnaryExpression[operator="!"]': reportKind({ context, kindOf: lengthNegation, countsMatches: testsNativeCount }),
   }),
 };

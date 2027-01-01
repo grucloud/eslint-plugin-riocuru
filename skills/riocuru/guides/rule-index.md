@@ -74,6 +74,10 @@
 | [`riocuru/prefer-constant-branch`](../references/prefer-constant-branch.md) | `switchCase(f, () => "a", () => "b")` / `unless(Boolean, () => "")` | `switchCase(f, "a", "b")` / `unless(Boolean, "")` |
 | [`riocuru/prefer-evolve`](../references/prefer-evolve.md) | `assign({ a: pipe(get("a"), f) })` | `evolve({ a: f })` |
 | [`riocuru/prefer-sum`](../references/prefer-sum.md) | `reduce((total, n) => total + n, 0)` | `sum` |
+| [`riocuru/prefer-lines`](../references/prefer-lines.md) | `pipe(log, split(/\r?\n/))` | `pipe(log, lines)` |
+| [`riocuru/prefer-range`](../references/prefer-range.md) | `Array.from({ length: pageCount }, (_, index) => index)` | `pipe(pageCount, range(0))` |
+| [`riocuru/prefer-min-max`](../references/prefer-min-max.md) | `Math.min(...prices)` | `pipe(prices, min)` |
+| [`riocuru/prefer-count`](../references/prefer-count.md) | `pipe(orders, filter(get("paid")), size)` | `pipe(orders, count(get("paid")))` |
 | [`riocuru/prefer-filter-map`](../references/prefer-filter-map.md) | `pipe(map(trim), filter(Boolean))` | `filterMap(trim)` |
 | [`riocuru/prefer-map-keys`](../references/prefer-map-keys.md) | `map.entries(([key, value]) => [lower(key), value])` | `mapKeys(lower)` |
 | [`riocuru/prefer-last-slice`](../references/prefer-last-slice.md) | `slice(-3)` / `slice(0, -2)` | `takeLast(3)` / `dropLast(2)` |

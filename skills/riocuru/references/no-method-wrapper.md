@@ -3,6 +3,8 @@
 Use the matching Riocuru helper when the pipeline supplies the receiver.
 The diagnostic shows the configured stage, including its fixed arguments.
 
+[prefer-lines](prefer-lines.md) handles LF and CRLF splitting so the same expression gets one recommendation.
+
 **Bad**
 
 ```js
@@ -149,3 +151,19 @@ pipe(body, JSON.stringify, end(res));
 Here `callProp("end")` would try to call `end` on the serialized string. It is appropriate when the previous stage returns the response, as in `pipe(res, callProp("writeHead", 204), callProp("end"))`.
 
 Fixed negative slice bounds and simple additions starting at zero are handled by [prefer-last-slice](prefer-last-slice.md) and [prefer-sum](prefer-sum.md).
+
+## Search backwards
+
+Use `lastIndexOf(item)` or `lastIndexOf(item, fromIndex)` to search from an inclusive position.
+
+**Bad**
+
+```js
+pipe(path, text => text.lastIndexOf("/"));
+```
+
+**Good**
+
+```js
+pipe(path, lastIndexOf("/"));
+```

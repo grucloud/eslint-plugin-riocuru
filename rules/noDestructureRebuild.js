@@ -6,6 +6,7 @@ import {
   every,
   filter,
   get,
+  gt,
   lt,
   map,
   not,
@@ -75,7 +76,7 @@ const rebuildsParam = (properties) =>
     and(
       pipe(size, eq(properties.length)),
       every(hasKey(properties)),
-      pipe(filter(hasPassthrough(properties)), size, lt(1)),
+      pipe(filter(hasPassthrough(properties)), gt(size, 1)),
       hasUpdate(properties),
     ),
   );

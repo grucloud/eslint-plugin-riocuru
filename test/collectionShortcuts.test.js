@@ -111,6 +111,14 @@ const recommended = pipe(
 
 test("the recommended rules give one diagnostic and no fix", () => pipe(
   [
+    ["prefer-count", "getItems().filter(ok).length"],
+    ["prefer-count", "pipe(filter(ok), eq(size, 1))"],
+    ["prefer-is-empty", "items.filter(ok).length > 0"],
+    ["prefer-is-empty", "pipe(filter(ok), size, eq(0))"],
+    ["prefer-lines", "text => text.split(/\\r?\\n/)"],
+    ["prefer-lines", "getText().split(/\\r?\\n/)"],
+    ["prefer-range", "Array.from({ length }, (_, index) => index)"],
+    ["prefer-min-max", "values => Math.max(...values)"],
     ["prefer-sum", "getItems().reduce((a, b) => a + b, 0)"],
     ["prefer-filter-map", "getItems().map(trim).filter(Boolean)"],
     ["prefer-map-keys", "map.entries(([k, v]) => [lower(k), v])", 1],

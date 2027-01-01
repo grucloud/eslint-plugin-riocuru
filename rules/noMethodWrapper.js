@@ -1,3 +1,4 @@
+import { nativeLines } from "./preferLines.js";
 import { nativeLastSlice } from "./preferLastSlice.js";
 import { sumsValues } from "./preferSum.js";
 import { reportTo } from "./report.js";
@@ -52,6 +53,7 @@ const eligible = ({ context, arrow }) =>
     eq(get("type"), "CallExpression"),
     not(edgeAt),
     not(nativeReduceRight),
+    not(nativeLines),
     not(nativeLastSlice),
     not(and(eq(get("callee.property.name"), "reduce"), sumsValues)),
     eq(get("callee.type"), "MemberExpression"),

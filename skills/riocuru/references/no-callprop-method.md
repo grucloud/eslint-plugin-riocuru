@@ -19,7 +19,7 @@ pipe(arn, trim, split(":"), at(-2));
 ## Covered helpers
 
 - **Unary stages (pass without calling):** `trim`, `toLowerCase`, `toUpperCase`, `reverse`, and `flatten` for `flat`
-- **Curried stages:** `at`, `endsWith`, `includes`, `indexOf`, `join`, `match`, `matchAll`, `replace`, `replaceAll`, `slice`, `sort`, `split`, `startsWith`
+- **Curried stages:** `at`, `endsWith`, `includes`, `indexOf`, `lastIndexOf`, `join`, `match`, `matchAll`, `replace`, `replaceAll`, `slice`, `sort`, `split`, `startsWith`
 
 ## Looking for an item
 
@@ -114,3 +114,19 @@ pipe(pages, flatten);
 ## Scope and semantics
 
 `callProp("at", 0)` and `callProp("at", -1)` are deferred to [`riocuru/prefer-first-last`](prefer-first-last.md), which recommends `first` and `last`. Calls with spread arguments or more arguments than the helper accepts are skipped.
+
+## Search backwards
+
+Use `lastIndexOf(item)` or `lastIndexOf(item, fromIndex)` to search from an inclusive position.
+
+**Bad**
+
+```js
+pipe(path, callProp("lastIndexOf", "/"));
+```
+
+**Good**
+
+```js
+pipe(path, lastIndexOf("/"));
+```

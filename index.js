@@ -71,6 +71,10 @@ import preferApplyTo from "./rules/preferApplyTo.js";
 import preferConstantBranch from "./rules/preferConstantBranch.js";
 import preferFind from "./rules/preferFind.js";
 import preferSum from "./rules/preferSum.js";
+import preferLines from "./rules/preferLines.js";
+import preferRange from "./rules/preferRange.js";
+import preferMinMax from "./rules/preferMinMax.js";
+import preferCount from "./rules/preferCount.js";
 import preferFilterMap from "./rules/preferFilterMap.js";
 import preferMapKeys from "./rules/preferMapKeys.js";
 import preferLastSlice from "./rules/preferLastSlice.js";
@@ -165,6 +169,10 @@ export const rules = {
   "prefer-constant-branch": preferConstantBranch,
   "prefer-find": preferFind,
   "prefer-sum": preferSum,
+  "prefer-lines": preferLines,
+  "prefer-range": preferRange,
+  "prefer-min-max": preferMinMax,
+  "prefer-count": preferCount,
   "prefer-filter-map": preferFilterMap,
   "prefer-map-keys": preferMapKeys,
   "prefer-last-slice": preferLastSlice,
@@ -300,6 +308,10 @@ export const configs = {
         "riocuru/prefer-evolve": "warn",
         "riocuru/prefer-find": "error",
         "riocuru/prefer-sum": "error",
+        "riocuru/prefer-lines": "error",
+        "riocuru/prefer-range": "error",
+        "riocuru/prefer-min-max": "error",
+        "riocuru/prefer-count": "error",
         "riocuru/prefer-filter-map": "error",
         "riocuru/prefer-map-keys": "warn",
         "riocuru/prefer-last-slice": "error",

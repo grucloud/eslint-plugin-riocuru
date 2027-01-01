@@ -13,7 +13,6 @@ For `eq` and `gt` with a count selector followed by literal `0`, [`riocuru/prefe
 | Bad | Good |
 | --- | --- |
 | `eq(get("length"), n)` | `eq(size, n)` |
-| `pipe(filter(isValid), get("length"))` | `pipe(filter(isValid), size)` |
 | `map(xs => xs.length)` | `map(size)` |
 | `map(get("length"))` | `map(size)` |
 
@@ -21,20 +20,20 @@ For `eq` and `gt` with a count selector followed by literal `0`, [`riocuru/prefe
 
 The selector `size` counts elements in an array or UTF-16 code units in a string using its length. Passing it directly removes a wrapper function or a configured getter. In `eq(size, 1)`, the comparison and its threshold are visible together.
 
-## Require exactly one matching host
+## Require exactly one host
 
-The phone lookup must identify a single host before sign-in can proceed.
+The list must hold a single host before sign-in can proceed. To count the items that match a predicate, use [`count`](prefer-count.md).
 
 **Bad**
 
 ```js
-const hasOneMatch = pipe(filter(matchesPhone), eq(get("length"), 1));
+const hasOneHost = pipe(get("hosts"), eq(get("length"), 1));
 ```
 
 **Good**
 
 ```js
-const hasOneMatch = pipe(filter(matchesPhone), eq(size, 1));
+const hasOneHost = pipe(get("hosts"), size, eq(1));
 ```
 
 ## Check a minimum buffer length
