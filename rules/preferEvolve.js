@@ -60,7 +60,7 @@ export default {
     schema: [],
     messages: {
       prefer:
-        "Consider riocuru evolve({ ... }) for {{fields}}: each function receives the value of its field. Unlike assign, evolve skips a missing field.",
+        "Consider riocuru evolve({ ... }) for {{fields}}: each function receives the value of its field. Unlike assign, evolve skips a missing field: assert a required one first.",
     },
   },
   create: (context) => ({

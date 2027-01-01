@@ -48,6 +48,17 @@ const sortTags = evolve({ tags: sortBy("key") });
 ## Check before applying
 
 - **Missing fields:** `evolve` does not call the function and does not add the field. `assign` calls it with `undefined` and adds the result. Keep `assign` when the function gives a default value.
+- **Required fields:** do not keep `assign` only because its function throws on `undefined`. Check the field, then use `evolve`:
+
+```js
+const parsePolicy = pipe(
+  tap(({ policy }) => {
+    assert(policy, "policy is required");
+  }),
+  evolve({ policy: JSON.parse }),
+);
+```
+
 - **Missing input:** `evolve` returns `null` or `undefined` as it is, while `assign` builds a new object.
 - **Same object:** when the input has none of the fields, `evolve` returns the input itself, not a copy.
 

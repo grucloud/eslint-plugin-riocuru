@@ -123,6 +123,7 @@ ln -s "$PWD/skills/riocuru" ~/.claude/skills/riocuru
 | [`riocuru/prefer-set`](skills/riocuru/references/prefer-set.md) | Update one field with `set`: a nested update, or a literal | `assign({ order: pipe(get("order"), assign({ status: () => s })) })` | `set("order.status", () => s)` |
 | [`riocuru/prefer-size`](skills/riocuru/references/prefer-size.md) | Use `size` to count a collection | `eq(get("length"), 1)` / `items => items.length` | `eq(size, 1)` / `size` |
 | [`riocuru/prefer-sort-keys`](skills/riocuru/references/prefer-sort-keys.md) | Use `sortKeys` for alphabetical key order | `Object.fromEntries(Object.entries(row).sort(([a], [b]) => a.localeCompare(b)))` | `pipe(row, sortKeys)` |
+| [`riocuru/prefer-string`](skills/riocuru/references/prefer-string.md) | Convert a value to text with `String`; assert it first if it can be missing (no autofix) | `callProp("toString")` | `String` |
 | [`riocuru/prefer-variadic-pipe`](skills/riocuru/references/prefer-variadic-pipe.md) | Pass stages, and the tests of `and` and `or`, as separate arguments | `pipe([f, g])` / `and([f, g])` | `pipe(f, g)` / `and(f, g)` |
 | [`riocuru/prefer-when-unless`](skills/riocuru/references/prefer-when-unless.md) | Transform a value on one branch and pass it through on the other | `switchCase([isString, trim, identity])` | `when(isString, trim)` |
 

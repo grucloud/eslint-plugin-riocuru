@@ -66,6 +66,8 @@ const methodText = (context) =>
       parts: pipe(get("args"), map((arg) => context.sourceCode.getText(arg))),
     }),
     switchCase(
+      and(eq(get("method"), "toString"), pipe(get("parts"), isEmpty)),
+      () => ({ helper: "String", text: "String" }),
       eq(get("kind"), "unary"),
       all({ helper: get("method"), text: get("method") }),
       eq(get("kind"), "curried"),
@@ -88,6 +90,8 @@ const report = (context, node) => (call) =>
         switchCase(
           eq("sort"),
           `Use {{text}} from riocuru instead of wrapping .sort() in an arrow. ${sortNotice}`,
+          eq("String"),
+          'Use String instead of ({{param}}) => {{param}}.toString(). If the value can be missing, assert it first: String(undefined) is "undefined".',
           eq("callProp"),
           'Use callProp("{{method}}"...) from riocuru instead of ({{param}}) => {{param}}.{{method}}(...).',
           "Use {{text}} from riocuru instead of ({{param}}) => {{param}}.{{method}}(...).",
@@ -109,6 +113,8 @@ const reportComparison = (context, node) => (call) =>
         switchCase(
           eq("sort"),
           `Use {{op}}({{operands}}) with sort from riocuru. ${sortNotice}`,
+          eq("String"),
+          "Use {{op}}({{operands}}) instead of wrapping the comparison in an arrow.",
           "Use {{op}}({{operands}}) with {{helper}} from riocuru instead of wrapping the comparison in an arrow.",
         ),
       ),

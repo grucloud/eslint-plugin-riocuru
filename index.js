@@ -82,6 +82,7 @@ import preferReduceRight from "./rules/preferReduceRight.js";
 import preferSet from "./rules/preferSet.js";
 import preferSize from "./rules/preferSize.js";
 import preferSortKeys from "./rules/preferSortKeys.js";
+import preferString from "./rules/preferString.js";
 import preferVariadicPipe from "./rules/preferVariadicPipe.js";
 import preferWhenUnless from "./rules/preferWhenUnless.js";
 
@@ -169,6 +170,7 @@ export const rules = {
   "prefer-set": preferSet,
   "prefer-size": preferSize,
   "prefer-sort-keys": preferSortKeys,
+  "prefer-string": preferString,
   "prefer-variadic-pipe": preferVariadicPipe,
   "prefer-when-unless": preferWhenUnless,
 };
@@ -295,6 +297,7 @@ export const configs = {
         "riocuru/prefer-set": "error",
         "riocuru/prefer-size": "error",
         "riocuru/prefer-sort-keys": "error",
+        "riocuru/prefer-string": "error",
         "riocuru/prefer-variadic-pipe": "error",
         "riocuru/prefer-when-unless": "error",
       },
