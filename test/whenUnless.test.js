@@ -47,6 +47,14 @@ tester.run(name, plugin.rules[name], {
     "switchCase(isEmpty, identity, factories.make(cfg))",
     'import switchCase from "other"; switchCase(isEmpty, identity, f)',
     "other.switchCase(isEmpty, identity, f)",
+    "switchCase(isEmpty, identity, pipe((a, b) => b, f))",
+    "switchCase(isEmpty, identity, pipe([(a, b) => b, f]))",
+    "switchCase(isEmpty, identity, pipe(tap(f), g))",
+    "switchCase(isEmpty, identity, pipe(rows, map(f)))",
+    "switchCase(isEmpty, identity, pipe(rows, [map(f)]))",
+    "switchCase(isEmpty, identity, pipe(...stages))",
+    "switchCase(isEmpty, identity, pipe())",
+    'import { pipe } from "other"; switchCase(isEmpty, identity, pipe(prepend("["), f))',
   ],
   invalid: [
     { code: "switchCase(isEmpty, f, identity)", errors: [error({ messageId: "when", predicate: "isEmpty", transform: "f" })] },
@@ -80,6 +88,23 @@ tester.run(name, plugin.rules[name], {
     { code: 'import { switchCase as branch } from "riocuru"; branch(isEmpty, f, identity)', errors: [error({ messageId: "when", predicate: "isEmpty", transform: "f" })] },
     { code: 'import { identity as same } from "riocuru"; switchCase(isEmpty, f, same)', errors: [error({ messageId: "when", predicate: "isEmpty", transform: "f" })] },
     { code: "riocuru.switchCase(isEmpty, f, identity)", errors: [error({ messageId: "when", predicate: "isEmpty", transform: "f" })] },
+    {
+      code: `import { append, callProp, identity, pipe, prepend, switchCase } from "riocuru";
+switchCase(callProp("includes", ":"), pipe(prepend("["), append("]")), identity)`,
+      errors: [error({ messageId: "when", predicate: 'callProp("includes", ":")', transform: 'pipe(prepend("["), append("]"))' })],
+    },
+    {
+      code: 'switchCase(pipe(get("id"), isEmpty), identity, pipe([pipe(get("id"), f), g]))',
+      errors: [error({ messageId: "unless", predicate: 'pipe(get("id"), isEmpty)', transform: 'pipe([pipe(get("id"), f), g])' })],
+    },
+    {
+      code: 'const clean = pipe((x) => x.id, f); switchCase(isEmpty, identity, clean)',
+      errors: [error({ messageId: "unless", predicate: "isEmpty", transform: "clean" })],
+    },
+    {
+      code: 'import { identity, isString, switchCase, trim } from "riocuru"; switchCase(isString, trim, identity)',
+      errors: [error({ messageId: "when", predicate: "isString", transform: "trim" })],
+    },
     { code: "switchCase(isNaN, () => 0, identity)", errors: [error({ messageId: "when", predicate: "isNaN", transform: "() => 0" })] },
     {
       code: 'import { isToken } from "./crypto.js"; pipe(data, switchCase(isToken, identity, () => reject(error)))',

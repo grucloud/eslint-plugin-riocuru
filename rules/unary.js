@@ -1,5 +1,7 @@
-import { and, eq, get, gt, isIn, not, or, pipe } from "riocuru";
-import { combinatorName, declaredValue, isFunctionArg, variableOf } from "./bindings.js";
+import { and, eq, first, get, gt, isIn, not, or, pipe } from "riocuru";
+import {
+  combinatorName, declaredValue, isEagerPipe, isFunctionArg, isPipe, pipeStages, variableOf,
+} from "./bindings.js";
 
 // Whether a function reads one argument only. A riocuru combinator can pass more than the value to its
 // callbacks: switchCase passes every argument, and filter passes the index and the array.
@@ -28,8 +30,17 @@ export const factoryCall = ({ context, returned }) => and(
 );
 const unaryFactoryCall = (context) => factoryCall({ context, returned: unaryArrow });
 
+// A composed pipe passes its arguments to its first stage only: pipe(prepend("["), append("]"))
+const unaryPipe = (context) => and(
+  eq(get("type"), "CallExpression"),
+  isPipe(context),
+  not(isEagerPipe(context)),
+  pipe(pipeStages, first, (stage) => unary(context)(stage)),
+);
+
 const unaryValue = (context) => or(
   unaryArrow,
+  unaryPipe(context),
   and(
     eq(get("type"), "CallExpression"),
     pipe(get("callee"), combinatorName(context), unaryFactory),
@@ -47,7 +58,7 @@ export const unary = (context) => or(
   unaryValue(context),
   pipe(combinatorName(context), isIn([
     "identity", "isEmpty", "isString", "isObject", "isFunction",
-    "size", "first", "last", "Boolean", "String", "Number", "Array.isArray",
+    "size", "first", "last", "trim", "toLowerCase", "toUpperCase", "Boolean", "String", "Number", "Array.isArray",
     "isNaN", "isFinite", "parseFloat", "encodeURIComponent", "decodeURIComponent",
   ])),
   and(
