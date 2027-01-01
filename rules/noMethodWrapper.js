@@ -1,5 +1,5 @@
 import { reportTo } from "./report.js";
-import { shortcutKind, sortNotice } from "./noCallpropMethod.js";
+import { helperOf, inPlaceNotice, shortcutKind } from "./noCallpropMethod.js";
 import { edgeAt } from "./preferFirstLast.js";
 import { nativeReduceRight } from "./preferReduceRight.js";
 import { all, and, assign, eq, get, identity, isEmpty, isIn, map, not, or, pipe, prepend, some, switchCase, tap, join } from "riocuru";
@@ -58,11 +58,8 @@ const eligible = ({ context, arrow }) =>
     pipe(get("arguments"), not(some(isComputedArgument))),
   );
 
-// toSorted is sort in riocuru.
-const helperOf = switchCase(eq("toSorted"), "sort", identity);
-
-// A call which sorts its input in place, unlike the sort of riocuru
-const sortsInPlace = eq(get("callee.property.name"), "sort");
+// A call which changes its input, such as sort(), with a helper which returns a copy
+const isInPlace = (call) => and(not(eq("callProp")), () => inPlaceNotice(call.callee.property.name));
 
 const methodText = (context) =>
   pipe(
@@ -75,7 +72,7 @@ const methodText = (context) =>
       and(eq(get("method"), "toString"), pipe(get("parts"), isEmpty)),
       () => ({ helper: "String", text: "String" }),
       eq(get("kind"), "unary"),
-      all({ helper: get("method"), text: get("method") }),
+      all({ helper: pipe(get("method"), helperOf), text: pipe(get("method"), helperOf) }),
       eq(get("kind"), "curried"),
       ({ method, parts }) => pipe(method, helperOf, (helper) => ({ helper, text: `${helper}(${parts.join(", ")})` })),
       ({ method, parts }) => ({
@@ -94,8 +91,8 @@ const report = (context, node) => (call) =>
       message: pipe(
         helper,
         switchCase(
-          and(eq("sort"), () => sortsInPlace(call)),
-          `Use {{text}} from riocuru instead of wrapping .sort() in an arrow. ${sortNotice}`,
+          isInPlace(call),
+          "Use {{text}} from riocuru instead of wrapping .{{method}}() in an arrow. {{notice}}",
           eq("String"),
           'Use String instead of ({{param}}) => {{param}}.toString(). If the value can be missing, assert it first: String(undefined) is "undefined".',
           eq("callProp"),
@@ -103,7 +100,12 @@ const report = (context, node) => (call) =>
           "Use {{text}} from riocuru instead of ({{param}}) => {{param}}.{{method}}(...).",
         ),
       ),
-      data: { text, param: node.params[0].name, method: call.callee.property.name },
+      data: {
+        text,
+        param: node.params[0].name,
+        method: call.callee.property.name,
+        notice: inPlaceNotice(call.callee.property.name),
+      },
     }),
     reportTo(context),
   );
@@ -117,8 +119,8 @@ const reportComparison = (context, node) => (call) =>
       message: pipe(
         helper,
         switchCase(
-          and(eq("sort"), () => sortsInPlace(call)),
-          `Use {{op}}({{operands}}) with sort from riocuru. ${sortNotice}`,
+          isInPlace(call),
+          "Use {{op}}({{operands}}) with {{helper}} from riocuru. {{notice}}",
           eq("String"),
           "Use {{op}}({{operands}}) instead of wrapping the comparison in an arrow.",
           "Use {{op}}({{operands}}) with {{helper}} from riocuru instead of wrapping the comparison in an arrow.",
@@ -126,6 +128,7 @@ const reportComparison = (context, node) => (call) =>
       ),
       data: {
         helper,
+        notice: inPlaceNotice(call.callee.property.name),
         op: context.sourceCode.getText(node.body.callee),
         operands: pipe(
           node,

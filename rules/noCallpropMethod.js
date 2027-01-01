@@ -1,4 +1,5 @@
 import {
+  all,
   and,
   assign,
   eq,
@@ -6,6 +7,7 @@ import {
   forEach,
   get,
   gte,
+  identity,
   isEmpty,
   isIn,
   join,
@@ -18,13 +20,27 @@ import {
   some,
   switchCase,
   tap,
+  when,
 } from "riocuru";
 import { adjacentPairs, calls, combinatorName, isPipe, pipeStages } from "./bindings.js";
 import { reportTo, reportWith } from "./report.js";
 
-export const sortNotice = "It returns a sorted copy. Keep the original call if the input must be mutated.";
+// The methods which change their input, unlike the helpers
+const NOTICES = new Map([
+  ["sort", "It returns a sorted copy. Keep the original call if the input must be mutated."],
+  ["reverse", "It returns a reversed copy. Keep the original call if the input must be mutated."],
+]);
+export const inPlaceNotice = (method) => NOTICES.get(method);
 
-const UNARY = ["toLowerCase", "toUpperCase", "trim"];
+// The helpers which have another name than the method
+const RENAMED = new Map([
+  ["flat", "flatten"],
+  ["toReversed", "reverse"],
+  ["toSorted", "sort"],
+]);
+export const helperOf = when((method) => RENAMED.has(method), (method) => RENAMED.get(method));
+
+const UNARY = ["flat", "reverse", "toLowerCase", "toReversed", "toUpperCase", "trim"];
 
 const CURRIED = {
   at: 1,
@@ -60,6 +76,14 @@ const isEdgeAt = and(
 );
 
 // Both wrapper rules use the same receiver-free argument list.
+const messageIdOf = ({ messageId, method }) => pipe(method, switchCase(
+  isIn(["sort", "toSorted", "reverse"]),
+  identity,
+  isIn(["flat", "toReversed"]),
+  "renamed",
+  () => messageId,
+));
+
 export const shortcutKind = switchCase(
   and(pipe(get("args"), isEmpty), pipe(get("method"), isIn(UNARY))),
   "unary",
@@ -107,12 +131,14 @@ export default {
     type: "suggestion",
     docs: {
       description:
-        "Prefer riocuru string and sequence helpers (at, endsWith, includes, indexOf, join, match, matchAll, replace, replaceAll, slice, sort, split, startsWith, toLowerCase, toUpperCase, trim) over callProp(...)",
+        "Prefer riocuru string and sequence helpers (at, endsWith, flatten, includes, indexOf, join, match, matchAll, replace, replaceAll, reverse, slice, sort, split, startsWith, toLowerCase, toUpperCase, trim) over callProp(...)",
     },
     schema: [],
     messages: {
-      sort: `Use {{stage}} from riocuru instead of callProp("sort", ...). ${sortNotice}`,
+      sort: `Use {{stage}} from riocuru instead of callProp("sort", ...). ${inPlaceNotice("sort")}`,
       toSorted: 'Use {{stage}} from riocuru instead of callProp("toSorted", ...).',
+      reverse: `Use reverse from riocuru instead of callProp("reverse"). ${inPlaceNotice("reverse")}`,
+      renamed: 'Use {{helper}} from riocuru instead of callProp("{{method}}").',
       matchAll: 'Use matchAll(...) from riocuru, which returns an array, instead of callProp("matchAll", ...) and this conversion.',
       unary: 'Use riocuru {{method}} instead of callProp("{{method}}").',
       curried:
@@ -129,15 +155,15 @@ export default {
           tap.if(
             get("messageId"),
             pipe(
-              switchCase(
-                pipe(get("method"), isIn(["sort", "toSorted"])),
-                ({ node, method, args }) => ({
-                  node,
-                  messageId: method,
-                  data: { stage: `sort(${pipe(args, map((arg) => context.sourceCode.getText(arg)), join(", "))})` },
+              all({
+                node: get("node"),
+                messageId: messageIdOf,
+                data: ({ method, args }) => ({
+                  method,
+                  helper: helperOf(method),
+                  stage: `sort(${pipe(args, map((arg) => context.sourceCode.getText(arg)), join(", "))})`,
                 }),
-                ({ node, method, messageId }) => ({ node, messageId, data: { method } }),
-              ),
+              }),
               reportTo(context),
             ),
           ),

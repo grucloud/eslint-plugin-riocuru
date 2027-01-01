@@ -14,7 +14,9 @@ tester.run("no-callprop-method", plugin.rules["no-callprop-method"], {
   valid: [
     'callProp("toSorted", ...args)',
     'callProp("toSorted", compare, extra)',
-    'callProp("toReversed")',
+    'callProp("toReversed", extra)',
+    'callProp("flat", 2)',
+    'import { callProp } from "other"; callProp("flat")',
     'import { callProp } from "other"; callProp("toSorted")',
     // One match at a time
     'callProp("matchAll", TOKEN)',
@@ -59,6 +61,9 @@ tester.run("no-callprop-method", plugin.rules["no-callprop-method"], {
       ],
       map((code) => ({ code, output: null, errors: [{ messageId: "matchAll" }] })),
     ),
+    { code: 'callProp("flat")', output: null, errors: [{ messageId: "renamed", data: { helper: "flatten", method: "flat" } }] },
+    { code: 'callProp("toReversed")', output: null, errors: [{ messageId: "renamed", data: { helper: "reverse", method: "toReversed" } }] },
+    { code: 'callProp("reverse")', output: null, errors: [{ message: 'Use reverse from riocuru instead of callProp("reverse"). It returns a reversed copy. Keep the original call if the input must be mutated.' }] },
     { code: 'callProp("toSorted")', output: null, errors: [{ messageId: "toSorted", data: { stage: "sort()" } }] },
     { code: 'import { callProp as invoke } from "riocuru"; invoke("toSorted", (a, b) => a - b)', output: null, errors: [{ messageId: "toSorted", data: { stage: "sort((a, b) => a - b)" } }] },
     { code: 'callProp("includes", ":")', output: null, errors: [{ messageId: "curried", data: { method: "includes" } }] },

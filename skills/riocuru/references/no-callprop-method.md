@@ -18,7 +18,7 @@ pipe(arn, trim, split(":"), at(-2));
 
 ## Covered helpers
 
-- **Unary stages (pass without calling):** `trim`, `toLowerCase`, `toUpperCase`
+- **Unary stages (pass without calling):** `trim`, `toLowerCase`, `toUpperCase`, `reverse`, and `flatten` for `flat`
 - **Curried stages:** `at`, `endsWith`, `includes`, `indexOf`, `join`, `match`, `matchAll`, `replace`, `replaceAll`, `slice`, `sort`, `split`, `startsWith`
 
 ## Looking for an item
@@ -90,6 +90,26 @@ Keep `callProp("sort", ...)` when the input must change in place. The rule gives
 advice without an automatic fix.
 
 The rule also reports `callProp("toSorted", compare)`, which does exactly the same as `sort(compare)`.
+
+## Reversing and flattening
+
+**Bad**
+
+```js
+pipe(points, callProp("toReversed"));
+pipe(pages, callProp("flat"));
+```
+
+**Good**
+
+```js
+pipe(points, reverse);
+pipe(pages, flatten);
+```
+
+`reverse`, since riocuru 0.26.0, returns a copy. Keep `callProp("reverse")` when the input must change in place.
+
+`flatten` joins one level, like `flat()`, so `callProp("flat", 2)` stays. It returns `undefined` for a missing value, while `flat` throws: assert the value first if it is required. It also keeps the holes of a sparse array, as `undefined`.
 
 ## Scope and semantics
 

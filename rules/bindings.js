@@ -256,6 +256,8 @@ const builtins = isIn([
   "isEmpty",
   "isFunction",
   "isNil",
+  "flatten",
+  "reverse",
   "lazy",
   "lazyAsync",
   "toLowerCase",

@@ -14,7 +14,7 @@ import {
   size,
   tap,
 } from "riocuru";
-import { adjacentPairs, calls, isFunctionType, isPipe, pipeStages } from "./bindings.js";
+import { adjacentPairs, calls, combinatorName, isFunctionType, isPipe, pipeStages } from "./bindings.js";
 import { reportWith } from "./report.js";
 
 const isOneOrTwo = and(gte(size, 1), lte(size, 2));
@@ -51,12 +51,15 @@ const reversedReduce = and(
   pipe(get("callee.object"), reversedCall),
 );
 
-const reverseStage = (context) => and(
-  eq(get("type"), "CallExpression"),
-  calls(context)("callProp"),
-  eq(get("arguments.length"), 1),
-  eq(get("arguments.0.type"), "Literal"),
-  pipe(get("arguments.0.value"), isIn(["reverse", "toReversed"])),
+const reverseStage = (context) => or(
+  eq(combinatorName(context), "reverse"),
+  and(
+    eq(get("type"), "CallExpression"),
+    calls(context)("callProp"),
+    eq(get("arguments.length"), 1),
+    eq(get("arguments.0.type"), "Literal"),
+    pipe(get("arguments.0.value"), isIn(["reverse", "toReversed"])),
+  ),
 );
 
 const reduceStage = (context) => and(
