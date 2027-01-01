@@ -1,4 +1,4 @@
-import { all, and, eq, find, first, forEach, get, isIn, isNil, join, last, map, not, pipe, some, switchCase, tap } from "riocuru";
+import { all, and, eq, find, first, forEach, get, isIn, isNil, join, last, map, not, pipe, some, switchCase, tap, none } from "riocuru";
 import { adjacentPairs, calls, combinatorName, comparisons, isPipe, pipeStages } from "./bindings.js";
 import { comparesZero, lengthComparison, pipelineComparison } from "./countSelectors.js";
 import { filterStage, nativeCount } from "./filteredCounts.js";
@@ -26,7 +26,7 @@ const comparesSize = (context) => and(
   eq(get("type"), "CallExpression"),
   eq(get("arguments.length"), 2),
   pipe(get("callee"), combinatorName(context), comparisons),
-  pipe(get("arguments"), and(some(isSize(context)), not(some(readsInput)))),
+  pipe(get("arguments"), and(some(isSize(context)), none(readsInput))),
   not(comparesZero(context)),
 );
 

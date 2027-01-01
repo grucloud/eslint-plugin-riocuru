@@ -1,5 +1,5 @@
 import { reportTo } from "./report.js";
-import { all, and, callProp, eq, filter, get, gt, identity, isEmpty, isString, not, or, pipe, some, switchCase, tap } from "riocuru";
+import { all, and, callProp, eq, filter, get, gt, identity, isEmpty, isString, not, or, pipe, some, switchCase, tap, isNotEmpty } from "riocuru";
 import { calls, declaredValue, definition, isPipe, variableOf } from "./bindings.js";
 import { identifier } from "./forwardedInput.js";
 import { hasRefInRange } from "./stageReferences.js";
@@ -92,7 +92,7 @@ const destructuresBoth = (context) =>
         (arrow) => context.sourceCode.getDeclaredVariables(arrow),
         and(
           pipe(filter(eq(get("name"), node.body.callee.object.name)), and(
-            not(isEmpty),
+            isNotEmpty,
             not(hasRefInRange(node.body.arguments[0].range)),
           )),
           hasRefInRange(node.body.arguments[0].range),

@@ -17,10 +17,11 @@ import {
   or,
   pipe,
   size,
-  some,
   switchCase,
   tap,
   when,
+  none,
+  isNotEmpty,
 } from "riocuru";
 import { adjacentPairs, calls, combinatorName, isPipe, pipeStages } from "./bindings.js";
 import { reportTo, reportWith } from "./report.js";
@@ -92,7 +93,7 @@ export const shortcutKind = switchCase(
     not(and(pipe(get("method"), needsItem), pipe(get("args"), isEmpty))),
     ({ method }) => Object.hasOwn(CURRIED, method),
     ({ method, args }) => pipe(args, size, gte(CURRIED[method])),
-    pipe(get("args"), not(some(isSpread))),
+    pipe(get("args"), none(isSpread)),
   ),
   "curried",
   undefined,
@@ -101,7 +102,7 @@ export const shortcutKind = switchCase(
 const isCallPropLiteral = (context) =>
   and(
     calls(context)("callProp"),
-    pipe(get("arguments"), not(isEmpty)),
+    pipe(get("arguments"), isNotEmpty),
     eq(get("arguments.0.type"), "Literal"),
   );
 

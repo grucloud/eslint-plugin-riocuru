@@ -1,6 +1,6 @@
 {
   "name": "eslint-plugin-riocuru",
-  "version": "0.77.0",
+  "version": "0.78.0",
   "description": "ESLint rules for writing data-first JavaScript with riocuru pipelines",
   "license": "MIT",
   "author": "Frederic Heem",
@@ -47,9 +47,9 @@
     "eslint": ">=8.0.0"
   },
   "dependencies": {
-    "riocuru": "0.28.0"
+    "riocuru": "0.29.0"
   },
   "devDependencies": {
-    "eslint": "^9.0.0"
+    "eslint": "^10.17.0"
   }
 }

@@ -1,5 +1,5 @@
 import { reportTo } from "./report.js";
-import { and, eq, every, filterOut, forEach, get, gt, isEmpty, lt, not, or, pipe, pluck, size, some, switchCase, tap } from "riocuru";
+import { and, eq, every, filterOut, forEach, get, gt, isEmpty, lt, not, or, pipe, pluck, size, some, switchCase, tap, isNotEmpty } from "riocuru";
 import { isFunctionArg, isPipe, pipeStages } from "./bindings.js";
 import { selector, transform } from "./derivedInput.js";
 import { sameField, fixedValue } from "./noManualPick.js";
@@ -57,7 +57,7 @@ const zeroParamComputedObject = (context) => and(
   not(get("async")),
   pipe(get("params"), isEmpty),
   eq(get("body.type"), "ObjectExpression"),
-  pipe(get("body.properties"), not(isEmpty)),
+  pipe(get("body.properties"), isNotEmpty),
   pipe(get("body.properties"), every(plainField)),
   pipe(get("body.properties"), distinctKeys),
   pipe(get("body.properties"), some(computedField(context))),

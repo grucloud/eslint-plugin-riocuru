@@ -1,4 +1,4 @@
-import { and, eq, filter, first, flatMap, get, gt, identity, isEmpty, isIn, isString, last, not, or, pipe, some, switchCase, tap, unless } from "riocuru";
+import { and, eq, filter, first, flatMap, get, gt, identity, isIn, isString, last, not, or, pipe, some, switchCase, tap, unless, isNotEmpty } from "riocuru";
 
 import { declaredValue } from "./bindings.js";
 
@@ -35,7 +35,7 @@ export const plus = and(eq(get("type"), "BinaryExpression"), eq(get("operator"),
 const stringLiteral = or(
   and(eq(get("type"), "Literal"), pipe(get("value"), isString), not(eq(get("value"), ""))),
   and(eq(get("type"), "TemplateLiteral"), not(eq(get("quasis.0.value.raw"), ""))),
-  and(eq(get("type"), "TemplateLiteral"), pipe(get("expressions"), not(isEmpty))),
+  and(eq(get("type"), "TemplateLiteral"), pipe(get("expressions"), isNotEmpty)),
 );
 
 export const stringPart = (context) =>
@@ -120,7 +120,7 @@ export default {
         and(
           isParamAt(last),
           pipe(get("body.quasis"), last, eq(get("value.raw"), "")),
-          or(gt(get("body.quasis.length"), 2), pipe(get("body.quasis.0.value.raw"), not(isEmpty))),
+          or(gt(get("body.quasis.length"), 2), pipe(get("body.quasis.0.value.raw"), isNotEmpty)),
         ),
         reportWith(context)(
           "Use prepend(...) from riocuru instead of ({{param}}) => `...${{{param}}}`.",
@@ -128,7 +128,7 @@ export default {
         and(
           isParamAt(first),
           eq(get("body.quasis.0.value.raw"), ""),
-          or(gt(get("body.quasis.length"), 2), pipe(get("body.quasis.1.value.raw"), not(isEmpty))),
+          or(gt(get("body.quasis.length"), 2), pipe(get("body.quasis.1.value.raw"), isNotEmpty)),
         ),
         reportWith(context)(
           "Use append(...) from riocuru instead of ({{param}}) => `${{{param}}}...`.",

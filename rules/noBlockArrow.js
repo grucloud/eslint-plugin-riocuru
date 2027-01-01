@@ -1,9 +1,9 @@
 import { reportTo } from "./report.js";
 import { isThrowOnly } from "./throwOnly.js";
-import { and, eq, every, get, not, isEmpty, or, pipe, tap } from "riocuru";
+import { and, eq, every, get, not, or, pipe, tap, isNotEmpty } from "riocuru";
 
 // A block of statements run for their effects, such as asserts and logs, has nothing to compose.
-const isEffectsOnly = pipe(get("body.body"), and(not(isEmpty), every(eq(get("type"), "ExpressionStatement"))));
+const isEffectsOnly = pipe(get("body.body"), and(isNotEmpty, every(eq(get("type"), "ExpressionStatement"))));
 
 const isAllowed = or(isEffectsOnly, pipe(get("body"), isThrowOnly));
 

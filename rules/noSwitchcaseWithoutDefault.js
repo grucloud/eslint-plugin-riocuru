@@ -1,12 +1,12 @@
 import { reportTo } from "./report.js";
-import { and, eq, get, identity, not, pipe, size, some, tap } from "riocuru";
+import { and, eq, get, identity, pipe, size, tap, none } from "riocuru";
 import { calls } from "./bindings.js";
 
 // An even number of cases leaves no default: switchCase returns undefined when no condition holds.
 // A spread element hides the length.
 const evenConditions = and(
   Array.isArray,
-  not(some(eq(get("type"), "SpreadElement"))),
+  none(eq(get("type"), "SpreadElement")),
   pipe(size, (length) => length % 2, eq(0)),
 );
 

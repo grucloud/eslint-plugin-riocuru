@@ -1,4 +1,4 @@
-import { and, callProp, count, eq, every, filter, first, get, identity, isEmpty, isIn, not, or, pipe, some, switchCase, tap } from "riocuru";
+import { and, callProp, count, eq, every, filter, first, get, identity, isIn, not, or, pipe, some, switchCase, tap, isNotEmpty } from "riocuru";
 import { combinatorName, definition, isEagerPipe, isPipe, variableOf, isFunctionArg } from "./bindings.js";
 
 const isComputedExprType = isIn([
@@ -26,7 +26,7 @@ const hasComputedValue = (context) => (node) =>
       false,
       pipe(get("type"), isComputedExprType),
       true,
-      and(eq(get("type"), "TemplateLiteral"), pipe(get("expressions"), not(isEmpty))),
+      and(eq(get("type"), "TemplateLiteral"), pipe(get("expressions"), isNotEmpty)),
       true,
       eq(get("type"), "ObjectExpression"),
       pipe(
@@ -134,7 +134,7 @@ const inStagePosition = (context) => (node) =>
 const isCallOf = (ref) => pipe(ref, get("identifier.parent.callee"), eq(ref.identifier));
 const callsInStagePosition = (context) =>
   and(
-    not(isEmpty),
+    isNotEmpty,
     every(and(isCallOf, pipe(get("identifier.parent"), (call) => inStagePosition(context)(call)))),
   );
 const returnedStage = (context) => (node) =>
@@ -180,7 +180,7 @@ export default {
         switchCase(
           and(eq(get("type"), "Identifier"), eq(get("name"), "undefined")),
           reportWith(context)("Use pipe(...)() instead of pipe(undefined, [...])."),
-          and(eq(get("type"), "TemplateLiteral"), pipe(get("expressions"), not(isEmpty))),
+          and(eq(get("type"), "TemplateLiteral"), pipe(get("expressions"), isNotEmpty)),
           reportWith(context)("Do not interpolate in eager pipe input; derive it as a stage."),
           and(eq(get("type"), "MemberExpression"), get("computed")),
           reportWith(context)(

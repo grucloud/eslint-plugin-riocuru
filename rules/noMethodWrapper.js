@@ -6,7 +6,7 @@ import { reportTo } from "./report.js";
 import { helperOf, inPlaceNotice, shortcutKind } from "./noCallpropMethod.js";
 import { edgeAt } from "./preferFirstLast.js";
 import { nativeReduceRight } from "./preferReduceRight.js";
-import { all, and, assign, eq, get, identity, isEmpty, isIn, map, not, or, pipe, prepend, some, switchCase, tap, join } from "riocuru";
+import { all, and, assign, eq, get, identity, isEmpty, isIn, map, not, or, pipe, prepend, switchCase, tap, join, none } from "riocuru";
 import { combinatorName, comparisons, declaredValue } from "./bindings.js";
 import { isComputedArgument } from "./noComputedCallpropArgument.js";
 import { hasRefInRange } from "./stageReferences.js";
@@ -63,7 +63,7 @@ const eligible = ({ context, arrow }) =>
     eq(get("callee.object.type"), "Identifier"),
     eq(get("callee.object.name"), arrow.params[0].name),
     not(usesReceiver(context, arrow)),
-    pipe(get("arguments"), not(some(isComputedArgument))),
+    pipe(get("arguments"), none(isComputedArgument)),
   );
 
 // A call which changes its input, such as sort(), with a helper which returns a copy

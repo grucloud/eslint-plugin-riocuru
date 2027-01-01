@@ -1,4 +1,4 @@
-import { and, eq, evolve, first, get, includes, isEmpty, isString, last, not, or, pipe, prepend, size, switchCase, tap, when } from "riocuru";
+import { and, eq, evolve, first, get, includes, isEmpty, isString, last, not, or, pipe, prepend, size, switchCase, tap, when, excludes } from "riocuru";
 import { calls, isPipe, pipeStages } from "./bindings.js";
 
 // A key set can address: a name, or a string without the path separators.
@@ -7,7 +7,7 @@ const keyName = switchCase(
   pipe(get("value"), isString), get("value"),
   undefined,
 );
-const plainKey = and(isString, not(includes(".")), not(includes("[")));
+const plainKey = and(isString, excludes("."), excludes("["));
 
 // assign({ key: value }), with one property and a plain key
 const soleProperty = (context) => and(

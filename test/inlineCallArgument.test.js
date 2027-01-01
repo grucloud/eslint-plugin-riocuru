@@ -113,7 +113,7 @@ tester.run("no-inline-call-argument", plugin.rules["no-inline-call-argument"], {
   invalid: [
     {
       code: "when(Boolean, () => wire.send(encodeByte(82)))",
-      errors: [{ messageId: "separate", type: "CallExpression", data: { callee: "wire.send" } }],
+      errors: [{ messageId: "separate", line: 1, column: 31, endColumn: 45, data: { callee: "wire.send" } }],
       output: null,
     },
     { code: "pipe(() => f(g(1)))", errors },
@@ -126,7 +126,7 @@ tester.run("no-inline-call-argument", plugin.rules["no-inline-call-argument"], {
     { code: "register({ nested: { run: x => handle(reader.read(x)) } })", errors },
     {
       code: "const hooks = { sign: data => signature({ key, data }) }",
-      errors: [{ messageId: "separate", type: "ObjectExpression", data: { callee: "signature" } }],
+      errors: [{ messageId: "separate", line: 1, column: 41, endColumn: 54, data: { callee: "signature" } }],
       output: null,
     },
     { code: "register({ auth: { hooks: { sign: data => signature({ key, data }) } } })", errors },
@@ -139,7 +139,7 @@ tester.run("no-inline-call-argument", plugin.rules["no-inline-call-argument"], {
     { code: "pipe(() => ({ run: id => send({ id }) }), start)", errors },
     {
       code: "switchCase(hasKey, () => loginKey({ key, sign }), false)",
-      errors: [{ messageId: "separate", type: "ObjectExpression", data: { callee: "loginKey" } }],
+      errors: [{ messageId: "separate", line: 1, column: 35, endColumn: 48, data: { callee: "loginKey" } }],
       output: null,
     },
     { code: "switchCase(p, x => send({x}), q, x => batch([x]), () => log('missing'))", errors: [...errors, ...errors, ...errors] },
@@ -166,7 +166,7 @@ tester.run("no-inline-call-argument", plugin.rules["no-inline-call-argument"], {
     { code: "pipe(x => send({x}))", errors },
     {
       code: "tap.if(cond, () => downloadAssets({ specs, commandOptions, programOptions }))",
-      errors: [{ messageId: "separate", type: "ObjectExpression", data: { callee: "downloadAssets" } }],
+      errors: [{ messageId: "separate", line: 1, column: 35, endColumn: 76, data: { callee: "downloadAssets" } }],
       output: null,
     },
     { code: "riocuru.tap.if(cond, () => client.send({ x }))", errors },
@@ -181,7 +181,7 @@ tester.run("no-inline-call-argument", plugin.rules["no-inline-call-argument"], {
     },
     {
       code: "pipe(() => client.receiveMessage({QueueUrl}), get('Messages'))",
-      errors: [{ messageId: "separate", type: "ObjectExpression", data: { callee: "client.receiveMessage" } }],
+      errors: [{ messageId: "separate", line: 1, column: 34, endColumn: 44, data: { callee: "client.receiveMessage" } }],
     },
     { code: "pipe(id, x => store.read({id:x}))", errors },
     { code: "pipe([({id}) => store.read({id})])", errors },

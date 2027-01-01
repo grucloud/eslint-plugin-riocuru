@@ -1,9 +1,9 @@
 import { reportTo } from "./report.js";
-import { all, and, eq, every, get, isEmpty, not, or, pipe, tap } from "riocuru";
+import { all, and, eq, every, get, not, or, pipe, tap, isNotEmpty } from "riocuru";
 import { calls, isPipeFunction, isPipe, stageArray } from "./bindings.js";
 
 const explicitStages = and(
-  pipe(get("elements"), not(isEmpty)),
+  pipe(get("elements"), isNotEmpty),
   pipe(get("elements"), every(and(Boolean, not(eq(get("type"), "SpreadElement"))))),
 );
 

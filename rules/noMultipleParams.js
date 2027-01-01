@@ -1,4 +1,4 @@
-import { and, eq, every, filterOut, first, get, gt, identity, includes, isEmpty, isIn, not, or, pipe, switchCase, tap } from "riocuru";
+import { and, eq, every, filterOut, first, get, gt, identity, includes, isIn, not, or, pipe, switchCase, tap, isNotEmpty } from "riocuru";
 import { calls } from "./bindings.js";
 
 const isCurriedOuter = pipe(get("body.type"), isIn(["ArrowFunctionExpression", "FunctionExpression"]));
@@ -72,7 +72,7 @@ const isNamedCallback = (context) => pipe(
   and(
     Boolean,
     not(isExported),
-    pipe(usesOf(context), and(not(isEmpty), every(pipe(get("identifier"), isTwoArgumentCallback(context))))),
+    pipe(usesOf(context), and(isNotEmpty, every(pipe(get("identifier"), isTwoArgumentCallback(context))))),
   ),
 );
 

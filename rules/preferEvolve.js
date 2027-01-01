@@ -1,4 +1,4 @@
-import { and, eq, every, first, get, isEmpty, join, lt, map, not, pipe, size, switchCase, tap } from "riocuru";
+import { and, eq, every, first, get, join, lt, map, not, pipe, size, switchCase, tap, isNotEmpty } from "riocuru";
 import { calls, isPipe, pipeStages } from "./bindings.js";
 import { distinctKeys, keyName, plainField } from "./objectFields.js";
 import { isSetUpdate } from "./preferSet.js";
@@ -47,7 +47,7 @@ const updatesOwnFields = (context) => and(
   eq(get("arguments.length"), 1),
   eq(get("arguments.0.type"), "ObjectExpression"),
   pipe(get("arguments.0.properties"), and(
-    not(isEmpty),
+    isNotEmpty,
     every(and(plainField, updatesItself(context))),
     distinctKeys,
   )),

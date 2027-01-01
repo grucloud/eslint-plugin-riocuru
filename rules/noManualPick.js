@@ -1,5 +1,5 @@
 import { reportTo } from "./report.js";
-import { all, and, eq, every, filter, filterOut, first, forEach, get, identity, isEmpty, map, not, or, pipe, pluck, some, switchCase, tap, join } from "riocuru";
+import { all, and, eq, every, filter, filterOut, first, forEach, get, identity, map, not, or, pipe, pluck, some, switchCase, tap, join, isNotEmpty } from "riocuru";
 import { keyName, plainKey, plainField, distinctKeys, uniqueNames } from "./objectFields.js";
 import { hasRefInRange } from "./stageReferences.js";
 import { calls, isFunctionArg, isPipe, pipeStages } from "./bindings.js";
@@ -46,7 +46,7 @@ const memberObject = and(
   not(get("async")),
   eq(get("params.length"), 1),
   eq(get("body.type"), "ObjectExpression"),
-  pipe(get("body.properties"), not(isEmpty)),
+  pipe(get("body.properties"), isNotEmpty),
   (node) => pipe(node, get("body.properties"), every(readsOwnKey(node.params[0].name))),
 );
 
@@ -64,7 +64,7 @@ const allOfGets = (context) => and(
   calls(context)("all"),
   eq(get("arguments.length"), 1),
   eq(get("arguments.0.type"), "ObjectExpression"),
-  pipe(get("arguments.0.properties"), not(isEmpty)),
+  pipe(get("arguments.0.properties"), isNotEmpty),
   pipe(get("arguments.0.properties"), every(getsOwnKey(context))),
 );
 
@@ -164,7 +164,7 @@ const selectsKeys = (context) => and(
   calls(context)("pick"),
   eq(get("arguments.length"), 1),
   eq(get("arguments.0.type"), "ArrayExpression"),
-  pipe(get("arguments.0.elements"), not(isEmpty)),
+  pipe(get("arguments.0.elements"), isNotEmpty),
   pipe(get("arguments.0.elements"), every(pathKey)),
   pipe(get("arguments.0.elements"), pluck("value"), uniqueNames),
 );
@@ -208,7 +208,7 @@ export default {
         not(get("async")),
         eq(get("params.length"), 1),
         eq(get("params.0.type"), "ObjectPattern"),
-        pipe(get("params.0.properties"), not(isEmpty)),
+        pipe(get("params.0.properties"), isNotEmpty),
         eq(get("body.type"), "ObjectExpression"),
         (node) => pipe(node, eq(get("body.properties.length"), node.params[0].properties.length)),
         pipe(get("params.0.properties"), every(isIdentProp)),

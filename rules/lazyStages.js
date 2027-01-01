@@ -1,4 +1,4 @@
-import { all, and, assign, eq, filter, first, get, gt, identity, isEmpty, isIn, last, lt, map, not, or, pick, pipe, pluck, reduce, some, switchCase, tap, when } from "riocuru";
+import { all, and, assign, eq, filter, first, get, gt, identity, isIn, last, lt, map, not, or, pick, pipe, pluck, reduce, some, switchCase, tap, when, isNotEmpty } from "riocuru";
 import { combinatorName, declaredValue, isComposition, isEagerPipe, isFunctionType, isPipe, isPipeFunction, pipeStages } from "./bindings.js";
 
 const transforms = isIn(["map", "map.call", "filter", "filterOut", "difference", "intersection", "compact", "flatMap", "pluck"]);
@@ -170,7 +170,7 @@ const usesArguments = (context) =>
       (node) => context.sourceCode.getScope(node),
       ({ set }) => set.get("arguments"),
       get("references"),
-      not(isEmpty),
+      isNotEmpty,
     ),
   );
 

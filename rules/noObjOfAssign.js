@@ -1,5 +1,5 @@
 import { reportTo } from "./report.js";
-import { and, eq, every, first, forEach, get, isEmpty, last, not, pipe, tap } from "riocuru";
+import { and, eq, every, first, forEach, get, last, not, pipe, tap, isNotEmpty } from "riocuru";
 import { adjacentPairs, calls, isPipe, pipeStages } from "./bindings.js";
 import { plainField } from "./objectFields.js";
 
@@ -15,7 +15,7 @@ const assignStage = (context) => and(
   calls(context)("assign"),
   eq(get("arguments.length"), 1),
   eq(get("arguments.0.type"), "ObjectExpression"),
-  pipe(get("arguments.0.properties"), not(isEmpty)),
+  pipe(get("arguments.0.properties"), isNotEmpty),
   pipe(get("arguments.0.properties"), every(plainField)),
 );
 

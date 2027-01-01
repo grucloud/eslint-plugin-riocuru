@@ -6,7 +6,7 @@ import plugin from "../index.js";
 RuleTester.describe = describe;
 RuleTester.it = it;
 const tester = new RuleTester({ languageOptions: { ecmaVersion: "latest", sourceType: "module" } });
-const errors = [{ messageId: "declaration", type: "FunctionDeclaration" }];
+const errors = [{ messageId: "declaration" }];
 
 tester.run("no-function-declaration", plugin.rules["no-function-declaration"], {
   valid: [
