@@ -186,8 +186,8 @@ importers:
   .:
     dependencies:
       riocuru:
-        specifier: 0.24.0
-        version: 0.24.0
+        specifier: 0.25.0
+        version: 0.25.0
     devDependencies:
       eslint:
         specifier: ^9.0.0
@@ -497,8 +497,8 @@ packages:
     resolution: {integrity: sha512-pb/MYmXstAkysRFx8piNI1tGFNQIFA3vkE3Gq4EuA1dF6gHp/+vgZqsCGJapvy8N3Q+4o7FwvquPJcnZ7RYy4g==}
     engines: {node: '>=4'}
 
-  riocuru@0.24.0:
-    resolution: {integrity: sha512-hTEmGG56DBa3HXz4M1sZpY6vzuQBJVkgq+dxfw1Ilnad9UE29XrSPaKmqHNlUd5OZjThnlxTf4/SsAZhWapbWg==}
+  riocuru@0.25.0:
+    resolution: {integrity: sha512-Hhxz7HBxCUc4yaNLQ/Pjqq75MMreeQVXr7baKze/hrrYcJXI5zSgAMzd8FR+KWfrFLufQAumIcLCYPVUXs4b+w==}
     engines: {node: '>=22'}
 
   shebang-command@2.0.0:
@@ -839,7 +839,7 @@ snapshots:
 
   resolve-from@4.0.0: {}
 
-  riocuru@0.24.0: {}
+  riocuru@0.25.0: {}
 
   shebang-command@2.0.0:
     dependencies:
