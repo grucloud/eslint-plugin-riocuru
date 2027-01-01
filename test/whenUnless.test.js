@@ -109,6 +109,14 @@ switchCase(callProp("includes", ":"), pipe(prepend("["), append("]")), identity)
       code: 'import { identity, isString, switchCase, trim } from "riocuru"; switchCase(isString, trim, identity)',
       errors: [error({ messageId: "when", predicate: "isString", transform: "trim" })],
     },
+    {
+      code: 'import { identity, isNil, switchCase } from "riocuru"; switchCase(isNil, () => "", identity)',
+      errors: [error({ messageId: "when", predicate: "isNil", transform: '() => ""' })],
+    },
+    {
+      code: 'import { identity, isNil, pipe, switchCase } from "riocuru"; switchCase(pipe(isNil, f), g, identity)',
+      errors: [error({ messageId: "when", predicate: "pipe(isNil, f)", transform: "g" })],
+    },
     { code: "switchCase(isNaN, () => 0, identity)", errors: [error({ messageId: "when", predicate: "isNaN", transform: "() => 0" })] },
     {
       code: 'import { isToken } from "./crypto.js"; pipe(data, switchCase(isToken, identity, () => reject(error)))',

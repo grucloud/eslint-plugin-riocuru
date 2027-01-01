@@ -57,7 +57,7 @@ const multiArgHost = isIn(["fetch", "structuredClone", "setTimeout", "setInterva
 export const unary = (context) => or(
   unaryValue(context),
   pipe(combinatorName(context), isIn([
-    "identity", "isEmpty", "isString", "isObject", "isFunction",
+    "identity", "isEmpty", "isString", "isObject", "isFunction", "isNil",
     "size", "first", "last", "trim", "toLowerCase", "toUpperCase", "Boolean", "String", "Number", "Array.isArray",
     "isNaN", "isFinite", "parseFloat", "encodeURIComponent", "decodeURIComponent",
   ])),

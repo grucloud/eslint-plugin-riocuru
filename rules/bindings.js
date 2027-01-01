@@ -254,6 +254,7 @@ const builtins = isIn([
   "isObject",
   "isEmpty",
   "isFunction",
+  "isNil",
   "lazy",
   "lazyAsync",
   "toLowerCase",
