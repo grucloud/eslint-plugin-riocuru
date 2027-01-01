@@ -3,7 +3,7 @@ import { adjacentPairs, calls, definition, isPipe, pipeStages } from "./bindings
 import { method, oneArgument } from "./collectionPatterns.js";
 import { reportTo } from "./report.js";
 
-const keepsTruthy = (context) => and(
+export const keepsTruthy = (context) => and(
   oneArgument,
   eq(get("arguments.0.type"), "Identifier"),
   eq(get("arguments.0.name"), "Boolean"),

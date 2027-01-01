@@ -12,7 +12,7 @@ import { findIndex } from "riocuru";
 | --- | --- |
 | `callProp("findIndex", p)` | `findIndex(p)` |
 | `pipe(findIndex(p), lte(0))` | `some(p)` |
-| `pipe(findIndex(p), eq(-1))` | `not(some(p))` |
+| `pipe(findIndex(p), eq(-1))` | `none(p)` |
 | `xs.findIndex(p) !== -1` | `pipe(xs, some(p))` |
 
 ## Why this rule exists

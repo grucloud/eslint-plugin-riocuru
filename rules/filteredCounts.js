@@ -1,9 +1,9 @@
-import { and, eq, get, not, pipe, some, switchCase, when } from "riocuru";
-import { calls, declaredValue, isPipe, pipeStages } from "./bindings.js";
+import { and, eq, get, not, or, pipe, some, switchCase, when } from "riocuru";
+import { calls, combinatorName, comparisons, declaredValue, isPipe, pipeStages } from "./bindings.js";
 import { method, oneArgument } from "./collectionPatterns.js";
 
 // filter tests its items together, count and some one after the other: an async predicate keeps filter.
-const asyncPredicate = (context) => pipe(
+export const asyncPredicate = (context) => pipe(
   get("arguments.0"),
   when(eq(get("type"), "Identifier"), declaredValue(context)),
   get("async"),
@@ -18,8 +18,8 @@ export const filterStage = (context) => and(
   not(asyncPredicate(context)),
 );
 
-// The stage before this one in its pipe, if any
-const previousStage = (context) => (node) => pipe(
+// The neighboring stage in a pipe, if any.
+const neighbor = ({ offset, context, node }) => pipe(
   node,
   get("parent"),
   when(eq(get("type"), "ArrayExpression"), get("parent")),
@@ -27,9 +27,25 @@ const previousStage = (context) => (node) => pipe(
     isPipe(context),
     pipe(
       pipeStages,
-      (stages) => stages[stages.indexOf(node) - 1],
+      (stages) => stages[stages.indexOf(node) + offset],
     ),
     undefined,
+  ),
+);
+
+export const previousStage = (context) => (node) => neighbor({ offset: -1, context, node });
+const nextStage = (context) => (node) => neighbor({ offset: 1, context, node });
+
+// The count and emptiness rules already cover a filter followed by a size check.
+export const counted = (context) => pipe(
+  nextStage(context),
+  or(
+    pipe(combinatorName(context), eq("size")),
+    and(
+      eq(get("type"), "CallExpression"),
+      pipe(get("callee"), combinatorName(context), comparisons),
+      pipe(get("arguments"), some(pipe(combinatorName(context), eq("size")))),
+    ),
   ),
 );
 

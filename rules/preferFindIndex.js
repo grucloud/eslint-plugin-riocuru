@@ -18,7 +18,7 @@ const nativeFindIndex = (context) => and(
   eq(get("arguments.length"), 1),
 );
 
-// The stage after findIndex(p) tells whether an item matches: some(p), or not(some(p))
+// The stage after findIndex(p) tells whether an item matches: some(p), or none(p)
 const foundStage = (context) => or(
   comparesInput(context)({ name: "gte", bound: isZero }),
   comparesInput(context)({ name: "gt", bound: isMinusOne }),
@@ -59,7 +59,7 @@ export default {
       prefer: "Use findIndex({{predicate}}) from riocuru.",
       last: "Use findLastIndex({{predicate}}) from riocuru.",
       some: "Use some({{predicate}}): comparing findIndex with -1 only tests for a match.",
-      notSome: "Use not(some({{predicate}})): comparing findIndex with -1 only tests for a match.",
+      notSome: "Use none({{predicate}}): comparing findIndex with -1 only tests for a match.",
     },
   },
   create: (context) => ({

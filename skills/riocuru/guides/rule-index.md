@@ -74,6 +74,15 @@
 | [`riocuru/prefer-constant-branch`](../references/prefer-constant-branch.md) | `switchCase(f, () => "a", () => "b")` / `unless(Boolean, () => "")` | `switchCase(f, "a", "b")` / `unless(Boolean, "")` |
 | [`riocuru/prefer-evolve`](../references/prefer-evolve.md) | `assign({ a: pipe(get("a"), f) })` | `evolve({ a: f })` |
 | [`riocuru/prefer-sum`](../references/prefer-sum.md) | `reduce((total, n) => total + n, 0)` | `sum` |
+| [`riocuru/prefer-compact`](../references/prefer-compact.md) | `pipe(labels, filter(Boolean))` | `pipe(labels, compact)` |
+| [`riocuru/prefer-difference`](../references/prefer-difference.md) | `pipe(tags, filterOut(isIn(hidden)))` | `pipe(tags, difference(hidden))` |
+| [`riocuru/prefer-intersection`](../references/prefer-intersection.md) | `pipe(tags, filter(isIn(allowed)))` | `pipe(tags, intersection(allowed))` |
+| [`riocuru/prefer-excludes`](../references/prefer-excludes.md) | `pipe(path, not(includes("..")))` | `pipe(path, excludes(".."))` |
+| [`riocuru/prefer-none`](../references/prefer-none.md) | `pipe(jobs, not(some(get("failed"))))` | `pipe(jobs, none(get("failed")))` |
+| [`riocuru/prefer-clamp`](../references/prefer-clamp.md) | `Math.min(100, Math.max(0, percent))` | `pipe(percent, clamp(0, 100))` |
+| [`riocuru/prefer-sum-by`](../references/prefer-sum-by.md) | `pipe(orders, pluck("cents"), sum)` | `pipe(orders, sumBy(get("cents")))` |
+| [`riocuru/prefer-chunk`](../references/prefer-chunk.md) | `Array.from({ length: Math.ceil(ids.length / 2) }, (_, i) => ids.slice(i * 2, (i + 1) * 2))` | `pipe(ids, chunk(2))` |
+| [`riocuru/prefer-is-not-empty`](../references/prefer-is-not-empty.md) | `pipe(cart, not(isEmpty))` | `pipe(cart, isNotEmpty)` |
 | [`riocuru/prefer-lines`](../references/prefer-lines.md) | `pipe(log, split(/\r?\n/))` | `pipe(log, lines)` |
 | [`riocuru/prefer-range`](../references/prefer-range.md) | `Array.from({ length: pageCount }, (_, index) => index)` | `pipe(pageCount, range(0))` |
 | [`riocuru/prefer-min-max`](../references/prefer-min-max.md) | `Math.min(...prices)` | `pipe(prices, min)` |
@@ -87,7 +96,7 @@
 | [`riocuru/prefer-find-index`](../references/prefer-find-index.md) | `pipe(findIndex(p), lte(0))` / `callProp("findIndex", p)` | `some(p)` / `findIndex(p)` |
 | [`riocuru/prefer-first-last`](../references/prefer-first-last.md) | `get(0)`, `callProp("at", -1)` | `first`, `last` |
 | [`riocuru/prefer-get`](../references/prefer-get.md) | `(x) => x.a.b` / `(x) => x.a ?? 1` / `pipe(get("a"), get("b"))` / `(x) => f(x.a)` | `get("a.b")` / `get("a", 1)` / `pipe(get("a"), f)` |
-| [`riocuru/prefer-is-empty`](../references/prefer-is-empty.md) | `eq(size, 0)` / `gt(get("length"), 0)` / `eq(get("rows.length"), 0)` / `xs.length === 0` / `!xs.length` / `pipe(size, lt(0), Number)` | `isEmpty` / `not(isEmpty)` / `pipe(get("rows"), isEmpty)` / `isEmpty(xs)` / `pipe(not(isEmpty), Number)` |
+| [`riocuru/prefer-is-empty`](../references/prefer-is-empty.md) | `eq(size, 0)` / `gt(get("length"), 0)` / `eq(get("rows.length"), 0)` / `xs.length === 0` / `!xs.length` / `pipe(size, lt(0), Number)` | `isEmpty` / `isNotEmpty` / `pipe(get("rows"), isEmpty)` / `isEmpty(xs)` / `pipe(isNotEmpty, Number)` |
 | [`riocuru/prefer-keys-values`](../references/prefer-keys-values.md) | `Object.keys(o)` / `map(Object.values)` | `keys(o)` / `map(values)` |
 | [`riocuru/prefer-obj-of`](../references/prefer-obj-of.md) | `x => ({ x })`, `x => fn({ x })` | `objOf("x")`, `pipe(objOf("x"), fn)` |
 | [`riocuru/prefer-set`](../references/prefer-set.md) | `assign({ a: pipe(get("a"), assign({ b: () => c })) })` / `assign({ b: () => "x" })` | `set("a.b", () => c)` / `set("b", "x")` |

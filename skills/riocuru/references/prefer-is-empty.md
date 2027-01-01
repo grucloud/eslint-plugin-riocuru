@@ -1,9 +1,9 @@
 # Test for empty collections (`riocuru/prefer-is-empty`)
 
-Use `isEmpty` when a collection must contain zero elements and `not(isEmpty)` when it must contain at least one.
+Use `isEmpty` when a collection must contain zero elements and `isNotEmpty` when it must contain at least one.
 
 ```js
-import { get, isEmpty, not, pipe } from "riocuru";
+import { get, isEmpty, isNotEmpty, pipe } from "riocuru";
 ```
 
 ## Formal patterns
@@ -11,19 +11,19 @@ import { get, isEmpty, not, pipe } from "riocuru";
 | Bad | Good |
 | --- | --- |
 | `eq(size, 0)` | `isEmpty` |
-| `gt(size, 0)` | `not(isEmpty)` |
+| `gt(size, 0)` | `isNotEmpty` |
 | `pipe(f, size, eq(0), g)` | `pipe(f, isEmpty, g)` |
-| `pipe(f, size, lt(0), g)` | `pipe(f, not(isEmpty), g)` |
-| `pipe(f, size, Boolean, g)` | `pipe(f, not(isEmpty), g)` |
+| `pipe(f, size, lt(0), g)` | `pipe(f, isNotEmpty, g)` |
+| `pipe(f, size, Boolean, g)` | `pipe(f, isNotEmpty, g)` |
 | `eq(get("length"), 0)` | `isEmpty` |
-| `gt(get("length"), 0)` | `not(isEmpty)` |
+| `gt(get("length"), 0)` | `isNotEmpty` |
 | `eq(get("rows.length"), 0)` | `pipe(get("rows"), isEmpty)` |
-| `gt(get("rows.length"), 0)` | `pipe(get("rows"), not(isEmpty))` |
+| `gt(get("rows.length"), 0)` | `pipe(get("rows"), isNotEmpty)` |
 | `eq(items => items.length, 0)` | `isEmpty` |
 | `pipe(filter(p), gt(size, 0))` / `xs.filter(p).length > 0` | `some(p)` |
-| `pipe(filter(p), eq(size, 0))` / `!xs.filter(p).length` | `not(some(p))` |
+| `pipe(filter(p), eq(size, 0))` / `!xs.filter(p).length` | `none(p)` |
 | `xs.length === 0` / `!xs.length` | `isEmpty(xs)` |
-| `xs.length > 0` / `xs.length !== 0` / `!!xs.length` | `pipe(xs, not(isEmpty))`, or `not(isEmpty)` as a stage |
+| `xs.length > 0` / `xs.length !== 0` / `!!xs.length` | `pipe(xs, isNotEmpty)`, or `isNotEmpty` as a stage |
 
 ## Why this rule exists
 
@@ -52,7 +52,7 @@ The permissions are stored in a Set.
 const hasPermissions = pipe(get("permissions"), gt(size, 0));
 
 // Good
-const hasPermissions = pipe(get("permissions"), not(isEmpty));
+const hasPermissions = pipe(get("permissions"), isNotEmpty);
 ```
 
 ### Count providers with at least one destroy plan
@@ -64,12 +64,12 @@ Each provider contributes either zero or one to the total. Keep `Number` to conv
 const providerDelta = pipe(size, lt(0), Number);
 
 // Good
-const providerDelta = pipe(not(isEmpty), Number);
+const providerDelta = pipe(isNotEmpty, Number);
 ```
 
 ### Check the result of a filter
 
-`some` stops at the first match, and `not(some(isOpen))` checks that there is none. With an async predicate, the rule keeps `filter`, which tests the items together.
+`some` stops at the first match, and `none(isOpen)` checks that there is none. With an async predicate, the rule keeps `filter`, which tests the items together.
 
 ```js
 // Bad

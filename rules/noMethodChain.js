@@ -1,3 +1,4 @@
+import { nativeCompact } from "./preferCompact.js";
 import { nativeLines } from "./preferLines.js";
 import { nativeCount } from "./filteredCounts.js";
 import { nativeFilterMap } from "./preferFilterMap.js";
@@ -75,6 +76,7 @@ export default {
         eq(get("callee.property.type"), "Identifier"),
         or(isTransformCall, isCollectionCall),
         not(nativePairwise(context)),
+        not(nativeCompact(context)),
         not(nativeLines),
         not(nativeCount),
         not(nativeLastSlice),

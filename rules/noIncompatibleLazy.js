@@ -4,6 +4,7 @@ import { asyncStage, isCall, lazyMode, returnsAsyncGenerator, stageOf, visitLazy
 const readers = isIn([
   "size",
   "isEmpty",
+  "isNotEmpty",
   "last",
   "keys",
   "values",
@@ -24,6 +25,8 @@ const factories = isIn([
   "get",
   "has",
   "includes",
+  "excludes",
+  "chunk",
   "join",
   "map.deep",
   "omit",

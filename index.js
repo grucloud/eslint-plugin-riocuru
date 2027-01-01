@@ -70,6 +70,11 @@ import preferCurriedMethod from "./rules/preferCurriedMethod.js";
 import preferApplyTo from "./rules/preferApplyTo.js";
 import preferConstantBranch from "./rules/preferConstantBranch.js";
 import preferFind from "./rules/preferFind.js";
+import { preferDifference, preferIntersection, preferExcludes, preferNone, preferIsNotEmpty } from "./rules/collectionShortcuts.js";
+import preferCompact from "./rules/preferCompact.js";
+import preferClamp from "./rules/preferClamp.js";
+import preferSumBy from "./rules/preferSumBy.js";
+import preferChunk from "./rules/preferChunk.js";
 import preferSum from "./rules/preferSum.js";
 import preferLines from "./rules/preferLines.js";
 import preferRange from "./rules/preferRange.js";
@@ -168,6 +173,15 @@ export const rules = {
   "prefer-apply-to": preferApplyTo,
   "prefer-constant-branch": preferConstantBranch,
   "prefer-find": preferFind,
+  "prefer-compact": preferCompact,
+  "prefer-difference": preferDifference,
+  "prefer-intersection": preferIntersection,
+  "prefer-excludes": preferExcludes,
+  "prefer-none": preferNone,
+  "prefer-clamp": preferClamp,
+  "prefer-sum-by": preferSumBy,
+  "prefer-chunk": preferChunk,
+  "prefer-is-not-empty": preferIsNotEmpty,
   "prefer-sum": preferSum,
   "prefer-lines": preferLines,
   "prefer-range": preferRange,
@@ -307,6 +321,15 @@ export const configs = {
         "riocuru/prefer-constant-branch": "error",
         "riocuru/prefer-evolve": "warn",
         "riocuru/prefer-find": "error",
+        "riocuru/prefer-compact": "error",
+        "riocuru/prefer-difference": "error",
+        "riocuru/prefer-intersection": "error",
+        "riocuru/prefer-excludes": "warn",
+        "riocuru/prefer-none": "warn",
+        "riocuru/prefer-clamp": "warn",
+        "riocuru/prefer-sum-by": "warn",
+        "riocuru/prefer-chunk": "error",
+        "riocuru/prefer-is-not-empty": "warn",
         "riocuru/prefer-sum": "error",
         "riocuru/prefer-lines": "error",
         "riocuru/prefer-range": "error",

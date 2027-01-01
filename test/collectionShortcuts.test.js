@@ -111,6 +111,13 @@ const recommended = pipe(
 
 test("the recommended rules give one diagnostic and no fix", () => pipe(
   [
+    ["prefer-count", "pipe(items, filter(Boolean), size)"],
+    ["prefer-count", "pipe(items, filter(isIn(xs)), size)"],
+    ["prefer-is-empty", "pipe(items, filter(Boolean), eq(size, 0))"],
+    ["no-filter-not", "filter(not(isEmpty))"],
+    ["no-incompatible-lazy", "pipe(items, lazy, compact, isNotEmpty)"],
+    ["no-incompatible-lazy", "pipe(items, lazy, chunk(3))"],
+    ["no-incompatible-lazy", "pipe(items, lazy, excludes(3))"],
     ["prefer-count", "getItems().filter(ok).length"],
     ["prefer-count", "pipe(filter(ok), eq(size, 1))"],
     ["prefer-is-empty", "items.filter(ok).length > 0"],
@@ -121,6 +128,12 @@ test("the recommended rules give one diagnostic and no fix", () => pipe(
     ["prefer-min-max", "values => Math.max(...values)"],
     ["prefer-sum", "getItems().reduce((a, b) => a + b, 0)"],
     ["prefer-filter-map", "getItems().map(trim).filter(Boolean)"],
+    ["prefer-compact", "getItems().filter(Boolean)"],
+    ["prefer-compact", "items => items.filter(Boolean)"],
+    ["prefer-compact", "pipe(rows, filter(Boolean))"],
+    ["prefer-filter-map", "pipe(rows, map(fn), filter(Boolean))"],
+    ["prefer-none", "not(some(failed))", 1],
+    ["prefer-sum-by", "pipe(map(fn), sum)", 1],
     ["prefer-map-keys", "map.entries(([k, v]) => [lower(k), v])", 1],
     ["prefer-last-slice", "items => items.slice(0, -2)"],
     ["prefer-last-slice", "getItems().slice(-2)"],

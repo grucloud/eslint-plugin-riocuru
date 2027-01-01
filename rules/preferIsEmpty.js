@@ -42,15 +42,15 @@ const reportKind = ({ context, kindOf, countsMatches }) => (node) =>
 export default {
   meta: {
     type: "suggestion",
-    docs: { description: "Prefer isEmpty and not(isEmpty) for direct and piped emptiness checks" },
+    docs: { description: "Prefer isEmpty and isNotEmpty for direct and piped emptiness checks" },
     schema: [],
     messages: {
-      noMatch: "Use not(some(predicate)) from riocuru to check that no item matches. It stops at the first match.",
+      noMatch: "Use none(predicate) from riocuru to check that no item matches. It stops at the first match.",
       anyMatch: "Use some(predicate) from riocuru to check that an item matches. It stops at the first match.",
       empty: "Use isEmpty from riocuru to check for an empty collection.",
-      nonempty: "Use not(isEmpty) with isEmpty from riocuru to check for a nonempty collection.",
+      nonempty: "Use isNotEmpty from riocuru to check for a nonempty collection.",
       emptyPath: "Use pipe(get({{path}}), isEmpty) to check for an empty collection.",
-      nonemptyPath: "Use pipe(get({{path}}), not(isEmpty)) to check for a nonempty collection.",
+      nonemptyPath: "Use pipe(get({{path}}), isNotEmpty) to check for a nonempty collection.",
     },
   },
   create: (context) => ({

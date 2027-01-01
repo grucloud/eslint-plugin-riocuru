@@ -1,8 +1,8 @@
 import { all, and, assign, eq, filter, first, get, gt, identity, isEmpty, isIn, last, lt, map, not, or, pick, pipe, pluck, reduce, some, switchCase, tap, when } from "riocuru";
 import { combinatorName, declaredValue, isComposition, isEagerPipe, isFunctionType, isPipe, isPipeFunction, pipeStages } from "./bindings.js";
 
-const transforms = isIn(["map", "map.call", "filter", "filterOut", "flatMap", "pluck"]);
-const searches = isIn(["find", "some", "every"]);
+const transforms = isIn(["map", "map.call", "filter", "filterOut", "difference", "intersection", "compact", "flatMap", "pluck"]);
+const searches = isIn(["find", "some", "none", "every"]);
 export const isCall = eq(get("type"), "CallExpression");
 export const unary = eq(get("arguments.length"), 1);
 

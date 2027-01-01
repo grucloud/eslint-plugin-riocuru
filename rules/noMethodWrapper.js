@@ -1,3 +1,4 @@
+import { nativeCompact } from "./preferCompact.js";
 import { nativeLines } from "./preferLines.js";
 import { nativeLastSlice } from "./preferLastSlice.js";
 import { sumsValues } from "./preferSum.js";
@@ -53,6 +54,7 @@ const eligible = ({ context, arrow }) =>
     eq(get("type"), "CallExpression"),
     not(edgeAt),
     not(nativeReduceRight),
+    not(nativeCompact(context)),
     not(nativeLines),
     not(nativeLastSlice),
     not(and(eq(get("callee.property.name"), "reduce"), sumsValues)),
