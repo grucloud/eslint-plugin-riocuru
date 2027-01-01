@@ -1,5 +1,5 @@
 import { reportTo } from "./report.js";
-import { all, and, append, eq, every, filter, first, get, gt, identity, map, not, or, pipe, size, switchCase, tap, when, join, slice, split, toUpperCase, trim, includes } from "riocuru";
+import { all, and, append, count, eq, every, first, get, gt, identity, includes, join, map, not, or, pipe, size, slice, split, switchCase, tap, toUpperCase, trim, when } from "riocuru";
 import {
   calls, combinatorName, definition, isEagerPipe, isPipe, isPipeFunction, pipeStages, variableOf,
 } from "./bindings.js";
@@ -49,7 +49,7 @@ const matches = (context) => and(
       Array.isArray,
       eq(size, 3),
       pipe(all([pipe(first, predicateOf(context)), get(1), get(2)]), every(fits(context)(node))),
-      pipe(slice(1), filter(isIdentity(context)), eq(size, 1)),
+      pipe(slice(1), count(isIdentity(context)), eq(1)),
     ),
   ),
 );

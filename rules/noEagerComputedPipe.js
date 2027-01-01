@@ -1,4 +1,4 @@
-import { and, callProp, eq, every, filter, first, get, identity, isEmpty, isIn, not, or, pipe, size, some, switchCase, tap } from "riocuru";
+import { and, callProp, count, eq, every, filter, first, get, identity, isEmpty, isIn, not, or, pipe, some, switchCase, tap } from "riocuru";
 import { combinatorName, definition, isEagerPipe, isPipe, variableOf, isFunctionArg } from "./bindings.js";
 
 const isComputedExprType = isIn([
@@ -82,7 +82,7 @@ const isTemporary = (context) =>
         and(
           eq(get("defs.0.parent.kind"), "const"),
           eq(get("defs.0.node.id.type"), "Identifier"),
-          pipe(get("references"), filter(callProp("isRead")), eq(size, 1)),
+          pipe(get("references"), count(callProp("isRead")), eq(1)),
           pipe(get("defs.0.node.init"), and(not(exempt), hasComputedValue(context))),
           pipe(
             get("defs.0.parent"),
