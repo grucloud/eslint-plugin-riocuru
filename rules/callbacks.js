@@ -1,4 +1,4 @@
-import { and, callProp, eq, every, get, gt, identity, isIn, isString, not, or, pipe, some, switchCase } from "riocuru";
+import { and, callProp, eq, every, get, gt, identity, includes, isIn, isString, not, or, pipe, some, switchCase } from "riocuru";
 import { calls, combinatorName, declaredValue, definition, isEagerPipe, isPipe } from "./bindings.js";
 
 // Collection callbacks receive more than the item. A rest parameter and
@@ -104,7 +104,7 @@ const simpleBody = (node) =>
   );
 
 // A regex literal without the g or y flag: its test keeps no lastIndex between calls
-const statelessRegex = pipe(get("regex.flags"), and(isString, not(or(callProp("includes", "g"), callProp("includes", "y")))));
+const statelessRegex = pipe(get("regex.flags"), and(isString, not(or(includes("g"), includes("y")))));
 
 const readingCall = and(
   eq(get("type"), "CallExpression"),

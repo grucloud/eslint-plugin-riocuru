@@ -19,7 +19,23 @@ pipe(arn, trim, split(":"), at(-2));
 ## Covered helpers
 
 - **Unary stages (pass without calling):** `trim`, `toLowerCase`, `toUpperCase`
-- **Curried stages:** `at`, `endsWith`, `indexOf`, `join`, `match`, `replace`, `replaceAll`, `slice`, `sort`, `split`, `startsWith`
+- **Curried stages:** `at`, `endsWith`, `includes`, `indexOf`, `join`, `match`, `replace`, `replaceAll`, `slice`, `sort`, `split`, `startsWith`
+
+## Looking for an item
+
+Use `includes(item)` for a substring or an item of an array. Unlike `callProp`, it does not throw when the value is missing. Calls with a start position, with spreads or without an item stay on `callProp`.
+
+**Bad**
+
+```js
+pipe(host, callProp("includes", ":"));
+```
+
+**Good**
+
+```js
+pipe(host, includes(":"));
+```
 
 ## Finding a position
 

@@ -1,4 +1,4 @@
-import { and, callProp, eq, every, filterOut, first, get, gt, identity, isEmpty, isIn, not, or, pipe, switchCase, tap } from "riocuru";
+import { and, eq, every, filterOut, first, get, gt, identity, includes, isEmpty, isIn, not, or, pipe, switchCase, tap } from "riocuru";
 import { calls } from "./bindings.js";
 
 const isCurriedOuter = pipe(get("body.type"), isIn(["ArrowFunctionExpression", "FunctionExpression"]));
@@ -8,7 +8,7 @@ const isCallbackArg = (node) => pipe(
   get("parent"),
   and(
     pipe(get("type"), isIn(["CallExpression", "NewExpression"])),
-    pipe(get("arguments"), callProp("includes", node)),
+    pipe(get("arguments"), includes(node)),
   ),
 );
 

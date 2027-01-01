@@ -1,5 +1,5 @@
 import { reportTo } from "./report.js";
-import { all, and, append, callProp, eq, every, filter, first, get, gt, identity, map, not, or, pipe, size, switchCase, tap, when, join, slice, split, toUpperCase, trim } from "riocuru";
+import { all, and, append, eq, every, filter, first, get, gt, identity, map, not, or, pipe, size, switchCase, tap, when, join, slice, split, toUpperCase, trim, includes } from "riocuru";
 import {
   calls, combinatorName, definition, isEagerPipe, isPipe, isPipeFunction, pipeStages, variableOf,
 } from "./bindings.js";
@@ -10,7 +10,7 @@ import { factoryCall, unary } from "./unary.js";
 const pipeCallOf = switchCase(eq(get("parent.type"), "ArrayExpression"), get("parent.parent"), get("parent"));
 const isPipeStage = (context) => (node) => pipe(node, pipeCallOf, and(
   isPipe(context),
-  pipe(pipeStages, callProp("includes", node)),
+  pipe(pipeStages, includes(node)),
   or(isEagerPipe(context), pipe(pipeStages, first, not(eq(node)))),
 ));
 

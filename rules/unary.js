@@ -16,7 +16,7 @@ const unaryArrow = and(
 // can forward additional callback arguments to user-supplied resolvers.
 const unaryFactory = isIn([
   "get", "omit", "pick", "map", "filter", "filterOut", "callProp",
-  "append", "prepend", "pluck", "isIn", "when", "unless",
+  "includes", "append", "prepend", "pluck", "isIn", "when", "unless",
 ]);
 
 // A call to a local curried factory, such as const f = (cfg) => () => g(cfg), whose returned arrow fits: f(cfg)

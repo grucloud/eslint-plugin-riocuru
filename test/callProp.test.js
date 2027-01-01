@@ -92,6 +92,7 @@ tester.run("consistent method wrapper advice", plugin.rules["no-method-wrapper"]
     { code: "text => text.toUpperCase()", errors: [{ message: /Use toUpperCase from riocuru/ }] },
     { code: "xs => xs.join()", errors: [{ message: /Use join\(\) from riocuru/ }] },
     { code: "xs => xs.includes(id)", errors: [{ message: /Use includes\(id\) from riocuru/ }] },
+    { code: "xs => xs.includes()", errors: [{ message: /Use callProp/ }] },
     { code: "xs => xs.includes(...args)", errors: [{ message: /Use callProp/ }] },
     { code: "xs => xs.includes(id, 1)", errors: [{ message: /Use callProp/ }] },
     { code: "xs => xs.slice(...args)", errors: [{ message: /Use callProp/ }] },

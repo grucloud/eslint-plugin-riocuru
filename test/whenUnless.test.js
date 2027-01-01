@@ -94,6 +94,10 @@ switchCase(callProp("includes", ":"), pipe(prepend("["), append("]")), identity)
       errors: [error({ messageId: "when", predicate: 'callProp("includes", ":")', transform: 'pipe(prepend("["), append("]"))' })],
     },
     {
+      code: 'import { identity, includes, prepend, switchCase } from "riocuru"; switchCase(includes(":"), identity, prepend("mailto:"))',
+      errors: [error({ messageId: "unless", predicate: 'includes(":")', transform: 'prepend("mailto:")' })],
+    },
+    {
       code: 'switchCase(pipe(get("id"), isEmpty), identity, pipe([pipe(get("id"), f), g]))',
       errors: [error({ messageId: "unless", predicate: 'pipe(get("id"), isEmpty)', transform: 'pipe([pipe(get("id"), f), g])' })],
     },

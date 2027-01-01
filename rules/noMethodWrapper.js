@@ -62,11 +62,7 @@ const methodText = (context) =>
   pipe(
     all({ method: get("callee.property.name"), args: get("arguments") }),
     assign({
-      kind: switchCase(
-        and(eq(get("method"), "includes"), eq(get("args.length"), 1), not(eq(get("args.0.type"), "SpreadElement"))),
-        "curried",
-        shortcutKind,
-      ),
+      kind: shortcutKind,
       parts: pipe(get("args"), map((arg) => context.sourceCode.getText(arg))),
     }),
     switchCase(

@@ -205,7 +205,7 @@ const fallbackText = (context) => switchCase(
 
 // A path get reads: "a.b", or ["a", "b.c"] when a key holds a separator
 const pathText = switchCase(
-  some(or(callProp("includes", "."), callProp("includes", "["), callProp("includes", "]"))),
+  some(or(includes("."), includes("["), includes("]"))),
   JSON.stringify,
   pipe(join("."), JSON.stringify),
 );

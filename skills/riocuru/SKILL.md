@@ -222,7 +222,7 @@ export default [...riocuru.configs.recommended];
 - **Side effects per item (`riocuru/no-map-tap`):**
   - Bad: `map(tap(f))` → Good: `forEach(f)`
 - **Use the collection combinators (`riocuru/no-callprop-collection`):** use `map`, `filter`, `every`, `some`, `forEach`, `flatMap`, `reduce` directly instead of `callProp(...)`.
-- **Use string and sequence helpers (`riocuru/no-callprop-method`):** use `at`, `endsWith`, `indexOf`, `join`, `match`, `replace`, `replaceAll`, `slice`, `sort`, `split`, `startsWith`, `toLowerCase`, `toUpperCase`, `trim` directly instead of `callProp(...)`. Use `sort()` or `sort(compare)` only when a sorted copy is appropriate.
+- **Use string and sequence helpers (`riocuru/no-callprop-method`):** use `at`, `endsWith`, `includes`, `indexOf`, `join`, `match`, `replace`, `replaceAll`, `slice`, `sort`, `split`, `startsWith`, `toLowerCase`, `toUpperCase`, `trim` directly instead of `callProp(...)`. Use `sort()` or `sort(compare)` only when a sorted copy is appropriate.
   - Bad: `callProp("map", f)` → Good: `map(f)`
 - **Fuse safe adjacent collection stages (`riocuru/no-consecutive-collection-stages`):** combine only pure unary callbacks. Keep separate stages when callbacks use the index or collection, or when execution order matters. Leave stages separated by `tap(...)` or `[map(f), filter(g)]` untouched (`map` + `filter` returns `f(x)`, while `filter(pipe(f, g))` returns `x`).
   - Bad: `[map(f), map(g)]` → Good: `[map(pipe(f, g))]`

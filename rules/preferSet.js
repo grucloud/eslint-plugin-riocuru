@@ -1,4 +1,4 @@
-import { and, callProp, eq, evolve, first, get, isEmpty, isString, last, not, or, pipe, prepend, size, switchCase, tap, when } from "riocuru";
+import { and, eq, evolve, first, get, includes, isEmpty, isString, last, not, or, pipe, prepend, size, switchCase, tap, when } from "riocuru";
 import { calls, isPipe, pipeStages } from "./bindings.js";
 
 // A key set can address: a name, or a string without the path separators.
@@ -7,7 +7,7 @@ const keyName = switchCase(
   pipe(get("value"), isString), get("value"),
   undefined,
 );
-const plainKey = and(isString, not(callProp("includes", ".")), not(callProp("includes", "[")));
+const plainKey = and(isString, not(includes(".")), not(includes("[")));
 
 // assign({ key: value }), with one property and a plain key
 const soleProperty = (context) => and(
@@ -78,7 +78,7 @@ const isNested = (context) => pipe(
   and(eq(get("type"), "CallExpression"), soleProperty(context), (outer) => pipe(outer, valueOf, pipe(outer, keyOf, nestedUpdate(context)))),
 );
 
-const worthIt = or(pipe(get("path"), callProp("includes", ".")), pipe(get("value.body"), literal));
+const worthIt = or(pipe(get("path"), includes(".")), pipe(get("value.body"), literal));
 const valueText = (context) => switchCase(
   pipe(get("body"), literal), pipe(get("body"), (body) => context.sourceCode.getText(body)),
   (value) => context.sourceCode.getText(value),

@@ -1,4 +1,4 @@
-import { and, callProp, eq, get, isString, map, not, pipe, size, switchCase, uniq } from "riocuru";
+import { and, eq, get, includes, isString, map, not, pipe, size, switchCase, uniq } from "riocuru";
 
 export const keyName = switchCase(
   eq(get("type"), "Identifier"), get("name"),
@@ -6,7 +6,7 @@ export const keyName = switchCase(
   undefined,
 );
 // pick and set read a key holding . or [ as a nested path.
-export const plainKey = and(isString, Boolean, not(callProp("includes", ".")), not(callProp("includes", "[")), not(callProp("includes", "]")));
+export const plainKey = and(isString, Boolean, not(includes(".")), not(includes("[")), not(includes("]")));
 
 export const plainField = and(
   eq(get("type"), "Property"),

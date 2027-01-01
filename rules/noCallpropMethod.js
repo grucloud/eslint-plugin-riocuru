@@ -26,6 +26,7 @@ const UNARY = ["toLowerCase", "toUpperCase", "trim"];
 const CURRIED = {
   at: 1,
   endsWith: 2,
+  includes: 1,
   indexOf: 2,
   join: 1,
   match: 1,
@@ -36,6 +37,9 @@ const CURRIED = {
   split: 2,
   startsWith: 2,
 };
+
+// Without an item, they look for undefined
+const needsItem = isIn(["includes", "indexOf"]);
 
 const isSpread = eq(get("type"), "SpreadElement");
 
@@ -56,7 +60,7 @@ export const shortcutKind = switchCase(
   and(pipe(get("args"), isEmpty), pipe(get("method"), isIn(UNARY))),
   "unary",
   and(
-    not(and(eq(get("method"), "indexOf"), pipe(get("args"), isEmpty))),
+    not(and(pipe(get("method"), needsItem), pipe(get("args"), isEmpty))),
     ({ method }) => Object.hasOwn(CURRIED, method),
     ({ method, args }) => pipe(args, size, gte(CURRIED[method])),
     pipe(get("args"), not(some(isSpread))),
@@ -77,7 +81,7 @@ export default {
     type: "suggestion",
     docs: {
       description:
-        "Prefer riocuru string and sequence helpers (at, endsWith, indexOf, join, match, replace, replaceAll, slice, sort, split, startsWith, toLowerCase, toUpperCase, trim) over callProp(...)",
+        "Prefer riocuru string and sequence helpers (at, endsWith, includes, indexOf, join, match, replace, replaceAll, slice, sort, split, startsWith, toLowerCase, toUpperCase, trim) over callProp(...)",
     },
     schema: [],
     messages: {
