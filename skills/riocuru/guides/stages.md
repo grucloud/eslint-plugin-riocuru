@@ -1,0 +1,27 @@
+# Stages and lookups
+
+- **Drop redundant wrappers (`riocuru/no-passthrough-wrapper`):** pass functions directly when extra arguments are harmless. Keep `map(x => parseInt(x))` to discard the index, `(a) => b.f(a)` when `this` binding matters, `(a) => f(a)` when the `const f` is defined further down, and `() => f()` when discarding the stage input. The first stage of `pipe(...)()` gets no input, so pass it directly there, and start the pipe with a constant it was called with. Stages that already ignore their input (`eq(a, b)` with two values, `pipe(() => x, ...)`) need no `() => ...()` wrapper.
+  - Bad: `pipe(() => createServer(), listen)()` → Good: `pipe(createServer, listen)()`
+  - Bad: `pipe(() => randomBytes(9), hex)()` → Good: `pipe(9, randomBytes, hex)`
+  - Bad: `(a) => a` → Good: `identity`
+  - Bad: `(a) => f(a)` → Good: `f`
+  - Bad: `pipe(a, (b) => Array.from(b))` → Good: `pipe(a, Array.from)`, for the functions of `JSON`, `Math`, `Object`, `Array`, `Number`, `String` and `Buffer`
+- **Method calls on the piped value ([`riocuru/no-method-wrapper`](../references/no-method-wrapper.md)).** Use the matching Riocuru stage directly. Replace `xs => xs.slice(1)` with `slice(1)` and `text => text.trim()` with `trim`. Use `callProp` for other methods.
+- **Configure fixed arguments first ([`riocuru/prefer-curried-function`](../references/prefer-curried-function.md)).** Replace `path => readFile(path, "utf8")` in a pipeline with `readWithEncoding("utf8")`, where `const readWithEncoding = encoding => path => readFile(path, encoding)`.
+- **Capture the receiver ([`riocuru/prefer-curried-method`](../references/prefer-curried-method.md)).** When the pipeline supplies a method argument, capture the receiver and fixed arguments first. Define `const writeHead = (res, code) => headers => res.writeHead(code, headers)` and pass `writeHead(res, 200)` as the stage.
+  - Bad: `(a) => a.f(b)` → Good: `callProp("f", b)`
+  - In `eq`, `gt`, `gte`, `lt` and `lte`, keep the helper or `callProp` on the same side as the original method call when the other operand is a fixed value. See the [comparison examples](../references/no-method-wrapper.md#comparisons).
+  - Bad: `p => eq(p.get("DryRun"), "true")` → Good: `eq(callProp("get", "DryRun"), "true")`
+- **Resolve method arguments first ([`riocuru/no-computed-callprop-argument`](../references/no-computed-callprop-argument.md)).** Keep simple arithmetic such as `offset + 1` and `-suffix.length` inline, and templates or `RegExp`s built from values such as `` `efs://${config.region}.` ``. Move calls into preceding stages, including calls nested in arithmetic, options or arrays. When the pipeline supplies a method argument, capture the receiver in a named stage such as `const end = (res) => (body) => res.end(body)`. When the pipeline supplies the receiver instead, compute the argument in a stage too, gathered with `all`, rather than inside `(client) => client.deleteBlob(getBlobName(name))`: there it cannot be tapped ([`riocuru/no-computed-method-argument`](../references/no-computed-method-argument.md)).
+  - Bad: `pipe(res, callProp("end", serialize(body)))` → Good: `pipe(body, serialize, end(res))`
+- **Chained transform methods (`riocuru/no-method-chain`):** replace chained string/array transform methods (`split`, `join`, `slice`, `trim`, `toLowerCase`, `toUpperCase`, `replace`, `replaceAll`, `startsWith`, `endsWith`, `at`, `reverse`, `sort`) on calls or array literals with `pipe(..., callProp(...))`. Replace a collection method (`map`, `filter`, `flatMap`, `forEach`, `find`, `findIndex`, `some`, `every`, `reduce`, `reduceRight`) on the result of a call with the riocuru function: `pipe(data, Object.entries, find(test))`.
+  - Bad: `f(a).split("/").join("-")` / `[a, b].join(".")` → Good: `pipe(a, f, callProp("split", "/"), callProp("join", "-"))` / `pipe(() => [a, b], callProp("join", "."))()`
+- **Dynamic key lookup (`riocuru/no-dynamic-bracket-lookup`):** read variable keys with `get([k])` rather than `a[b]` inside a lambda.
+  - Bad: `(b) => a[b]` → Good: `(b) => pipe(a, get([b]))`
+  - Bad: `(a) => a[b]` → Good: `get([b])`
+- **Prefix and suffix strings (`riocuru/no-template-prepend-append`):**
+  - Bad: ``(b) => `a${b}` `` → Good: `prepend("a")`
+  - Bad: ``(a) => `${a}b` `` → Good: `append("b")`
+  - For string concatenation, replace `digest => "SHA256:" + digest` with `prepend("SHA256:")` and `dir => dir + "/agent"` with `append("/agent")`. Preserve arithmetic such as `n => n + 1`.
+  - A fixed part computed at each call stays in a template: `prepend` would compute it once, when the stage is built. Gather the values first: `` pipe(all({ accountId: () => config.accountId(), id: identity }), ({ accountId, id }) => `${accountId}:${id}`) ``. See [the guide](../references/no-template-prepend-append.md#a-part-computed-at-each-call).
+- **Plain objects from entry iterables:** convert `URLSearchParams`, `Headers`, `FormData`, or `Map` with `Object.fromEntries` at the start of `pipe` before `get` or `assign`.

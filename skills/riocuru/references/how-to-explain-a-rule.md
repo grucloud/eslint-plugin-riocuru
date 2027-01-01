@@ -1,6 +1,6 @@
 # How to explain a rule
 
-Always provide a formal **Bad** and **Good** pair, explain why the rule applies, and show the same change using the caller’s domain. When adding a rule, link its own `references/<rule-name>.md` in the [rule index](../SKILL.md#rule-quick-reference). Document any assumptions that affect the result.
+Always provide a formal **Bad** and **Good** pair, explain why the rule applies, and show the same change using the caller’s domain. When adding a rule, link its own `references/<rule-name>.md` in the [rule index](../guides/rule-index.md). Document any assumptions that affect the result.
 
 Three practical **Bad** and **Good** pairs are a guideline. One is enough for a simple rule. Add more when each illustrates a distinct behavior, exception, or failure mode. Skip examples that only change names or literals. Include a rule-specific `tap` or breakpoint example only when it explains the rule or shows why the inspection point matters, such as observing one item versus a whole batch.
 

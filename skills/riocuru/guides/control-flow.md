@@ -1,0 +1,21 @@
+# Control flow and effects
+
+- **No imperative control flow or `async`/`await` (`riocuru/no-imperative-control-flow`):** no `if`, `switch`, `try/catch`, `for`, `while`, `do..while`, `throw`, `async`, `await`. Use `switchCase`, `tap.if`, `tryCatch`, `map`/`map.series`/`map.pool`, and returned or rejected promises. A loop that contains a `yield` is allowed, and so is a function whose only statement is a `throw`, for an API that must fail at once.
+  - Bad: `async x => g(await f(x))` → Good: `pipe(f, g)` when the caller accepts synchronous results too.
+- **End every `switchCase` with a default ([`riocuru/no-switchcase-without-default`](../references/no-switchcase-without-default.md)).** riocuru throws "Expected predicate/handler pairs and a fallback" when the stage is built without one. Write the fallback: `undefined` when that is intended, `identity` to pass the value on, or `when(p, f)` for a single condition.
+- **Factor out duplicate curried calls in `switchCase` ([`riocuru/no-duplicate-switchcase-call`](../references/no-duplicate-switchcase-call.md)).** When the condition does not depend on the pipeline input, compute the argument once and call `f` once instead of `switchCase(cond, f(a), f(b))`.
+- **Wrap a single value ([`riocuru/prefer-obj-of`](../references/prefer-obj-of.md)).** Use `objOf("x")` instead of `x => ({ x })` or `x => ({ id: x })`, and `pipe(objOf("x"), fn)` instead of `x => fn({ x })`.
+- **Build independent fields from one input ([`riocuru/prefer-all`](../references/prefer-all.md)).** Use `all` with `identity` for the original input, `get` for selected fields and named functions for transformations. Convert an eager field such as `algorithm: pipe(key, createSshReader, readSshText)` to the lazy resolver `algorithm: pipe(createSshReader, readSshText)` inside `all`.
+- **Derive arguments from one input ([`riocuru/prefer-all-arguments`](../references/prefer-all-arguments.md)).** Use `all({ text: identity, length: size })` before `save({ text, length })`. Curry fixed configuration separately.
+- **Apply a value to a handler ([`riocuru/prefer-apply-to`](../references/prefer-apply-to.md)).** Use `applyTo(x)` instead of `handler => handler(x)`, and `applyTo()` instead of `(f) => f()`, as in `when(isFunction, applyTo())`.
+- **Constant branches as values ([`riocuru/prefer-constant-branch`](../references/prefer-constant-branch.md)).** `switchCase`, `when`, and `unless` return a branch that is not a function as it is: write `switchCase(isUp, "UP", "DOWN")` and `unless(Boolean, "")`, not `() => "UP"` or `() => ""`. Keep the arrow for an array or an object, a new one at each call, and in `tryCatch`, which calls its handler.
+- **No ternaries (`riocuru/no-ternary`):**
+  - Bad: `f(a) ? a : b` → Good: `unless(f, () => b)`
+- **Change the value on one branch only ([`riocuru/prefer-when-unless`](../references/prefer-when-unless.md)).** Use `when(isString, callProp("trim"))` to transform matching values and `unless(Array.isArray, x => [x])` to transform the others. Only unary functions are flagged, since `switchCase` forwards every argument.
+- **Keep continuations in the pipeline ([`riocuru/no-pipe-chain`](../references/no-pipe-chain.md)).** Replace `.then()` and `.catch()` on any function or method call with pipeline stages and scoped `tryCatch`. Clean up with its third argument, `tryCatch(f, undefined, clean)`, not `.finally()` ([`riocuru/no-finally`](../references/no-finally.md)). Start with the request data and pass the client operation as the next stage.
+  - Bad: `client.createVpc(input).then(show)` → Good: `pipe(input, client().createVpc, show)`
+  - Bad: `pipe(a, f).then(g)` → Good: `pipe(a, f, g)`
+  - Bad: `pipe(a, f).catch(g)` → Good: `pipe(a, tryCatch(f, g))`
+  - `tryCatch(f, (a, b) => ...)` passes the caught error as `a` and the tryer's input as `b`.
+- **Wrap `console` side effects in `tap` (`riocuru/no-bare-console-stage`):**
+  - Bad: `pipe(a, (b) => console.log(b), f)` → Good: `pipe(a, tap((b) => console.log(b)), f)`

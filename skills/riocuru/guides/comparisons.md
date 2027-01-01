@@ -1,0 +1,23 @@
+# Comparisons and predicates
+
+- **No comparison operators (`riocuru/no-strict-equality`):** `===`, `!==`, `<`, `<=`, `>` and `>=`. A comparison passed directly to `assert(...)` stays: `assert(index >= 0)`.
+  - Bad: `x => f(x) === b` / `x => f(x) !== b` → Good: `eq(f, b)` / `not(eq(f, b))`
+  - Bad: `x => f(x) <= b` / `x => f(x) > b` → Good: `lte(f, b)` / `gt(f, b)`
+- **Compare two fields of one value with a function on each side.** Both functions receive the input, from riocuru 0.10.0. A comparison of two values is a stage, called with `()`: `gt(count, 0)()`.
+  - Bad: `x => f(x) === g(x)` / `pipe(all([f, g]), ([a, b]) => eq(a, b)())` → Good: `eq(f, g)`
+  - Bad: `x => f(x) < g(x)` → Good: `lt(f, g)`
+  - `eq` is `===`, except that two dates are equal when their times are.
+  - A single operand is the left one: `lt(10)` is `x => 10 < x`. Write `gt(10)` for `x => x < 10` and `lte(10)` for `x => x >= 10`, not `lt(identity, 10)` or `gte(identity, 10)` (`riocuru/no-strict-equality`).
+- **Logical combinators (`riocuru/no-logical-operators`):** use `and` / `or` (`??` is allowed for nullish defaults, and `...(a && { b })` for a conditional spread in an object literal).
+  - Bad: `x => f(x) && g(x)` / `x => f(x) || g(x)` → Good: `and(f, g)` / `or(f, g)`
+- **Build the request before calling a function or method ([`riocuru/no-inline-call-argument`](../references/no-inline-call-argument.md)).** Pass an available request directly to `pipe`. In a lazy pipeline, separate literal arguments from the call, as in `pipe(() => "debian/ssh.config", limaFile)`. If it depends on the previous result, build it in a separate stage. Keep conditional branches lazy with `switchCase(p, pipe(x => ({ x }), f), fallback)`. Split nested calls in `when` and `unless` actions into lazy stages, as in `when(Boolean, pipe(() => 82, encodeByte, wire.send))`. For callbacks in object properties, including nested objects, use `sign: pipe(data => ({ key, data }), signature)`. Pass standalone functions directly. For GruCloud clients, use the operation returned by the client factory, such as `client().modifyVpcAttribute`.
+  - Bad: `pipe(() => client.receiveMessage({ QueueUrl }), readBody)()` → Good: `pipe({ QueueUrl }, client().receiveMessage, readBody)`
+- **Negation (`riocuru/no-inline-negation`):**
+  - Bad: `(a) => !f(a)` / `() => !a` → Good: `not(f)` / `not(() => a)`
+- **Type and emptiness checks (`riocuru/no-typeof`):**
+  - Bad: `typeof a === "string"` → Good: `isString(a)` (also `isFunction`, `isObject`, `isEmpty`)
+  - Bad: `(a) => typeof a !== "object"` → Good: `not(isObject)`. `isObject` rejects `null` and accepts functions; `isString` accepts boxed strings. The types without a predicate, such as `typeof a === "bigint"`, are allowed.
+- **Membership checks (`riocuru/no-manual-includes`):** keep the container an array or `Set` (`isIn` matches substrings on strings).
+  - Bad: `(x) => [a, b].includes(x)` → Good: `isIn([a, b])`
+  - Bad: `({ list, x }) => list.includes(x)` → Good: `({ list, x }) => pipe(x, isIn(list))`
+  - Substring: `({ text, part }) => pipe(text, includes(part))`, or a helper, `const isPartOf = (text) => (part) => text.includes(part)`
