@@ -1,3 +1,5 @@
+import { nativeLastSlice } from "./preferLastSlice.js";
+import { sumsValues } from "./preferSum.js";
 import { reportTo } from "./report.js";
 import { helperOf, inPlaceNotice, shortcutKind } from "./noCallpropMethod.js";
 import { edgeAt } from "./preferFirstLast.js";
@@ -50,6 +52,8 @@ const eligible = ({ context, arrow }) =>
     eq(get("type"), "CallExpression"),
     not(edgeAt),
     not(nativeReduceRight),
+    not(nativeLastSlice),
+    not(and(eq(get("callee.property.name"), "reduce"), sumsValues)),
     eq(get("callee.type"), "MemberExpression"),
     not(get("callee.computed")),
     eq(get("callee.object.type"), "Identifier"),
@@ -65,7 +69,15 @@ const methodText = (context) =>
   pipe(
     all({ method: get("callee.property.name"), args: get("arguments") }),
     assign({
-      kind: shortcutKind,
+      kind: switchCase(
+        and(
+          pipe(get("method"), isIn(["findLast", "findLastIndex"])),
+          eq(get("args.length"), 1),
+          not(eq(get("args.0.type"), "SpreadElement")),
+        ),
+        "curried",
+        shortcutKind,
+      ),
       parts: pipe(get("args"), map((arg) => context.sourceCode.getText(arg))),
     }),
     switchCase(

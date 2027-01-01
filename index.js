@@ -70,6 +70,12 @@ import preferCurriedMethod from "./rules/preferCurriedMethod.js";
 import preferApplyTo from "./rules/preferApplyTo.js";
 import preferConstantBranch from "./rules/preferConstantBranch.js";
 import preferFind from "./rules/preferFind.js";
+import preferSum from "./rules/preferSum.js";
+import preferFilterMap from "./rules/preferFilterMap.js";
+import preferMapKeys from "./rules/preferMapKeys.js";
+import preferLastSlice from "./rules/preferLastSlice.js";
+import preferZip from "./rules/preferZip.js";
+import preferPairwise from "./rules/preferPairwise.js";
 import preferFindIndex from "./rules/preferFindIndex.js";
 import preferFirstLast from "./rules/preferFirstLast.js";
 import preferGet from "./rules/preferGet.js";
@@ -158,6 +164,12 @@ export const rules = {
   "prefer-apply-to": preferApplyTo,
   "prefer-constant-branch": preferConstantBranch,
   "prefer-find": preferFind,
+  "prefer-sum": preferSum,
+  "prefer-filter-map": preferFilterMap,
+  "prefer-map-keys": preferMapKeys,
+  "prefer-last-slice": preferLastSlice,
+  "prefer-zip": preferZip,
+  "prefer-pairwise": preferPairwise,
   "prefer-find-index": preferFindIndex,
   "prefer-first-last": preferFirstLast,
   "prefer-get": preferGet,
@@ -178,7 +190,7 @@ export const rules = {
 const plugin = {
   meta: {
     name: "eslint-plugin-riocuru",
-    version: "0.75.0",
+    version: "0.76.0",
   },
   rules,
   configs: {},
@@ -287,6 +299,12 @@ export const configs = {
         "riocuru/prefer-constant-branch": "error",
         "riocuru/prefer-evolve": "warn",
         "riocuru/prefer-find": "error",
+        "riocuru/prefer-sum": "error",
+        "riocuru/prefer-filter-map": "error",
+        "riocuru/prefer-map-keys": "warn",
+        "riocuru/prefer-last-slice": "error",
+        "riocuru/prefer-zip": "warn",
+        "riocuru/prefer-pairwise": "error",
         "riocuru/prefer-find-index": "error",
         "riocuru/prefer-first-last": "error",
         "riocuru/prefer-get": "error",

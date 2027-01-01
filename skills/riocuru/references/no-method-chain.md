@@ -60,7 +60,7 @@ pipe(Object.entries, find(hasValue));
 
 ## Collection methods
 
-The rule reports `map`, `filter`, `flatMap`, `forEach`, `find`, `findIndex`, `some`, `every`, `reduce` and `reduceRight` on the result of a call. It accepts `items.map(f)`, a query such as `collection("users").find({ name })`, and a `thisArg`, which riocuru does not have.
+The rule reports `map`, `filter`, `flatMap`, `forEach`, `find`, `findIndex`, `findLast`, `findLastIndex`, `some`, `every`, `reduce` and `reduceRight` on the result of a call. It accepts `items.map(f)`, a query such as `collection("users").find({ name })`, and a `thisArg`, which riocuru does not have.
 
 There is no automatic fix, because some results differ:
 
@@ -69,3 +69,9 @@ There is no automatic fix, because some results differ:
 - The iterator of `map.values()` stays lazy with its own methods. riocuru reads all of it.
 
 In code which runs for every value of a large input, the native method is faster. Keep it there, with an exemption which gives the reason.
+
+The [prefer-pairwise](prefer-pairwise.md) rule handles `items.slice(1).map((item, i) => [items[i], item])` so that the chain receives a single recommendation.
+
+For reverse searches, use `pipe(loadUsers(), findLast(active))` or `pipe(loadUsers(), findLastIndex(active))`. Calls with a separate `thisArg` are left alone.
+
+More specific recommendations take precedence for [sums](prefer-sum.md), [truthy mapped results](prefer-filter-map.md) and [suffix slices](prefer-last-slice.md).

@@ -1,5 +1,5 @@
-import { all, and, callProp, eq, first, forEach, get, gt, identity, includes, isEmpty, isString, last, lt, map, not, or, pipe, pluck, some, switchCase, tap, when, at, join, slice } from "riocuru";
-import { calls, definition, isDefinedLater, isPipe, pipeStages, variableOf } from "./bindings.js";
+import { all, and, callProp, eq, first, forEach, get, gt, identity, includes, isEmpty, isString, last, lt, not, or, pipe, pluck, some, switchCase, tap, when, join } from "riocuru";
+import { adjacentPairs, calls, definition, isDefinedLater, isPipe, pipeStages, variableOf } from "./bindings.js";
 
 // A key read by name or by a string literal: a.b, a["b-c"]
 const memberKey = switchCase(
@@ -283,7 +283,7 @@ export default {
     ),
     CallExpression: tap.if(isPipe(context), pipe(
       pipeStages,
-      (stages) => pipe(stages, slice(1), map((stage, index) => [pipe(stages, at(index)), stage])),
+      adjacentPairs,
       forEach(tap.if(
         ([previous, stage]) => pipe(previous, and(stringGet(context), () => stringGet(context)(stage))),
         pipe(

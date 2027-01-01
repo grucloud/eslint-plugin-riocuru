@@ -74,6 +74,6 @@ The rule also recognizes `get("0")`, `get([0])`, and direct calls to `.at(0)` an
 - Keep `get(-1)` when the key is literally `-1`. It does not index from the end.
 - Both selectors return `undefined` for nullish input. Direct indexing may throw, and a custom `.at()` method may implement different behavior.
 
-It leaves `xs.filter(p).at(0)` to [`riocuru/prefer-find`](prefer-find.md), which suggests `find(p)`.
+It leaves `xs.filter(p).at(0)` and `xs.filter(p).at(-1)` to [`riocuru/prefer-find`](prefer-find.md), which suggests `find(p)` and `findLast(p)` respectively.
 
 The rule reports suggestions without automatically changing code or imports.

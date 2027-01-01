@@ -1,8 +1,8 @@
 import { reportTo } from "./report.js";
-import { and, eq, every, get, gt, last, map, not, or, pipe, switchCase, tap, join, slice } from "riocuru";
+import { and, eq, every, get, gt, last, map, not, or, pipe, switchCase, tap, join, dropLast } from "riocuru";
 
 const properties = get("params.0.properties");
-const excluded = pipe(properties, slice(0, -1));
+const excluded = pipe(properties, dropLast(1));
 const rest = pipe(properties, last);
 const restName = pipe(rest, get("argument.name"));
 

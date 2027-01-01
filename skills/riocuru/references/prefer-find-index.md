@@ -41,6 +41,22 @@ const hasDefault = some(get("isDefault"));
 const regionIndex = pipe(findIndex(eq(get("RegionName"), currentRegion)), when(eq(-1), () => 0));
 ```
 
+## Last matching index
+
+**Bad**
+
+```js
+pipe(lines, callProp("findLastIndex", isHeader));
+```
+
+**Good**
+
+```js
+pipe(lines, findLastIndex(isHeader));
+```
+
+The search starts at the end and returns the original index or `-1`. The rule leaves calls with a `thisArg` alone. Existence checks on a reverse search stay unchanged because `some` would change traversal order.
+
 ## Limits
 
 The rule reports a comparison right after `findIndex`: `lte(0)`, `lt(-1)` and `not(eq(-1))` for a match, `eq(-1)` and `gt(0)` for none. It also reports the native `!==`, `!=`, `>` and `>=` against `-1` or `0`, and their opposites, with the call on the left.

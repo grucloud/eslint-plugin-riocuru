@@ -1,4 +1,4 @@
-import { all, and, assign, callProp, forEach, get, identity, map, not, pipe, switchCase, tap } from "riocuru";
+import { all, and, assign, findLastIndex, forEach, get, identity, map, not, pipe, switchCase, tap } from "riocuru";
 import { isFunctionType } from "./bindings.js";
 import { isThrowOnly } from "./throwOnly.js";
 
@@ -26,7 +26,7 @@ const isNamedFailure = and(
 // The nodes between a yield and its generator
 const nodesAroundYield = (context) => pipe(
   (node) => context.sourceCode.getAncestors(node),
-  all({ ancestors: identity, generator: callProp("findLastIndex", isFunction) }),
+  all({ ancestors: identity, generator: findLastIndex(isFunction) }),
   ({ ancestors, generator }) => ancestors.slice(generator + 1),
 );
 

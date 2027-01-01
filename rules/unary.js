@@ -16,6 +16,7 @@ const unaryArrow = and(
 // can forward additional callback arguments to user-supplied resolvers.
 const unaryFactory = isIn([
   "get", "omit", "pick", "map", "filter", "filterOut", "callProp",
+  "filterMap", "mapKeys", "findLast", "findLastIndex", "takeLast", "dropLast",
   "includes", "matchAll", "append", "prepend", "pluck", "isIn", "when", "unless",
 ]);
 
@@ -58,7 +59,7 @@ export const unary = (context) => or(
   unaryValue(context),
   pipe(combinatorName(context), isIn([
     "identity", "isEmpty", "isString", "isObject", "isFunction", "isNil",
-    "size", "first", "last", "flatten", "reverse", "trim", "toLowerCase", "toUpperCase", "Boolean", "String", "Number", "Array.isArray",
+    "size", "sum", "first", "last", "flatten", "reverse", "trim", "toLowerCase", "toUpperCase", "Boolean", "String", "Number", "Array.isArray",
     "isNaN", "isFinite", "parseFloat", "encodeURIComponent", "decodeURIComponent",
   ])),
   and(

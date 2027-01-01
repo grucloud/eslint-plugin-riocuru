@@ -1,3 +1,7 @@
+import { nativeFilterMap } from "./preferFilterMap.js";
+import { nativeLastSlice } from "./preferLastSlice.js";
+import { sumsValues } from "./preferSum.js";
+import { nativePairwise } from "./pairPatterns.js";
 import { reportTo } from "./report.js";
 import { edgeAt } from "./preferFirstLast.js";
 import { and, eq, get, isIn, not, or, pipe, switchCase, tap } from "riocuru";
@@ -22,7 +26,7 @@ const isChainedReceiver = isIn(["CallExpression", "ArrayExpression"]);
 
 const isFold = isIn(["reduce", "reduceRight"]);
 
-const isSearchOrMap = isIn(["map", "filter", "flatMap", "forEach", "find", "findIndex", "some", "every"]);
+const isSearchOrMap = isIn(["map", "filter", "flatMap", "forEach", "find", "findIndex", "findLast", "findLastIndex", "some", "every"]);
 
 // A query such as collection("users").find({ name }) is not a method of an array
 const takesCallback = pipe(
@@ -68,6 +72,11 @@ export default {
         not(get("callee.computed")),
         eq(get("callee.property.type"), "Identifier"),
         or(isTransformCall, isCollectionCall),
+        not(nativePairwise(context)),
+        not(nativeLastSlice),
+        not(and(eq(get("callee.property.name"), "reduce"), sumsValues)),
+        not(nativeFilterMap(context)),
+        not(and(eq(get("callee.property.name"), "map"), pipe(get("parent.parent"), nativeFilterMap(context)))),
       ),
       pipe((node) => ({
           node,

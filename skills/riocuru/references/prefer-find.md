@@ -1,4 +1,4 @@
-# Take the first match with find (`riocuru/prefer-find`)
+# Find the first or last match (`riocuru/prefer-find`)
 
 `find(predicate)` returns the first item for which the predicate holds, or `undefined`. It stops at that item, where `filter` tests every item, then builds an array that is mostly dropped.
 
@@ -46,18 +46,34 @@ const accountOf = (key) => (accounts) => accounts.filter((account) => account.ke
 const accountOf = (key) => find(eq(get("key"), key));
 ```
 
+## Last match
+
+**Bad**
+
+```js
+pipe(builds, filter(passed), last);
+```
+
+**Good**
+
+```js
+pipe(builds, findLast(passed));
+```
+
+The same recommendation applies to `builds.filter(passed).at(-1)` and `callProp("findLast", passed)`. Check the predicate before changing a filter. `findLast` starts at the right and stops at the first match. Filtering visits all items from the left and can start several asynchronous tests together. Side effects, errors and sparse arrays may therefore behave differently.
+
 ## Limits
 
 `find` passes the predicate the item, its index and the array, as `filter` does, so the rule reports any predicate.
 
 It leaves alone:
 
-- `filter(p)` then `last`, or `filter(p)[1]`;
-- `filter(p)` and `first` with a stage between them;
+- `filter(p)[1]`;
+- `filter(p)` and `first` or `last` with a stage between them;
 - `callProp("find", p, thisArg)`, and `findIndex`.
 
 On a plain object, `find` searches its values, while `filter` then `first` gives `undefined`. On an array, they return the same item.
 
-`riocuru/prefer-first-last` leaves `xs.filter(p).at(0)` to this rule.
+`riocuru/prefer-first-last` leaves `xs.filter(p).at(0)` and `xs.filter(p).at(-1)` to this rule.
 
 The rule reports suggestions without automatically changing code or imports.

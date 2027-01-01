@@ -1,5 +1,5 @@
-import { all, and, eq, first, forEach, get, identity, isIn, last, map, not, or, pipe, switchCase, tap, at, slice } from "riocuru";
-import { calls, comparesInput, isPipe, pipeStages } from "./bindings.js";
+import { all, and, eq, first, forEach, get, identity, isIn, last, not, or, pipe, switchCase, tap } from "riocuru";
+import { adjacentPairs, calls, comparesInput, isPipe, pipeStages } from "./bindings.js";
 
 const isZero = and(eq(get("type"), "Literal"), eq(get("value"), 0));
 const isMinusOne = and(eq(get("type"), "UnaryExpression"), eq(get("operator"), "-"), eq(get("argument.value"), 1));
@@ -53,10 +53,11 @@ const existence = ({ found, missing }) => switchCase(found, "some", missing, "no
 export default {
   meta: {
     type: "suggestion",
-    docs: { description: "Prefer riocuru findIndex, and some for a findIndex compared with -1" },
+    docs: { description: "Prefer riocuru findIndex or findLastIndex, and some for a findIndex compared with -1" },
     schema: [],
     messages: {
       prefer: "Use findIndex({{predicate}}) from riocuru.",
+      last: "Use findLastIndex({{predicate}}) from riocuru.",
       some: "Use some({{predicate}}): comparing findIndex with -1 only tests for a match.",
       notSome: "Use not(some({{predicate}})): comparing findIndex with -1 only tests for a match.",
     },
@@ -66,9 +67,11 @@ export default {
       and(
         calls(context)("callProp"),
         eq(get("arguments.length"), 2),
-        eq(get("arguments.0.value"), "findIndex"),
+        not(get("optional")),
+        not(eq(get("arguments.1.type"), "SpreadElement")),
+        pipe(get("arguments.0.value"), isIn(["findIndex", "findLastIndex"])),
       ),
-      pipe(all({ node: identity, messageId: "prefer", predicate: get("arguments.1") }), report(context)),
+      pipe(all({ node: identity, messageId: switchCase(eq(get("arguments.0.value"), "findLastIndex"), "last", "prefer"), predicate: get("arguments.1") }), report(context)),
     ),
     BinaryExpression: tap.if(
       and(
@@ -86,7 +89,7 @@ export default {
     ),
     "CallExpression:exit": tap.if(isPipe(context), pipe(
       pipeStages,
-      (stages) => pipe(stages, slice(1), map((stage, index) => [pipe(stages, at(index)), stage])),
+      adjacentPairs,
       forEach(tap.if(
         ([previous, stage]) => pipe(previous, and(
           findIndexStage(context),

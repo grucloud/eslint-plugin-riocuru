@@ -1,79 +1,93 @@
-import { all, and, eq, first, forEach, get, identity, map, not, or, pipe, switchCase, tap, at, slice } from "riocuru";
-import { calls, combinatorName, isPipe, pipeStages } from "./bindings.js";
+import { all, and, eq, first, forEach, get, identity, isIn, last, not, or, pipe, switchCase, tap } from "riocuru";
+import { adjacentPairs, calls, combinatorName, isPipe, pipeStages } from "./bindings.js";
+import { method, oneArgument } from "./collectionPatterns.js";
+import { reportTo } from "./report.js";
 
 const filterStage = (context) => and(
   eq(get("type"), "CallExpression"),
+  not(get("optional")),
+  oneArgument,
   calls(context)("filter"),
-  eq(get("arguments.length"), 1),
-);
-const isFirst = (context) => eq(combinatorName(context), "first");
-
-const findCallProp = (context) => and(
-  calls(context)("callProp"),
-  eq(get("arguments.length"), 2),
-  eq(get("arguments.0.value"), "find"),
 );
 
-// xs.filter(p): the native method
-const nativeFilter = (context) => and(
-  eq(get("type"), "CallExpression"),
-  eq(get("callee.type"), "MemberExpression"),
-  not(get("callee.computed")),
-  eq(get("callee.property.name"), "filter"),
-  eq(get("arguments.length"), 1),
-);
-// xs.filter(p)[0] or xs.filter(p).at(0)
-const firstOfNativeFilter = (context) => or(
-  and(
-    eq(get("type"), "MemberExpression"),
-    get("computed"),
-    eq(get("property.value"), 0),
-    pipe(get("object"), nativeFilter(context)),
-  ),
-  and(
-    eq(get("type"), "CallExpression"),
-    eq(get("callee.type"), "MemberExpression"),
-    not(get("callee.computed")),
-    eq(get("callee.property.name"), "at"),
-    eq(get("arguments.length"), 1),
-    eq(get("arguments.0.value"), 0),
-    pipe(get("callee.object"), nativeFilter(context)),
-  ),
+const nativeFilter = and(method("filter"), oneArgument);
+const negativeOne = and(eq(get("operator"), "-"), eq(get("argument.value"), 1));
+
+export const filteredAt = and(
+  method("at"),
+  oneArgument,
+  or(eq(get("arguments.0.value"), 0), pipe(get("arguments.0"), negativeOne)),
+  pipe(get("callee.object"), nativeFilter),
 );
 
-const nativePredicate = switchCase(
-  eq(get("type"), "MemberExpression"), get("object.arguments.0"),
-  get("callee.object.arguments.0"),
+const filteredFirst = and(
+  eq(get("type"), "MemberExpression"),
+  get("computed"),
+  not(get("optional")),
+  eq(get("property.value"), 0),
+  pipe(get("object"), nativeFilter),
 );
 
-const report = (context) => ({ node, predicate }) => context.report({
-  node,
-  messageId: "prefer",
-  data: { predicate: context.sourceCode.getText(predicate) },
-});
+const report = (context) => pipe(
+  ({ node, predicate, backwards }) => ({
+    node,
+    messageId: pipe(backwards, switchCase(Boolean, "last", "prefer")),
+    data: { predicate: context.sourceCode.getText(predicate) },
+  }),
+  reportTo(context),
+);
 
 export default {
   meta: {
     type: "suggestion",
-    docs: { description: "Prefer riocuru find for the first item that matches" },
+    docs: { description: "Prefer find or findLast for the first or last matching item" },
     schema: [],
-    messages: { prefer: "Use find({{predicate}}) from riocuru: it stops at the first match." },
+    messages: {
+      prefer: "Use find({{predicate}}) from riocuru: it stops at the first match.",
+      last: "Use findLast({{predicate}}) from riocuru. It tests from right to left and stops at the first match.",
+    },
   },
   create: (context) => ({
     CallExpression: tap.if(
-      findCallProp(context),
-      pipe(all({ node: identity, predicate: get("arguments.1") }), report(context)),
+      and(
+        eq(get("arguments.length"), 2),
+        pipe(get("arguments.0.value"), isIn(["find", "findLast"])),
+        not(get("optional")),
+        not(eq(get("arguments.1.type"), "SpreadElement")),
+        calls(context)("callProp"),
+      ),
+      pipe(
+        all({ node: identity, predicate: get("arguments.1"), backwards: eq(get("arguments.0.value"), "findLast") }),
+        report(context),
+      ),
     ),
     "CallExpression, MemberExpression": tap.if(
-      firstOfNativeFilter(context),
-      pipe(all({ node: identity, predicate: nativePredicate }), report(context)),
+      or(filteredFirst, filteredAt),
+      pipe(
+        all({
+          node: identity,
+          predicate: switchCase(filteredFirst, get("object.arguments.0"), get("callee.object.arguments.0")),
+          backwards: pipe(get("arguments.0"), negativeOne),
+        }),
+        report(context),
+      ),
     ),
     "CallExpression:exit": tap.if(isPipe(context), pipe(
       pipeStages,
-      (stages) => pipe(stages, slice(1), map((stage, index) => [pipe(stages, at(index)), stage])),
+      adjacentPairs,
       forEach(tap.if(
-        ([previous, stage]) => pipe(previous, and(filterStage(context), () => isFirst(context)(stage))),
-        pipe(first, all({ node: identity, predicate: get("arguments.0") }), report(context)),
+        and(
+          pipe(first, filterStage(context)),
+          pipe(last, combinatorName(context), isIn(["first", "last"])),
+        ),
+        pipe(
+          all({
+            node: first,
+            predicate: get("0.arguments.0"),
+            backwards: pipe(last, combinatorName(context), eq("last")),
+          }),
+          report(context),
+        ),
       )),
     )),
   }),

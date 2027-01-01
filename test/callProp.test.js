@@ -87,7 +87,7 @@ tester.run("consistent method wrapper advice", plugin.rules["no-method-wrapper"]
     { code: "xs => xs.indexOf(...args)", errors: [{ message: /Use callProp/ }] },
     { code: "xs => xs.indexOf(item, start, extra)", errors: [{ message: /Use callProp/ }] },
     { code: "xs => xs.slice(1)", errors: [{ message: /Use slice\(1\) from riocuru/ }] },
-    { code: "xs => xs.slice(0, -1)", errors: [{ message: /Use slice\(0, -1\) from riocuru/ }] },
+    { code: "xs => xs.slice(0, end)", errors: [{ message: /Use slice\(0, end\) from riocuru/ }] },
     { code: "text => text.trim()", errors: [{ message: /Use trim from riocuru/ }] },
     { code: "text => text.toUpperCase()", errors: [{ message: /Use toUpperCase from riocuru/ }] },
     { code: "xs => xs.join()", errors: [{ message: /Use join\(\) from riocuru/ }] },

@@ -89,7 +89,13 @@ export default [...riocuru.configs.recommended];
 | [`riocuru/prefer-apply-to`](references/prefer-apply-to.md) | `handler => handler(x)` / `(f) => f()` | `applyTo(x)` / `applyTo()` |
 | [`riocuru/prefer-constant-branch`](references/prefer-constant-branch.md) | `switchCase(f, () => "a", () => "b")` / `unless(Boolean, () => "")` | `switchCase(f, "a", "b")` / `unless(Boolean, "")` |
 | [`riocuru/prefer-evolve`](references/prefer-evolve.md) | `assign({ a: pipe(get("a"), f) })` | `evolve({ a: f })` |
-| [`riocuru/prefer-find`](references/prefer-find.md) | `pipe(filter(p), first)` / `xs.filter(p)[0]` | `find(p)` |
+| [`riocuru/prefer-sum`](references/prefer-sum.md) | `reduce((total, n) => total + n, 0)` | `sum` |
+| [`riocuru/prefer-filter-map`](references/prefer-filter-map.md) | `pipe(map(trim), filter(Boolean))` | `filterMap(trim)` |
+| [`riocuru/prefer-map-keys`](references/prefer-map-keys.md) | `map.entries(([key, value]) => [lower(key), value])` | `mapKeys(lower)` |
+| [`riocuru/prefer-last-slice`](references/prefer-last-slice.md) | `slice(-3)` / `slice(0, -2)` | `takeLast(3)` / `dropLast(2)` |
+| [`riocuru/prefer-find`](references/prefer-find.md) | `pipe(filter(p), first)` / `pipe(filter(p), last)` | `find(p)` / `findLast(p)` |
+| [`riocuru/prefer-pairwise`](references/prefer-pairwise.md) | `pipe(xs, slice(1), map((x, i) => [xs[i], x]))` | `pipe(xs, pairwise)` |
+| [`riocuru/prefer-zip`](references/prefer-zip.md) | `xs.map((x, i) => [x, ys[i]])` | `pipe(ys, zip(xs))` |
 | [`riocuru/prefer-find-index`](references/prefer-find-index.md) | `pipe(findIndex(p), lte(0))` / `callProp("findIndex", p)` | `some(p)` / `findIndex(p)` |
 | [`riocuru/prefer-first-last`](references/prefer-first-last.md) | `get(0)`, `callProp("at", -1)` | `first`, `last` |
 | [`riocuru/prefer-get`](references/prefer-get.md) | `(x) => x.a.b` / `(x) => x.a ?? 1` / `pipe(get("a"), get("b"))` / `(x) => f(x.a)` | `get("a.b")` / `get("a", 1)` / `pipe(get("a"), f)` |
@@ -230,8 +236,9 @@ export default [...riocuru.configs.recommended];
   - Bad: `[filter(f), filter(g)]` → Good: `[filter(and(f, g))]`
   - Bad: `[map(f), some(g)]` → Good: `[some(pipe(f, g))]`
   - Bad: `[map(f), every(g)]` → Good: `[every(pipe(f, g))]`
-- **First match ([`riocuru/prefer-find`](references/prefer-find.md)).** Use `find(p)`, not `filter(p)` then `first`, `xs.filter(p)[0]` or `callProp("find", p)`.
-- **Index or match ([`riocuru/prefer-find-index`](references/prefer-find-index.md)).** Use `findIndex(p)` for the index of the first match. To test whether an item matches, use `some(p)`, not `findIndex(p)` compared with `-1`.
+- **Matching items ([`riocuru/prefer-find`](references/prefer-find.md)).** Use `find(p)` for the first match and `findLast(p)` for the last. Reverse search runs predicates from right to left and stops on a match.
+- **Pairing items.** Use [`pairwise`](references/prefer-pairwise.md) for consecutive items of one array. Use [`pipe(right, zip(left))`](references/prefer-zip.md) for pairs from two arrays when stopping at the shorter length is intended.
+- **Index or match ([`riocuru/prefer-find-index`](references/prefer-find-index.md)).** Use `findIndex(p)` or `findLastIndex(p)` for the first or last matching index. To test whether an item matches, use `some(p)`, not `findIndex(p)` compared with `-1`.
 - **First and last elements ([`riocuru/prefer-first-last`](references/prefer-first-last.md)).** Use `first` and `last`: `pipe(get("authConfig.admins"), first)` for the first configured admin. Preserve explicit defaults and named property paths.
 - **Field reads ([`riocuru/prefer-get`](references/prefer-get.md)).** Read a field with `get("a.b")`, not `(x) => x.a.b`, `(x) => x?.a?.b` or `({ a: { b } }) => b`, read then call with `pipe(get("a"), f)`, not `(x) => f(x.a)`, and merge adjacent `get` stages into one path. `get("a", fallback)` replaces `undefined` and `null`, like `x.a ?? fallback`: write it instead of `(x) => x.a ?? fallback`. It calls a function with the input: `get("a", f)` for `(x) => x.a ?? f(x)`.
 - **Empty collections ([`riocuru/prefer-is-empty`](references/prefer-is-empty.md)).** Use `isEmpty` for zero elements and `not(isEmpty)` for at least one. Replace adjacent `size, eq(0)` with `isEmpty` and either `size, lt(0)` or `size, Boolean` with `not(isEmpty)`. Both `null` and `undefined` count as empty.

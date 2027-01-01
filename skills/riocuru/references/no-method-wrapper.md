@@ -36,7 +36,9 @@ pipe(filePath, indexOf("/", 4));
 | Wrapper | Stage |
 | --- | --- |
 | `text => text.trim()` | `trim` |
-| `xs => xs.slice(0, -1)` | `slice(0, -1)` |
+| `xs => xs.slice(0, end)` | `slice(0, end)` |
+| `xs => xs.findLast(active)` | `findLast(active)` |
+| `xs => xs.findLastIndex(active)` | `findLastIndex(active)` |
 | `text => text.split(":", 2)` | `split(":", 2)` |
 | `xs => xs.includes(id)` | `includes(id)` |
 | `xs => xs.includes(id, start)` | `callProp("includes", id, start)` |
@@ -145,3 +147,5 @@ pipe(body, JSON.stringify, end(res));
 ```
 
 Here `callProp("end")` would try to call `end` on the serialized string. It is appropriate when the previous stage returns the response, as in `pipe(res, callProp("writeHead", 204), callProp("end"))`.
+
+Fixed negative slice bounds and simple additions starting at zero are handled by [prefer-last-slice](prefer-last-slice.md) and [prefer-sum](prefer-sum.md).
