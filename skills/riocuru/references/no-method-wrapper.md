@@ -66,7 +66,7 @@ pipe(names, items => items.sort());
 pipe(names, sort());
 ```
 
-Use `sort(compare)` for a fixed comparator. The Riocuru stage returns a sorted
+`items => items.toSorted()` is `sort()` too. Use `sort(compare)` for a fixed comparator. The Riocuru stage returns a sorted
 copy. The rule leaves the decision to you because the original method mutates
 its receiver.
 

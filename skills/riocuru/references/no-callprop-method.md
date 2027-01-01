@@ -68,8 +68,10 @@ pipe(prices, sort(comparePrices));
 ```
 
 Use `sort()` for the native default order. Both forms return a sorted copy.
-Keep the original call when the input must change in place. The rule gives
+Keep `callProp("sort", ...)` when the input must change in place. The rule gives
 advice without an automatic fix.
+
+The rule also reports `callProp("toSorted", compare)`, which does exactly the same as `sort(compare)`.
 
 ## Scope and semantics
 

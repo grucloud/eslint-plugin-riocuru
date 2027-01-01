@@ -36,6 +36,7 @@ const CURRIED = {
   sort: 1,
   split: 2,
   startsWith: 2,
+  toSorted: 1,
 };
 
 // Without an item, they look for undefined
@@ -86,6 +87,7 @@ export default {
     schema: [],
     messages: {
       sort: `Use {{stage}} from riocuru instead of callProp("sort", ...). ${sortNotice}`,
+      toSorted: 'Use {{stage}} from riocuru instead of callProp("toSorted", ...).',
       unary: 'Use riocuru {{method}} instead of callProp("{{method}}").',
       curried:
         'Use riocuru {{method}}(...) instead of callProp("{{method}}", ...).',
@@ -101,10 +103,10 @@ export default {
           get("messageId"),
           pipe(
             switchCase(
-              eq(get("method"), "sort"),
-              ({ node, args }) => ({
+              pipe(get("method"), isIn(["sort", "toSorted"])),
+              ({ node, method, args }) => ({
                 node,
-                messageId: "sort",
+                messageId: method,
                 data: { stage: `sort(${pipe(args, map((arg) => context.sourceCode.getText(arg)), join(", "))})` },
               }),
               ({ node, method, messageId }) => ({ node, messageId, data: { method } }),

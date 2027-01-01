@@ -58,6 +58,12 @@ const eligible = ({ context, arrow }) =>
     pipe(get("arguments"), not(some(isComputedArgument))),
   );
 
+// toSorted is sort in riocuru.
+const helperOf = switchCase(eq("toSorted"), "sort", identity);
+
+// A call which sorts its input in place, unlike the sort of riocuru
+const sortsInPlace = eq(get("callee.property.name"), "sort");
+
 const methodText = (context) =>
   pipe(
     all({ method: get("callee.property.name"), args: get("arguments") }),
@@ -71,7 +77,7 @@ const methodText = (context) =>
       eq(get("kind"), "unary"),
       all({ helper: get("method"), text: get("method") }),
       eq(get("kind"), "curried"),
-      ({ method, parts }) => ({ helper: method, text: `${method}(${parts.join(", ")})` }),
+      ({ method, parts }) => pipe(method, helperOf, (helper) => ({ helper, text: `${helper}(${parts.join(", ")})` })),
       ({ method, parts }) => ({
         helper: "callProp",
         text: `callProp(${pipe(parts, prepend(JSON.stringify(method)), join(", "))})`,
@@ -88,7 +94,7 @@ const report = (context, node) => (call) =>
       message: pipe(
         helper,
         switchCase(
-          eq("sort"),
+          and(eq("sort"), () => sortsInPlace(call)),
           `Use {{text}} from riocuru instead of wrapping .sort() in an arrow. ${sortNotice}`,
           eq("String"),
           'Use String instead of ({{param}}) => {{param}}.toString(). If the value can be missing, assert it first: String(undefined) is "undefined".',
@@ -111,7 +117,7 @@ const reportComparison = (context, node) => (call) =>
       message: pipe(
         helper,
         switchCase(
-          eq("sort"),
+          and(eq("sort"), () => sortsInPlace(call)),
           `Use {{op}}({{operands}}) with sort from riocuru. ${sortNotice}`,
           eq("String"),
           "Use {{op}}({{operands}}) instead of wrapping the comparison in an arrow.",
