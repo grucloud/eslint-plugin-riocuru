@@ -152,6 +152,7 @@ const configurationOnly = isIn([
   "unless",
   "at",
   "endsWith",
+  "indexOf",
   "join",
   "match",
   "replace",

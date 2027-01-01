@@ -25,6 +25,7 @@ export const COMBINATORS = [
   "gt",
   "gte",
   "includes",
+  "indexOf",
   "isIn",
   "join",
   "lt",

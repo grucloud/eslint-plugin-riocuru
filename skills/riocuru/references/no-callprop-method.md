@@ -19,7 +19,23 @@ pipe(arn, trim, split(":"), at(-2));
 ## Covered helpers
 
 - **Unary stages (pass without calling):** `trim`, `toLowerCase`, `toUpperCase`
-- **Curried stages:** `at`, `endsWith`, `join`, `match`, `replace`, `replaceAll`, `slice`, `sort`, `split`, `startsWith`
+- **Curried stages:** `at`, `endsWith`, `indexOf`, `join`, `match`, `replace`, `replaceAll`, `slice`, `sort`, `split`, `startsWith`
+
+## Finding a position
+
+Use `indexOf(item)` for the first match or `indexOf(item, fromIndex)` to start at a specific position. The helper returns `-1` when there is no match. Calls without a search item, with spreads or with extra arguments stay on `callProp`.
+
+**Bad**
+
+```js
+pipe(filePath, callProp("indexOf", "/", 4));
+```
+
+**Good**
+
+```js
+pipe(filePath, indexOf("/", 4));
+```
 
 ## Sorting a copy
 

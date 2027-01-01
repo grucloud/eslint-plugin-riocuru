@@ -12,6 +12,10 @@ const tester = new RuleTester({
 
 tester.run("no-callprop-method", plugin.rules["no-callprop-method"], {
   valid: [
+    'callProp("indexOf")',
+    'callProp("indexOf", ...args)',
+    'callProp("indexOf", item, start, extra)',
+    'import { callProp } from "other"; callProp("indexOf", item)',
     'callProp("close")',
     'callProp("sort", ...args)',
     'callProp("sort", compare, extra)',
@@ -26,6 +30,8 @@ tester.run("no-callprop-method", plugin.rules["no-callprop-method"], {
     'import { callProp } from "other"; callProp("split", ",")',
   ],
   invalid: [
+    { code: 'callProp("indexOf", item)', output: null, errors: [{ messageId: "curried", data: { method: "indexOf" } }] },
+    { code: 'import { callProp as invoke } from "riocuru"; invoke("indexOf", "/", 2)', output: null, errors: [{ messageId: "curried", data: { method: "indexOf" } }] },
     { code: 'callProp("sort")', output: null, errors: [{ messageId: "sort", data: { stage: "sort()" } }] },
     { code: 'callProp("sort", compare)', output: null, errors: [{ messageId: "sort", data: { stage: "sort(compare)" } }] },
     { code: 'import {callProp as invoke} from "riocuru"; invoke("sort", (a, b) => b - a)', output: null, errors: [{ messageId: "sort", data: { stage: "sort((a, b) => b - a)" } }] },

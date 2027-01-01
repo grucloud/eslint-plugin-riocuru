@@ -15,6 +15,22 @@ pipe(rows, xs => xs.slice(1));
 pipe(rows, slice(1));
 ```
 
+## Finding a position
+
+Use `indexOf(item)` for the first match or `indexOf(item, fromIndex)` to start at a specific position. The helper returns `-1` when there is no match. Calls without a search item, with spreads or with extra arguments stay on `callProp`.
+
+**Bad**
+
+```js
+pipe(filePath, path => path.indexOf("/", 4));
+```
+
+**Good**
+
+```js
+pipe(filePath, indexOf("/", 4));
+```
+
 ## Choosing the stage
 
 | Wrapper | Stage |
